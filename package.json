@@ -139,6 +139,7 @@
     "openapi-llms:verify": "node scripts/verify-openapi-llms-legivel.mjs",
     "auditoria:verify": "node scripts/verify-auditoria.mjs",
     "auditoria:sonda": "node scripts/sonda-duracao-auditoria.mjs",
-    "espiral:verify": "node scripts/verify-espiral.mjs"
+    "espiral:verify": "node scripts/verify-espiral.mjs",
+    "espiral-viva:verify": "node scripts/verify-espiral-viva.mjs"
   }
 }

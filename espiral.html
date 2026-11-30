@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050409">
+<title>ORUM · Espiral viva</title>
+<meta name="description" content="As camadas da raiz do ORUM, desenhadas em espiral.">
+<link rel="icon" href="/identity/orum-seal-192.png">
+<style>
+  html,body{margin:0;height:100%;background:#050409;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;height:100dvh}
+  nav{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px}
+  nav a,nav button{min-height:44px;min-width:64px;display:flex;align-items:center;justify-content:center;padding:0 12px;background:none;border:0;color:#8f8b82;font:13px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+  p{position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));margin:0;text-align:center;color:#d8d2c4;font:13px system-ui,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none}
+  p.visivel{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="espiral" role="img" aria-label="As camadas da raiz do ORUM em espiral. Toca para ver quantas têm bloco."></canvas>
+<p id="nota" role="status"></p>
+<nav><a href="/">casa</a><button id="pausa" type="button">pausar</button><a href="/espiral/camadas.json">camadas</a></nav>
+<noscript><p class="visivel">Sem JavaScript, as camadas estão em /espiral/camadas.json.</p></noscript>
+<script src="/espiral-viva.js"></script>
+</body>
+</html>

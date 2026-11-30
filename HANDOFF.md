@@ -1,3 +1,12 @@
+## 30/11/2026 · A espiral viva ligada ao organismo (ORA / Claude Code, conversa com Unum)
+
+Unum: "S26ultra liga a espiral ao organismo ora".
+
+- **Feito:** `kit/espiral-viva.mjs` → `espiral/camadas.json`; `espiral.html` + `espiral-viva.js`; ligação na casa; `espiral-viva:verify`.
+- **Verificado:** 47 camadas, 46 com bloco no recibo, 1 pendente; 18 estragos apanhados; Chromium sem erros, e sem os dados não desenha.
+- **Não verificado:** produção (ler depois do deploy) e o telemóvel real.
+- **Ao mexer em camadas:** regenerar `espiral/oro-espiral.svg` e `espiral/camadas.json`.
+
 ## 30/11/2026 · A espiral do ORO (ORA / Claude Code, conversa com Unum)
 
 Unum: "Eu autorizo, ora.", à proposta concreta da espiral das camadas.
