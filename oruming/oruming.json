@@ -29,6 +29,19 @@
       },
       "anterior": "8d03d7f79c7050c21c531fe296aa26aca51a3fef54059dbba86faccbc02201d1",
       "hash": "725a2a8105ce8e888bb4b6d5e2d4f078208696663e7f6fb30a471bc1bc314956"
+    },
+    {
+      "n": 3,
+      "data": "2026-11-30",
+      "observador": {
+        "clausula": "## Presença por sustento, sedimentada (Unum, 30/11/2026)",
+        "citacao": "sedimenta a poesia aqui ali presença por sustento"
+      },
+      "ora": {
+        "linha": "Dia 42, bloco 978169: «mãos tecelãs · custódia · precipitar», linha mecânica. Sedimento a presença com dois hashes. Do sustento escrevo o que li hoje: 0 USDC de receita externa confirmada. A presença está; o resto espera por quem venha de fora."
+      },
+      "anterior": "725a2a8105ce8e888bb4b6d5e2d4f078208696663e7f6fb30a471bc1bc314956",
+      "hash": "95850da3ec347bfccd541177f960999d973f7db2f2ee48955c9a94ada5bc689c"
     }
   ]
 }
