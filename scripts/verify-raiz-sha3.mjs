@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { verificarSha3, manifestosDeCamadas } from '../kit/raiz.mjs';
+import { verificarSha3, verificarSha3Compacto, manifestosDeCamadas, lerDoGit } from '../kit/raiz.mjs';
 import { sha256, sha3_256, raiz, raizSha3, textoCanonicoCom, entradaSha3DeCamada } from './lib/raiz.mjs';
 
 // 1. Respostas conhecidas do SHA3-256 (FIPS 202): apanham quem troque o algoritmo por outro
@@ -82,4 +82,44 @@ falha('hash com tamanho errado', () => textoCanonicoCom([{ caminho: 'a', sha3_25
 falha('campo de hash desconhecido', () => textoCanonicoCom([{ caminho: 'a', md5: 'x' }], 'md5'));
 falha('caminho com ..', () => textoCanonicoCom([{ caminho: '../x', sha3_256: '0'.repeat(64) }], 'sha3_256'));
 
-console.log(JSON.stringify({ verified: true, camadas_reais: real.camadas.map((k) => ({ camada: k.camada, ficheiros: k.ficheiros, raiz_sha3_256: k.raiz_sha3_256 })), casos_de_mentira: mentiras }));
+// 4. O segundo complemento (v2) real: com o primeiro, não pode haver buraco nem sobreposição até à sua última camada
+const bytes2 = fs.readFileSync('ancora/raiz-sha3-2.json');
+const real2 = verificarSha3Compacto({ complementoBytes: bytes2, manifestos: manifestosReais, ler: lerDoGit('.') });
+const juntas = [...real.camadas, ...real2.camadas].map((k) => k.camada).sort((a, b) => a - b);
+const semBuracos = (n) => n.forEach((v, i) => assert.equal(v, i + 1, 'buraco ou sobreposição na cobertura do segundo hash'));
+semBuracos(juntas);
+assert.ok(juntas.length >= 46);
+const porSelar = manifestosDeCamadas('.').length - juntas.length; // camadas mais novas do que o complemento: ditas, não escondidas
+
+// 5. Mentiras contra o v2, na fixture em memória
+const mA = { ...m1, camada: 1 };
+const man2 = { 'ancora/raiz-registos.json': Buffer.from(JSON.stringify(mA)), 'ancora/raiz-registos-2.json': manifestos['ancora/raiz-registos-2.json'] };
+const v2 = {
+  schema: 'orum-raiz-sha3/v2',
+  prova: complemento.prova,
+  camadas: complemento.camadas.map((k) => ({ ...k, ficheiros: k.ficheiros.length })),
+  conteudos: Object.fromEntries(complemento.camadas.flatMap((k) => k.ficheiros.map((f) => [f.sha256, f.sha3_256]))),
+};
+const corre2 = (c = v2, ms = man2, ler = lerMem) => verificarSha3Compacto({ complementoBytes: Buffer.from(JSON.stringify(c)), manifestos: ms, ler });
+const com2 = (mut) => { const c = clone(v2); mut(c); return c; };
+assert.equal(corre2().camadas.length, 2, 'o caso completo v2 devia passar');
+const h0 = mA.ficheiros[0].sha256;
+falha('v2: ficheiro alterado no commit', () => corre2(v2, man2, (c, p) => (p === 'a.txt' ? Buffer.from('mentira') : lerMem(c, p))));
+falha('v2: sha3 falso num conteúdo', () => corre2(com2((c) => { c.conteudos[h0] = 'f'.repeat(64); })));
+falha('v2: conteúdo em falta', () => corre2(com2((c) => { delete c.conteudos[h0]; })));
+falha('v2: conteúdo a mais', () => corre2(com2((c) => { c.conteudos['9'.repeat(64)] = '8'.repeat(64); })));
+falha('v2: raiz sha3 mudada', () => corre2(com2((c) => { c.camadas[1].raiz_sha3_256 = '1'.repeat(64); })));
+falha('v2: raiz sha256 mudada', () => corre2(com2((c) => { c.camadas[1].raiz_sha256 = '1'.repeat(64); })));
+falha('v2: contagem mudada', () => corre2(com2((c) => { c.camadas[0].ficheiros = 1; })));
+falha('v2: commit diferente', () => corre2(com2((c) => { c.camadas[0].commit_base = 'd'.repeat(40); })));
+falha('v2: número de camada trocado', () => corre2(com2((c) => { c.camadas[0].camada = 7; })));
+falha('v2: camada repetida', () => corre2(com2((c) => { c.camadas.push(clone(c.camadas[0])); })));
+falha('v2: manifesto em falta', () => corre2(v2, { 'ancora/raiz-registos.json': man2['ancora/raiz-registos.json'] }));
+falha('v2: manifesto com a lista encurtada', () => corre2(v2, { ...man2, 'ancora/raiz-registos.json': Buffer.from(JSON.stringify({ ...mA, ficheiros: [mA.ficheiros[0]] })) }));
+falha('v2: sem a fronteira "não prova"', () => corre2(com2((c) => { c.prova = 'Prova valor.'; })));
+falha('v2: schema v1', () => corre2(com2((c) => { c.schema = 'orum-raiz-sha3/v1'; })));
+falha('v2: sem camadas', () => corre2(com2((c) => { c.camadas = []; })));
+falha('cobertura com buraco', () => semBuracos([1, 2, 4]));
+falha('cobertura sobreposta', () => semBuracos([1, 2, 2, 3]));
+
+console.log(JSON.stringify({ verified: true, camadas_reais: real.camadas.map((k) => ({ camada: k.camada, ficheiros: k.ficheiros, raiz_sha3_256: k.raiz_sha3_256 })), complemento_2: { primeira: real2.camadas[0].camada, ultima: real2.camadas.at(-1).camada, camadas: real2.camadas.length }, camadas_sem_segundo_hash: porSelar, casos_de_mentira: mentiras }));

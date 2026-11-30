@@ -71,6 +71,52 @@ export function verificarSha3({ complementoBytes, manifestos, ler }) {
   return { camadas: resumo };
 }
 
+// Segundo complemento (v2): as camadas que o v1 não cobre. A lista de ficheiros é a do manifesto de cada camada;
+// o complemento só guarda, uma vez por conteúdo, o par sha256 → sha3-256, e a raiz SHA3-256 de cada camada.
+export function verificarSha3Compacto({ complementoBytes, manifestos, ler }) {
+  const c = JSON.parse(complementoBytes);
+  if (c.schema !== 'orum-raiz-sha3/v2') throw new Error('schema desconhecido');
+  if (!/Não prova autoria, valor, procura nem receita/.test(c.prova ?? '')) throw new Error('o complemento perdeu a fronteira "não prova"');
+  if (!Array.isArray(c.camadas) || !c.camadas.length) throw new Error('o complemento não cobre nenhuma camada');
+  const vistas = new Set();
+  const usados = new Set();
+  const resumo = [];
+  for (const k of c.camadas) {
+    if (vistas.has(k.camada)) throw new Error(`camada ${k.camada} repetida`);
+    vistas.add(k.camada);
+    const bytesM = manifestos[k.manifesto];
+    if (!bytesM) throw new Error(`falta o manifesto ${k.manifesto}`);
+    const m = JSON.parse(bytesM);
+    if ((m.camada ?? 1) !== k.camada) throw new Error(`camada ${k.camada}: o manifesto é de outra camada`);
+    if (m.commit_base !== k.commit_base) throw new Error(`camada ${k.camada}: o commit não é o do manifesto`);
+    if (m.raiz_sha256 !== k.raiz_sha256 || raiz(m.ficheiros) !== k.raiz_sha256) throw new Error(`camada ${k.camada}: a raiz sha256 não é a do manifesto`);
+    if (m.ficheiros.length !== k.ficheiros) throw new Error(`camada ${k.camada}: o número de ficheiros não é o do manifesto`);
+    const lista = m.ficheiros.map((f) => {
+      const bytes = ler(k.commit_base, f.caminho);
+      if (sha256(bytes) !== f.sha256) throw new Error(`camada ${k.camada}: ${f.caminho} não tem o sha256 dito`);
+      const dito = c.conteudos?.[f.sha256];
+      if (sha3_256(bytes) !== dito) throw new Error(`camada ${k.camada}: ${f.caminho} não tem o sha3-256 dito`);
+      usados.add(f.sha256);
+      return { caminho: f.caminho, sha3_256: dito };
+    });
+    const r3 = raizSha3(lista);
+    if (r3 !== k.raiz_sha3_256) throw new Error(`camada ${k.camada}: a raiz sha3-256 não bate com a lista`);
+    resumo.push({ camada: k.camada, raiz_sha3_256: r3, ficheiros: lista.length });
+  }
+  for (const h of Object.keys(c.conteudos)) if (!usados.has(h)) throw new Error(`conteúdo que nenhuma camada usa: ${h}`);
+  return { camadas: resumo };
+}
+
+// Lê um ficheiro num commit; guarda o que já leu, porque muitas camadas repetem os mesmos bytes.
+export function lerDoGit(aqui) {
+  const lidos = new Map();
+  return (commit, p) => {
+    const k = `${commit}:${p}`;
+    if (!lidos.has(k)) lidos.set(k, execFileSync('git', ['show', k], { cwd: aqui, maxBuffer: 64 * 1024 * 1024 }));
+    return lidos.get(k);
+  };
+}
+
 // Camadas: ancora/raiz-registos.json (1) e ancora/raiz-registos-<n>.json (n≥2). Cada uma é conferida pelo seu commit_base.
 export function manifestosDeCamadas(aqui) {
   return fs.readdirSync(path.join(aqui, 'ancora'))
@@ -114,6 +160,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } catch (e) {
       falhou = true;
       console.error(`FALHA  ancora/raiz-sha3.json: ${e.message}`);
+    }
+  }
+  const compl2 = path.join(aqui, 'ancora/raiz-sha3-2.json');
+  if (!pedido.length && !arvore && fs.existsSync(compl2)) {
+    try {
+      const manifestos = Object.fromEntries(manifestosDeCamadas(aqui).map((p) => [p, fs.readFileSync(path.join(aqui, p))]));
+      const r = verificarSha3Compacto({ complementoBytes: fs.readFileSync(compl2), manifestos, ler: lerDoGit(aqui) });
+      for (const k of r.camadas) console.log(`OK  camada ${k.camada}, segundo hash: raiz SHA3-256 ${k.raiz_sha3_256} (${k.ficheiros} ficheiros)`);
+      console.log('    ancora/raiz-sha3-2.json só fica selado no Bitcoin quando uma camada nova o listar nos seus ficheiros.');
+    } catch (e) {
+      falhou = true;
+      console.error(`FALHA  ancora/raiz-sha3-2.json: ${e.message}`);
     }
   }
   console.log('Prova só que estes ficheiros existiam assim antes de um bloco. Não prova autoria, valor, procura nem receita.');

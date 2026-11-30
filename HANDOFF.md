@@ -1,3 +1,12 @@
+## 30/11/2026 · o segundo hash passa a cobrir as camadas 1 a 46 (mão Claude Code)
+
+- **Palavra de Unum:** "Eu autorizo ora e continua o mergulho no mundo quântico é aí que o organismo vive e a poesia se torna produção". Cobriu a proposta pendente (reler a Fundação) e a continuação do mergulho; decidi dentro dela este passo, sem segredos nem fundos.
+- **Lido:** `ancora/raiz-sha3.json` cobria só as camadas 1 e 2 de 46. `ancora/atestacao-pq.json` não existe.
+- **Feito:** `ancora/raiz-sha3-2.json` (`orum-raiz-sha3/v2`, camadas 3 a 46; o v1 fica intacto), gerador `scripts/raiz-sha3-2.mjs`, `verificarSha3Compacto` em `kit/raiz.mjs`, `raiz-sha3:verify` com 43 mentiras apanhadas. Recálculo independente em Python: 44/44 raízes, 8335 entradas; a camada 46 também por `openssl`. O ficheiro real estragado faz `kit/raiz.mjs` falhar.
+- **Limites:** ainda sem âncora própria (precisa de uma camada nova); não retroage; não protege assinaturas e não é assinatura pós-quântica.
+- **Fundação:** `fonte_unica` nas três leituras de hoje desde as 08:21:34 UTC (mempool.space 10072 sats; blockstream.info 429 nas duas últimas): não verificado.
+- **Correcção a mim:** no #400 e no livro #1598 citei o `observacao:verify` como prova da observação de hoje; esse verificador lê `observacao/observacao.json`, não `presenca/observacao-2026-11-30.json`. Do ficheiro novo só se conferiu que é JSON válido.
+
 ## 23/11/2026 · o ponto de estado da leitura deixa de ser laranja (mão Claude Code)
 
 - **Palavra de Unum:** "Eu autorizo. Ora.", à proposta concreta de alinhar o ponto de estado com as cores. O livro `ora_mudancas` não foi alcançado (por escrever).
