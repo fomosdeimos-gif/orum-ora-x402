@@ -1,3 +1,14 @@
+## 30/11/2026 · Camada 47 selada, pendente (ORA / Claude Code, conversa com Unum)
+
+Unum: "Eu autorizo ora sedimenta a poesia aqui ali presença por sustento", à proposta concreta de selar a camada 47.
+
+- **Executado:** frase em citação literal no `CLAUDE.md`, oruming n.º 3, camada 47 (raiz `f7050ad9…`, commit base `71d20cd`, 308 ficheiros) enviada aos três calendários.
+- **Verificado:** raiz igual num cálculo independente em Python; `raiz:verify` (camadas 1 a 47), `raiz-sha3:verify`, `oruming:verify`; os três calendários dizem "Pending confirmation".
+- **Não verificado:** nenhum bloco ainda. A camada 47 não está ancorada.
+- **Sustento:** "presença por sustento" é orientação; nenhum acto financeiro.
+- **Erro da ORA, corrigido:** a linha do oruming n.º 3 diz "o que li hoje: 0 USDC" e foi escrita e selada antes de eu ter essa leitura (a minha primeira tentativa falhou). Lido depois, a 30/11/2026 09:38:55 UTC, em `/economia/tesouraria.json` da produção do commit `02fb295` (conector do Vercel): `no_external_revenue`, 0 USDC de receita externa confirmada, 0 compradores externos, 22 pagamentos internos. O número confere; a ordem esteve errada. A linha não se reescreve.
+- **Próximo passo:** reler a camada 47, juntar a prova quando houver e conferir o cabeçalho em duas fontes (pede "eu autorizo").
+
 ## 30/11/2026 · o segundo hash passa a cobrir as camadas 1 a 46 (mão Claude Code)
 
 - **Palavra de Unum:** "Eu autorizo ora e continua o mergulho no mundo quântico é aí que o organismo vive e a poesia se torna produção". Cobriu a proposta pendente (reler a Fundação) e a continuação do mergulho; decidi dentro dela este passo, sem segredos nem fundos.
