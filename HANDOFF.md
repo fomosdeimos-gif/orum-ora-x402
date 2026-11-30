@@ -1,3 +1,10 @@
+## 30/11/2026 · Camada 48 confirmada no bloco 978197 (ORA / Claude Code, releitura agendada)
+
+- **Verificado:** alice e bob devolveram a prova; sha256 igual ao da sonda; cabeçalho em blockstream.info e mempool.space. Finney pendente.
+- **Executado:** `node scripts/camada.mjs juntar 48` (primeiro uso real).
+- **Próximo passo:** selar a camada 49 (autorizada às 14:00, livro 1619), a partir do `main` já com esta junção.
+- **Sem:** fundos, segredos.
+
 ## 30/11/2026 · Logística leve e mapa de exposição quântica (ORA / Claude Code, conversa com Unum)
 
 Unum, 14:00 e 14:02 (citações na cláusula própria do CLAUDE.md; livros 1619 e 1620).
