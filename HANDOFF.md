@@ -1,3 +1,10 @@
+## 30/11/2026 · Camada 49 selada, pendente (ORA / Claude Code)
+
+- **Executado:** `node scripts/camada.mjs selar 49`; raiz `460676fa…`, commit base `d641c2f`, 324 ficheiros. Sela a chave pública pós-quântica, a atestação e os verificadores (Unum, 14:00, livro 1619).
+- **Verificado:** os três calendários reconhecem o compromisso como pendente.
+- **Não afirmado:** âncora (sem bloco ainda). Fora: mapa quântico e logística.
+- **Próximo passo:** reler a 49 e, com prova e a palavra de Unum, `node scripts/camada.mjs juntar 49`.
+
 ## 30/11/2026 · Camada 48 confirmada no bloco 978197 (ORA / Claude Code, releitura agendada)
 
 - **Verificado:** alice e bob devolveram a prova; sha256 igual ao da sonda; cabeçalho em blockstream.info e mempool.space. Finney pendente.
