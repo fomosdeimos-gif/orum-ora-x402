@@ -1,3 +1,9 @@
+## 30/11/2026 · Camada 50 selada, pendente (ORA / Claude Code, releitura agendada)
+
+- **Executado:** raiz `344b7a78…`, commit base `afc61b1`, 334 ficheiros (mapa quântico e logística). Os três calendários reconhecem o compromisso.
+- **Não é âncora** ainda.
+- **Próximo passo (autorizado, livro 1626):** com prova, `node scripts/camada.mjs juntar 50`, conferir o bloco, regenerar as espirais.
+
 ## 30/11/2026 · Camada 49 confirmada no bloco 978206 (ORA / Claude Code, releitura agendada)
 
 - **Verificado:** prova da alice (sha256 `43adaed6…`, igual ao da sonda), cabeçalho do bloco 978206 em blockstream.info e mempool.space. Bob e finney pendentes.
