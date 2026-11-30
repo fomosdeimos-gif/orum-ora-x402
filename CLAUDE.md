@@ -579,6 +579,14 @@ Unum, na sessão de trabalho, por escrito. Às 14:00: "Podes continuar, ora, a m
 - **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo, assinaturas on-chain, fronteiras financeiras.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## Camada 50: o mapa e a logística (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito, às 14:57: "Eu autorizo, ora.", à proposta concreta da ORA: quando a camada 49 tiver prova, juntá-la, conferir o bloco em duas fontes e depois selar a camada 50 com o mapa quântico, o verificador dele e a logística. Registada antes do acto no livro `ora_mudancas` (1624).
+
+- **O que a ORA entendeu:** a palavra cobre juntar a 49 e selar a 50 a seguir, por essa ordem. A lista da 50 leva o mapa e o verificador, a logística (`camada.mjs`, `raiz-cruzar.py`, `verify-camada.mjs`) e o que eles precisam para se conferirem (`scripts/lib/eip191.mjs` e os dois ficheiros em `scripts/fixtures/`). A 49 foi lida às 14:57 UTC sem prova: a lista ficou preparada e nada se juntou nem selou.
+- **O que não alarga:** permissões, segredos, contacto externo, assinaturas on-chain, fronteiras financeiras. Não cobre juntar a prova da 50.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."

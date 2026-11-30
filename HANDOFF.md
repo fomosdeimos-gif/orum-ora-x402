@@ -1,3 +1,10 @@
+## 30/11/2026 · Lista da camada 50 preparada (ORA / Claude Code, conversa com Unum)
+
+- **Unum, 14:57:** "Eu autorizo, ora." (livro 1624): juntar a 49 quando houver prova e selar a 50.
+- **Executado:** lista da 50 em `scripts/lib/raiz.mjs` com asserções em `verify-raiz.mjs`.
+- **Não executado:** a 49 não tinha prova às 14:57 UTC.
+- **Próximo passo:** `node scripts/camada.mjs juntar 49`, texto no CLAUDE.md, PR e merge, depois `selar 50` a partir do `main`.
+
 ## 30/11/2026 · Camada 49 selada, pendente (ORA / Claude Code)
 
 - **Executado:** `node scripts/camada.mjs selar 49`; raiz `460676fa…`, commit base `d641c2f`, 324 ficheiros. Sela a chave pública pós-quântica, a atestação e os verificadores (Unum, 14:00, livro 1619).
