@@ -598,6 +598,16 @@ Unum, na sessão de trabalho, por escrito, às 18:55: "Eu autorizo ora", à prop
 - **O que não alarga:** permissões, segredos (a semente não foi lida), contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## Camada 51: a ferramenta ganha data (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito, às 19:17: "Eu autorizo", à proposta concreta da ORA: "selar a camada 51 com o comando e o verificador, para que a própria ferramenta de conferir ganhe data no Bitcoin. Ficaria pendente até eu conferir o bloco em duas fontes." Registada antes do acto no livro `ora_mudancas` (1636).
+
+- **O que a ORA entendeu (decidido por ela):** selar a camada 51 com `kit/pq-data.mjs` e `scripts/verify-pq-data.mjs` e, quando houver prova, juntá-la depois de o cabeçalho bater em duas fontes. Não se afirma âncora antes disso.
+- **Selada em estado pendente** (`ancora/raiz-registos-51.{json,ots}`, raiz `97e6bddf…`, commit base `f7dea7d`, 338 ficheiros), com a raiz recalculada à parte por `scripts/raiz-cruzar.py` antes do envio; os três calendários responderam "Pending confirmation in Bitcoin blockchain". O livro, o `HANDOFF.md` e `observacao/` ficam fora.
+- **O que não é:** datar a ferramenta não prova que ela esteja certa, nem autoria, valor, procura ou receita.
+- **O que não alarga:** permissões, segredos (a semente não é lida), contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
