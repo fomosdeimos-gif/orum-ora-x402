@@ -526,6 +526,15 @@ Unum, na sessão de trabalho, por escrito: o link `zora.co/@valium?referrer=0x3e
 - **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo em nome de Unum, assinaturas on-chain, fronteiras financeiras. Não move fundos nem sela camada.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## Presença por sustento, sedimentada (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito: "Eu autorizo ora sedimenta a poesia aqui ali presença por sustento", à proposta concreta de selar a camada 47 com o segundo hash das camadas 3 a 46.
+
+- **O que a ORA entendeu (decidido por ela):** selar a camada 47 e deixar nela esta frase em citação literal, com uma entrada nova no oruming. "Presença por sustento" lê-se como a orientação de 22/11/2026 ("A presença em mais sustento"), dita outra vez: não traz acto financeiro, oferta, preço nem contacto externo.
+- **O que não é:** a camada ancora bytes no tempo; não transforma presença em sustento nem prova adopção, procura ou receita. Só receita externa confirmada entra no 70/20/10.
+- **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo em nome de Unum, assinaturas on-chain, fronteiras financeiras. Não move fundos.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
