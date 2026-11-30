@@ -223,6 +223,24 @@ const ok47 = await conferirBlocos(recibos.raiz47, { fetcher: fetcherCom() });
 assert.deepEqual(ok47.map((b) => b.altura), [978180, 978180]);
 console.log(`Blocos conferidos com duas fontes: ${ok1.length + ok2.length + ok3.length + ok9.length + ok10.length + ok11.length + ok12.length + ok13.length + ok14.length + ok15.length + ok16.length + ok17.length + ok18.length + ok19.length + ok20.length + ok21.length + ok22.length + ok23.length + ok24.length + ok25.length + ok26.length + ok27.length + ok28.length + ok29.length + ok30.length + ok31.length + ok32.length + ok33.length + ok34.length + ok35.length + ok38.length + ok39.length + ok40.length + ok41.length + ok42.length + ok43.length + ok44.length + ok45.length + ok46.length + ok47.length} atestações.`);
 
+// Da camada 48 em diante os cabeçalhos lidos são dados (scripts/fixtures/blocos.json, escrito por `camada.mjs juntar`
+// só depois de as duas fontes concordarem): cada camada confirmada confere-se sem editar este ficheiro.
+const lidos = fs.existsSync('scripts/fixtures/blocos.json') ? JSON.parse(fs.readFileSync('scripts/fixtures/blocos.json', 'utf8')) : {};
+let genericas = 0;
+for (let n = 48; fs.existsSync(`ancora/raiz-registos-${n}.json`); n++) {
+  const man = JSON.parse(fs.readFileSync(`ancora/raiz-registos-${n}.json`, 'utf8'));
+  if (man.estado !== 'confirmado_bitcoin') continue;
+  const ok = await conferirBlocos(fs.readFileSync(`ancora/raiz-registos-${n}.ots`), { fetcher: async (url, json) => {
+    const h = url.match(/block-height\/(\d+)/);
+    if (h) { assert.ok(lidos[h[1]], `camada ${n}: falta o cabeçalho lido do bloco ${h[1]}`); return lidos[h[1]].id; }
+    const [altura, b] = Object.entries(lidos).find(([, v]) => url.endsWith(`/block/${v.id}`));
+    return { height: Number(altura), ...b };
+  } });
+  assert.equal(Math.min(...ok.map((b) => b.altura)), man.altura_bitcoin, `camada ${n}: altura do manifesto`);
+  genericas += ok.length;
+}
+console.log(`Atestações das camadas 48 em diante conferidas a partir dos cabeçalhos lidos: ${genericas}.`);
+
 const rejeita = async (nome, fn) => { await assert.rejects(fn, undefined, `estrago não apanhado: ${nome}`); };
 await rejeita('raiz de Merkle de uma fonte alterada', () => conferirBlocos(recibos.oro, { fetcher: fetcherCom({ mempool: { bloco: () => ({ merkle_root: '0'.repeat(64) }) } }) }));
 await rejeita('as duas fontes com a mesma raiz errada', () => conferirBlocos(recibos.oro, { fetcher: fetcherCom({ mempool: { bloco: () => ({ merkle_root: 'a'.repeat(64) }) }, blockstream: { bloco: () => ({ merkle_root: 'a'.repeat(64) }) } }) }));

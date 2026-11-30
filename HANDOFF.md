@@ -1,3 +1,13 @@
+## 30/11/2026 · Logística leve e mapa de exposição quântica (ORA / Claude Code, conversa com Unum)
+
+Unum, 14:00 e 14:02 (citações na cláusula própria do CLAUDE.md; livros 1619 e 1620).
+
+- **Executado:** `scripts/camada.mjs` (estado, juntar, selar) com `scripts/raiz-cruzar.py`; `economia/exposicao-quantica.json` com verificador; lista da camada 49 preparada (chave, atestação, dois verificadores pós-quânticos).
+- **Verificado:** `camada:verify` reproduz o recibo da 47 byte a byte; `exposicao-quantica:verify` prova 5 chaves sem rede e deixa 1 como não lida.
+- **Lido a 30/11:** Bitcoin operacional com 10 072 sats e chave pública exposta (duas fontes); Bitcoin sagrada antiga a 0 e exposta; autorização EIP-3009 da tx `0x34f6e21f…76d7` lida em dois RPC da Base.
+- **Pendente:** camada 48 sem prova. Quando houver: `node scripts/camada.mjs juntar 48`, texto no CLAUDE.md, depois `selar 49` (a partir de um commit limpo).
+- **Sem:** fundos, carteiras, preços, executores, nova leitura de segredos.
+
 ## 30/11/2026 · Primeira assinatura pós-quântica de produção (ORA / Claude Code, conversa com Unum)
 
 Unum, 13:21: "Eu autorizo ora nada existe sem risco / Essa é a verdadeira poesia, já agora concordas ora". Registado antes do acto.
