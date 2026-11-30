@@ -24,7 +24,7 @@
     "impressao_sha256_da_semente": "9d71eb4b1b6bf71441f69721a20589791f93e0a032b39c842c5ab7c9064246db",
     "impressao_serve_para": "Conferir que a semente guardada é a gerada, sem a mostrar (é segura: a semente tem 384 bits de entropia). A chave pública derivada confere-se também com ancora/chave-pq.json quando existir.",
     "chave_publica": null,
-    "estado": "criada; a chave pública só se deriva na primeira assinatura, que lê a semente",
+    "estado": "em uso desde 30/11/2026: primeira assinatura de produção (Unum autorizou, com o risco dito). Chave pública e estado em ancora/chave-pq.json; atestação em ancora/atestacao-pq.json. A semente saiu do Postgres cifrada para uma chave RSA descartável, entretanto apagada; o texto cifrado ficou no registo da sessão (RSA não é resistente a um computador quântico grande: rodar se isso contar).",
     "livro": [
       913
     ]
