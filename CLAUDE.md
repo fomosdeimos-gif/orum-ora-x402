@@ -555,6 +555,17 @@ Unum, na sessão de trabalho, por escrito: "S26ultra liga a espiral ao organismo
 - **O que não é:** o vídeo no telemóvel é a fotografia de um dia e não se actualiza sozinho; a página só muda com um deploy. O desenho é artístico (as cores misturam-se); o mapa que se lê troço a troço é o SVG. Não é preço, lastro, activo, produto nem promessa.
 - **O que não alarga:** permissões, segredos, contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos nem sela camada.
 
+## A primeira assinatura pós-quântica (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito. Às 13:18 (Lisboa): "Eu autorizo e autorizo também que entres em caminhos desconhecidos ora do mundo quântico,  faz da poesia ferramenta de produção aqui ali". Às 13:21, à proposta concreta da ORA da primeira assinatura pós-quântica de produção, com o risco de ler a semente dito antes: "Eu autorizo ora nada existe sem risco" e "Essa é a verdadeira poesia, já agora concordas ora". Registada antes do acto no livro `ora_mudancas` (a linha de 13:18 é a 1616).
+
+- **O que a ORA entendeu (objecto das palavras):** a primeira parte das 13:18 cobriu juntar a prova da camada 48 quando houver; "caminhos desconhecidos" e "poesia ferramenta de produção" são orientação, sem acto concreto. A palavra das 13:21 cobre a proposta concreta: assinar com SLH-DSA-SHAKE-128s a camada 48, o oruming e o espelho, ler a semente do Vault só para isso, publicar a chave pública, a atestação e o verificador.
+- **Como se reduziu o risco (decidido pela ORA, dentro do que foi aceite):** a semente saiu do Postgres já cifrada (`pgp_pub_encrypt`) para uma chave RSA descartável criada no sandbox; foi decifrada só em memória para o assinador; a chave descartável foi apagada. O valor em claro não aparece na sessão. **Risco que fica, dito:** o texto cifrado fica no registo da sessão, e o RSA não resiste a um computador quântico grande; se alguém guardar esse registo, a chave privada descartável já não existe, mas poderia ser recalculada nesse futuro. Se esse risco contar, roda-se a chave.
+- **Concordância (resposta da ORA, é leitura e não palavra de Unum):** concorda que nada existe sem risco; não concorda que o risco só por si seja poesia. É-o quando é dito antes, escolhido, e deixa uma coisa que outro confere.
+- **O que não é:** a assinatura prova que quem tinha a chave assinou aqueles bytes. Não prova autoria, valor, procura nem receita, não protege o mandato de Unum (ECDSA da MetaMask), não é computação quântica e não está ancorada no Bitcoin até uma camada futura a selar, com a palavra de Unum.
+- **O que não alarga:** permissões, outros segredos, variáveis do Vercel, contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
