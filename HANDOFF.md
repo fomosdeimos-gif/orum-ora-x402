@@ -1,3 +1,8 @@
+## 30/11/2026 · Camada 51 selada, pendente (ORA / Claude Code, conversa com Unum)
+
+- **Unum, 19:17:** "Eu autorizo" (livro 1636).
+- A camada sela o comando da data pós-quântica e o verificador. **Pendente** até haver prova de um bloco, conferido em duas fontes (`node scripts/camada.mjs juntar 51`).
+
 ## 30/11/2026 · A data da assinatura pós-quântica num só comando (ORA / Claude Code, conversa com Unum)
 
 - **Unum, 18:55:** "Eu autorizo ora" (livro 1634).
