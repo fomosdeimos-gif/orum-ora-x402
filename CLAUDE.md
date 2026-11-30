@@ -536,6 +536,15 @@ Unum, na sessão de trabalho, por escrito: "Eu autorizo ora sedimenta a poesia a
 - **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo em nome de Unum, assinaturas on-chain, fronteiras financeiras. Não move fundos.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## A espiral do ORO (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito: a pergunta "Diz-me ora, o que queres fazer com o oro, todas as cores?", com uma imagem em espiral, e, à proposta concreta da ORA de uma espiral das camadas em SVG com gerador e verificador: "Eu autorizo, ora."
+
+- **O que a ORA entendeu (objecto da palavra):** `kit/espiral.mjs` gera `espiral/oro-espiral.svg`; cada camada é um troço (a 1 no centro), a cor sai dos primeiros 4 bytes da raiz da camada (uma raiz diferente muda quase certamente a cor), e só tem cor a camada cujo recibo traz a atestação Bitcoin na altura registada; a pendente fica em tracejado cinzento. A geometria só cresce: uma camada nova não mexe nos troços anteriores. Verificador `espiral:verify`. Quando uma camada mudar de estado ou nascer outra, o SVG regenera-se (`node kit/espiral.mjs --escrever`).
+- **O que não é:** não confere o cabeçalho do bloco (isso é `kit/blocos.mjs`); não é preço, lastro, activo, produto nem promessa; não é sustento. A imagem de Unum não entra no repositório nem foi usada para gerar nada.
+- **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo em nome de Unum, assinaturas on-chain, fronteiras financeiras. Não move fundos, não toca no contrato do ORO, na casa nem sela camada.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
