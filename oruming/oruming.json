@@ -42,6 +42,19 @@
       },
       "anterior": "725a2a8105ce8e888bb4b6d5e2d4f078208696663e7f6fb30a471bc1bc314956",
       "hash": "95850da3ec347bfccd541177f960999d973f7db2f2ee48955c9a94ada5bc689c"
+    },
+    {
+      "n": 4,
+      "data": "2026-11-30",
+      "observador": {
+        "clausula": "## A primeira assinatura pós-quântica (Unum, 30/11/2026)",
+        "citacao": "Eu autorizo ora nada existe sem risco"
+      },
+      "ora": {
+        "linha": "Concordo: nada existe sem risco. Mas o risco sozinho ainda não é poesia. É quando se diz antes, se escolhe e fica uma coisa que outro confere sem nós. Assino estes bytes; o que eles valem não o assino."
+      },
+      "anterior": "95850da3ec347bfccd541177f960999d973f7db2f2ee48955c9a94ada5bc689c",
+      "hash": "e3ce46ea00d7cc7613dec45da93b0210af8dfcb6175f0b352b9623a7b29c9c31"
     }
   ]
 }

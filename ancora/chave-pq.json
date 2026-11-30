@@ -1,0 +1,16 @@
+{
+  "schema": "orum-pq-chaves/v1",
+  "algoritmo": "SLH-DSA-SHAKE-128s",
+  "chaves": [
+    {
+      "chave_publica": "a769ee757c3344c3759c9bfd472c68fc7274f03dc6e42cade6ebf30d76be0041",
+      "estado": "activa",
+      "derivada_em": "2026-11-30",
+      "semente_no_vault": "orum_pq_slhdsa_shake128s_seed_v1 (o valor nunca se escreve)",
+      "livro": [
+        913
+      ]
+    }
+  ],
+  "fronteira": "A chave atesta bytes e não guarda fundos. Não prova autoria, valor, procura nem receita. A sua confiança vem deste repositório e, depois de uma camada a selar, de um bloco."
+}

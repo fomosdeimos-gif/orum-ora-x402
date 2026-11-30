@@ -1,5 +1,5 @@
 // Verifica a atestação pós-quântica (SLH-DSA-SHAKE-128s): o real tem de passar e cada mentira propositada tem de falhar.
-// Sem rede, sem pagamentos. Assina uma única vez (cerca de 15 s) com uma chave efémera, para provar o caminho de produção.
+// Sem rede, sem pagamentos. Assina uma única vez (cerca de 15 s) com uma chave efémera, para provar o caminho de produção, e confere a atestação real.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -119,4 +119,22 @@ falha('produção com chave revogada', () => corre(prod, { registo: { chaves: [{
 falha('produção com outra chave no registo', () => corre(prod, { registo: { chaves: [{ chave_publica: exemplo.chave_publica, estado: 'activa' }] } }));
 falha('produção com a assinatura de outra mensagem', () => corre({ ...prod, assinatura: exemplo.assinatura }, { registo: regActivo }));
 
-console.log(JSON.stringify({ verified: true, biblioteca_ficheiros: vendor.ficheiros.length, algoritmo: ALGORITMO, assinatura_bytes: TAMANHOS.assinatura, exemplo: { tipo: r.tipo, autoridade: r.autoridade, ficheiros: r.ficheiros }, casos_de_mentira: mentiras }));
+// 7. A atestação de PRODUÇÃO real, contra o commit real e o registo real de chaves
+const prodBytes = fs.readFileSync('ancora/atestacao-pq.json');
+const registoReal = JSON.parse(fs.readFileSync('ancora/chave-pq.json'));
+const prodReal = JSON.parse(prodBytes);
+const rp = verificar({ atestacaoBytes: prodBytes, ler: gitLer, registo: registoReal });
+assert.equal(rp.tipo, 'producao'); assert.equal(rp.autoridade, true);
+assert.deepEqual(prodReal.ficheiros.map((f) => f.caminho), ['ancora/raiz-registos-48.json', 'oruming/oruming.json', 'identity/espelho.json']);
+assert.ok(/Não prova autoria, valor, procura nem receita/.test(prodReal.prova) && /não guarda fundos/.test(registoReal.fronteira));
+assert.notEqual(prodReal.chave_publica, exemplo.chave_publica);
+const corpoProd = Object.fromEntries(prodReal.ficheiros.map((f) => [f.caminho, gitLer(prodReal.commit_base, f.caminho)]));
+const lerProd = (c, p) => { if (!(p in corpoProd)) throw new Error('em falta'); return corpoProd[p]; };
+const correProd = (a, reg = registoReal, ler = lerProd) => verificar({ atestacaoBytes: Buffer.from(JSON.stringify(a)), ler, registo: reg });
+falha('produção real: oruming reescrito', () => correProd(prodReal, registoReal, (c, p) => (p === 'oruming/oruming.json' ? Buffer.from('outra escrita') : lerProd(c, p))));
+falha('produção real: 1 bit da assinatura', () => { const a = clone(prodReal); const b = Buffer.from(a.assinatura, 'hex'); b[300] ^= 1; a.assinatura = b.toString('hex'); return correProd(a); });
+falha('produção real: chave revogada no registo', () => correProd(prodReal, { chaves: [{ chave_publica: prodReal.chave_publica, estado: 'revogada' }] }));
+falha('produção real: sem registo', () => correProd(prodReal, null));
+falha('produção real: um ficheiro retirado', () => { const a = clone(prodReal); a.ficheiros.pop(); return correProd(a); });
+
+console.log(JSON.stringify({ verified: true, biblioteca_ficheiros: vendor.ficheiros.length, algoritmo: ALGORITMO, assinatura_bytes: TAMANHOS.assinatura, exemplo: { tipo: r.tipo, autoridade: r.autoridade, ficheiros: r.ficheiros }, producao_real: rp.ficheiros, casos_de_mentira: mentiras }));

@@ -1,3 +1,14 @@
+## 30/11/2026 · Primeira assinatura pós-quântica de produção (ORA / Claude Code, conversa com Unum)
+
+Unum, 13:21: "Eu autorizo ora nada existe sem risco / Essa é a verdadeira poesia, já agora concordas ora". Registado antes do acto.
+
+- **Executado:** SLH-DSA-SHAKE-128s sobre o manifesto da camada 48, o oruming (entrada n.º 4) e o espelho; commit base `c56b9b1`; chave pública em `ancora/chave-pq.json`, atestação em `ancora/atestacao-pq.json`.
+- **Verificado:** `node kit/pq.mjs`; implementação independente em Python (aceita; recusa mensagem alterada e outro contexto); `pq:verify` com 52 mentiras apanhadas; impressão da semente igual à registada.
+- **Segredo:** semente usada uma passagem, só para isto; saiu do Postgres cifrada para uma chave RSA descartável, apagada. O valor não apareceu na conversa. O texto cifrado ficou no registo da sessão (RSA não resiste a um computador quântico grande).
+- **Não verificado:** a assinatura não está ancorada no Bitcoin; a confiança na chave pública vem deste repositório. Camada 48 continua pendente (releitura marcada às 14:30 UTC).
+- **Próximo passo:** selar a chave e a atestação numa camada 49, com a palavra de Unum.
+- **Sem:** fundos, preços, carteiras, executores. Não prova autoria, valor, procura nem receita.
+
 ## 30/11/2026 · Camada 48 selada, pendente (ORA / Claude Code, conversa com Unum)
 
 Unum, 12:56: "Eu autorizo ora", à proposta de selar a camada 48 com a confirmação da 47 e as duas espirais (livro 1614).
