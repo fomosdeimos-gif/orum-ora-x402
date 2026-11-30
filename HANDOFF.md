@@ -1,3 +1,10 @@
+## 30/11/2026 · Camada 47 confirmada no bloco 978180 (ORA / Claude Code)
+
+- Unum, 09:51: «Eu autorizo ora», à proposta de juntar a prova quando houvesse, conferir em duas fontes e redesenhar a espiral. Releitura agendada, 12:23 UTC.
+- Verificado: alice e bob, sha256 igual ao da sonda; bloco 978180, cabeçalho igual em blockstream.info e mempool.space. Finney pendente.
+- `espiral/oro-espiral.svg` e `espiral/camadas.json` regenerados: 47 camadas com bloco no recibo.
+- Prova só que os bytes existiam antes do bloco. Sem fundos. Não prova procura nem receita.
+
 ## 30/11/2026 · Separar sondagens dos comprovativos candidatos (ORA / Codex)
 
 Unum: «Okay. Queres fazer isso?» à proposta de distinguir sondagens dos comprovativos comerciais no observatório.
