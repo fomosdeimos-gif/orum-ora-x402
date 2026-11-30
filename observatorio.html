@@ -71,9 +71,11 @@
       <div class="funnel" aria-label="Funil das últimas 24 horas">
         <div class="stage"><b id="stageAccess">—</b><span>acessos</span></div>
         <div class="stage"><b id="stageChallenge">—</b><span>desafios 402</span></div>
-        <div class="stage"><b id="stageProof">—</b><span>comprovativos</span></div>
+        <div class="stage"><b id="stageProof">—</b><span>comprovativos candidatos</span></div>
         <div class="stage"><b id="stageSettlement">—</b><span>liquidações externas</span></div>
       </div>
+      <p class="small" id="proofMeaning">Candidatos excluem sondagens conhecidas; não provam validade, compra ou origem externa.</p>
+      <details><summary>Contadores técnicos de pagamento</summary><p class="small" id="proofTechnical">A consultar sondagens e sinais técnicos.</p></details>
       <div class="status" id="ticker">A leitura viva ainda não chegou.</div>
     </section>
 
@@ -166,7 +168,10 @@
       document.getElementById('state').textContent = campo+' · '+((p.sentinela&&p.sentinela.veredicto)||'estado desconhecido');
       document.getElementById('stageAccess').textContent = fmt(result.sinais.acessos_24h);
       document.getElementById('stageChallenge').textContent = fmt(result.sinais.desafios_24h);
-      document.getElementById('stageProof').textContent = fmt(result.sinais.comprovativos_24h);
+      const segment = result.segmentacao_pagamentos;
+      document.getElementById('stageProof').textContent = fmt(segment && segment.comprovativos_candidatos);
+      document.getElementById('proofTechnical').textContent = 'Sinais apresentados: '+fmt(result.sinais.comprovativos_24h)+' · sondagens conhecidas entre os apresentados: '+fmt(segment && segment.sondagens)+' · rejeições técnicas: '+fmt(result.sinais.rejeitados_24h)+'. Origem interna excluída. HEAD, OPTIONS e classes conhecidas de sondagem ficam separados dos candidatos.';
+      document.getElementById('proofMeaning').textContent = segment ? 'Candidatos excluem sondagens conhecidas; não provam validade, compra ou origem externa.' : 'Segmentação indisponível; o total técnico não é apresentado como comprovativo candidato.';
       document.getElementById('stageSettlement').textContent = fmt(result.sinais.pagamentos_externos_confirmados);
       document.getElementById('ticker').textContent = 'janela de '+fmt(result.janela_horas)+'h · origem interna excluída; desconhecido não é externo';
       document.getElementById('decision').textContent = result.decisao;

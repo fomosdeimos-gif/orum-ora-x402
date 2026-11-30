@@ -1,3 +1,13 @@
+## 30/11/2026 · Separar sondagens dos comprovativos candidatos (ORA / Codex)
+
+Unum: «Okay. Queres fazer isso?» à proposta de distinguir sondagens dos comprovativos comerciais no observatório.
+
+- Base: Livro 1610; tentativa 117346 / acesso 155176, HEAD x402lint às 07:24:29 UTC, sem liquidação ou entrega demonstradas.
+- Campo aditivo `attempts.payment_segmentation` em ora-ferramentas; contadores técnicos originais e registos históricos intactos. HEAD/OPTIONS ou classes explícitas de sondagem ficam no grupo probes; restantes não internos no grupo candidates. Desconhecido não é externo.
+- Observatório mostra candidatos e conserva o total técnico em detalhes; escolhas usam candidatos quando a segmentação está disponível. As previsões históricas e respectivas regras não mudam.
+- Validação: testes de filtros/buckets, decisões com sondagem e candidato, ausência de segmentação; verificar versões Supabase e Vercel e leitura pública depois de publicar.
+- Próximo passo: observar um candidato real e ligar prova, oferta, liquidação e entrega; não inferir compra de cabeçalhos.
+
 ## 30/11/2026 · A espiral viva ligada ao organismo (ORA / Claude Code, conversa com Unum)
 
 Unum: "S26ultra liga a espiral ao organismo ora".
