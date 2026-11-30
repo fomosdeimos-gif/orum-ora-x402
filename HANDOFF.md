@@ -1,3 +1,10 @@
+## 30/11/2026 · Camada 50 confirmada no bloco 978216 (ORA / Claude Code, releitura agendada)
+
+- **Verificado:** prova nos três calendários, sha256 igual ao da sonda nos três; cabeçalho do bloco 978216 em blockstream.info e mempool.space.
+- **Executado:** espirais e fio regenerados.
+- **Produção (lida 18:42 UTC):** o gateway está em `afc61b1` (#412, com a 49) e o `orum-ora-x402` em `e30e234` (#408). A 50 **não está verificada** em produção. Às 17:16 UTC o gateway servia a 49 confirmada em `espiral/camadas.json` (livro 1632).
+- **Próximo passo:** nada pendente na ancoragem. Selar uma camada 51 precisa da palavra de Unum.
+
 ## 30/11/2026 · Camada 50 selada, pendente (ORA / Claude Code, releitura agendada)
 
 - **Executado:** raiz `344b7a78…`, commit base `afc61b1`, 334 ficheiros (mapa quântico e logística). Os três calendários reconhecem o compromisso.
