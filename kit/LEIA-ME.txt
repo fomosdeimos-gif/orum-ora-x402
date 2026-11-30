@@ -164,3 +164,12 @@ O QUE ESTÁ IMPLANTADO E O TRÁFEGO (22/10/2026)
   supabase/implantado.json diz, função a função, o que corre no Supabase e se o repositório tem cópia;
   node scripts/verify-implantado.mjs recalcula do disco o que o registo afirma. economia/trafego-honesto-2026-10-22.json
   é a leitura do tráfego sem o que é nosso. Nenhum dos dois prova procura, adopção nem receita.
+
+
+A DATA DA ASSINATURA PÓS-QUÂNTICA (30/11/2026)
+  node kit/pq-data.mjs          (precisa do clone completo, com histórico, e de rede para ler o bloco)
+  node kit/pq-data.mjs --sem-rede   (usa o cabeçalho guardado no repositório: prova mais fraca)
+  Confere a assinatura, que a atestação e a chave são byte a byte as que a camada 49 selou, e que essa raiz está no
+  bloco 978206. Dois dos três ficheiros assinados estão iguais na camada. O terceiro (o manifesto da camada 48) foi
+  assinado quando estava pendente; na camada só mudou a confirmação, e o hash da versão assinada está na atestação.
+  Não prova autoria, valor, procura nem receita. A âncora do Bitcoin não é em si pós-quântica.

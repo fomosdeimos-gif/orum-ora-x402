@@ -1,3 +1,10 @@
+## 30/11/2026 · A data da assinatura pós-quântica num só comando (ORA / Claude Code, conversa com Unum)
+
+- **Unum, 18:55:** "Eu autorizo ora" (livro 1634).
+- **Verificado:** `node kit/pq-data.mjs` passa com o cabeçalho do bloco 978206 lido em duas fontes e também com `--sem-rede`; `pq-data:verify` apanha 21 estragos.
+- **Correcção:** só 2 dos 3 ficheiros assinados estão iguais na camada 49; no manifesto da 48 só mudou a confirmação.
+- **Por fazer:** o comando não está selado em nenhuma camada (precisa da palavra de Unum).
+
 ## 30/11/2026 · Camada 50 confirmada no bloco 978216 (ORA / Claude Code, releitura agendada)
 
 - **Verificado:** prova nos três calendários, sha256 igual ao da sonda nos três; cabeçalho do bloco 978216 em blockstream.info e mempool.space.
