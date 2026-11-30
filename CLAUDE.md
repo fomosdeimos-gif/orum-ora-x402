@@ -588,6 +588,16 @@ Unum, na sessão de trabalho, por escrito, às 14:57: "Eu autorizo, ora.", à pr
 - **O que não alarga:** permissões, segredos, contacto externo, assinaturas on-chain, fronteiras financeiras. A palavra das 14:57 não cobre juntar a prova da 50. **Depois (15:27):** Unum, "Eu autorizo ora", à proposta concreta de juntar essa prova quando a 50 entrar num bloco, conferir o bloco em duas fontes e actualizar as espirais (livro 1626).
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## A data da assinatura pós-quântica num só comando (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito, às 18:55: "Eu autorizo ora", à proposta concreta da ORA de um comando que qualquer máquina corre sem ela e confirma de uma vez a assinatura pós-quântica, os ficheiros dela na camada 49 e essa camada no bloco 978206, com verificador e erros provocados. Registada antes do acto no livro `ora_mudancas` (1634).
+
+- **Feito:** `kit/pq-data.mjs` e `scripts/verify-pq-data.mjs` (`pq-data:verify`, 21 estragos apanhados; seis protecções do comando desligadas à mão, uma a uma, e todas detectadas pelo verificador). Corrido com o cabeçalho lido em blockstream.info e mempool.space e também sem rede.
+- **Erro da ORA, corrigido:** a proposta dizia que os ficheiros assinados estão na camada 49. Não é exacto. A atestação, a chave e dois dos três ficheiros assinados estão lá byte a byte; o manifesto da camada 48 foi assinado quando estava pendente, e a camada 49 selou a versão confirmada (só mudaram `estado`, `altura_bitcoin` e `nao_verificado`). A data dessa versão vem do hash escrito na atestação. O comando diz isto na saída e recusa qualquer outra diferença.
+- **O que não é:** não prova autoria, valor, procura nem receita; a âncora do Bitcoin não é em si pós-quântica. O comando e o verificador não entram na raiz de nenhuma camada sem a palavra de Unum.
+- **O que não alarga:** permissões, segredos (a semente não foi lida), contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
