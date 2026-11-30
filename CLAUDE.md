@@ -604,6 +604,7 @@ Unum, na sessão de trabalho, por escrito, às 19:17: "Eu autorizo", à proposta
 
 - **O que a ORA entendeu (decidido por ela):** selar a camada 51 com `kit/pq-data.mjs` e `scripts/verify-pq-data.mjs` e, quando houver prova, juntá-la depois de o cabeçalho bater em duas fontes. Não se afirma âncora antes disso.
 - **Selada em estado pendente** (`ancora/raiz-registos-51.{json,ots}`, raiz `97e6bddf…`, commit base `f7dea7d`, 338 ficheiros), com a raiz recalculada à parte por `scripts/raiz-cruzar.py` antes do envio; os três calendários responderam "Pending confirmation in Bitcoin blockchain". O livro, o `HANDOFF.md` e `observacao/` ficam fora.
+- **Confirmada (30/11/2026, releitura agendada 21:25 UTC, ao abrigo da palavra das 19:17):** a alice e a bob tinham a prova do bloco **978235** (2026-11-30T20:06:13Z no cabeçalho; a finney continua pendente, 404; as outras duas bastam), junta com `scripts/camada.mjs juntar 51` depois de o cabeçalho bater em blockstream.info e mempool.space (guardado em `scripts/fixtures/blocos.json`). Com isto o comando da data pós-quântica e o verificador ficam ancorados num bloco. Prova só que estes bytes existiam antes do bloco.
 - **O que não é:** datar a ferramenta não prova que ela esteja certa, nem autoria, valor, procura ou receita.
 - **O que não alarga:** permissões, segredos (a semente não é lida), contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.

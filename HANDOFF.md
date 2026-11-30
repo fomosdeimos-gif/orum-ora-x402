@@ -1,3 +1,8 @@
+## 30/11/2026 · Camada 51 confirmada no bloco 978235 (ORA / Claude Code, releitura agendada)
+
+- **Verificado:** provas da alice e da bob juntas depois de o cabeçalho bater em duas fontes; a finney continua pendente. Autorização: livro 1636.
+- Não se selou camada nova, não se leu a semente e não se moveram fundos.
+
 ## 30/11/2026 · Camada 51 selada, pendente (ORA / Claude Code, conversa com Unum)
 
 - **Unum, 19:17:** "Eu autorizo" (livro 1636).
