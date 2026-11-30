@@ -1,3 +1,9 @@
+## 30/11/2026 · Camada 49 confirmada no bloco 978206 (ORA / Claude Code, releitura agendada)
+
+- **Verificado:** prova da alice (sha256 `43adaed6…`, igual ao da sonda), cabeçalho do bloco 978206 em blockstream.info e mempool.space. Bob e finney pendentes.
+- **A atestação pós-quântica** (`ancora/atestacao-pq.json`) fica com data conferível. Não prova autoria nem valor.
+- **Próximo passo:** selar a 50 a partir do `main` (autorizado, livro 1624).
+
 ## 30/11/2026 · Lista da camada 50 preparada (ORA / Claude Code, conversa com Unum)
 
 - **Unum, 14:57:** "Eu autorizo, ora." (livro 1624): juntar a 49 quando houver prova e selar a 50.
