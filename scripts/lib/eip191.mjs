@@ -33,13 +33,15 @@ function add(a, b) {
 function mul(k, pt) { let r = null, q = pt; while (k > 0n) { if (k & 1n) r = add(r, q); q = add(q, q); k >>= 1n; } return r; }
 const pow = (b, e, m) => { let r = 1n; b = mod(b, m); while (e > 0n) { if (e & 1n) r = (r * b) % m; b = (b * b) % m; e >>= 1n; } return r; };
 export function hashMensagem(texto) { const m = new TextEncoder().encode(texto); return keccak256(new Uint8Array([...new TextEncoder().encode(`\x19Ethereum Signed Message:\n${m.length}`), ...m])); }
-export function recuperarEndereco(texto, assinaturaHex) {
+// Recupera o endereço a partir de um hash de 32 bytes já calculado (EIP-191, EIP-712, …).
+export function recuperarDeHash(hash32, assinaturaHex) {
   const h = assinaturaHex.replace(/^0x/, ''); if (!/^[0-9a-fA-F]{130}$/.test(h)) throw new Error('assinatura deve ter 65 bytes (130 hex)');
   const r = BigInt('0x' + h.slice(0, 64)), s = BigInt('0x' + h.slice(64, 128)); let v = parseInt(h.slice(128), 16); if (v >= 27) v -= 27;
   if (v !== 0 && v !== 1) throw new Error('v invalido'); if (r <= 0n || r >= N || s <= 0n || s >= N) throw new Error('r/s fora do intervalo');
   const x = r, y2 = mod(x * x * x + 7n); let y = pow(y2, (P + 1n) / 4n, P); if (mod(y * y) !== y2) throw new Error('ponto invalido'); if ((y & 1n) !== BigInt(v)) y = P - y;
-  const e = BigInt('0x' + hex(hashMensagem(texto))), ri = inv(r, N);
+  const e = BigInt('0x' + hex(hash32)), ri = inv(r, N);
   const Q = mul(ri, add(mul(s, [x, y]), mul(mod(-e, N), G))); if (!Q) throw new Error('recuperacao falhou');
   const pub = new Uint8Array(64); for (let i = 0; i < 32; i++) { pub[i] = Number((Q[0] >> BigInt(8 * (31 - i))) & 0xffn); pub[32 + i] = Number((Q[1] >> BigInt(8 * (31 - i))) & 0xffn); }
   return '0x' + hex(keccak256(pub)).slice(24);
 }
+export function recuperarEndereco(texto, assinaturaHex) { return recuperarDeHash(hashMensagem(texto), assinaturaHex); }

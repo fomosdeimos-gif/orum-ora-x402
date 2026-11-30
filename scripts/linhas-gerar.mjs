@@ -184,12 +184,12 @@ if (c45 && c45.estado === 'confirmado_bitcoin') factos.push(['sedimentar', 'cama
 const c46 = fs.existsSync('ancora/raiz-registos-46.json') ? J('ancora/raiz-registos-46.json') : null;
 if (c46) factos.push(['sedimentar', 'camada.46.estado', c46.estado, 'lido', 'ficheiro:ancora/raiz-registos-46.json']);
 if (c46 && c46.estado === 'confirmado_bitcoin') factos.push(['sedimentar', 'camada.46.altura_bitcoin', String(c46.altura_bitcoin), 'verificado', 'verif:blocos:verify']);
-const c47 = fs.existsSync('ancora/raiz-registos-47.json') ? J('ancora/raiz-registos-47.json') : null;
-if (c47) factos.push(['sedimentar', 'camada.47.estado', c47.estado, 'lido', 'ficheiro:ancora/raiz-registos-47.json']);
-if (c47 && c47.estado === 'confirmado_bitcoin') factos.push(['sedimentar', 'camada.47.altura_bitcoin', String(c47.altura_bitcoin), 'verificado', 'verif:blocos:verify']);
-const c48 = fs.existsSync('ancora/raiz-registos-48.json') ? J('ancora/raiz-registos-48.json') : null;
-if (c48) factos.push(['sedimentar', 'camada.48.estado', c48.estado, 'lido', 'ficheiro:ancora/raiz-registos-48.json']);
-if (c48 && c48.estado === 'confirmado_bitcoin') factos.push(['sedimentar', 'camada.48.altura_bitcoin', String(c48.altura_bitcoin), 'verificado', 'verif:blocos:verify']);
+// Da camada 47 em diante lê-se o que existir: uma camada nova já não pede código novo.
+for (let n = 47; fs.existsSync(`ancora/raiz-registos-${n}.json`); n++) {
+  const c = J(`ancora/raiz-registos-${n}.json`);
+  factos.push(['sedimentar', `camada.${n}.estado`, c.estado, 'lido', `ficheiro:ancora/raiz-registos-${n}.json`]);
+  if (c.estado === 'confirmado_bitcoin') factos.push(['sedimentar', `camada.${n}.altura_bitcoin`, String(c.altura_bitcoin), 'verificado', 'verif:blocos:verify']);
+}
 if (c2.estado === 'confirmado_bitcoin') factos.push(['sedimentar', 'camada.2.altura_bitcoin', String(c2.altura_bitcoin), 'verificado', 'verif:blocos:verify']);
 if (c1.estado === 'confirmado_bitcoin') factos.push(['sedimentar', 'camada.1.altura_bitcoin', String(c1.altura_bitcoin), 'verificado', 'verif:blocos:verify']);
 

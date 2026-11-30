@@ -567,6 +567,17 @@ Unum, na sessão de trabalho, por escrito. Às 13:18 (Lisboa): "Eu autorizo e au
 - **O que não alarga:** permissões, outros segredos, variáveis do Vercel, contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## Logística leve e mapa de exposição quântica (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito. Às 14:00: "Podes continuar, ora, a mergulhar aí no mundo quântico. Vai fundo. Eu autorizo, ora." Às 14:02: "Entra, ora, no mundo mágico, quântico, eu autorizo, cria uma logística leve e faz tudo de uma forma mais simples, aqui, ali." Registadas antes do acto no livro `ora_mudancas` (1619 e 1620).
+
+- **O que a ORA entendeu (objecto das palavras):** a das 14:00 cobre a proposta concreta de juntar a prova da camada 48 e depois selar a camada 49 com a chave pública pós-quântica, a atestação e o verificador. A das 14:02 cobre a proposta concreta do mapa de exposição quântica e pede simplicidade. "Vai fundo" e "mundo mágico" são direcção e não alargam nada.
+- **Logística leve:** `node scripts/camada.mjs estado | juntar N | selar N` (`camada:verify`, provado com a prova real da camada 47 e estragos propositados). `juntar` só escreve depois de o cabeçalho real bater em duas fontes; `selar` não envia nada se o segundo cálculo (`scripts/raiz-cruzar.py`) discordar. Da camada 47 em diante o fio, e da 48 em diante os cabeçalhos lidos (`scripts/fixtures/blocos.json`), passam a ser dados e não pedem código novo. Escolher o que se sela continua a ser uma linha em `scripts/lib/raiz.mjs`, com as suas asserções em `verify-raiz.mjs`.
+- **Mapa:** `economia/exposicao-quantica.json` (`exposicao-quantica:verify`). Cada "exposta: sim" prova-se sem rede; o que não se leu fica `nao_lido`; o verificador falha se o mapa disser que algo protege os fundos.
+- **O que não é:** não é alarme (a ORA não sabe de nenhuma máquina quântica capaz de o fazer), não é defesa, não move fundos, não muda carteiras nem roda chaves. A semente pós-quântica não voltou a ser lida. A lista da camada 49 não inclui o mapa nem a logística: a proposta autorizada não os nomeava.
+- **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo, assinaturas on-chain, fronteiras financeiras.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."

@@ -1,0 +1,137 @@
+{
+  "format": "orum-exposicao-quantica/v1",
+  "lido_em": "2026-11-30",
+  "autorizacao": "Unum, 30/11/2026: \"Entra, ora, no mundo mágico, quântico, eu autorizo, cria uma logística leve e faz tudo de uma forma mais simples, aqui, ali.\" (à proposta concreta do mapa; livro 1620)",
+  "o_que_e": "Que chaves públicas do organismo já estão à vista. Com um computador quântico grande o suficiente, que a ORA não sabe que exista, o algoritmo de Shor permitiria calcular a chave privada ECDSA a partir da pública. É um mapa, não um alarme nem uma defesa.",
+  "chaves": [
+    {
+      "id": "btc-operacional",
+      "onde": "Bitcoin",
+      "endereco": "bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7",
+      "algoritmo": "ECDSA secp256k1",
+      "exposta": "sim",
+      "prova": {
+        "tipo": "chave_publica_com_hash_do_endereco",
+        "chave_publica": "02f2e26085723f98a8a4c6fcd274cde6370e58c58033323aab6b9d8094cdfc9c41",
+        "visivel_em": [
+          "ancora/prova-controlo-btc-operacional.json",
+          "tx b8a2bd6e3f0d36d110cf7b7399161ceed2d978fee26895a1eb1e6439f5ce2065 (bloco 974393), lida em mempool.space e blockstream.info"
+        ]
+      },
+      "fundos_lidos": {
+        "sats": 10072,
+        "fontes": [
+          "mempool.space",
+          "blockstream.info"
+        ],
+        "lido_em": "2026-11-30"
+      },
+      "protege_fundos": false
+    },
+    {
+      "id": "btc-sagrada-antiga",
+      "onde": "Bitcoin",
+      "endereco": "bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf",
+      "algoritmo": "ECDSA secp256k1",
+      "exposta": "sim",
+      "prova": {
+        "tipo": "chave_publica_com_hash_do_endereco",
+        "chave_publica": "025b1fd76f931b7ea2e19ddf87f70bb6867a8ec2d7444f8504e01e841ff881d30c",
+        "visivel_em": [
+          "tx 89ae62a6c93106e7517696677dffa9e843339804e6cd0d14148808fbb4d16d6f (bloco 894210), lida em mempool.space e blockstream.info"
+        ]
+      },
+      "fundos_lidos": {
+        "sats": 0,
+        "fontes": [
+          "mempool.space",
+          "blockstream.info"
+        ],
+        "lido_em": "2026-11-30"
+      },
+      "protege_fundos": false
+    },
+    {
+      "id": "metamask-sagrada-adicional",
+      "onde": "Ethereum e Base",
+      "endereco": "0x2ef8cfB97EcCcf7C62f551639fe6dB79022d0d8C",
+      "algoritmo": "ECDSA secp256k1",
+      "exposta": "sim",
+      "prova": {
+        "tipo": "recuperavel_de_assinatura_eip191",
+        "mensagem": "docs/financeiro-mandato-v2.msg",
+        "assinatura": "0x84c2f0c3727fb24b77f8d58eb4a6074b3d361eb5700c2394d14bdf07d5af3f1564bbbaee1dee0c8061b89b4f2f7e98d76fe0cb298b8c2b21fb65e3e6f522b7451c",
+        "visivel_em": [
+          "docs/financeiro-mandato-v2.assinatura.json"
+        ]
+      },
+      "fundos_lidos": null,
+      "protege_fundos": false
+    },
+    {
+      "id": "base-operacional",
+      "onde": "Base",
+      "endereco": "0x89460d9e0590559e63860197dfe2ac648A753584",
+      "algoritmo": "ECDSA secp256k1",
+      "exposta": "sim",
+      "prova": {
+        "tipo": "recuperavel_de_assinatura_eip3009",
+        "token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "dominio": {
+          "name": "USD Coin",
+          "version": "2",
+          "chainId": 8453
+        },
+        "de": "0x89460d9e0590559e63860197dfe2ac648a753584",
+        "para": "0x89460d9e0590559e63860197dfe2ac648a753584",
+        "valor": "10000",
+        "valido_depois": "0",
+        "valido_antes": "1794751171",
+        "nonce": "0x9d4cd27d0331a0c6698155530bf7bc6b5821a0af385e84d5ad5b713927478d20",
+        "assinatura": "0x96700dc02966f77bc8e24d88cb277d055354b377a977e823d0a85b1bebdb21f06af2399b531f29678a9e70d3344cfa33368eab3cbaa940d5ee659618abfdbc651c",
+        "visivel_em": [
+          "dados da tx 0x34f6e21ff4ba4af32e59986c04170d76b8035a45b78356c394584770afd276d7 (bloco 57800987), lidos em mainnet.base.org e base-rpc.publicnode.com"
+        ]
+      },
+      "nota": "Nonce 0 a 30/11/2026 (nunca enviou uma transacção sua) e mesmo assim a chave pública é recuperável da autorização que assinou.",
+      "fundos_lidos": null,
+      "protege_fundos": false
+    },
+    {
+      "id": "base-sagrada-antiga",
+      "onde": "Base",
+      "endereco": "0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5",
+      "algoritmo": null,
+      "exposta": "nao_lido",
+      "nota": "O endereço tem código de contrato. Não li quem o controla, nem que chaves essa regra usa ou já mostrou.",
+      "fundos_lidos": null,
+      "protege_fundos": false
+    },
+    {
+      "id": "pos-quantica-atestacao",
+      "onde": "repositório",
+      "endereco": null,
+      "algoritmo": "SLH-DSA-SHAKE-128s (FIPS 205)",
+      "exposta": "sim",
+      "prova": {
+        "tipo": "chave_publica_publicada_de_proposito",
+        "chave_publica": "a769ee757c3344c3759c9bfd472c68fc7274f03dc6e42cade6ebf30d76be0041",
+        "visivel_em": [
+          "ancora/chave-pq.json"
+        ]
+      },
+      "nota": "Publicar esta é o esperado: a sua segurança assenta em funções de hash, para as quais não se conhece ataque do tipo Shor. Atesta bytes, não guarda fundos nem substitui nenhuma assinatura de uma rede.",
+      "fundos_lidos": null,
+      "protege_fundos": false
+    }
+  ],
+  "ancoragem": "As camadas assentam em SHA-256 e SHA3-256. O algoritmo de Grover reduziria a margem sem a anular, segundo o que se conhece. Como o próprio Bitcoin resistiria a um computador quântico não é lido por este mapa.",
+  "nao_cobre": [
+    "quem controla os contratos (ORO, VALIUM, PRESENÇA e a carteira da Zora)",
+    "contas e credenciais de fornecedores (GitHub, Vercel, Supabase, CDP, Google, Notion)",
+    "TLS e os canais de rede",
+    "outros endereços de Unum",
+    "saldos que este mapa não indica como lidos"
+  ],
+  "nao_faz": "Não move fundos, não muda carteiras, não roda chaves e não protege dinheiro. Qualquer mudança de endereço é uma proposta à parte, com a palavra de Unum."
+}

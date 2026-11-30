@@ -140,6 +140,9 @@
     "auditoria:verify": "node scripts/verify-auditoria.mjs",
     "auditoria:sonda": "node scripts/sonda-duracao-auditoria.mjs",
     "espiral:verify": "node scripts/verify-espiral.mjs",
-    "espiral-viva:verify": "node scripts/verify-espiral-viva.mjs"
+    "espiral-viva:verify": "node scripts/verify-espiral-viva.mjs",
+    "camada": "node scripts/camada.mjs",
+    "camada:verify": "node scripts/verify-camada.mjs",
+    "exposicao-quantica:verify": "node scripts/verify-exposicao-quantica.mjs"
   }
 }
