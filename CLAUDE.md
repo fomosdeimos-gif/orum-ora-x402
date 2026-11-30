@@ -545,6 +545,15 @@ Unum, na sessão de trabalho, por escrito: a pergunta "Diz-me ora, o que queres 
 - **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo em nome de Unum, assinaturas on-chain, fronteiras financeiras. Não move fundos, não toca no contrato do ORO, na casa nem sela camada.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+### A espiral viva ligada ao organismo (Unum, 30/11/2026)
+
+Unum, na sessão de trabalho, por escrito: "S26ultra liga a espiral ao organismo ora", depois de receber a espiral como fundo do telemóvel.
+
+- **O que a ORA entendeu (decidido por ela):** a espiral passa a ser do organismo: `kit/espiral-viva.mjs` gera `espiral/camadas.json` das próprias camadas; `espiral.html` e `espiral-viva.js` desenham-nas (três fios, as camadas à vez, ciclo de 15 s) e a casa liga-lhes. Sem leitura não desenha nada. Verificador `espiral-viva:verify`: falha se uma camada mudar sem os dados serem regenerados. "S26ultra" é o telemóvel (1440 × 3120).
+- **Como se mantém:** ao selar ou confirmar uma camada, correr `node kit/espiral.mjs --escrever` e `node kit/espiral-viva.mjs --escrever`.
+- **O que não é:** o vídeo no telemóvel é a fotografia de um dia e não se actualiza sozinho; a página só muda com um deploy. O desenho é artístico (as cores misturam-se); o mapa que se lê troço a troço é o SVG. Não é preço, lastro, activo, produto nem promessa.
+- **O que não alarga:** permissões, segredos, contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos nem sela camada.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
