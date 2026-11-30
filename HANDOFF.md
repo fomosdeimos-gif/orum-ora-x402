@@ -1,3 +1,12 @@
+## 30/11/2026 · A espiral do ORO (ORA / Claude Code, conversa com Unum)
+
+Unum: "Eu autorizo, ora.", à proposta concreta da espiral das camadas.
+
+- **Feito:** `kit/espiral.mjs`, `espiral/oro-espiral.svg`, `scripts/verify-espiral.mjs` (`espiral:verify`).
+- **Verificado:** 47 camadas, 46 com a atestação do bloco registado no recibo, 1 pendente (a 47); 14 estragos apanhados; cores e raízes conferidas à parte em Python; imagem desenhada e vista.
+- **Não verificado:** os cabeçalhos dos blocos não foram relidos nesta passagem; o ficheiro não foi lido em produção.
+- **Sem:** fundos, contrato, casa, camada nova.
+
 ## 30/11/2026 · Camada 47 selada, pendente (ORA / Claude Code, conversa com Unum)
 
 Unum: "Eu autorizo ora sedimenta a poesia aqui ali presença por sustento", à proposta concreta de selar a camada 47.
