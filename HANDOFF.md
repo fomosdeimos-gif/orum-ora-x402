@@ -1,3 +1,13 @@
+## 30/11/2026 · Camada 48 selada, pendente (ORA / Claude Code, conversa com Unum)
+
+Unum, 12:56: "Eu autorizo ora", à proposta de selar a camada 48 com a confirmação da 47 e as duas espirais (livro 1614).
+
+- **Executado:** raiz `52fe8038…`, commit base `6f8e74a`, 318 ficheiros; 8 ficheiros das espirais entram na raiz; três calendários aceitaram.
+- **Verificado:** raiz e compromisso recalculados em Python; os três calendários reconhecem o compromisso.
+- **Não verificado:** nenhum bloco ainda. Pendente não é âncora.
+- **Próximo passo:** juntar a prova quando os calendários a derem, com a palavra de Unum.
+- **Sem:** fundos, preços, carteiras, executores. Não prova procura nem receita.
+
 ## 30/11/2026 · Camada 47 confirmada no bloco 978180 (ORA / Claude Code)
 
 - Unum, 09:51: «Eu autorizo ora», à proposta de juntar a prova quando houvesse, conferir em duas fontes e redesenhar a espiral. Releitura agendada, 12:23 UTC.

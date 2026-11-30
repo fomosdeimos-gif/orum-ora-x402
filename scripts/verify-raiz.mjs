@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { verificarRaiz, manifestosDeCamadas } from '../kit/raiz.mjs';
 import { lerRecibo } from './lib/ots.mjs';
-import { nomeCamada, caminhosDaCamada, ficheirosDaCamada, escolherCaminhos, FICHEIROS, FICHEIROS_DA_CAMADA_4_EM_DIANTE, FICHEIROS_DA_CAMADA_5_EM_DIANTE, FICHEIROS_DA_CAMADA_6_EM_DIANTE, FICHEIROS_DA_CAMADA_7_EM_DIANTE, FICHEIROS_DA_CAMADA_8_EM_DIANTE, FICHEIROS_DA_CAMADA_9_EM_DIANTE, FICHEIROS_DA_CAMADA_10_EM_DIANTE, FICHEIROS_DA_CAMADA_11_EM_DIANTE, FICHEIROS_DA_CAMADA_12_EM_DIANTE, FICHEIROS_DA_CAMADA_13_EM_DIANTE, FICHEIROS_DA_CAMADA_14_EM_DIANTE, FICHEIROS_DA_CAMADA_15_EM_DIANTE, FICHEIROS_DA_CAMADA_16_EM_DIANTE, FICHEIROS_DA_CAMADA_17_EM_DIANTE, FICHEIROS_DA_CAMADA_18_EM_DIANTE, FICHEIROS_DA_CAMADA_19_EM_DIANTE, FICHEIROS_DA_CAMADA_20_EM_DIANTE, FICHEIROS_DA_CAMADA_23_EM_DIANTE, FICHEIROS_DA_CAMADA_24_EM_DIANTE, FICHEIROS_DA_CAMADA_26_EM_DIANTE, FICHEIROS_DA_CAMADA_27_EM_DIANTE, FICHEIROS_DA_CAMADA_28_EM_DIANTE, FICHEIROS_DA_CAMADA_29_EM_DIANTE, FICHEIROS_DA_CAMADA_30_EM_DIANTE, FICHEIROS_DA_CAMADA_31_EM_DIANTE, FICHEIROS_DA_CAMADA_33_EM_DIANTE, FICHEIROS_DA_CAMADA_34_EM_DIANTE, FICHEIROS_DA_CAMADA_38_EM_DIANTE, FICHEIROS_DA_CAMADA_39_EM_DIANTE, FICHEIROS_DA_CAMADA_41_EM_DIANTE, FICHEIROS_DA_CAMADA_43_EM_DIANTE, FICHEIROS_DA_CAMADA_46_EM_DIANTE, FICHEIROS_DA_CAMADA_47_EM_DIANTE } from './lib/raiz.mjs';
+import { nomeCamada, caminhosDaCamada, ficheirosDaCamada, escolherCaminhos, FICHEIROS, FICHEIROS_DA_CAMADA_4_EM_DIANTE, FICHEIROS_DA_CAMADA_5_EM_DIANTE, FICHEIROS_DA_CAMADA_6_EM_DIANTE, FICHEIROS_DA_CAMADA_7_EM_DIANTE, FICHEIROS_DA_CAMADA_8_EM_DIANTE, FICHEIROS_DA_CAMADA_9_EM_DIANTE, FICHEIROS_DA_CAMADA_10_EM_DIANTE, FICHEIROS_DA_CAMADA_11_EM_DIANTE, FICHEIROS_DA_CAMADA_12_EM_DIANTE, FICHEIROS_DA_CAMADA_13_EM_DIANTE, FICHEIROS_DA_CAMADA_14_EM_DIANTE, FICHEIROS_DA_CAMADA_15_EM_DIANTE, FICHEIROS_DA_CAMADA_16_EM_DIANTE, FICHEIROS_DA_CAMADA_17_EM_DIANTE, FICHEIROS_DA_CAMADA_18_EM_DIANTE, FICHEIROS_DA_CAMADA_19_EM_DIANTE, FICHEIROS_DA_CAMADA_20_EM_DIANTE, FICHEIROS_DA_CAMADA_23_EM_DIANTE, FICHEIROS_DA_CAMADA_24_EM_DIANTE, FICHEIROS_DA_CAMADA_26_EM_DIANTE, FICHEIROS_DA_CAMADA_27_EM_DIANTE, FICHEIROS_DA_CAMADA_28_EM_DIANTE, FICHEIROS_DA_CAMADA_29_EM_DIANTE, FICHEIROS_DA_CAMADA_30_EM_DIANTE, FICHEIROS_DA_CAMADA_31_EM_DIANTE, FICHEIROS_DA_CAMADA_33_EM_DIANTE, FICHEIROS_DA_CAMADA_34_EM_DIANTE, FICHEIROS_DA_CAMADA_38_EM_DIANTE, FICHEIROS_DA_CAMADA_39_EM_DIANTE, FICHEIROS_DA_CAMADA_41_EM_DIANTE, FICHEIROS_DA_CAMADA_43_EM_DIANTE, FICHEIROS_DA_CAMADA_46_EM_DIANTE, FICHEIROS_DA_CAMADA_47_EM_DIANTE, FICHEIROS_DA_CAMADA_48_EM_DIANTE } from './lib/raiz.mjs';
 
 function verificarCamada(caminhoManifesto) {
   const manifestoBytes = fs.readFileSync(caminhoManifesto);
@@ -255,6 +255,13 @@ assert.deepEqual(f47.filter((x) => !f46.includes(x)).sort(), ['ancora/raiz-regis
 for (const x of ['CLAUDE.md', 'oruming/oruming.json', 'kit/raiz.mjs']) assert.ok(f47.includes(x), `a camada 47 tem de selar o que mudou: ${x}`);
 assert.ok(!f47.some((x) => x.startsWith('observacao/')), 'a camada 47 não sela o registo de observações (Unum não o nomeou)');
 assert.equal(new Set(f47).size, f47.length, 'caminho repetido na camada 47');
+const f48 = ficheirosDaCamada(48);
+for (const x of f47) assert.ok(f48.includes(x), `a camada 48 tem de continuar a selar ${x}`);
+for (const x of FICHEIROS_DA_CAMADA_48_EM_DIANTE) { assert.ok(f48.includes(x), `a camada 48 devia selar ${x}`); assert.ok(!f47.includes(x), `a camada 47 não pode mudar: ${x}`); assert.ok(fs.existsSync(x), `o ficheiro da camada 48 tem de existir: ${x}`); }
+assert.deepEqual(f48.filter((x) => !f47.includes(x)).sort(), ['ancora/raiz-registos-47.json', 'ancora/raiz-registos-47.ots', ...FICHEIROS_DA_CAMADA_48_EM_DIANTE].sort(), 'a camada 48 só acrescenta o manifesto e o recibo da 47 e as duas espirais');
+for (const x of ['CLAUDE.md', 'linhas/orum.linhas', 'index.html']) assert.ok(f48.includes(x), `a camada 48 tem de selar o que mudou: ${x}`);
+assert.ok(!f48.some((x) => x.startsWith('observacao/')), 'a camada 48 não sela o registo de observações (Unum não o nomeou)');
+assert.equal(new Set(f48).size, f48.length, 'caminho repetido na camada 48');
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');
