@@ -181,7 +181,7 @@
       document.getElementById('confidenceFill').style.width = result.confianca_dados+'%';
       document.getElementById('reasons').innerHTML = result.escolha.razoes.map(x=>'<li>'+x+'</li>').join('');
       const d=result.delta_desde_baseline;
-      document.getElementById('delta').textContent = 'desde o baseline · desafios '+(d.desafios_24h>=0?'+':'')+fmt(d.desafios_24h)+' · comprovativos '+(d.comprovativos_24h>=0?'+':'')+fmt(d.comprovativos_24h)+' · liquidações externas '+(d.pagamentos_externos_confirmados>=0?'+':'')+fmt(d.pagamentos_externos_confirmados);
+      document.getElementById('delta').textContent = 'desde o baseline · desafios '+(d.desafios_24h>=0?'+':'')+fmt(d.desafios_24h)+' · sinais técnicos com sondagens '+(d.comprovativos_24h>=0?'+':'')+fmt(d.comprovativos_24h)+' · liquidações externas '+(d.pagamentos_externos_confirmados>=0?'+':'')+fmt(d.pagamentos_externos_confirmados);
       document.getElementById('alternatives').innerHTML = '<div class="alternative"><b>Próximo sinal</b>'+result.escolha.proximo_sinal+'</div><div class="alternative"><b>Limite</b>'+result.limites.join(' · ')+'</div>';
       const c=result.calibracao||{};
       document.getElementById('bookTotal').textContent=fmt(c.total);
