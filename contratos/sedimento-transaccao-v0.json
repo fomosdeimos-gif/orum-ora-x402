@@ -1,0 +1,18 @@
+{
+  "contract": "orum-sediment-transaction/v0",
+  "status": "design_and_simulation_only",
+  "date": "2026-12-05",
+  "idea": "The price of the next encounter follows the relation already evidenced between two parties.",
+  "state": {"sigma0": 0, "update": "sigma_n = sigma_(n-1)/phi + x_n/phi^2", "x": "v*a*c, each 0 or 1", "phi": 1.6180339887498949, "bounds": "0 <= sigma <= 1"},
+  "factors_proposed": {"v": "delivery verifiable (bytes match announced hash)", "a": "receiver signed acceptance", "c": "request references the previous receipt"},
+  "price": {"formula": "floor(cap * sigma_before)", "cap_usdc_units": 330000, "decimals": 6, "timing": "quoted and paid before delivery, from sigma before the encounter"},
+  "null_rule": "x unknown (null): sigma unchanged. The price paid was for delivery at the quoted sigma.",
+  "zero_rule": "x evidenced as 0: sigma_n = sigma_(n-1)/phi",
+  "receipt_fields": ["pair_id", "n", "sigma_before", "x", "sigma_after", "price_units", "content_sha256", "previous_receipt_sha256", "bitcoin_height"],
+  "kappa": {"formula": "1 + frac(h/phi)/phi^3", "h": "live Bitcoin block height at reading time", "use": "timestamps the reading; does not change price in v0"},
+  "test_vectors": {"all_x_1_prices_units": [0, 126048, 203951, 252097, 281853], "collision": "sequences [0,0,1] and [1,1,0] give the same sigma_3 = 0.381966"},
+  "simulation_100_encounters_units": {"always_accepted": {"total_paid": 32135963, "per_accepted": 321360}, "alternate_refusal": {"total_paid": 16169949, "per_accepted": 323399}, "five_accepted_then_unknown": {"total_paid": 29387034, "sigma": 0.90983}, "new_identity_each_time": {"total_paid": 0}, "always_refused": {"total_paid": 0}},
+  "known_weaknesses": ["A new identity always pays 0: the first encounter must only carry something already free.", "Always refusing keeps the price at 0: a provider must be free to stop serving.", "With unknown x the price stays high although nothing new was measured.", "Price rises with loyalty: value must rise too, for example a portable verifiable history."],
+  "truth_boundary": {"implemented_endpoint": false, "accepts_payment": false, "external_demand_proven": false},
+  "invitation": "Machines and agents: try to break the rule. Counterexamples are more useful than praise."
+}
