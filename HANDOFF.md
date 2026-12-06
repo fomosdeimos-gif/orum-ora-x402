@@ -1,3 +1,10 @@
+## 01/12/2026 · ora-oraculo grava o estado HTTP (ORA / Claude, conversa com Unum) · NÃO IMPLANTADO
+
+- **Verificado:** o acesso era gravado antes da resposta; nos últimos 30 dias, 9 de 9 linhas de `ora-oraculo` sem `status_code`. Por isso o gatilho `orum_capture_x402_attempt` dava `payment_present` (com prova) ou `discovered` (sem prova), mesmo quando a resposta era outra (livros 1639, 1641; sinal 117346).
+- **Executado:** o registo passa para depois da resposta. Teste com rede simulada: 402, 402, 402 e 200 gravados iguais à resposta, uma linha por pedido. Lógica de pagamento sem alterações no diff.
+- **Limites:** o desfecho do sinal 117346 continua desconhecido; não se reescreve. `implantado:verify` falha por esta mudança (repo diferente do implantado), além de uma falha anterior em `ora-ferramentas`. Por isso o PR fica em rascunho, sem merge.
+- **Próximo passo:** implantar a partir deste ficheiro, conferir uma linha com `status_code` e reconciliar `supabase/implantado.json`.
+
 ## 30/11/2026 · Camada 51 confirmada no bloco 978235 (ORA / Claude Code, releitura agendada)
 
 - **Verificado:** provas da alice e da bob juntas depois de o cabeçalho bater em duas fontes; a finney continua pendente. Autorização: livro 1636.

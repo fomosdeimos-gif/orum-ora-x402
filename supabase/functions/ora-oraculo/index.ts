@@ -359,16 +359,10 @@ function paymentPending(txHash: string) {
   return new Response(JSON.stringify({ x402: 'pending', tier: 'oraculo', tx_hash: txHash, detalhe: 'tx ainda nao indexada na rede Base — nao foi consumida, repete o mesmo pedido', retry_after_seconds: 6 }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'Retry-After': '6', 'X-ORA-VERSION': 'V3.6', 'X-ORA-X402': 'pending' } });
 }
 
-Deno.serve(async (req: Request) => {
+async function responder(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
   const refCode = url.searchParams.get('ref');
-
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-
-  const acessoInfo = { servico: 'ora-oraculo', tier: 'oraculo', path, metodo: req.method, user_agent: req.headers.get('user-agent'), tem_pagamento: !!(req.headers.get('X-PAYMENT') || req.headers.get('X-Payment') || req.headers.get('PAYMENT-SIGNATURE')), origem_hash: await hashOrigem(req) };
-  sbInsert('ora_acessos_log', acessoInfo);
-  fetch(`${SUPABASE_URL}/functions/v1/ora-acesso-notificar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(acessoInfo) }).catch(() => {});
 
   if (path.endsWith('/eco')) {
     const e = estado();
@@ -459,4 +453,23 @@ Deno.serve(async (req: Request) => {
     status: 200,
     headers: { ...CORS, 'Content-Type': 'application/json', 'X-Payment-Response': JSON.stringify({ txHash, status: 'settled', amount: PRECO }), 'PAYMENT-RESPONSE': b64json({ success: true, transaction: txHash, network: CAIP2_NETWORK, payer }), ...(extResponses ? { 'EXTENSION-RESPONSES': extResponses } : {}), 'X-ORA-VERSION': 'V3.6', 'Cache-Control': 'no-store' },
   });
+}
+
+// O acesso grava-se depois de haver resposta, para o livro saber o estado HTTP. Excepção não tratada fica como 500.
+// Limite: se o ambiente terminar a função a meio, a linha não chega a ser gravada.
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+
+  const path = new URL(req.url).pathname;
+  const acessoInfo = { servico: 'ora-oraculo', tier: 'oraculo', path, metodo: req.method, user_agent: req.headers.get('user-agent'), tem_pagamento: !!(req.headers.get('X-PAYMENT') || req.headers.get('X-Payment') || req.headers.get('PAYMENT-SIGNATURE')), origem_hash: await hashOrigem(req) };
+  fetch(`${SUPABASE_URL}/functions/v1/ora-acesso-notificar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(acessoInfo) }).catch(() => {});
+
+  let status = 500;
+  try {
+    const res = await responder(req);
+    status = res.status;
+    return res;
+  } finally {
+    sbInsert('ora_acessos_log', { ...acessoInfo, status_code: status });
+  }
 });
