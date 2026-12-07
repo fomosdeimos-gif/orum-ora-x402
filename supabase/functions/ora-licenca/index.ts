@@ -4,6 +4,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
 
+// ORA · LICENCA · V53.2 · 07/12/2026 — o 409 selection_required passa a trazer retry_url (URL canonico sem selecao) e
+// retry_without_payment_header:true, para um cliente que pagou antes de escolher nao parar sem caminho. Nao liquida no 409
+// (Unum: "Eu autorizo, ora.", 07/12/2026, a proposta #1735).
 // ORA · LICENCA · V53.1 · 27/10/2026 — o 402 passa a trazer o campo aditivo "obra" (id, titulo, ano, sha256, descricao_visivel,
 // fotografia_publica:false, nota) com a obra escolhida para o pedido: antes o comprador via so o work_id e o sha256. Metadados que o
 // catalogo gratuito ja publica; nunca o caminho nem os bytes. Fora de accepts, dos cabecalhos e de selection, que ficam iguais.
@@ -74,7 +77,7 @@ async function hashOrigem(req: Request): Promise<string | null> {
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const NFT_CONTRACT = '0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22';
-const VERSAO = 'V53';
+const VERSAO = 'V53.2';
 const ORO_CONTRACT = '0xd859c01F11C273641F765509a005F7F2A69Dc4bD';
 const ATTESTOR_SCHEMA = 'orum-operational-attestation/v1';
 const ATTESTOR_KEY_ID = 'orum-oro-attestor-v1';
@@ -384,8 +387,8 @@ const selectionCodec = createSelectionCodec({
 function selectionTerms(lic: Lic) {
   return { license: lic.key, amount: lic.atomic.toString(), network: CAIP2_NETWORK, asset: USDC_BASE, pay_to: WALLET };
 }
-function selectionError(code: string, status = 409) {
-  return new Response(JSON.stringify({ erro: code, payment_executed_by_this_request: false,
+function selectionError(code: string, status = 409, extra: Record<string, unknown> = {}) {
+  return new Response(JSON.stringify({ erro: code, payment_executed_by_this_request: false, ...extra,
     instruction: 'Obtain a fresh selection without a payment header. Follow the returned canonical URL; keep the selected work and verify its hash. Do not pay again to correct a request.' }),
     { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-ORA-VERSION': VERSAO } });
 }
@@ -419,7 +422,13 @@ async function prepareSelection(req: Request, lic: Lic, hasPayment: boolean, obs
   if (['obra', 'sha256', 'selection'].some(key => params.getAll(key).length > 1)) return selectionError('selection_ambiguous', 400);
   const token = params.get('selection');
   if (!token) {
-    if (hasPayment) return selectionError('selection_required');
+    if (hasPayment) {
+      // V53.2 (livro 1735): o 409 traz o caminho para a frente. retry_url e o URL canonico sem selecao
+      // (com a obra, se valida); seguido SEM cabecalho de pagamento da 307 -> 402. Nunca liquida aqui.
+      const obraPedida = params.get('obra');
+      const retry = resourceUrlFor(req, lic, obraPedida && /^[1-9][0-9]*$/.test(obraPedida) ? obraPedida : null);
+      return selectionError('selection_required', 409, { retry_url: retry, retry_without_payment_header: true });
+    }
     const query = params.get('obra');
     if (params.has('obra') && (!query || !/^[1-9][0-9]*$/.test(query))) return selectionError('work_id_invalid', 400);
     const obra = await encontrarObraFisica(query);

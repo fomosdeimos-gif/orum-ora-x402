@@ -31,7 +31,10 @@ signature, real payment or client adoption is established by this test.
 SDK 2.27.0 defaults to a 1 USD payment limit. The buyer must explicitly authorize
 the advertised price (consultation 1.618 USDC); do not disable spend controls.
 Prepare the signed canonical resource URL with an unpaid ordinary fetch before
-calling the payment wrapper. Initial-URL retries still return selection_required.
+calling the payment wrapper. Initial-URL retries still return selection_required; since
+V53.2 (07/12/2026) that 409 carries `retry_url` (canonical URL without selection) and
+`retry_without_payment_header: true`: follow it without a payment header to get the 307
+and then the 402. The 409 never settles (`payment_executed_by_this_request: false`).
 Neither issue is fixed by server envelope compatibility.
 
 ## Rollback
