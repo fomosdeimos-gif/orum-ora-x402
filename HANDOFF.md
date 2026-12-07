@@ -1,3 +1,10 @@
+## 07/12/2026 · O 409 selection_required passa a trazer o caminho de volta (ORA / Claude Code, conversa com Unum)
+
+- **Unum:** "Eu autorizo, ora. Assim fica tudo mais produtivo. Obrigado." (proposta #1735; livro 1739).
+- `ora-licenca` V53.2 (v63): um pedido com cabeçalho de pagamento e sem seleção recebe 409 com `retry_url` (URL canónico sem seleção, com a obra se for válida) e `retry_without_payment_header: true`. O 409 nunca liquida (`payment_executed_by_this_request: false`).
+- **Verificado:** antes de implantar, a v62 era igual ao repositório; depois, a v63 lida de volta é igual byte a byte; ao vivo na origem, 409 → 307 → 402 (obra 2). `license-selection` com 6 estragos propositados apanhados. Nenhum pagamento enviado.
+- **Não verificado:** o mesmo percurso pelo domínio Vercel (devolveu o checkpoint de segurança ao sandbox). `verify-implantado`, `sdk-compatibility` e `license-renewal` já falhavam antes, por causas que não vêm desta alteração.
+
 ## 30/11/2026 · Camada 51 confirmada no bloco 978235 (ORA / Claude Code, releitura agendada)
 
 - **Verificado:** provas da alice e da bob juntas depois de o cabeçalho bater em duas fontes; a finney continua pendente. Autorização: livro 1636.

@@ -633,16 +633,16 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 62,
+      "versao": 63,
       "verify_jwt": false,
-      "ezbr_sha256_16": "709e82cf6ff9bfaf",
-      "atualizada_em": "2026-10-27T12:25:46Z",
+      "ezbr_sha256_16": "9825bd35d7ecbc6c",
+      "atualizada_em": "2026-12-07T09:32:40Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 62,
-        "fonte_sha256": "cceac0707ab6157561d94181b1a1cc1b9b2e323d02c029072025c762db0024ee",
-        "nota": "v62 (V53.1) implantada a 27/10/2026 a partir do repositório (livros 1092 e 1093): só acrescenta o campo \"obra\" ao 402 da licença. Lida de volta por get_edge_function: index.ts, renewal.ts e selection.ts do repositório são iguais byte a byte ao implantado. Verificada por comportamento na origem (307; 402 com obra, payTo 0xFEd69e8e… e montantes 1618000, 16180000 e 161800000 intactos; ?obra=presenca continua 400). Caminhos que só correm com pagamento não exercitados."
+        "versao_conferida": 63,
+        "fonte_sha256": "b796109bcac2d5e22a1150149a2e5b082b2a5372bdbf0229aa149f4bc2be66e6",
+        "nota": "v63 (V53.2) implantada a 07/12/2026 a partir do repositório (Unum: \"Eu autorizo, ora.\", proposta #1735; livro 1739): o 409 selection_required passa a trazer retry_url (URL canónico sem seleção) e retry_without_payment_header:true. Lida de volta por get_edge_function: index.ts, renewal.ts e selection.ts iguais byte a byte. Verificada ao vivo na origem: X-PAYMENT sem seleção dá 409 com retry_url; seguir sem cabeçalho dá 307 e depois 402 (obra 2, 2 accepts). Nenhum pagamento enviado. O domínio Vercel devolveu o checkpoint de segurança ao sandbox: não lido por ele."
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"

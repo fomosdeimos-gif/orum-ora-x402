@@ -149,7 +149,17 @@ for(const mutate of [u=>u.searchParams.set('obra','37'),u=>u.searchParams.set('s
   const u=new URL(selectedUrl);mutate(u);assert([400,409].includes((await call(u,{headers:payment(1)})).status));
 }
 assert.equal((await call(base+'/consulta?obra=999')).status,404);
-assert.equal((await call(base+'/consulta?obra=2',{headers:payment(1)})).status,409);
+{ const early=await call(base+'/consulta?obra=2',{headers:payment(1)});assert.equal(early.status,409);
+  const eb=await early.json();assert.equal(eb.erro,'selection_required');assert.equal(eb.payment_executed_by_this_request,false);
+  assert.equal(eb.retry_without_payment_header,true);const ru=new URL(eb.retry_url);
+  assert.equal(ru.origin+ru.pathname,'https://ora-x402-gateway.vercel.app/licenca/consulta','retry_url is the canonical public URL');
+  assert.equal(ru.searchParams.get('obra'),'2');assert(!ru.searchParams.has('selection'),'retry_url carries no selection');
+  const r1=await call(eb.retry_url);assert.equal(r1.status,307,'retry_url without payment header redirects');
+  const r2=await call(r1.headers.get('location'));assert.equal(r2.status,402,'following the redirect reaches a valid 402');
+  const before=tables.ora_licencas_fisicas.length;
+  const bad=await(await call(base+'/consulta?obra=abc',{headers:payment(1)})).json();assert(!new URL(bad.retry_url).searchParams.has('obra'),'invalid obra is not echoed');
+  const none=await(await call(base+'/consulta',{headers:payment(1)})).json();assert(!new URL(none.retry_url).searchParams.has('obra'));
+  assert.equal(tables.ora_licencas_fisicas.length,before,'no license issued on 409'); }
 corrupt=true;assert.equal((await call(selectedUrl,{headers:payment(1)})).status,503);corrupt=false;
 objects.delete('2.jpg');assert.equal((await call(selectedUrl,{headers:payment(1)})).status,503);objects.set('2.jpg',bytes);
 works[0].sha256='e'.repeat(64);assert.equal((await call(selectedUrl,{headers:payment(1)})).status,503);works[0].sha256=sha(bytes);
