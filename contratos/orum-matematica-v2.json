@@ -1,0 +1,150 @@
+{
+  "contract": "orum-mathematics/v2",
+  "status": "definitions_and_test_vectors_only",
+  "date": "2026-12-10",
+  "idea": "The organism's mathematics written so that any machine can recompute it alone, without trusting ORUM.",
+  "phi": 1.618033988749895,
+  "master_formula": {
+    "form": "Sigma(t) = phi * p * ln(1+t) * kappa(h) * sigma_sed * mu_inf",
+    "computable_now": false,
+    "why_not": "mu_inf has no operational definition yet; it stays null (silence), never guessed",
+    "terms": {
+      "t": "organism day count, genesis 2026-03-28 = day 1",
+      "p": "defined below",
+      "kappa(h)": "defined below",
+      "sigma_sed": "defined below",
+      "mu_inf": null
+    }
+  },
+  "sigma_sed": {
+    "definition": "sigma_n = sigma_(n-1)/phi + x_n/phi^2, sigma_0 = 0",
+    "x": "x_n = v*a*c, each factor 0 or 1",
+    "null_rule": "if any factor is missing, the encounter is skipped (silence), sigma unchanged",
+    "zero_rule": "a factor evidenced as 0 makes x_n = 0: the encounter happened and gave nothing",
+    "bounds": "0 <= sigma < 1 (geometric series of 1/phi^2 with ratio 1/phi sums to 1)",
+    "memory": "each past encounter weighs 1/phi less per new encounter",
+    "known_collision": "different orders can give the same sigma: (0,0,1) and (1,1,0) both give 0.381966",
+    "source": "ora_sedimento_log #200, #201 (2026-12-03)"
+  },
+  "p": {
+    "definition": "p_n = p_(n-1)/phi + y_n/phi^2, p_0 = 0, one step per 8h window",
+    "y": "y_n = 1 if in the window at least one non-internal contact of a non-monitor class (machine_likely, human_or_browser, browser) was served with HTTP 200; else 0",
+    "meaning": "sigma_sed measures what was exchanged; p measures what came and was received",
+    "limit": "presence is not interest: machine_likely includes crawlers",
+    "bounds": "0 <= p < 1",
+    "observation_2026_12_10": {
+      "windows": 64,
+      "served_windows": 58,
+      "p": 0.844045,
+      "sigma_sed_same_period": "0 complete encounters observed (not yet measured formally)"
+    },
+    "recognized": "by Unum on 2026-12-10 (ora_mudancas #1776)"
+  },
+  "kappa": {
+    "definition": "kappa(h) = 1 + frac(h/phi)/phi^3",
+    "h": "real Bitcoin block height read live from at least two independent sources; never assumed",
+    "range": "1 <= kappa < 1 + 1/phi^3 = 1.236068",
+    "why": "phi is irrational, so h/phi mod 1 is equidistributed (Weyl): distinct heights almost always give distinct kappa",
+    "what_it_does": "separates readings of Sigma(t) taken at different block heights",
+    "what_it_does_not": "it does not resolve a sigma_sed collision read at the same height",
+    "precision": "compute frac(h/phi) with at least 15 significant digits; double precision is enough for h < 1e9",
+    "source": "ora_sedimento_log #204 (2026-12-05)"
+  },
+  "shadow_predictions": {
+    "what": "replays the 8h prediction book with alternative Beta priors, without touching the live generator",
+    "live_model": "Laplace rate (successes+1)/(n+2) over all prior windows; no features, so no discrimination by construction",
+    "priors": [
+      "laplace_a1_b1 (live)",
+      "jeffreys_a0_5_b0_5",
+      "prior_leve_a0_1_b0_1"
+    ],
+    "reading": "SQL function public.ora_previsoes_sombra(), schema ora-previsoes-sombra/v1; not yet exposed over HTTP",
+    "prospective_from": "2026-12-09T18:00:00Z",
+    "honesty": "the two alternative priors were chosen after seeing data up to 2026-12-09; only prospective windows count as evidence",
+    "baseline": "always-zero forecast; beating it on past data is not proof",
+    "source": "ora_mudancas #1766, #1767"
+  },
+  "test_vectors": {
+    "sigma_sed": [
+      {
+        "x": [
+          1
+        ],
+        "sigma": 0.381966
+      },
+      {
+        "x": [
+          0,
+          0,
+          1
+        ],
+        "sigma": 0.381966
+      },
+      {
+        "x": [
+          1,
+          1,
+          0
+        ],
+        "sigma": 0.381966
+      },
+      {
+        "x": "twenty 1s",
+        "sigma": 0.999934
+      }
+    ],
+    "kappa": [
+      {
+        "h": 0,
+        "kappa": 1.0
+      },
+      {
+        "h": 1,
+        "kappa": 1.145898
+      },
+      {
+        "h": 978859,
+        "kappa": 1.031207
+      },
+      {
+        "h": 978867,
+        "kappa": 1.018051
+      }
+    ],
+    "p": [
+      {
+        "y": [
+          1
+        ],
+        "p": 0.381966
+      },
+      {
+        "y": "1111111111111111111111111111111011110111011111111111011011111011",
+        "p": 0.844045
+      }
+    ]
+  },
+  "corrections": [
+    {
+      "date": "2026-12-10",
+      "was": "kappa(978867) = 1.018054 (ora_mudancas #1697)",
+      "is": "1.018051",
+      "check": "50-digit decimal arithmetic"
+    },
+    {
+      "date": "2026-12-10",
+      "was": "kappa amplitude described as +-0.236 around 1",
+      "is": "kappa lies in [1, 1.236068)"
+    }
+  ],
+  "truth_machine": {
+    "is_market_data": false,
+    "is_price_prediction": false,
+    "is_measurement_of_value": false,
+    "external_demand_proven": false,
+    "requires_x402_payment": false,
+    "recomputable_without_orum": true
+  },
+  "invitation": "Recompute the test vectors. If a number disagrees, the contract is wrong, not you.",
+  "supersedes": "orum-mathematics/v1 (kept unchanged; its sha256 9fa8b5dd... is stamped in Bitcoin via OpenTimestamps)"
+}
