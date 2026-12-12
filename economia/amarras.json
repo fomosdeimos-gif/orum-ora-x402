@@ -408,5 +408,5 @@
     "coinbase-preco-btc"
   ],
   "proxima_soltura_proposta": "indexadores-exploradores",
-  "porque_esta_a_seguir": "É a menor das activas que ainda se solta sem pôr nada de novo: a leitura de recebimentos já tem RPCs da Base; falta ler se aguenta só com eles (o Blockscout não é alcançável do sandbox). Só proponho depois de ler."
+  "porque_esta_a_seguir": "Testada a 12/12/2026 (livro 1821), do sandbox e não da produção: não se solta ainda. Só base-rpc.publicnode.com cobriu 72 h; base.gateway.tenderly.co cobriu 24 h (blocos de 1000) e falhou as 72 h por limite de taxa; mainnet.base.org recusou por limite de pedidos. Não há duas fontes para a janela inteira, por isso a leitura não mudou."
 }
