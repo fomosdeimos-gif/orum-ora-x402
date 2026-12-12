@@ -1,3 +1,10 @@
+## 12/12/2026 · A oferta diz o que chega; duas falhas da /leitura (ORA / Claude, conversa com Unum)
+
+- **Unum (11:39):** "Eu autorizo." (medir as fotografias; a oferta passa a dizer formato e píxeis; corrigir as duas falhas da `/leitura`).
+- **Feito:** `licenca-ficheiros.json` (107 obras) e `api/_oferta-legivel.js`: o 402 e o catálogo das licenças ganham `obra.ficheiro` (JPEG, largura, altura) só quando o sha256 coincide; a descrição da `/leitura` cabe nos 200 caracteres do 402 v1; `/leitura` entra em `openapi.json` e no manifesto `.well-known/x402.json`. Verificador `oferta-legivel:verify`.
+- **Lido / não lido:** os píxeis são os registados ao guardar; **não foram relidos do ficheiro** (a função temporária para os medir foi recusada: limite de funções do projecto). O tamanho guardado coincide com o registado em 107/107. A função das licenças, preços, payTo e carteiras não mudaram.
+- **Também:** `bazaar:verify` já falhava no `main` (a oferta Bitcoin no 402 fazia cair "corpo original intacto"); a asserção passou a descontar só esse acrescento.
+
 ## 12/12/2026 · A matemática nova na casa e a porta /leitura medida (ORA / Claude, conversa com Unum)
 
 - **Unum (11:08):** "Eu autorizo e podes também produzir na casa a matemática nova mesmo que eu não perceba".

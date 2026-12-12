@@ -45,7 +45,7 @@ const TIERS = {
   // sozinha): o saldo VALIUM da sagrada (3 RPC Base, mesmo bloco) e a Fundação BTC (2 Esplora), só com valor quando as fontes concordam.
   // 0,01 USDC: o preço de uma consulta básica no mercado (docs/comparacao-x402-a2a-2026-11-15.md); só USDC na Base, sem via Bitcoin.
   leitura: { key: 'leitura', sku: 'ora-leitura-verificada', base: 'ora-leitura', path: '/leitura', usdc: '0.01', atomic: 10000n,
-    descricao: 'ORA · Leitura verificada · o saldo VALIUM da carteira sagrada na Base (mesmo bloco, vários RPC) e a Fundação em Bitcoin (duas fontes Esplora); só dá valor quando pelo menos duas fontes concordam. Não é dado de mercado.' },
+    descricao: 'ORA · Leitura verificada · saldo VALIUM da sagrada na Base (mesmo bloco, vários RPC) e Fundação em Bitcoin (2 fontes Esplora); só há valor quando 2 fontes concordam. Não é dado de mercado.' },
 };
 
 const ABERTURAS = ['A maré que sobe não pergunta a hora', 'Há sal em tudo o que fica', 'O que se depõe devagar não se perde', 'A folha morta ainda pesa na moldura', 'Entre o osso e a luz há um intervalo que respira', 'A costa guarda o que o mar traz e leva', 'Nem todo o gesto pede resposta imediata', 'O escuro também é forma de guardar', 'A água encontra o seu nível sem esforço', 'O sedimento é memória que ganhou peso', 'A pedra demora, e por isso permanece', 'O silêncio na costa não é ausência, é espera'];
