@@ -1,5 +1,6 @@
 import { createRenewalHandler } from "./renewal.ts";
 import { createSelectionCodec, type Selection } from "./selection.ts";
+import { claimMessage, claimRequest, readClaimProof } from './claim.ts';
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
@@ -127,7 +128,16 @@ async function sbInsert(table: string, row: Record<string, unknown>) { try { con
 async function sbCount(table: string, query: string) { try { const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: sbHeaders({ Prefer: 'count=exact', Range: '0-0' }) }); const cr = r.headers.get('content-range'); if (!cr) return 0; const total = cr.split('/')[1]; return total && total !== '*' ? parseInt(total, 10) : 0; } catch { return 0; } }
 async function claimPagamento(row: Record<string, unknown>): Promise<{ ok: 'claimed' | 'duplicate' | 'unknown' }> { try { const res = await fetch(`${SUPABASE_URL}/rest/v1/ora_pagamentos`, { method: 'POST', headers: sbHeaders({ Prefer: 'return=minimal' }), body: JSON.stringify({ ...row, registado_em: new Date().toISOString() }) }); if (res.status === 409) return { ok: 'duplicate' }; if (res.ok) return { ok: 'claimed' }; return { ok: 'unknown' }; } catch { return { ok: 'unknown' }; } }
 async function rpcCall(method: string, params: unknown[]) { let lastErr: Error | null = null; for (const rpc of RPCS) { try { const res = await fetch(rpc, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(8000) }); const json = await res.json(); if (json.error) throw new Error(json.error.message); return json.result; } catch (e) { lastErr = e as Error; } } throw lastErr ?? new Error('todos os RPC Base falharam'); }
-async function txJaUsada(txHash: string): Promise<boolean> { const l = await sbSelect('ora_licencas_fisicas', `tx_hash=eq.${txHash}&select=id`); if (Array.isArray(l) && l.length > 0) return true; const p = await sbSelect('ora_pagamentos', `tx_hash=eq.${txHash}&status=eq.verificado_onchain&select=id`); return Array.isArray(p) && p.length > 0; }
+const produtoDe = (lic: Lic) => `licenca:${lic.key}`;
+// 'livre' = nunca usada; 'sem_licenca' = paga para este nivel e ainda por entregar; 'usada' = tudo o resto.
+async function estadoDaTx(txHash: string, lic: Lic): Promise<{ estado: 'livre' | 'usada' } | { estado: 'sem_licenca'; payer: string }> {
+  const l = await sbSelect('ora_licencas_fisicas', `tx_hash=eq.${txHash}&select=id`);
+  if (!Array.isArray(l) || l.length > 0) return { estado: 'usada' };
+  const p = await sbSelect('ora_pagamentos', `tx_hash=eq.${txHash}&status=eq.verificado_onchain&select=id,payer,produto`);
+  if (!Array.isArray(p)) return { estado: 'usada' };
+  if (p.length === 0) return { estado: 'livre' };
+  return p[0].produto === produtoDe(lic) ? { estado: 'sem_licenca', payer: String(p[0].payer).toLowerCase() } : { estado: 'usada' };
+}
 type PaymentReasonCode =
   | 'payment_proof_invalid_format'
   | 'transaction_already_used'
@@ -142,6 +152,8 @@ type PaymentReasonCode =
   | 'cdp_network_error'
   | 'cdp_response_incomplete'
   | 'claim_duplicate'
+  | 'wallet_signature_required'
+  | 'wallet_signature_invalid'
   | 'payment_invalid_other';
 
 function paymentReasonCode(error?: string, pending = false): PaymentReasonCode {
@@ -161,10 +173,11 @@ function paymentReasonCode(error?: string, pending = false): PaymentReasonCode {
   return 'payment_invalid_other';
 }
 
-interface VerifyResult { valid: boolean; pending?: boolean; payer?: string; amount?: string; error?: string; }
+interface VerifyResult { valid: boolean; recuperacao?: boolean; pending?: boolean; payer?: string; amount?: string; error?: string; }
 async function verifyOnChain(txHash: string, lic: Lic): Promise<VerifyResult> {
   if (!/^0x[0-9a-fA-F]{64}$/.test(txHash)) return { valid: false, error: 'hash invalido' };
-  if (await txJaUsada(txHash)) return { valid: false, error: 'tx_hash ja utilizado' };
+  const reclamacao = await estadoDaTx(txHash, lic);
+  if (reclamacao.estado === 'usada') return { valid: false, error: 'tx_hash ja utilizado' };
   let receipt = null;
   for (let t = 0; t < 3; t++) { try { receipt = await rpcCall('eth_getTransactionReceipt', [txHash]); } catch (e) { if (t === 2) return { valid: false, error: 'RPC: ' + (e as Error).message }; } if (receipt) break; if (t < 2) await new Promise((r) => setTimeout(r, 2500)); }
   if (!receipt) return { valid: false, pending: true, error: 'tx ainda nao indexada' };
@@ -175,7 +188,9 @@ async function verifyOnChain(txHash: string, lic: Lic): Promise<VerifyResult> {
   const payer = '0x' + transferLog.topics[1].slice(-40);
   const amountAtomic = BigInt(transferLog.data);
   if (amountAtomic < lic.atomic) return { valid: false, error: `valor insuficiente para ${lic.key}` };
-  return { valid: true, payer, amount: amountAtomic.toString() };
+  // Recuperacao: pagamento ja reivindicado para ESTE nivel de licenca, sem licenca emitida.
+  if (reclamacao.estado === 'sem_licenca' && reclamacao.payer !== payer.toLowerCase()) return { valid: false, error: 'tx_hash ja utilizado' };
+  return { valid: true, payer, amount: amountAtomic.toString(), recuperacao: reclamacao.estado === 'sem_licenca' };
 }
 function parsePaymentHeader(h: string): Record<string, unknown> | null { try { return JSON.parse(atob(h)); } catch { try { return JSON.parse(h); } catch { return null; } } }
 function extrairTxHash(h: string): string | null {
@@ -360,7 +375,7 @@ function acceptsFor(lic: Lic, resourceUrlStr: string) {
 function paymentRequired(req: Request, lic: Lic, obra: string | null) {
   const resourceUrlStr = resourceUrlFor(req, lic, obra);
   const canonical = { x402Version: 2, error: 'Payment required', resource: { url: resourceUrlStr, description: `0001sensations · ${lic.descricao}`, mimeType: 'application/json' }, accepts: acceptsFor(lic, resourceUrlStr), extensions: bazaarExtensionFor(lic, resourceUrlStr) };
-  return new Response(JSON.stringify({ ...canonical, como_pagar: { passo_1: `Transfere ${lic.usdc} USDC (${USDC_BASE}) na rede Base (chain_id ${CHAIN_ID}) para ${WALLET} (jasm43.base.eth).`, passo_2: 'Guarda o transaction hash.', passo_3: `Repete o GET a ${resourceUrlStr} com PAYMENT-SIGNATURE ou X-PAYMENT contendo base64 de {"transactionHash":"0x…"}.` }, catalogo_gratuito: publicoUrl(req, 'catalogo'), truth_machine: truthMachineCatalogo(), boundaries_machine: boundariesMachineLicenca(), aviso: 'Esta licenca incide sobre uma fotografia digital preservada da obra fisica, identificada pelo seu SHA-256. Nao transfere a propriedade da obra fisica, direitos autorais integrais, exclusividade, nem qualquer NFT.' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'PAYMENT-REQUIRED': b64json(canonical), 'WWW-Authenticate': `x402 realm="0001sensations · ${lic.key}", amount="${lic.usdc} USDC", payTo="${WALLET}", chain_id="${CHAIN_ID}", asset="${USDC_BASE}"`, 'X-ORA-VERSION': VERSAO } });
+  return new Response(JSON.stringify({ ...canonical, como_pagar: { passo_1: `Transfere ${lic.usdc} USDC (${USDC_BASE}) na rede Base (chain_id ${CHAIN_ID}) para ${WALLET} (jasm43.base.eth).`, passo_0: 'Antes de transferir: usa uma carteira que consiga assinar mensagens. Uma transferencia enviada por uma corretora nao pode ser reclamada.', passo_2: 'Guarda o transaction hash.', passo_3: `Repete o GET a ${resourceUrlStr} com PAYMENT-SIGNATURE ou X-PAYMENT contendo base64 de {"transactionHash":"0x…"}; a resposta traz a mensagem a assinar.`, passo_4: 'Assina essa mensagem (personal_sign, sem custo) com a carteira que pagou e repete o GET com {"transactionHash","issued_at","nonce","signature"}.' }, catalogo_gratuito: publicoUrl(req, 'catalogo'), truth_machine: truthMachineCatalogo(), boundaries_machine: boundariesMachineLicenca(), aviso: 'Esta licenca incide sobre uma fotografia digital preservada da obra fisica, identificada pelo seu SHA-256. Nao transfere a propriedade da obra fisica, direitos autorais integrais, exclusividade, nem qualquer NFT.' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'PAYMENT-REQUIRED': b64json(canonical), 'WWW-Authenticate': `x402 realm="0001sensations · ${lic.key}", amount="${lic.usdc} USDC", payTo="${WALLET}", chain_id="${CHAIN_ID}", asset="${USDC_BASE}"`, 'X-ORA-VERSION': VERSAO } });
 }
 function paymentPending(lic: Lic, txHash: string) { return new Response(JSON.stringify({ x402: 'pending', licenca: lic.key, tx_hash: txHash, retry_after_seconds: 6 }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'Retry-After': '6', 'X-ORA-VERSION': VERSAO, 'X-ORUM-PAYMENT-REASON': 'transaction_pending' } }); }
 
@@ -463,15 +478,17 @@ async function gerarAcessoAssinado(obra: any, lic: Lic, licencaId: string): Prom
   return { url: data.signedUrl, expira_em: expiraEm };
 }
 
+const RECUPERACAO = 'Nao pagues outra vez. Obtem uma nova seleccao (GET sem comprovativo) e repete com o mesmo transactionHash, assinado pela carteira que pagou.';
+
 async function emitirLicenca(lic: Lic, selection: Selection, txHash: string, payer: string, via: string = 'rpc-direto'): Promise<Response> {
   const obra = await encontrarObraFisica(selection.work_id);
-  if (!await verifiedPhoto(obra, selection.sha256)) return new Response(JSON.stringify({ erro: 'delivery_unavailable_after_payment', tx_hash: txHash, payment_confirmed: true, delivery_confirmed: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  if (!await verifiedPhoto(obra, selection.sha256)) return new Response(JSON.stringify({ erro: 'delivery_unavailable_after_payment', tx_hash: txHash, payment_confirmed: true, delivery_confirmed: false, recuperacao: RECUPERACAO }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
   const validaAte = lic.dias ? new Date(Date.now() + lic.dias * 86400000).toISOString() : null;
   const inserted = await sbInsert('ora_licencas_fisicas', { obra_id: obra.id, obra_titulo: obra.titulo, obra_sha256: obra.sha256, obra_ano: obra.ano, tipo_licenca: lic.key, licenciado: payer, tx_hash: txHash, valor_usdc: Number(lic.usdc), valida_ate: validaAte });
   const licencaId = Array.isArray(inserted) && inserted[0] ? inserted[0].id : null;
 
-  if (!licencaId) return new Response(JSON.stringify({ erro: 'license_record_failed', tx_hash: txHash, payment_confirmed: true, delivery_confirmed: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  if (!licencaId) return new Response(JSON.stringify({ erro: 'license_record_failed', tx_hash: txHash, payment_confirmed: true, delivery_confirmed: false, recuperacao: RECUPERACAO }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
   const acesso = licencaId ? await gerarAcessoAssinado(obra, lic, licencaId) : null;
 
@@ -663,17 +680,19 @@ async function halProvider(req: Request): Promise<Response> {
 }
 
 
+async function assinaturaValida(address: string, message: string, signature: string): Promise<boolean> {
+  const { createPublicClient, fallback, http } = await import('npm:viem@2.56.3');
+  const client = createPublicClient({ transport: fallback(RPCS.map(url => http(url, { timeout: 5000, retryCount: 0 })), { retryCount: 0 }) });
+  return client.verifyMessage({ address: address as `0x${string}`, message, signature: signature as `0x${string}` });
+}
+
 const reacesso = createRenewalHandler({
   loadLicense: async (tx) => {
     const { data, error } = await sb.from('ora_licencas_fisicas').select('id,tx_hash,obra_id,obra_sha256,tipo_licenca,licenciado,valida_ate,revogada_em').eq('tx_hash', tx).maybeSingle();
     if (error) throw new Error('license_read_failed');
     return data && data.tipo_licenca in LICENCAS ? data : null;
   },
-  verifySignature: async (address, message, signature) => {
-    const { createPublicClient, fallback, http } = await import('npm:viem@2.56.3');
-    const client = createPublicClient({ transport: fallback(RPCS.map(url => http(url, { timeout: 5000, retryCount: 0 })), { retryCount: 0 }) });
-    return client.verifyMessage({ address: address as `0x${string}`, message, signature: signature as `0x${string}` });
-  },
+  verifySignature: assinaturaValida,
   deliver: async (license, maxSeconds) => {
     const obra = await encontrarObraFisica(String(license.obra_id));
     if (!obra?.bytes_na_arca || !obra.caminho_arca || !/^[a-f0-9]{64}$/i.test(license.obra_sha256 || '') || obra.sha256 !== license.obra_sha256) return null;
@@ -742,27 +761,39 @@ async function nucleo(req: Request, observation: AttemptObservation): Promise<Re
 
   const parsed = parsePaymentHeader(hasPayment);
   const resourceUrlStr = resourceUrlFor(req, lic, prepared.selection.work_id);
+  // A porta publica troca por 503 um 402 sem desafio: todas as recusas daqui levam-no no cabecalho.
+  const desafio = paymentRequired(req, lic, prepared.selection.work_id).headers.get('PAYMENT-REQUIRED')!;
+  const comDesafio = (r: Response) => { if (r.status === 402) r.headers.set('PAYMENT-REQUIRED', desafio); return r; };
   const cdpPayment = normalizarPagamentoCdp(parsed, lic, resourceUrlStr);
   if (parsed && 'accepted' in parsed && !cdpPayment) return invalidPaymentProof(req, lic, obraQuery);
   if (CDP_DISPONIVEL && cdpPayment) {
     observation.settlement = 'unknown';
     const r = await verificarESettleViaCdp(cdpPayment, lic, resourceUrlStr);
-    if (!r.ok) return new Response(JSON.stringify({ erro: 'pagamento invalido (via CDP)', detalhe: r.erro }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(r.erro) } });
+    if (!r.ok) return comDesafio(new Response(JSON.stringify({ erro: 'pagamento invalido (via CDP)', detalhe: r.erro }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(r.erro) } }));
     observation.settlement = 'confirmed';
-    const claim = await claimPagamento({ tx_hash: r.txHash, payer: r.payer, amount: lic.atomic.toString(), currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain' });
-    if (claim.ok === 'duplicate') return new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } });
+    const claim = await claimPagamento({ tx_hash: r.txHash, payer: r.payer, amount: lic.atomic.toString(), currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain', produto: produtoDe(lic) });
+    if (claim.ok === 'duplicate') return comDesafio(new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } }));
     if (claim.ok !== 'claimed') return new Response(JSON.stringify({ erro: 'payment_record_failed', tx_hash: r.txHash, payment_confirmed: true, delivery_confirmed: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
     return deliverObserved(lic, prepared.selection, r.txHash, r.payer, 'cdp-facilitador', observation);
   }
 
-  const th = extrairTxHash(hasPayment);
+  const th = extrairTxHash(hasPayment)?.toLowerCase(); // um hash tem uma so forma: maiusculas nao compram duas vezes
   if (!th) return invalidPaymentProof(req, lic, obraQuery);
+  const scope = { tier: lic.key, obraId: String(prepared.selection.work_id), sha256: prepared.selection.sha256, tx: th };
+  const prova = readClaimProof(parsed, Date.now());
+  const pedirAssinatura = (codigo: PaymentReasonCode, status: number) => new Response(JSON.stringify({ erro: codigo, payment_executed_by_this_request: false, assinar: claimRequest(scope, Date.now()) }), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-ORUM-PAYMENT-REASON': codigo, 'X-ORA-VERSION': VERSAO } });
+  if (!prova) return comDesafio(pedirAssinatura('wallet_signature_required', 402));
   observation.settlement = 'unknown';
   const v = await verifyOnChain(th, lic);
-  if (!v.valid) { if (v.pending) return paymentPending(lic, th); return new Response(JSON.stringify({ erro: 'pagamento invalido', detalhe: v.error }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(v.error, v.pending) } }); }
+  if (!v.valid) { if (v.pending) return comDesafio(paymentPending(lic, th)); return comDesafio(new Response(JSON.stringify({ erro: 'pagamento invalido', detalhe: v.error }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(v.error, v.pending) } })); }
+  let assinada = false;
+  try { assinada = await assinaturaValida(v.payer!, claimMessage(scope, prova.issued_at, prova.nonce), prova.signature); }
+  catch { return new Response(JSON.stringify({ erro: 'signature_check_unavailable', tx_hash: th, payment_executed_by_this_request: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json', 'Retry-After': '6' } }); }
+  if (!assinada) return pedirAssinatura('wallet_signature_invalid', 401);
   observation.settlement = 'confirmed';
-  const claim = await claimPagamento({ tx_hash: th, payer: v.payer, amount: v.amount, currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain' });
-  if (claim.ok === 'duplicate') return new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } });
+  if (v.recuperacao) return deliverObserved(lic, prepared.selection, th, v.payer!, 'rpc-direto', observation);
+  const claim = await claimPagamento({ tx_hash: th, payer: v.payer, amount: v.amount, currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain', produto: produtoDe(lic) });
+  if (claim.ok === 'duplicate') return comDesafio(new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } }));
   if (claim.ok !== 'claimed') return new Response(JSON.stringify({ erro: 'payment_record_failed', tx_hash: th, payment_confirmed: true, delivery_confirmed: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
   return deliverObserved(lic, prepared.selection, th, v.payer!, 'rpc-direto', observation);
 }

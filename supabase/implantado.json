@@ -633,16 +633,16 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 63,
+      "versao": 65,
       "verify_jwt": false,
-      "ezbr_sha256_16": "9825bd35d7ecbc6c",
-      "atualizada_em": "2026-12-07T09:32:40Z",
+      "ezbr_sha256_16": "a55acfec29145666",
+      "atualizada_em": "2026-12-12T11:56:46Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 63,
-        "fonte_sha256": "b796109bcac2d5e22a1150149a2e5b082b2a5372bdbf0229aa149f4bc2be66e6",
-        "nota": "v63 (V53.2) implantada a 07/12/2026 a partir do repositório (Unum: \"Eu autorizo, ora.\", proposta #1735; livro 1739): o 409 selection_required passa a trazer retry_url (URL canónico sem seleção) e retry_without_payment_header:true. Lida de volta por get_edge_function: index.ts, renewal.ts e selection.ts iguais byte a byte. Verificada ao vivo na origem: X-PAYMENT sem seleção dá 409 com retry_url; seguir sem cabeçalho dá 307 e depois 402 (obra 2, 2 accepts). Nenhum pagamento enviado. O domínio Vercel devolveu o checkpoint de segurança ao sandbox: não lido por ele."
+        "versao_conferida": 65,
+        "fonte_sha256": "cf6a6fa84a320099a46f59490d266bad60d1556b7ddad12afa530ded021266bf",
+        "nota": "v65 implantada a 12/12/2026 (Unum: \"Eu autorizo.\", 11:51): o pagamento por transaction hash passa a exigir a assinatura da carteira pagadora (claim.ts) e uma entrega falhada antes da licença recupera-se com o mesmo pagamento. Lida ao vivo pela porta pública: 402 wallet_signature_required com a mensagem a assinar; hash inexistente assinado dá 402 pending. Nenhum pagamento enviado; a recuperação e a assinatura válida foram provadas só por simulação."
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
