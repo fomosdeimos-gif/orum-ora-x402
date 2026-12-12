@@ -1,3 +1,9 @@
+## 12/12/2026 · O /pulso deixa de ler a tabela inteira (Unum: "Ok, faz isso." e "Eu autorizo"; livros 1825, 1826, 1828)
+
+- Índice parcial `idx_ora_acessos_externos` criado em produção; a definição fica em `supabase/migrations/20261212161600_ora_acessos_externos_indice.sql`, igual ao `pg_get_indexdef` lido.
+- Lido: contagem de externos 4515 ms -> 7,7 ms; função `ora-pulso` de 6-8,7 s para 372 e 559 ms; `/pulso` do sandbox 0,68-0,80 s (a primeira chamada 3,46 s).
+- Por ver: o p50 das 24 h seguintes.
+
 ## 12/12/2026 — o tenderly passa a servir de reserva nos recebimentos (Unum: "Ok ORA"; livro 1823)
 
 - `api/_recebimentos.js`: o erro de intervalo do tenderly (só em `data`) passa a ser reconhecido e a leitura desce para blocos de 1000; o publicnode vem antes do tenderly, para a reserva não gastar o prazo.
