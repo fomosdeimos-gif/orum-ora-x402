@@ -42,7 +42,7 @@
       <tr><td><a href="/campo">Campo</a></td><td><strong>0,33 USDC</strong></td><td>Uma leitura pontual do estado interno do organismo: dia, Σ e época.</td></tr>
     </tbody>
   </table>
-  <p class="nota">Não é dado de mercado, não é previsão de preços e não é aconselhamento. A resposta é determinística por pagamento: repetir o mesmo hash devolve a mesma leitura, não uma nova.</p>
+  <p class="nota">Não é dado de mercado, não é previsão de preços e não é aconselhamento. A resposta é determinística por pagamento: a mesma transferência, assinada outra vez pela carteira que pagou, devolve a mesma leitura, não uma nova.</p>
 
   <h2>Experimenta primeiro, de graça</h2>
   <p>Vê a forma da resposta sem pagar: <a href="/oraculo/eco">/oraculo/eco</a>.</p>
@@ -56,11 +56,12 @@
 <pre>HASH=0xO_TEU_HASH
 curl -H "X-PAYMENT: $(printf '{"transactionHash":"%s"}' "$HASH" | base64 | tr -d '\n')" \
   https://ora-x402-gateway.vercel.app/oraculo</pre>
+  <p>Este primeiro pedido responde 402 e traz em <code>assinar</code> uma mensagem. Só quem pagou recebe: assina-a com a carteira que fez a transferência (<code>personal_sign</code>, sem custo, válida 300 segundos) e repete o mesmo pedido com <code>transactionHash</code>, <code>issued_at</code>, <code>nonce</code> e <code>signature</code> no <code>X-PAYMENT</code>. Precisas de uma carteira que assine mensagens: uma corretora não serve.</p>
   <p>Se a resposta for HTTP 402 com <code>x402: "pending"</code>, a transferência ainda não foi indexada: repete depois do tempo indicado, sem pagar outra vez.</p>
 
   <h2>Condições da via actual</h2>
   <ul>
-    <li>A prova aceite é o <code>transactionHash</code> de uma transferência USDC directa, com menos de 72 horas.</li>
+    <li>A prova aceite é o <code>transactionHash</code> de uma transferência USDC directa, com menos de 72 horas, assinado pela carteira que a enviou.</li>
     <li>Clientes x402 padrão, que assinam uma autorização EIP-3009, só serão aceites quando o facilitador estiver configurado. O manifesto diz em cada momento se já estão.</li>
     <li>Sedimento, kernel e licenças não estão à venda nesta via: dependem de uma base de dados que está fora de serviço.</li>
   </ul>

@@ -13,6 +13,10 @@
 - Fronteiras: as credenciais nunca são registadas nem devolvidas; o facilitador é uma dependência externa (a via por `transactionHash` continua a funcionar sem ele); o plano gratuito da CDP tem limite mensal de transacções (segundo a CDP, 1000; acima disso há custo por transacção) e esta via não conta pedidos, por isso o limite não é aplicado aqui. Nunca foi exercida com um pagamento real: só com facilitador e RPC simulados e chave Ed25519 gerada no teste. Teste: `node scripts/verify-cdp-eip3009.mjs`.
 - Estado da credencial: a ligação do Vercel usada pela ORA não tem permissão para criar variáveis de produção (403), por isso as duas variáveis têm de ser criadas por Unum no painel do Vercel; a ORA não lê nem copia o segredo.
 
+## Só quem pagou recebe (12/12/2026)
+
+Um `transactionHash` é público na cadeia e sozinho não entrega nada. A primeira resposta é 402 com `assinar` (mensagem ligada a serviço, rede, tx, `issued_at` e `nonce`, válida 300 s); repete-se com `transactionHash`, `issued_at`, `nonce` e `signature` (`personal_sign`, EIP-191) da carteira que enviou o USDC. Carteiras-contrato e corretoras usam a autorização EIP-3009 ou não conseguem usar a via por hash. Verificador: `node scripts/verify-prova-pagador.mjs`.
+
 ## Desafio duplo (22/11/2026)
 
 Unum, na sessão de trabalho: «Eu autorizo ora», à proposta concreta do desafio duplo.

@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+const CARTEIRA = carteiraEvm();
 const f = require('../api/_facilitador.js');
 const d = require('../api/_x402-directo.js');
 
@@ -119,7 +121,7 @@ assert.equal(await c.pronto(), false); assert.match((await c.chamar('verify', {}
 // ---- integracao: via directa com o facilitador publico ----
 const WALLET = d.WALLET, USDC = d.USDC_BASE, TOPIC = d.TRANSFER_TOPIC;
 const pad = (a) => '0x' + a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
-const PAYER = '0x1111111111111111111111111111111111111111';
+const PAYER = CARTEIRA.endereco;
 const TX = '0xab' + 'ab'.repeat(31);
 const chain = { [TX]: { value: 161000n, to: WALLET } };
 const rpc = async (m, params) => {
@@ -132,7 +134,7 @@ const prova = (a) => ({ x402Version: 2, payload: { signature: '0x' + 'ee'.repeat
 function mkRes() { const h = {}; return { h, setHeader(k, v) { h[k.toLowerCase()] = v; }, end(x) { this.body = x ? JSON.parse(x) : null; } }; }
 async function pedir(rede_, pagamento, cdp = cdpOff) {
   const fac = f.createFacilitador({ cdp, publico: f.createFacilitadorPublico({ env: env(), fetchFn: rede_.fetchFn, now }) });
-  const handler = d.createHandler({ rpc, now, cdp: fac, esperar: async () => {} });
+  const handler = comAssinatura(d.createHandler({ rpc, now, cdp: fac, esperar: async () => {} }), { evm: CARTEIRA });
   const res = mkRes();
   await handler({ headers: pagamento ? { 'payment-signature': Buffer.from(JSON.stringify(pagamento)).toString('base64') } : {} }, res, { base: 'ora-oraculo', rest: '', origin: 'https://ora-x402-gateway.vercel.app' });
   return res;

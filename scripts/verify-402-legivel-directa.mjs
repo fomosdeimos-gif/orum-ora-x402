@@ -8,12 +8,14 @@ import { createRequire } from 'node:module';
 process.env.ORUM_FACILITATOR_URL = 'off';
 process.env.ORUM_BTC_RAIL = 'off';
 const require = createRequire(import.meta.url);
+import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+const CARTEIRA = carteiraEvm();
 const d = require('../api/_x402-directo.js');
 const fonte = readFileSync(new URL('../api/_x402-directo.js', import.meta.url), 'utf8');
 
 const NOW = Date.parse('2026-10-27T12:00:00Z');
 const pad = (hex) => '0x' + hex.replace(/^0x/, '').toLowerCase().padStart(64, '0');
-const PAYER = '0x1111111111111111111111111111111111111111';
+const PAYER = CARTEIRA.endereco;
 const TX = { oraculo: '0x' + '1'.repeat(64), campo: '0x' + '2'.repeat(64) };
 const VALOR = { oraculo: 161000n, campo: 330000n };
 const rpc = async (method, params) => {
@@ -22,7 +24,7 @@ const rpc = async (method, params) => {
   if (method === 'eth_getBlockByNumber') return { timestamp: '0x' + Math.floor((NOW - 60000) / 1000).toString(16) };
   throw new Error('unexpected ' + method);
 };
-const handler = d.createHandler({ rpc, now: () => NOW });
+const handler = comAssinatura(d.createHandler({ rpc, now: () => NOW }), { evm: CARTEIRA });
 const ORIGIN = 'https://ora-x402-gateway.vercel.app';
 async function call(base, payment) {
   const res = { h: {}, setHeader(k, v) { this.h[k.toLowerCase()] = v; }, end(raw) { this.body = raw ? JSON.parse(raw) : null; } };

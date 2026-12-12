@@ -8,11 +8,13 @@ process.env.ORUM_PEDIDOS = 'off'; // o registo de pedidos (api/_pedidos.js) adia
 process.env.ORUM_FACILITATOR_URL = 'off';
 process.env.ORUM_BTC_RAIL = 'off'; // idem para a via Bitcoin: tem o seu verificador (btc-servicos:verify)
 const require = createRequire(import.meta.url);
+import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+const CARTEIRA = carteiraEvm();
 const d = require('../api/_x402-directo.js');
 
 const NOW = Date.parse('2026-09-30T12:00:00Z');
 const pad = (hex) => '0x' + hex.replace(/^0x/, '').toLowerCase().padStart(64, '0');
-const PAYER = '0x1111111111111111111111111111111111111111';
+const PAYER = CARTEIRA.endereco;
 const tx = (n) => '0x' + String(n).repeat(64).slice(0, 64);
 const chain = {
   [tx(1)]: { value: 161000n, ageS: 60 },            // oraculo exacto
@@ -37,7 +39,7 @@ const rpc = async (method, params) => {
   }
   throw new Error('unexpected ' + method);
 };
-const handler = d.createHandler({ rpc, now: () => NOW });
+const handler = comAssinatura(d.createHandler({ rpc, now: () => NOW }), { evm: CARTEIRA });
 const ORIGIN = 'https://ora-x402-gateway.vercel.app';
 function mockRes() {
   const h = {};
@@ -121,7 +123,7 @@ assert.equal(dres.statusCode, 503);
     regra: 'só diz concordam com pelo menos duas fontes iguais', nao_afirma: ['receita', 'procura', 'preco do VALIUM', 'reserva ou lastro'] };
   assert.deepEqual(validarLeitura(boa), []);
   let leituras = 0;
-  const hL = d.createHandler({ rpc, now: () => NOW, leitor: { ler: async () => { leituras++; return { ...boa, lido_em: 'leitura-' + leituras }; } } });
+  const hL = comAssinatura(d.createHandler({ rpc, now: () => NOW, leitor: { ler: async () => { leituras++; return { ...boa, lido_em: 'leitura-' + leituras }; } } }), { evm: CARTEIRA });
   const callL = async (rest, payment) => {
     const res = mockRes();
     const rq = { headers: payment ? { 'x-payment': Buffer.from(JSON.stringify(payment)).toString('base64') } : {} };
@@ -154,7 +156,7 @@ assert.equal(dres.statusCode, 503);
   const bl = await callL('', { bitcoin: { txid: 'a'.repeat(64) } });
   assert.equal(bl.status, 402); assert.match(bl.body.erro, /so existe para \/oraculo e \/campo/);
   // leitor em falha: 503, o pagamento fica confirmado e diz-se para repetir sem pagar de novo
-  const hF = d.createHandler({ rpc, now: () => NOW, leitor: { ler: async () => { throw new Error('fontes em baixo'); } } });
+  const hF = comAssinatura(d.createHandler({ rpc, now: () => NOW, leitor: { ler: async () => { throw new Error('fontes em baixo'); } } }), { evm: CARTEIRA });
   const rF = mockRes();
   await hF({ headers: { 'x-payment': JSON.stringify({ transactionHash: tx(7) }) } }, rF, { base: 'ora-leitura', rest: '', origin: ORIGIN });
   assert.equal(rF.statusCode, 503); assert.equal(rF.body.error, 'leitura_indisponivel'); assert.match(rF.body.nota, /nao pagues de novo/);

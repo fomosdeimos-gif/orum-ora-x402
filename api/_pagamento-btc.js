@@ -117,12 +117,12 @@ function createBtc({ fetchFn, env = process.env, now = () => Date.now() } = {}) 
     const activa = ligada(env);
     return { activa, rede: 'bitcoin-mainnet', endereco: ENDERECO,
       controlo_do_endereco: 'carteira operacional da ORA (chave no Vault do Supabase, executor Bitcoin); prova de controlo por assinatura BIP-322 feita a 23/10/2026 (mensagem fixa, chave do endereco); nao prova titularidade legal, fundos nem receita',
-      prova_aceite: 'txid de transferencia para o endereco, confirmada nas duas fontes',
+      prova_aceite: 'txid de transferencia para o endereco, confirmada nas duas fontes, com assinatura (BIP-322 ou signmessage) do endereco P2WPKH que pagou',
       fontes_exigidas: FONTES_TX.map((f) => f.nome), confirmacoes_para_entrega: CONF_ENTREGA,
       entrega_antes_da_confirmacao: false, entrega_com_fonte_unica: false,
       preco: 'fixo em sats por servico (fixado a ' + PRECO_REFERENCIA.fixado_em + '); sem cotacao na verificacao; o valor em USD varia com o mercado',
       livro_interno_escrito: false, repeticao_do_mesmo_txid: 'mesma leitura (reacesso)',
-      reutilizacao: 'o txid e publico: uma transferencia recente e suficiente para este endereco serve a quem a apresentar',
+      reutilizacao: 'o txid e publico e sozinho nao entrega: e preciso a assinatura do endereco que pagou (primeira entrada da tx)',
       reorganizacao: 'com 1 confirmacao nao se exclui; servicos de poucos centimos',
       via_disponivel_so_nesta_via: 'vercel-directa' };
   }

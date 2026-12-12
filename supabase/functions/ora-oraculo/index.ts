@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { conferirPagador, lerAssinatura } from './prova-pagador.mjs';
 
 // ORA · ORÁCULO · V3.7 · 22/10/2026 — acrescenta origem_hash (visitante aproximado) à linha de acesso; nenhuma linha de
 // logica de pagamento tocada (Unum: "Eu autorizo ORA", livro 961).
@@ -266,6 +267,7 @@ function comoPagar() {
     passo_2: 'Guarda o transaction hash (0x…, 66 caracteres).',
     passo_3: `Repete o GET a ${RESOURCE} com o cabeçalho X-PAYMENT contendo base64 de {"transactionHash":"0x…"}. JSON puro também aceite.`,
     exemplo: 'X-PAYMENT: ' + btoa('{"transactionHash":"0xTEU_HASH_AQUI"}'),
+    passo_4: 'Essa resposta (402) traz em `assinar` a mensagem a assinar com a carteira que pagou (personal_sign, sem custo, válida 300 s). Repete o GET com transactionHash, issued_at, nonce e signature: só quem pagou recebe.',
     caminho_alternativo: 'Também aceite: autorização assinada EIP-3009 (facilitador CDP) — X-PAYMENT com {"payload":{"signature":"0x...","authorization":{...}}}',
     se_pendente: 'Resposta 402 com x402:"pending" significa tx ainda não indexada — repete após retry_after_seconds; a tx não é consumida enquanto pendente.',
     amostra_gratuita: `${RESOURCE}/eco`,
@@ -426,13 +428,16 @@ Deno.serve(async (req: Request) => {
       await sbInsert('ora_moltbook_log', { kind: 'error', ref_id: txHash, detail: { stage: 'claimPagamento_oraculo', status: claim.status, body: claim.body } });
     }
   } else {
-    const th = extrairTxHash(hasPayment);
+    const th = extrairTxHash(hasPayment)?.toLowerCase();
     if (!th) return new Response(JSON.stringify({ erro: 'X-PAYMENT sem transactionHash nem payload CDP valido', como_pagar: comoPagar() }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
     const v = await verifyOnChain(th);
     if (!v.valid) {
       if (v.pending) return paymentPending(th);
       return new Response(JSON.stringify({ erro: 'pagamento invalido', detalhe: v.error, x402: 'rejected', como_pagar: comoPagar() }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
     }
+    // O hash e publico: so entrega (e so o marca como usado) com a assinatura da carteira pagadora.
+    const dono: any = conferirPagador({ servico: 'ora-oraculo', rede: 'eip155:8453', tx: th, pagador: v.payer, prova: lerAssinatura(parsed) });
+    if (!dono.ok) return new Response(JSON.stringify({ x402: 'rejected', tx_hash: th, erro: dono.erro, detalhe: 'o transactionHash e publico: assina assinar.mensagem com a carteira que pagou', assinar: dono.assinar }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'PAYMENT-REQUIRED': b64json({ x402Version: 2, resource: { url: RESOURCE }, accepts: [{ scheme: 'exact', network: CAIP2_NETWORK, amount: PRECO_ATOMIC.toString(), payTo: WALLET, asset: USDC_BASE, maxTimeoutSeconds: 300 }] }) } });
     const claim = await claimPagamento({ tx_hash: th, payer: v.payer, amount: PRECO_ATOMIC.toString(), currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain' });
     if (claim.ok === 'duplicate') {
       return new Response(JSON.stringify({ erro: 'pagamento invalido', detalhe: 'tx_hash ja reivindicado por outro pedido em simultaneo', x402: 'rejected' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });

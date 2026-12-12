@@ -17,12 +17,12 @@ Dependências e o que acontece se falharem: três RPC Base (`mainnet.base.org`, 
 
 | Via | Fluxo |
 |---|---|
-| HTTP | `GET /leitura` → 402 x402 v2 (`exact`, USDC na Base, 10 000 átomos = 0,01 USDC, `payTo` operacional, Bazaar declarado) → paga → repete com `X-PAYMENT` (`{"transactionHash":"0x…"}` ou autorização EIP-3009 liquidada por facilitador) → 200 com `leitura`. Amostra grátis da forma: `GET /leitura/eco`. |
+| HTTP | `GET /leitura` → 402 x402 v2 (`exact`, USDC na Base, 10 000 átomos = 0,01 USDC, `payTo` operacional, Bazaar declarado) → paga → repete com `X-PAYMENT` (autorização EIP-3009 liquidada por facilitador, ou `{"transactionHash":"0x…"}` seguido da assinatura da carteira pagadora, ver `docs/x402-directo-v1.md`) → 200 com `leitura`. Amostra grátis da forma: `GET /leitura/eco`. |
 | A2A (`/api/a2a`) | mensagem `leitura_verificada` → Task `input-required` com `x402.payment.status=payment-required` e `x402.payment.required` → mensagem com `taskId`, `x402.payment.status=payment-submitted` e `x402.payment.payload` → Task `completed` com `payment-completed`, `x402.payment.receipts` e o artefacto `leitura-verificada`. Falha: Task `failed` com `payment-failed` e `x402.payment.error`. Recusa do cliente: `canceled`. |
 
 A skill A2A não reimplementa o pagamento: chama o mesmo tratador da via directa, por isso a prova é verificada na cadeia (e só então entrega) como em `/oraculo` e `/campo`. O preço é o de uma consulta básica no mercado (0,01 USDC); só USDC na Base, sem via Bitcoin.
 
-**Reacesso:** a mesma transacção devolve a **mesma** leitura enquanto a instância a guardar (memória limitada a 500); uma leitura nova pede novo pagamento. Sem isto uma prova de 0,01 USDC, válida 72 h e pública na cadeia, serviria para pedir leituras sem fim e gastar as fontes públicas.
+**Reacesso:** a mesma transacção, assinada pela carteira que pagou, devolve a **mesma** leitura enquanto a instância a guardar (memória limitada a 500); uma leitura nova pede novo pagamento. Sem isto uma prova de 0,01 USDC, válida 72 h e pública na cadeia, serviria para pedir leituras sem fim e gastar as fontes públicas.
 
 ## Recibo verificável (16/11/2026)
 

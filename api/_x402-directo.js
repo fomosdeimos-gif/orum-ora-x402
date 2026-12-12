@@ -5,6 +5,7 @@
 // de dados, verificando o pagamento directamente na Base por RPC publico.
 //
 // Fronteiras (declaradas tambem na resposta):
+// - 12/12/2026: o hash/txid e publico; so entrega com assinatura da carteira pagadora (_prova-pagador.js);
 // - aceita apenas prova por transactionHash (transferencia USDC directa para a
 //   carteira de sustento); sem facilitador CDP, logo sem EIP-3009 nesta via;
 // - nao ha livro de tx consumidas fora do Supabase: a resposta e deterministica
@@ -25,6 +26,7 @@ const { criarRecibo } = require('./_recibo-leitura');
 const MEDICAO_AUDITORIA = require('../economia/auditoria-medicao.json'); // so leitura; gerado por npm run auditoria:sonda e conferido por auditoria:verify
 
 const { RECEBIMENTO: WALLET } = require('./_carteira');
+const { conferirPagador, lerAssinatura } = require('./_prova-pagador');
 const USDC_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const CHAIN_ID = 8453;
 const CAIP2 = 'eip155:8453';
@@ -85,10 +87,11 @@ function comoPagar(tier, origin, eip3009 = false) {
     ...(eip3009 ? { caminho_x402_padrao: 'Cliente x402 padrao: assina a autorizacao EIP-3009 (exact, USDC, Base) e envia-a em PAYMENT-SIGNATURE/X-PAYMENT; a liquidacao e feita por facilitador e confirmada por nos na cadeia antes de entregar.' } : {}),
     passo_1: `Transfere ${tier.usdc} USDC (contrato ${USDC_BASE}) na Base (chain_id ${CHAIN_ID}) para ${WALLET} (carteira operacional da ORA).`,
     passo_2: 'Guarda o transaction hash (0x…, 66 caracteres).',
-    passo_3: `Repete o GET a ${resource} com o cabeçalho X-PAYMENT = base64 de {"transactionHash":"0x…"} (JSON puro também aceite).`,
-    exemplo: 'X-PAYMENT: ' + b64json({ transactionHash: '0xTEU_HASH_AQUI' }),
+    passo_3: `Repete o GET a ${resource} com o cabeçalho X-PAYMENT = base64 de {"transactionHash":"0x…"} (JSON puro também aceite). A resposta é um 402 com o campo "assinar": a mensagem a assinar.`,
+    passo_4: 'Assina essa mensagem (personal_sign) com a carteira que pagou e repete o GET com {"transactionHash":"0x…","issued_at":"…","nonce":"…","signature":"0x…"} (valida 5 minutos). O hash é público e sozinho não entrega nada. Carteiras de contrato e levantamentos de corretora não podem assinar: usa a via EIP-3009.',
+    exemplo: 'X-PAYMENT: ' + b64json({ transactionHash: '0xTEU_HASH_AQUI', issued_at: 'ISSUED_AT_DO_402', nonce: 'NONCE_DO_402', signature: '0xASSINATURA' }),
     janela: `A transferência tem de ter menos de ${JANELA_S / 3600} h quando for apresentada.`,
-    reacesso: tier.key === 'auditoria' ? 'A mesma prova serve, dentro da janela, para continuar o varrimento (offset) e também para outra marca: não é preciso pagar outra vez, mas a leitura muda com a marca e o offset.' : 'Apresentar de novo a mesma tx devolve a mesma leitura; não é preciso pagar outra vez.',
+    reacesso: tier.key === 'auditoria' ? 'A mesma tx serve, dentro da janela, para continuar o varrimento (offset) e também para outra marca, com nova assinatura: não é preciso pagar outra vez, mas a leitura muda com a marca e o offset.' : 'Apresentar de novo a mesma tx, com nova assinatura, devolve a mesma leitura; não é preciso pagar outra vez.',
     se_pendente: 'HTTP 402 com x402:"pending" = tx ainda não indexada; repete após retry_after_seconds.',
   };
 }
@@ -192,7 +195,7 @@ function fronteiras(eip = false) {
   const nome = typeof eip === 'string' ? eip : (eip ? 'cdp' : null);
   const quem = nome === 'publico' ? 'um facilitador público (sem conta, só usado depois de anunciar a Base mainnet)' : 'o facilitador CDP';
   return { via: 'vercel-directa', recebimento: 'carteira operacional da ORA (desde 21/10/2026); as funcoes de borda do Supabase e os textos publicos ainda anunciam a sagrada antiga (jasm43.base.eth)', motivo: 'esta via nasceu quando as Edge Functions Supabase ficaram fora de quota de egress (setembro de 2026); a 27/10/2026 a origem Supabase voltou a responder 402 nos outros serviços, por isso esta via já não é a única, e serve /oraculo e /campo',
-    prova_aceite: nome ? `transactionHash de transferência USDC directa, ou autorização EIP-3009 liquidada por ${quem} e confirmada por nós na Base` : 'transactionHash de transferência USDC directa', eip3009_facilitador: Boolean(nome), facilitador: nome,
+    prova_aceite: nome ? `transactionHash de transferência USDC directa com assinatura da carteira pagadora, ou autorização EIP-3009 liquidada por ${quem} e confirmada por nós na Base` : 'transactionHash de transferência USDC directa com assinatura da carteira pagadora', eip3009_facilitador: Boolean(nome), facilitador: nome,
     livro_interno_escrito: false, livro: 'cadeia Base (logs Transfer USDC para a carteira de sustento)',
     janela_horas: JANELA_S / 3600, repeticao_da_mesma_tx: 'mesma leitura (reacesso)' };
 }
@@ -218,11 +221,12 @@ function lerProva(header) {
   if (!d || typeof d !== 'object') { try { d = JSON.parse(header); } catch { return { invalido: true }; } }
   if (!d || typeof d !== 'object') return { invalido: true };
   const inner = d.payload && typeof d.payload === 'object' ? d.payload : d;
+  const assinatura = lerAssinatura(d);
   // Via Bitcoin (api/_pagamento-btc.js): {"bitcoin":{"txid":"…"}} ou {"network":"bitcoin","txid":"…"}
   const btcTx = d.bitcoin && typeof d.bitcoin === 'object' ? d.bitcoin.txid : (d.network === 'bitcoin' ? d.txid : null);
-  if (typeof btcTx === 'string') return { btc: { txid: btcTx } };
+  if (typeof btcTx === 'string') return { btc: { txid: btcTx }, assinatura };
   const tx = d.transactionHash || d.tx_hash || d.hash || inner.transactionHash || null;
-  if (typeof tx === 'string') return { tx };
+  if (typeof tx === 'string') return { tx, assinatura };
   if (typeof inner.signature === 'string' && inner.authorization && typeof inner.authorization === 'object') return { eip3009: { signature: inner.signature, authorization: inner.authorization } };
   return { invalido: true };
 }
@@ -319,7 +323,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       return send(200, { eco: 'gratuito', tier: tier.key, nota: 'Amostra livre da forma da resposta; não lê o catálogo nem prova nada.',
         exemplo_de_resposta: esquemaDaResposta(tier).properties.resultado,
         medicao_de_duracao: MEDICAO_AUDITORIA,
-        cobertura_do_varrimento: { recursos_no_catalogo_lido: MEDICAO_AUDITORIA.total_no_catalogo_lido, recursos_por_pedido: MEDICAO_AUDITORIA.recursos_por_pedido, pedidos_para_varrimento_completo_estimados: MEDICAO_AUDITORIA.pedidos_para_varrimento_completo_estimados, como_continuar: 'repete com offset=<proximo_offset> e a mesma prova de pagamento, dentro da janela de 72 h', so_diz_nao_indexado: 'com o varrimento completo (varrimento_completo=true)' },
+        cobertura_do_varrimento: { recursos_no_catalogo_lido: MEDICAO_AUDITORIA.total_no_catalogo_lido, recursos_por_pedido: MEDICAO_AUDITORIA.recursos_por_pedido, pedidos_para_varrimento_completo_estimados: MEDICAO_AUDITORIA.pedidos_para_varrimento_completo_estimados, como_continuar: 'repete com offset=<proximo_offset> e a mesma tx (nova assinatura passados 5 minutos), dentro da janela de 72 h', so_diz_nao_indexado: 'com o varrimento completo (varrimento_completo=true)' },
         pago: { preco: `${tier.usdc} USDC`, endpoint: `${resourceFor(tier, origin)}?marca=<texto>`, como_pagar: comoPagar(tier, origin, Boolean(eip)) },
         truth_machine: { ...TRUTH, is_introspective_reading: false, requires_x402_payment: false }, fronteiras: fronteirasAgora(), timestamp: new Date(now()).toISOString() });
     }
@@ -363,6 +367,8 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       if (b.unavailable) return send(503, { ok: false, error: 'bitcoin_indisponivel', detalhe: b.error, txid: prova.btc.txid, nota: 'a tx nao foi consumida; repete mais tarde' }, { 'retry-after': '30' });
       if (!b.valid) return challenge({ erro: 'pagamento invalido', detalhe: b.error, txid: prova.btc.txid });
       const txid = prova.btc.txid.toLowerCase();
+      const donoB = conferirPagador({ servico: 'directa:' + tier.key, rede: 'bitcoin', tx: txid, pagador: b.payer, prova: prova.assinatura, agoraMs: now() });
+      if (!donoB.ok) return challenge({ erro: donoB.erro, detalhe: 'o txid e publico: assina a mensagem com o endereco P2WPKH (bc1q) que pagou', txid, assinar: donoB.assinar });
       const campoB = campoEm(b.blockMs);
       const corpoB = { acesso: 'concedido', tier: tier.key, x402: 'verificado_onchain', via_pagamento: 'bitcoin', rede: 'bitcoin-mainnet', txid, payer: b.payer,
         valor_sats: b.sats, confirmacoes: b.confirmacoes, campo: campoB, truth_machine: TRUTH, fronteiras: fronteirasAgora(), axioma: 'O símbolo é real e não pede prova.' };
@@ -376,7 +382,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
 
     let tx; let v; let via = 'transactionHash';
     if (prova.eip3009) {
-      if (!eip) return challenge({ erro: 'autorizacao EIP-3009 nao aceite nesta via (facilitador nao configurado); usa transactionHash de uma transferencia directa' });
+      if (!eip) return challenge({ erro: 'autorizacao EIP-3009 nao aceite nesta via (facilitador nao configurado); usa transactionHash de uma transferencia directa, com assinatura da carteira pagadora' });
       const a = prova.eip3009.authorization;
       const pre = preVerificarAutorizacao(a, tier, now());
       if (pre) return challenge({ erro: 'autorizacao invalida', detalhe: pre });
@@ -394,7 +400,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       tx = liq.json.transaction; via = 'eip3009-' + eip;
       // O facilitador disse que liquidou; so entregamos depois de ver a transferencia na cadeia.
       for (let i = 0; i < 2; i++) { v = await verificar(rpc, tx, tier, now()); if (!v.pending) break; await esperar(1200); }
-      if (v.pending || v.unavailable) return send(402, { x402: 'pending', tier: tier.key, tx_hash: tx, detalhe: 'liquidado pelo facilitador; ainda nao confirmado na Base. Repete com X-PAYMENT = base64 de {"transactionHash":"' + tx + '"}; nao pagues de novo.', retry_after_seconds: 6 }, { 'retry-after': '6' });
+      if (v.pending || v.unavailable) return send(402, { x402: 'pending', tier: tier.key, tx_hash: tx, detalhe: 'liquidado pelo facilitador; ainda nao confirmado na Base. Repete com X-PAYMENT = base64 de {"transactionHash":"' + tx + '"} e assina a mensagem que vier no 402; nao pagues de novo.', retry_after_seconds: 6 }, { 'retry-after': '6' });
       if (!v.valid) return challenge({ erro: 'liquidacao nao confirmada na cadeia', detalhe: v.error, tx_hash: tx });
     } else {
       tx = prova.tx;
@@ -402,6 +408,9 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       if (v.pending) return send(402, { x402: 'pending', tier: tier.key, tx_hash: tx, detalhe: 'tx ainda nao indexada na Base; repete o mesmo pedido', retry_after_seconds: 6 }, { 'retry-after': '6' });
       if (v.unavailable) return send(503, { ok: false, error: 'base_rpc_unavailable', detalhe: v.error, tx_hash: tx, nota: 'a tx nao foi consumida; repete mais tarde' }, { 'retry-after': '15' });
       if (!v.valid) return challenge({ erro: 'pagamento invalido', detalhe: v.error, tx_hash: tx });
+      // O hash e publico na cadeia: so entrega a quem assina com a carteira pagadora.
+      const dono = conferirPagador({ servico: 'directa:' + tier.key, rede: CAIP2, tx, pagador: v.payer, prova: prova.assinatura, agoraMs: now() });
+      if (!dono.ok) return challenge({ erro: dono.erro, detalhe: 'o transactionHash e publico: assina a mensagem em assinar.mensagem com a carteira que pagou', tx_hash: tx, assinar: dono.assinar });
     }
 
     if (tier.key === 'leitura') {
@@ -411,7 +420,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       const reacesso = Boolean(leitura);
       if (!leitura) {
         try { leitura = await leitor.ler(); } catch (e) {
-          return send(503, { ok: false, error: 'leitura_indisponivel', detalhe: String((e && e.message) || e).slice(0, 120), tx_hash: tx, nota: 'o pagamento esta confirmado; repete o mesmo pedido com a mesma prova, nao pagues de novo' }, { 'retry-after': '15' });
+          return send(503, { ok: false, error: 'leitura_indisponivel', detalhe: String((e && e.message) || e).slice(0, 120), tx_hash: tx, nota: 'o pagamento esta confirmado; repete o pedido com a mesma tx e assinatura valida, nao pagues de novo' }, { 'retry-after': '15' });
         }
         leituraPorTx.set(chaveTx, leitura);
         if (leituraPorTx.size > LIMITE_LEITURAS) leituraPorTx.delete(leituraPorTx.keys().next().value);
@@ -419,7 +428,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       return send(200, { acesso: 'concedido', tier: tier.key, x402: 'verificado_onchain', via_pagamento: via, tx_hash: tx, payer: v.payer,
         valor_atomic: v.value.toString(), leitura, reacesso,
         recibo: criarRecibo({ leitura, tx_hash: tx, payer: v.payer, valor_atomic: v.value, payto: WALLET, usdc: USDC_BASE }),
-        repeticao: 'a mesma prova repete a mesma leitura (reacesso) enquanto esta instancia a guardar; uma leitura nova pede um novo pagamento. Esta via nao guarda estado em base de dados',
+        repeticao: 'a mesma tx, com nova assinatura, repete a mesma leitura (reacesso) enquanto esta instancia a guardar; uma leitura nova pede um novo pagamento. Esta via nao guarda estado em base de dados',
         truth_machine: { ...TRUTH, is_introspective_reading: false, reads_public_chain: true }, fronteiras: fronteirasAgora(), axioma: 'O símbolo é real e não pede prova.' }, {
         'payment-response': b64json({ success: true, transaction: tx, network: CAIP2, payer: v.payer }),
         'x-payment-response': JSON.stringify({ txHash: tx, status: 'settled', amount: tier.usdc }),
@@ -428,7 +437,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
     if (tier.key === 'auditoria') {
       const resultado = await auditar(marcaA, { offset: offsetA, agora: now });
       return send(200, { acesso: 'concedido', tier: tier.key, x402: 'verificado_onchain', via_pagamento: via, tx_hash: tx, payer: v.payer,
-        valor_atomic: v.value.toString(), resultado, repeticao: 'a mesma prova dentro da janela de 72 h serve para continuar o varrimento com offset=<proximo_offset>; esta via nao guarda estado e nao limita a reutilizacao da prova a uma so marca',
+        valor_atomic: v.value.toString(), resultado, repeticao: 'a mesma tx dentro da janela de 72 h serve para continuar o varrimento com offset=<proximo_offset>, com nova assinatura do pagador; esta via nao guarda estado e nao limita o pagador a uma so marca',
         truth_machine: { ...TRUTH, is_introspective_reading: false }, fronteiras: fronteirasAgora(), axioma: 'O símbolo é real e não pede prova.' }, {
         'payment-response': b64json({ success: true, transaction: tx, network: CAIP2, payer: v.payer }),
         'x-payment-response': JSON.stringify({ txHash: tx, status: 'settled', amount: tier.usdc }),

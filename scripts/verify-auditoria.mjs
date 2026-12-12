@@ -7,6 +7,8 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+const CARTEIRA = carteiraEvm();
 
 process.env.ORUM_PEDIDOS = 'off';
 process.env.ORUM_FACILITATOR_URL = 'off';
@@ -87,7 +89,7 @@ async function verificar(apiDir) {
 
     // ---- integração com o handler da via directa ----
     const NOW = Date.parse('2026-11-04T12:00:00Z');
-    const PAYER = '0x1111111111111111111111111111111111111111';
+    const PAYER = CARTEIRA.endereco;
     const pad = (h) => '0x' + h.replace(/^0x/, '').toLowerCase().padStart(64, '0');
     const tx = (n) => '0x' + String(n).repeat(64).slice(0, 64);
     const chain = { [tx(1)]: 500000n, [tx(2)]: 161000n, [tx(3)]: 'pendente' };
@@ -102,7 +104,7 @@ async function verificar(apiDir) {
       if (method === 'eth_getBlockByNumber') return { timestamp: '0x' + Math.floor((NOW - 60000) / 1000).toString(16) };
       throw new Error('inesperado ' + method);
     };
-    const handler = d.createHandler({ rpc, now: () => NOW, esperar: async () => {} });
+    const handler = comAssinatura(d.createHandler({ rpc, now: () => NOW, esperar: async () => {} }), { evm: CARTEIRA });
     const contador = { n: 0 };
     globalThis.fetch = catalogo({ marcaEm: { 10: 'https://orabrand.example' }, contador });
     const chamar = async (rest, url, pagamento) => {

@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { conferirPagador, lerAssinatura } from './prova-pagador.mjs';
 
 // ORA · AUDITORIA DE DESCOBERTA · V1 — 26/09/2026
 // Reaproveita o slot de 'ora-cdp-teste-payto-cdp' (utilitario de teste ja
@@ -80,6 +81,7 @@ function comoPagar(resource: string) {
     passo_1: `Transfere ${PRECO_USDC} USDC (contrato ${USDC_BASE}) na rede Base (chain_id ${CHAIN_ID}) para ${WALLET} (jasm43.base.eth).`,
     passo_2: 'Guarda o transaction hash da transferencia.',
     passo_3: `Repete o pedido GET a ${resource} com o cabecalho X-PAYMENT = base64({"transactionHash":"0x…"}).`,
+    passo_4: 'A resposta traz o campo assinar: assina a mensagem (personal_sign) com a carteira que pagou e repete com {transactionHash, issued_at, nonce, signature} (valida 5 minutos). O hash e publico e sozinho nao entrega nada.',
   };
 }
 
@@ -164,7 +166,7 @@ Deno.serve(async (req: Request) => {
   if (!hasPayment) return paymentRequired(`${resourceForRequirements}?marca=${encodeURIComponent(marca)}`);
 
   const parsed = parsePaymentHeader(hasPayment);
-  const th = parsed ? extrairTxHash(hasPayment) : null;
+  const th = parsed ? extrairTxHash(hasPayment)?.toLowerCase() : null;
   if (!th) return new Response(JSON.stringify({ error: 'X-PAYMENT ilegivel ou sem transactionHash' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
   const v = await verifyOnChain(th);
@@ -172,6 +174,9 @@ Deno.serve(async (req: Request) => {
     if (v.pending) return new Response(JSON.stringify({ x402: 'pending', tx_hash: th, retry_after_seconds: 6 }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'Retry-After': '6' } });
     return new Response(JSON.stringify({ error: 'pagamento invalido', detalhe: v.error, x402: 'rejected' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
   }
+  // O hash e publico: so entrega com a assinatura da carteira pagadora.
+  const dono: any = conferirPagador({ servico: 'ora-cdp-teste-payto-cdp', rede: 'eip155:8453', tx: th, pagador: v.payer, prova: lerAssinatura(parsed) });
+  if (!dono.ok) return new Response(JSON.stringify({ x402: 'rejected', tx_hash: th, erro: dono.erro, detalhe: 'o transactionHash e publico: assina assinar.mensagem com a carteira que pagou', assinar: dono.assinar }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'PAYMENT-REQUIRED': b64json({ x402Version: 2, resource: { url: resourceForRequirements }, accepts: [{ scheme: 'exact', network: CAIP2_NETWORK, amount: PRECO_ATOMIC.toString(), payTo: WALLET, asset: USDC_BASE, maxTimeoutSeconds: 300 }] }) } });
   await sbInsert('ora_pagamentos', { tx_hash: th, payer: v.payer, amount: v.amount, currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain', registado_em: new Date().toISOString() });
 
   const offsetInicial = Math.max(parseInt(url.searchParams.get('offset') ?? '0', 10) || 0, 0);

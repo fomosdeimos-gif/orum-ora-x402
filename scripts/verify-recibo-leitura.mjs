@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 process.env.ORUM_PEDIDOS = 'off'; process.env.ORUM_FACILITATOR_URL = 'off'; process.env.ORUM_BTC_RAIL = 'off';
 const require = createRequire(import.meta.url);
+import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+const CARTEIRA = carteiraEvm();
 const d = require('../api/_x402-directo.js');
 const { criarRecibo, canonico: canonicoApi, sha256: shaApi } = require('../api/_recibo-leitura.js');
 const { validarLeitura } = require('../api/_leitura.js');
@@ -13,7 +15,7 @@ const { verificarRecibo, verificarNaCadeia, canonico, sha256 } = await import('.
 
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const igual = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
 const INTERNOS = new Set(JSON.parse(fs.readFileSync('economia/enderecos-internos.json', 'utf8')).base.map((x) => x.endereco.toLowerCase()));
-const PAYER_EXT = '0x1111111111111111111111111111111111111111';
+const PAYER_EXT = CARTEIRA.endereco;
 const PAYER_INT = [...INTERNOS][0];
 const tx = '0x' + '7'.repeat(64);
 const boa = { formato: 'orum-leitura-verificada/v1', lido_em: '2026-11-16T12:00:00.000Z',
@@ -81,7 +83,7 @@ const rpc = async (method, params) => {
   if (method === 'eth_getBlockByNumber') return { timestamp: '0x' + Math.floor((NOW - 60000) / 1000).toString(16) };
   throw new Error('unexpected ' + method);
 };
-const h = d.createHandler({ rpc, now: () => NOW, leitor: { ler: async () => boa } });
+const h = comAssinatura(d.createHandler({ rpc, now: () => NOW, leitor: { ler: async () => boa } }), { evm: CARTEIRA });
 let corpo; const res = { statusCode: 200, setHeader() {}, end(raw) { corpo = raw ? JSON.parse(raw) : null; } };
 await h({ headers: { 'x-payment': Buffer.from(JSON.stringify({ transactionHash: tx }), 'utf8').toString('base64') }, url: '/leitura' }, res, { base: 'ora-leitura', rest: '', origin: 'https://exemplo.invalid' });
 igual(res.statusCode, 200); ok(corpo && corpo.recibo, 'a resposta paga leva recibo');
