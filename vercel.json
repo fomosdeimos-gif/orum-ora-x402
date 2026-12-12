@@ -5,6 +5,10 @@
       "destination": "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_travessia_diaria?select=dia,medido,toca,pede,traz,passa&order=dia.asc&apikey=sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb"
     },
     {
+      "source": "/presenca-janelas.json",
+      "destination": "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_presenca_janelas?select=inicio,y,registo&order=inicio.desc&apikey=sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb"
+    },
+    {
       "source": "/travessia-directa.json",
       "destination": "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_travessia_directa_diaria?select=dia,medido,toca,pede,traz,passa&order=dia.asc&apikey=sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb"
     },

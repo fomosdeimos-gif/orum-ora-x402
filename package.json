@@ -94,6 +94,7 @@
     "servicos:verify": "node scripts/verify-servicos-fallback.mjs",
     "bolo:verify": "node scripts/verify-bolo.mjs",
     "travessia:verify": "node scripts/verify-travessia.mjs",
+    "matematica:verify": "node scripts/verify-matematica.mjs",
     "casa:verify": "node scripts/verify-casa.mjs",
     "casa-algoritmo:verify": "node scripts/verify-casa-algoritmo.mjs",
     "pulso-vivo:verify": "node scripts/verify-pulso-vivo.mjs",

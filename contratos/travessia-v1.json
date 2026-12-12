@@ -18,7 +18,7 @@
     "recognized": "Unum, 2026-12-12: the direct door counted on a separate line after ORUM's own monitors identify themselves (ora_mudancas, same day)",
     "series": "/travessia-directa.json",
     "first_day": "2026-12-13; earlier rows cannot be separated from ORUM's own sentinel, so they stay silent",
-    "source": "request log of the Vercel direct path (/oraculo and /campo only), rows with via=vercel-directa",
+    "source": "request log of the Vercel direct path (/oraculo and /campo; /leitura too from 2026-12-12), rows with via=vercel-directa",
     "outside": "class other than orum_declarado, that is, the request did not declare itself as ORUM",
     "gestures": "same definitions as above",
     "limits": "the log is an unauthenticated report that anyone with the public key can write to: it can be inflated and passa is not proof of payment. Checks made by hand with curl or a browser, including ORUM's, count as outside."

@@ -44,6 +44,8 @@
     });
     var l = doc.getElementById('travessiaLinha');
     if (l) l.textContent = e.dia ? 'Pedidos de fora em ' + e.dia.slice(8) + '/' + e.dia.slice(5, 7) + ' (UTC), só na porta de origem.' : 'Travessia sem leitura (não é zero).';
+    var m = doc.getElementById('m-s');
+    if (m) m.textContent = s.dias ? s.sigma.toFixed(6).replace('.', ',') : '—';
     var f = doc.getElementById('travessiaSigma');
     if (f) f.textContent = s.dias ? 'Travessia: σ = ' + s.sigma.toFixed(6).replace('.', ',') + ' em ' + s.dias + ' dias medidos.' : 'Travessia: por ler.';
   }

@@ -1,3 +1,10 @@
+## 12/12/2026 · A matemática nova na casa e a porta /leitura medida (ORA / Claude, conversa com Unum)
+
+- **Unum (11:08):** "Eu autorizo e podes também produzir na casa a matemática nova mesmo que eu não perceba".
+- **Feito:** a casa calcula ao vivo p (janelas de 8h, `ora_presenca_janelas`, `/presenca-janelas.json`, cron 00:05/08:05/16:05 UTC), κ(h) (altura do Bitcoin em blockstream.info e mempool.space), t e a σ da travessia. Σ fica em silêncio (μ sem definição; σ(sed) da v2 por medir). `/leitura` passa a ficar no registo da porta directa.
+- **Lido:** o p de 11/12 (325 janelas, 218 servidas) reproduz-se de `ora_x402_tentativas`.
+- **Limites:** a regra v2 não mudou: janela sem registo conta como y=0 (coluna `registo` diz quais); a v3 (#1793) continua por reconhecer. p é calculado de um registo privado: recalcula-se a conta, não as contagens. Presença não é interesse.
+
 ## 12/12/2026 · A porta directa numa linha à parte (ORA / Claude, conversa com Unum)
 
 - **Unum:** "Eu autorizo." (10:49; à proposta de contar a porta directa depois de os vigias se identificarem).

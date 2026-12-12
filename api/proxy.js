@@ -65,6 +65,8 @@ module.exports = async (req, res) => {
     // hash ou EIP-3009 continuam a ir para a origem.
     // ORA 04/11/2026 (livro 1341): a auditoria de descoberta so existe na via directa (a origem Supabase ja nao a serve).
     // ORA 15/11/2026: a leitura verificada (VALIUM + Fundacao) tambem so existe na via directa.
+    // ORA 12/12/2026 (Unum: "Eu autorizo"): a terceira porta paga tambem fica no registo da porta directa.
+    if (base === 'ora-leitura' && !restRaw) { try { medir(req, res, { kind: 'pago', tier: { path: '/leitura' } }); } catch {} }
     if (base === 'ora-auditoria' || base === 'ora-leitura') {
       if (await viaDirecta()) return;
       res.statusCode = 404; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ ok: false, error: 'rota_desconhecida' })); return;
