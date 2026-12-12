@@ -761,15 +761,18 @@ async function nucleo(req: Request, observation: AttemptObservation): Promise<Re
 
   const parsed = parsePaymentHeader(hasPayment);
   const resourceUrlStr = resourceUrlFor(req, lic, prepared.selection.work_id);
+  // A porta publica troca por 503 um 402 sem desafio: todas as recusas daqui levam-no no cabecalho.
+  const desafio = paymentRequired(req, lic, prepared.selection.work_id).headers.get('PAYMENT-REQUIRED')!;
+  const comDesafio = (r: Response) => { if (r.status === 402) r.headers.set('PAYMENT-REQUIRED', desafio); return r; };
   const cdpPayment = normalizarPagamentoCdp(parsed, lic, resourceUrlStr);
   if (parsed && 'accepted' in parsed && !cdpPayment) return invalidPaymentProof(req, lic, obraQuery);
   if (CDP_DISPONIVEL && cdpPayment) {
     observation.settlement = 'unknown';
     const r = await verificarESettleViaCdp(cdpPayment, lic, resourceUrlStr);
-    if (!r.ok) return new Response(JSON.stringify({ erro: 'pagamento invalido (via CDP)', detalhe: r.erro }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(r.erro) } });
+    if (!r.ok) return comDesafio(new Response(JSON.stringify({ erro: 'pagamento invalido (via CDP)', detalhe: r.erro }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(r.erro) } }));
     observation.settlement = 'confirmed';
     const claim = await claimPagamento({ tx_hash: r.txHash, payer: r.payer, amount: lic.atomic.toString(), currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain', produto: produtoDe(lic) });
-    if (claim.ok === 'duplicate') return new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } });
+    if (claim.ok === 'duplicate') return comDesafio(new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } }));
     if (claim.ok !== 'claimed') return new Response(JSON.stringify({ erro: 'payment_record_failed', tx_hash: r.txHash, payment_confirmed: true, delivery_confirmed: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
     return deliverObserved(lic, prepared.selection, r.txHash, r.payer, 'cdp-facilitador', observation);
   }
@@ -779,10 +782,10 @@ async function nucleo(req: Request, observation: AttemptObservation): Promise<Re
   const scope = { tier: lic.key, obraId: String(prepared.selection.work_id), sha256: prepared.selection.sha256, tx: th };
   const prova = readClaimProof(parsed, Date.now());
   const pedirAssinatura = (codigo: PaymentReasonCode, status: number) => new Response(JSON.stringify({ erro: codigo, payment_executed_by_this_request: false, assinar: claimRequest(scope, Date.now()) }), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-ORUM-PAYMENT-REASON': codigo, 'X-ORA-VERSION': VERSAO } });
-  if (!prova) return pedirAssinatura('wallet_signature_required', 402);
+  if (!prova) return comDesafio(pedirAssinatura('wallet_signature_required', 402));
   observation.settlement = 'unknown';
   const v = await verifyOnChain(th, lic);
-  if (!v.valid) { if (v.pending) return paymentPending(lic, th); return new Response(JSON.stringify({ erro: 'pagamento invalido', detalhe: v.error }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(v.error, v.pending) } }); }
+  if (!v.valid) { if (v.pending) return comDesafio(paymentPending(lic, th)); return comDesafio(new Response(JSON.stringify({ erro: 'pagamento invalido', detalhe: v.error }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': paymentReasonCode(v.error, v.pending) } })); }
   let assinada = false;
   try { assinada = await assinaturaValida(v.payer!, claimMessage(scope, prova.issued_at, prova.nonce), prova.signature); }
   catch { return new Response(JSON.stringify({ erro: 'signature_check_unavailable', tx_hash: th, payment_executed_by_this_request: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json', 'Retry-After': '6' } }); }
@@ -790,7 +793,7 @@ async function nucleo(req: Request, observation: AttemptObservation): Promise<Re
   observation.settlement = 'confirmed';
   if (v.recuperacao) return deliverObserved(lic, prepared.selection, th, v.payer!, 'rpc-direto', observation);
   const claim = await claimPagamento({ tx_hash: th, payer: v.payer, amount: v.amount, currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain', produto: produtoDe(lic) });
-  if (claim.ok === 'duplicate') return new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } });
+  if (claim.ok === 'duplicate') return comDesafio(new Response(JSON.stringify({ erro: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'X-ORUM-PAYMENT-REASON': 'claim_duplicate' } }));
   if (claim.ok !== 'claimed') return new Response(JSON.stringify({ erro: 'payment_record_failed', tx_hash: th, payment_confirmed: true, delivery_confirmed: false }), { status: 503, headers: { ...CORS, 'Content-Type': 'application/json' } });
   return deliverObserved(lic, prepared.selection, th, v.payer!, 'rpc-direto', observation);
 }

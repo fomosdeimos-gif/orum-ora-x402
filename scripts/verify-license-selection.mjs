@@ -27,6 +27,7 @@ const works = [
 const objects = new Map([['2.jpg', bytes], ['37.jpg', second]]);
 const tables = { ora_licencas_fisicas: [], ora_pagamentos: [], x402_orders: [], ora_arca_fisica_acessos_assinados: [], ora_acessos_log: [] };
 let rpcCalls = 0, settleCalls = 0, corrupt = false, signingFails = false, insertFails = false, activeTx = '', now = Date.now();
+const recusas = [];
 let handler, lastMessage = '', failDownloadAfter = 0;
 // Estragos propositados (scripts/verify-entrega-licenca.mjs): cada um tem de fazer falhar esta corrida.
 const estrago = process.env.ESTRAGO ? JSON.parse(process.env.ESTRAGO) : null;
@@ -181,7 +182,8 @@ const pedido=(await nu.json()).assinar;for(const parte of [tx(1),'Work: '+sample
 const alheio=await call(selectedUrl,{headers:proof(tx(1),{signature:'0xbbcc'})});assert.equal(alheio.status,401);assert.equal((await alheio.json()).acesso,undefined);
 for(const part of [tx(1),'Work: '+sample.obra.id,sample.obra.sha256,'/licenca/consulta'])assert(lastMessage.includes(part),part);
 assert.equal((await call(selectedUrl,{headers:proof(tx(1),{issued_at:Math.floor(now/1000)-301})})).status,402,'stale signature');
-assert.equal(tables.ora_pagamentos.length,0,'no claim without the payer signature');assert.equal(tables.ora_licencas_fisicas.length,0);
+assert.equal(tables.ora_pagamentos.length,0,'no claim without the payer signature');
+recusas.push(await call(selectedUrl,{headers:header({transactionHash:tx(1)})}));assert.equal(tables.ora_licencas_fisicas.length,0);
 const paid=await call(selectedUrl,{headers:payment(1)});assert.equal(paid.status,200);
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.attempt_id, attempt);
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.settlement, 'confirmed');
@@ -192,6 +194,7 @@ assert.equal(receipt.licenca.selecao.work_id,String(license.obra_id));assert.equ
 assert.equal(tables.x402_orders[0].payment_tx_hash,license.tx_hash);
 const delivered=await fakeFetch(receipt.licenca.acesso_a_fotografia.url);assert.equal(sha(Buffer.from(await delivered.arrayBuffer())),license.obra_sha256);
 assert.equal((await call(selectedUrl,{headers:payment(1)})).status,402,'no duplicate redemption');
+recusas.push(await call(selectedUrl,{headers:payment(1)}));
 activeTx='';const hex='0x'+'ab'.repeat(32);
 assert.equal((await call(selectedUrl,{headers:proof(hex)})).status,200);
 assert.equal((await call(selectedUrl,{headers:proof('0x'+'AB'.repeat(32))})).status,402,'uppercase hex cannot redeem twice');
@@ -253,4 +256,16 @@ const proxyRes={setHeader:(k,v)=>proxyHeaders[k]=v,end:b=>{proxyBody=b;},statusC
 await proxyModule.exports({method:'GET',query:{base:'ora-licenca',rest:'consulta',obra:'2'},headers:{host:'ora-x402-gateway.vercel.app'}},proxyRes);
 assert.equal(forwarded.options.redirect,'manual');assert.equal(proxyRes.statusCode,307);assert.equal(proxyHeaders.location,selectedUrl);assert.equal(proxyBody,'{}');
 console.log('PASS: gateway preserves canonical selection redirect and no-store.');
+// Pela porta publica, as recusas do pagamento por hash chegam como sao (nao como 503).
+for (const origem of recusas) {
+  const texto=await origem.clone().text(); let saida;
+  const res={setHeader:()=>{},end:b=>{saida=b;},statusCode:0};
+  const modulo={exports:{}};
+  vm.runInNewContext(await readFile(new URL('../api/proxy.js',import.meta.url),'utf8'),{module:modulo,process:{env:{ORUM_BASE_VIA:'origem'}},URLSearchParams,URL,Buffer,
+    require:createRequire(new URL('../api/proxy.js',import.meta.url)),fetch:async()=>new Response(texto,{status:origem.status,headers:origem.headers})});
+  await modulo.exports({method:'GET',query:{base:'ora-licenca',rest:'consulta',obra:'2'},headers:{host:'ora-x402-gateway.vercel.app','x-payment':'e30='}},res);
+  assert.equal(res.statusCode,402,'the gateway must not turn a refusal into 503: '+texto.slice(0,80));
+  assert.match(String(saida),/assinar|tx_hash|pagamento invalido/);
+}
+console.log('PASS: refusals reach the buyer through the gateway.');
 
