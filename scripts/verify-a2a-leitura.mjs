@@ -6,6 +6,8 @@ process.env.ORUM_PEDIDOS = 'off';
 process.env.ORUM_FACILITATOR_URL = 'off';
 process.env.ORUM_BTC_RAIL = 'off';
 const require = createRequire(import.meta.url);
+import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+const CARTEIRA = carteiraEvm();
 const d = require('../api/_x402-directo.js');
 const handler = require('../api/a2a.js');
 const { criar, URI, K } = require('../api/_a2a-leitura.js');
@@ -13,7 +15,7 @@ const { validarLeitura } = require('../api/_leitura.js');
 
 const NOW = Date.parse('2026-11-15T12:00:00Z');
 const pad = (h) => '0x' + h.replace(/^0x/, '').toLowerCase().padStart(64, '0');
-const PAYER = '0x1111111111111111111111111111111111111111';
+const PAYER = CARTEIRA.endereco;
 const tx = (n) => '0x' + String(n).repeat(64).slice(0, 64);
 const chain = { [tx(7)]: { value: 10000n, ageS: 60 }, [tx(8)]: { value: 9999n, ageS: 60 }, [tx(5)]: { value: 161000n, ageS: 60 } };
 const rpc = async (method, params) => {
@@ -27,7 +29,7 @@ const boa = { formato: 'orum-leitura-verificada/v1', lido_em: '2026-11-15T12:00:
   fundacao_btc: { estado: 'concordam', verificado: true, endereco: 'bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7', fontes_ok: ['a', 'b'], fontes_falhadas: [], saldo_confirmado_sats: 10072, saldo_mempool_sats: 0, transaccoes_confirmadas: 2 },
   regra: 'só diz concordam com pelo menos duas fontes iguais', nao_afirma: ['receita', 'procura', 'preco do VALIUM', 'reserva ou lastro'] };
 assert.deepEqual(validarLeitura(boa), []);
-const directo = (leitor) => d.createHandler({ rpc, now: () => NOW, leitor });
+const directo = (leitor) => comAssinatura(d.createHandler({ rpc, now: () => NOW, leitor }), { evm: CARTEIRA });
 handler.definirLeitura(criar({ directo: directo({ ler: async () => boa }), now: () => NOW }));
 
 async function call(msg, headers = {}) {

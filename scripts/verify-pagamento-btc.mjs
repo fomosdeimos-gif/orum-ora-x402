@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
+import { carteiraBtc, comAssinatura } from './lib/assinar-teste.mjs';
+const PAGADOR = carteiraBtc();
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const API = join(AQUI, '..', 'api');
 
@@ -18,7 +20,7 @@ const ORIGIN = 'https://ora-x402-gateway.vercel.app';
 const id = (n) => String(n).repeat(64).slice(0, 64);
 const ALTURA = 972300;
 
-function tx(txid, { vout = [{ a: ENDERECO, v: 500000 }], confirmada = true, altura = ALTURA, idadeS = 600, de = 'bc1qpagador' } = {}) {
+function tx(txid, { vout = [{ a: ENDERECO, v: 500000 }], confirmada = true, altura = ALTURA, idadeS = 600, de = PAGADOR.endereco } = {}) {
   return { txid, vin: [{ prevout: { scriptpubkey_address: de } }], vout: vout.map((o) => ({ scriptpubkey_address: o.a, value: o.v })),
     status: confirmada ? { confirmed: true, block_height: altura, block_time: Math.floor((NOW - idadeS * 1000) / 1000) } : { confirmed: false } };
 }
@@ -47,7 +49,7 @@ async function suite(dir) {
   const B = require(join(dir, '_pagamento-btc.js'));
   const cdp = { pronto: async () => false };
   const rpc = async () => { throw new Error('a via Base nao deve ser tocada'); };
-  const cria = (w, env = {}) => d.createHandler({ rpc, now: () => NOW, cdp, btc: B.createBtc({ fetchFn: w.fetchFn, env, now: () => NOW }) });
+  const cria = (w, env = {}) => comAssinatura(d.createHandler({ rpc, now: () => NOW, cdp, btc: B.createBtc({ fetchFn: w.fetchFn, env, now: () => NOW }) }), { btc: PAGADOR });
   const chama = async (h, base, prova, rest = '') => {
     const res = mockRes();
     const req = { headers: prova ? { 'x-payment': Buffer.from(JSON.stringify(prova)).toString('base64') } : {} };
@@ -82,7 +84,7 @@ async function suite(dir) {
   w = dois(1, tx(id(1))); h = cria(w);
   let ok = await chama(h, 'ora-oraculo', btc(1));
   assert.equal(ok.status, 200); assert.equal(ok.body.acesso, 'concedido'); assert.equal(ok.body.via_pagamento, 'bitcoin');
-  assert.equal(ok.body.valor_sats, 500000); assert.equal(ok.body.confirmacoes, 1); assert.equal(ok.body.payer, 'bc1qpagador');
+  assert.equal(ok.body.valor_sats, 500000); assert.equal(ok.body.confirmacoes, 1); assert.equal(ok.body.payer, PAGADOR.endereco);
   assert.match(ok.body.pensamento, /Dia \d+, sigma/);
   assert.equal(JSON.parse(Buffer.from(ok.h['payment-response'], 'base64').toString()).network, 'bip122:000000000019d6689c085ae165831e93');
   assert.deepEqual((await chama(h, 'ora-oraculo', btc(1))).body, ok.body, 'reacesso: mesma leitura');

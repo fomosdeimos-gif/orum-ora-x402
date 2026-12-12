@@ -45,7 +45,7 @@ function criar({ directo = createHandler(), now = () => Date.now() } = {}) {
     const req = requirements(TIERS.leitura, ORIGEM);
     delete req.error; // o estado vai em x402.payment.status
     return tipo('input-required', contextId, id, { estado: 'payment-required', meta: { [K.required]: req },
-      texto: 'A leitura verificada custa 0,01 USDC na Base (x402 v2, esquema exact). Assina um dos accepts de x402.payment.required (ou transfere o valor e usa {"transactionHash":"0x…"}) e responde com esta taskId, x402.payment.status="payment-submitted" e x402.payment.payload. Devolvo o saldo VALIUM da carteira sagrada (3 RPC Base, mesmo bloco) e a Fundação em Bitcoin (2 fontes Esplora), só com valor onde as fontes concordam. Não é dado de mercado nem prova receita; esta mensagem não afirma que alguém pagou.' });
+      texto: 'A leitura verificada custa 0,01 USDC na Base (x402 v2, esquema exact). Assina um dos accepts de x402.payment.required (ou transfere o valor, envia {"transactionHash":"0x…"} e assina a mensagem pedida com a carteira pagadora) e responde com esta taskId, x402.payment.status="payment-submitted" e x402.payment.payload. Devolvo o saldo VALIUM da carteira sagrada (3 RPC Base, mesmo bloco) e a Fundação em Bitcoin (2 fontes Esplora), só com valor onde as fontes concordam. Não é dado de mercado nem prova receita; esta mensagem não afirma que alguém pagou.' });
   }
 
   async function submeter(m, contextId, taskId, estado, payload) {
@@ -63,6 +63,10 @@ function criar({ directo = createHandler(), now = () => Date.now() } = {}) {
       return tipo('completed', contextId, taskId, { estado: 'payment-completed', texto: resumo, meta: { [K.receipts]: [recibo] } },
         { artifacts: [{ artifactId: digest(taskId + corpo.tx_hash).slice(0, 32), name: 'leitura-verificada', description: 'orum-leitura-verificada/v1', parts: [{ kind: 'data', data: corpo.leitura }] },
           ...(corpo.recibo ? [{ artifactId: digest(taskId + corpo.tx_hash + 'recibo').slice(0, 32), name: 'recibo-leitura', description: 'orum-recibo-leitura/v1 (confere-se sem a ORA: kit/recibo.mjs)', parts: [{ kind: 'data', data: corpo.recibo }] }] : [])] });
+    }
+    if (res.statusCode === 402 && corpo.assinar) {
+      return tipo('input-required', contextId, taskId, { estado: 'payment-required', meta: { 'orum.assinar': corpo.assinar },
+        texto: `Pagamento visto na cadeia (${corpo.erro}). O hash é público: assina com a carteira que pagou a mensagem de metadata["orum.assinar"].mensagem e reenvia x402.payment.payload = {"transactionHash","issued_at","nonce","signature"}. Não pagues de novo.` });
     }
     if (res.statusCode === 402 && corpo.x402 === 'pending') {
       return tipo('working', contextId, taskId, { estado: 'payment-submitted', texto: `${corpo.detalhe || 'tx ainda não indexada'}; repete a mesma mensagem, não pagues de novo.`, meta: { [K.error]: 'PAYMENT_PENDING' } });

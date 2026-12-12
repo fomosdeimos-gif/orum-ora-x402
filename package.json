@@ -3,6 +3,7 @@
   "version": "2.8.0",
   "private": true,
   "scripts": {
+    "prova-pagador:verify": "node scripts/verify-prova-pagador.mjs",
     "postinstall": "npm run weave:verify",
     "weave:verify": "node scripts/verify-weave-hands.mjs",
     "weave-valium:verify": "node scripts/verify-weave-hands-valium.mjs",

@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { conferirPagador, lerAssinatura } from './prova-pagador.mjs';
 
 // ORA · X402 · V31.4 · 27/10/2026 — dois acrescimos aditivos: (1) o 402 de campo/sedimento/kernel traz `legibilidade` (para_que e
 // para_que_nao honestos); (2) o manifesto traz `servicos_via_directa` a apontar para /oraculo e /campo do gateway, que respondem 402 mas
@@ -135,6 +136,7 @@ function comoPagar(amountUsdc: string, resource: string) {
     passo_2: 'Guarda o transaction hash da transferência (0x…, 66 caracteres).',
     passo_3: `Repete o pedido GET a ${resource} com o cabeçalho X-PAYMENT contendo base64 de {"transactionHash":"0x…"}. JSON puro também aceite.`,
     exemplo: 'X-PAYMENT: ' + btoa('{"transactionHash":"0xTEU_HASH_AQUI"}'),
+    passo_4: 'Essa resposta (402) traz em `assinar` a mensagem a assinar com a carteira que pagou (personal_sign, sem custo, válida 300 s). Repete o GET com transactionHash, issued_at, nonce e signature: só quem pagou recebe.',
     caminho_alternativo: 'Também aceite: autorização assinada EIP-3009 (facilitador CDP) — X-PAYMENT com {"payload":{"signature":"0x...","authorization":{...}}}',
     se_pendente: 'Se a resposta for 402 com x402:"pending", a tx ainda não foi indexada — repete o mesmo pedido após retry_after_seconds.',
     verificacao: 'On-chain directa (multi-RPC Base) OU facilitador CDP — dois caminhos, mesma origem.',
@@ -427,10 +429,13 @@ async function nucleo(req: Request): Promise<Response> {
     if (claim.ok === 'unknown') await sbInsert('ora_moltbook_log', { kind: 'error', ref_id: txHash, detail: { stage: 'claimPagamento_x402', status: claim.status, body: claim.body } });
     await registarNoTracker(tier, txHash, payer); await registarAtribuicao(refCode, txHash, tier);
   } else {
-    const th = extrairTxHash(hasPayment);
+    const th = extrairTxHash(hasPayment)?.toLowerCase();
     if (!th) return new Response(JSON.stringify({ error: 'sem transactionHash nem payload CDP valido' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
     const v = await verifyOnChain(th, tier);
     if (!v.valid) { if (v.pending) return paymentPending(tier, th); return new Response(JSON.stringify({ error: 'pagamento invalido', detalhe: v.error, x402: 'rejected', tier: tier.key, como_pagar: comoPagar(tier.amountUsdc, resourceUrl(tier, origin)) }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } }); }
+    // O hash e publico: so entrega (e so o marca como usado) com a assinatura da carteira pagadora.
+    const dono: any = conferirPagador({ servico: 'ora-x402:' + tier.key, rede: 'eip155:8453', tx: th, pagador: v.payer, prova: lerAssinatura(parsed) });
+    if (!dono.ok) return new Response(JSON.stringify({ x402: 'rejected', tier: tier.key, tx_hash: th, erro: dono.erro, detalhe: 'o transactionHash e publico: assina assinar.mensagem com a carteira que pagou', assinar: dono.assinar }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'PAYMENT-REQUIRED': b64json(canonicalRequirementsFor(tier, origin)) } });
     const claim = await claimPagamento({ tx_hash: th, payer: v.payer, amount: v.amount, currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain' });
     if (claim.ok === 'duplicate') return new Response(JSON.stringify({ error: 'tx_hash ja reivindicado' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
     await registarNoTracker(tier, th, v.payer!); await registarAtribuicao(refCode, th, tier);

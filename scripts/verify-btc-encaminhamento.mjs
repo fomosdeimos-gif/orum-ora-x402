@@ -10,6 +10,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 process.env.ORUM_PEDIDOS = 'off'; // o registo de pedidos (api/_pedidos.js) adia res.end; tem o seu verificador (verify-pedidos-directos.mjs)
 const require = createRequire(import.meta.url);
+import { carteiraBtc } from './lib/assinar-teste.mjs';
+const PAGADOR = carteiraBtc();
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const API = join(AQUI, '..', 'api');
 
@@ -28,7 +30,7 @@ const prova = (o) => Buffer.from(JSON.stringify(o)).toString('base64');
 const comLimite = (p, ms, nome) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('sem resposta a tempo: ' + nome)), ms))]);
 
 function txBtc(txid, { vout = [{ a: ENDERECO, v: 500000 }], confirmada = true, idadeS = 600 } = {}) {
-  return { txid, vin: [{ prevout: { scriptpubkey_address: 'bc1qpagador' } }], vout: vout.map((o) => ({ scriptpubkey_address: o.a, value: o.v })),
+  return { txid, vin: [{ prevout: { scriptpubkey_address: PAGADOR.endereco } }], vout: vout.map((o) => ({ scriptpubkey_address: o.a, value: o.v })),
     status: confirmada ? { confirmed: true, block_height: ALTURA, block_time: Math.floor((Date.now() - idadeS * 1000) / 1000) } : { confirmed: false } };
 }
 // origem: (url) => { status, body?, header? } | Error ; blockstream/mempool: { txid: obj|Error } ; preco: { mempool, coinbase }
@@ -106,6 +108,11 @@ async function suite(dir) {
     const res = mockRes();
     const req = { method: metodo, query: { base }, headers: header ? { 'x-payment': header } : {}, socket: {} };
     await comLimite(proxy(req, res), 1500, base);
+    const pedido = res.raw ? JSON.parse(res.raw).assinar : null;
+    if (res.statusCode === 402 && pedido?.prova?.bitcoin) {
+      const prova = { bitcoin: { txid: pedido.prova.bitcoin.txid, issued_at: pedido.issued_at, nonce: pedido.nonce, signature: PAGADOR.bip322(pedido.mensagem) } };
+      return chama(w, { base, metodo, header: Buffer.from(JSON.stringify(prova)).toString('base64') });
+    }
     return { status: res.statusCode, h: res.h, raw: res.raw, body: res.raw ? JSON.parse(res.raw) : null };
   };
   try {

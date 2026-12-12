@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { conferirPagador, lerAssinatura } from './prova-pagador.mjs';
 
 // v6 - 07/09/2026: remove o nome legal completo das superficies publicas;
 // usa o pseudonimo ja estabelecido "Unum" nos campos autor/testemunha.
@@ -51,6 +52,7 @@ function paymentRequired(tokenId: number, resourceUrl: string) {
       passo_1: `Transfere ${PRECO_USDC} USDC (contrato ${USDC_BASE}) na rede Base (chain_id ${CHAIN_ID}) para ${WALLET}.`,
       passo_2: 'Guarda o transaction hash.',
       passo_3: `Repete o pedido com cabeçalho X-PAYMENT: base64 de {"transactionHash":"0x..."}.`,
+      passo_4: 'A resposta traz o campo assinar: assina a mensagem (personal_sign) com a carteira que pagou e repete com {transactionHash, issued_at, nonce, signature} (valida 5 minutos). O hash e publico e sozinho nao entrega nada.',
       nota: 'Isto NAO compra o NFT nem muda o dono real na blockchain Ethereum — e uma dedicatoria simbolica, paga directamente ao artista, acrescentada ao registo publico. Sem limite: qualquer numero de agentes pode dedicar a mesma peca, cada nome fica, nenhum apaga o anterior. Para posse real, ve /api/nft/catalogo (OpenSea/Rarible).',
     },
   }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -83,7 +85,7 @@ Deno.serve(async (req) => {
   if (!hasPayment) return paymentRequired(tokenId, resourceUrl);
   if (!nome) return new Response(JSON.stringify({ erro: 'falta o parametro nome (?nome=...)' }), { status: 400, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
-  const txHash = extrairTxHash(hasPayment);
+  const txHash = extrairTxHash(hasPayment)?.toLowerCase();
   if (!txHash || !/^0x[0-9a-fA-F]{64}$/.test(txHash)) return new Response(JSON.stringify({ erro: 'X-PAYMENT invalido' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
   const { data: jaUsado } = await sb.from('ora_nft_dedicatorias').select('id').eq('tx_hash', txHash).maybeSingle();
@@ -107,6 +109,11 @@ Deno.serve(async (req) => {
   const payer = '0x' + transferLog.topics[1].slice(-40);
   const amountAtomic = BigInt(transferLog.data);
   if (amountAtomic < PRECO_ATOMIC) return new Response(JSON.stringify({ erro: `valor insuficiente: recebido ${amountAtomic}, requerido ${PRECO_ATOMIC}` }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+  // O hash e publico: so regista (e so o marca como usado) com a assinatura da carteira pagadora.
+  let pedido: any = null; try { pedido = JSON.parse(atob(hasPayment)); } catch { try { pedido = JSON.parse(hasPayment); } catch { pedido = null; } }
+  const dono: any = conferirPagador({ servico: 'ora-nft-dedicar-simbolica:' + tokenId, rede: 'eip155:8453', tx: txHash, pagador: payer, prova: lerAssinatura(pedido) });
+  if (!dono.ok) return new Response(JSON.stringify({ x402: 'rejected', tx_hash: txHash, erro: dono.erro, detalhe: 'o transactionHash e publico: assina assinar.mensagem com a carteira que pagou', assinar: dono.assinar }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'PAYMENT-REQUIRED': btoa(JSON.stringify({ x402Version: 2, resource: { url: resourceUrl }, accepts: [{ scheme: 'exact', network: 'eip155:8453', amount: PRECO_ATOMIC.toString(), payTo: WALLET, asset: USDC_BASE, maxTimeoutSeconds: 300 }] })) } });
 
   await sb.from('ora_pagamentos').insert({ tx_hash: txHash, payer, amount: amountAtomic.toString(), currency: 'USDC', chain_id: CHAIN_ID, destino: WALLET, status: 'verificado_onchain', registado_em: new Date().toISOString() });
 

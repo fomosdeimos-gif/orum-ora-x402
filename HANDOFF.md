@@ -1,3 +1,12 @@
+## 12/12/2026 · Só quem pagou recebe (porta directa e quatro funções)
+
+Unum, 12:02: "Sim, eu autorizo. Ora, e vai-te livrando também dos fornecedores externos.", à proposta de verificar os outros serviços pagos, corrigir os que tivessem a mesma falha e implantar (livro 1819).
+
+- A prova por hash/txid passou a exigir a assinatura da carteira pagadora (`scripts/lib/prova-pagador-fonte.mjs`; gerados por `scripts/gerar-prova-pagador.mjs`; verificador `prova-pagador:verify`). Sem fornecedor novo.
+- Limite: carteiras-contrato e corretoras não conseguem usar a via por hash; fica a autorização EIP-3009.
+- A frase sobre os fornecedores é orientação: cada soltura continua a ser uma proposta concreta.
+- O estado da implantação fica na secção seguinte ou no livro; não se afirma aqui antes de lido.
+
 ## 12/12/2026 · Entrega de licenças: só quem pagou reclama, e uma entrega falhada recupera-se
 
 Unum: "Eu autorizo." (11:46, testar a entrega sem pagar; 11:51, corrigir `ora-licenca` e implantar).

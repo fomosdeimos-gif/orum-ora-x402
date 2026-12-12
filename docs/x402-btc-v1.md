@@ -7,19 +7,19 @@ Os serviços `/oraculo` (0,161 USD) e `/campo` (0,33 USD) continuam a cobrar em 
 
 - **Fora de `accepts` e do cabeçalho `PAYMENT-REQUIRED`**, de propósito: o x402 padrão da Base fica igual e nenhum cliente existente muda.
 - **Destino:** desde 21/10/2026 a carteira operacional BTC `bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7` (`api/_carteira.js`, `RECEBIMENTO_BTC`), por palavra de Unum (livro 933, `economia/adenda-payto-opcao-2.json`). Na primeira versão (PR #104) era o depósito sagrado `bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf`, que continua a ser o destino fixo do executor Bitcoin.
-- **Prova:** `X-PAYMENT` = base64 de `{"bitcoin":{"txid":"…"}}` (ou `{"network":"bitcoin","txid":"…"}`).
+- **Prova:** `X-PAYMENT` = base64 de `{"bitcoin":{"txid":"…"}}` (ou `{"network":"bitcoin","txid":"…"}`). A primeira resposta é 402 com a mensagem a assinar em `assinar`; repete-se com `bitcoin: {txid, issued_at, nonce, signature}`.
 
 ## Regras de entrega
 1. As duas fontes Esplora (Blockstream e mempool.space) têm de ver a tx e concordar no valor recebido e na confirmação. Uma fonte só, uma discrepância ou uma fonte em falha nunca entregam (503 ou 402 pending).
 2. A tx tem de ter pelo menos 1 confirmação nas duas fontes. Em mempool responde 402 `pending`.
 3. O valor recebido tem de chegar ao preço fixo em sats do serviço: 1 000 para `/oraculo` e 1 000 para `/campo` (`PRECO_SATS` em `api/_pagamento-btc.js`). **Corrigido a 07/11/2026 (Unum: "Eu autorizo ORA", à proposta de 1 000 sats para os dois; erro da ORA):** os valores de 02/11 (206 500 e 423 500) eram cerca de mil vezes o preço da Base, por erro de conta; 1 000 sats são o mínimo seguro acima dos 546 sats do executor (cerca de 0,78 USD ao câmbio de 02/11), acima do preço da Base e não uma paridade. Desde 02/11/2026 (Unum: "Eu autorizo ORA", livro 1296) não há cotação nem tolerância no caminho do pagamento. O preço foi fixado a 02/11/2026 a partir de 77 991 USD/BTC (mempool.space) e 77 925 (Coinbase), a menos de 0,1% uma da outra; o valor em USD varia com o mercado e, se se afastar mais de 25%, a ORA propõe a revisão a Unum.
-4. A tx tem de ter menos de 72 h de confirmada. O mesmo txid devolve a mesma leitura (reacesso).
+4. A tx tem de ter menos de 72 h de confirmada. O mesmo txid, assinado de novo pelo pagador, devolve a mesma leitura (reacesso).
 
 ## Limites ditos
 - A prova Bitcoin só se verifica na via directa da Vercel (duas fontes Esplora, 1 confirmação). Desde 23/10/2026 (livro 996, Unum: "Eu autorizo ORA") o proxy encaminha para lá os pedidos a `/oraculo` e `/campo` que trazem essa prova, e o 402 da origem Supabase passa a trazer também a oferta Bitcoin, com o URL onde apresentar a prova (`apresentar_prova_em`). A oferta é um extra com prazo curto e falha segura: sem cotação, ou com a via desligada, o 402 da origem sai como veio. As provas por hash da Base e por EIP-3009 continuam a ir para a origem.
 - Por verificar ao vivo: a alteração de 23/10/2026 ainda não estava em produção quando foi escrita (quota de deployments da Vercel); só se confirma lendo o `/campo` e o `/oraculo` depois do deploy.
 - O endereço de recepção é a carteira operacional BTC da ORA: a chave está no Vault do Supabase (executor Bitcoin, `docs/bitcoin-operational-wallet-v1.md`). Prova de controlo por assinatura BIP-322 **feita a 23/10/2026** (`ancora/prova-controlo-btc-operacional.json`, `node scripts/conferir-prova-controlo.mjs`): prova só que quem assinou tinha a chave deste endereço, não titularidade legal, fundos nem receita.
-- O txid é público: uma transferência recente e suficiente para o endereço serve a quem a apresentar. O mesmo vale na via Base.
+- O txid é público, por isso sozinho não entrega nada (12/12/2026): é preciso a assinatura (BIP-322 simples ou signmessage) do endereço P2WPKH da primeira entrada da tx, sobre uma mensagem ligada ao serviço, rede e txid, válida 300 s. Quem paga de uma corretora ou de um endereço que não assina não consegue usar esta via.
 - Com 1 confirmação não se exclui uma reorganização; aceitável para serviços de poucos cêntimos.
 - Receita só entra no 70/20/10 depois de confirmada como externa (`economia/constituicao-v2.json`). Um pagamento por esta via não é adopção até se saber quem pagou.
 - Por verificar ao vivo: que a Vercel alcança as fontes Esplora, depois do deploy.

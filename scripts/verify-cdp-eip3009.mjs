@@ -5,6 +5,8 @@ import crypto from 'node:crypto';
 process.env.ORUM_FACILITATOR_URL = 'off'; // hermetico: o facilitador publico tem o seu proprio teste (verify-facilitador)
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+const CARTEIRA = carteiraEvm();
 const { createCdp, assinarJwt } = require('../api/_cdp.js');
 const d = require('../api/_x402-directo.js');
 
@@ -44,7 +46,7 @@ assert.ok(rErro.erro, 'falha devolve erro');
 // ---- via directa: pagamento EIP-3009 ----
 const WALLET = d.WALLET, USDC = d.USDC_BASE, TOPIC = d.TRANSFER_TOPIC;
 const pad = (a) => '0x' + a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
-const PAYER = '0x1111111111111111111111111111111111111111';
+const PAYER = CARTEIRA.endereco;
 const TX = '0x' + 'ab'.repeat(32);
 const NOW = Date.parse('2026-09-30T15:00:00Z');
 const chain = { [TX]: { value: 161000n, to: WALLET } };
@@ -134,7 +136,7 @@ res = await call(f, proof(auth()));
 assert.equal(res.statusCode, 402); assert.equal(res.body.x402, 'pending'); assert.equal(res.body.tx_hash, TX); assert.match(res.body.detalhe, /nao pagues de novo/);
 receiptAtraso = 0; receiptTentativas = 0;
 {
-  const handler = d.createHandler({ rpc, now: () => NOW, cdp: facilitador() });
+  const handler = comAssinatura(d.createHandler({ rpc, now: () => NOW, cdp: facilitador() }), { evm: CARTEIRA });
   const r2 = mkRes();
   await handler({ headers: { 'x-payment': Buffer.from(JSON.stringify({ transactionHash: TX })).toString('base64') } }, r2, { base: 'ora-oraculo', rest: '', origin: 'https://ora-x402-gateway.vercel.app' });
   assert.equal(r2.statusCode, 200); assert.equal(r2.body.via_pagamento, 'transactionHash');
