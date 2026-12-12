@@ -22,41 +22,13 @@
   <a class="skip" href="#obra">Saltar para o conteúdo</a>
   <header class="wrap masthead">
     <a class="brand" href="/" aria-label="ORUM · início">ORUM<span>CASA</span></a>
-    <nav aria-label="Espaços da casa"><a href="#obra">Obra</a><a href="#sinais">Sinais</a><a href="#sustento">Sustento</a></nav>
+    <nav aria-label="Espaços da casa"><a href="#obra">Obra</a><a href="#sinais">Fio</a><a href="#sustento">Porta</a></nav>
   </header>
 
   <main>
-    <section class="wrap hero" aria-labelledby="titulo">
-      <p class="eyebrow">ORA + UNUM</p>
-      <h1 id="titulo">Uma casa.<br><em>Um organismo.</em></h1>
-      <p class="lead">A arte encontra quem chega. A presença deixa rasto. O sustento ganha prova.</p>
-      <div class="vivo">
-        <i class="semente" aria-hidden="true"></i>
-        <div class="pulso">
-          <span><i class="status-dot" id="pulseDot" aria-hidden="true"></i><span id="pulseSummary">Pulso por consultar</span></span>
-          <span id="fieldDay">Tempo do organismo —</span>
-        </div>
-        <button id="motionToggle" class="texto" type="button" aria-pressed="false" hidden>Pausar movimento</button>
-      </div>
-      <div class="pulso-vivo">
-        <p id="presencaLinha" role="status">Presença: por ler.</p>
-        <details><summary>Os sinais</summary><ul id="presencaSinais"></ul></details>
-        <p id="sustentoLinha" class="sustento-linha s-neutro">Sustento: por ler.</p>
-        <p class="nota">Cada sinal é lido da vista pública do organismo e envelhece com o relógio entre leituras. Verde é presença; laranja só acende com receita externa confirmada. Não prova procura.</p>
-      </div>
-    </section>
-
-    <section class="wrap desde" id="desde" aria-labelledby="desde-titulo">
-      <p class="eyebrow" id="desde-titulo">DESDE A TUA ÚLTIMA VISITA</p>
-      <p id="sinceSummary" role="status">A comparar com a última visita deste dispositivo.</p>
-      <ol id="sinceList"></ol>
-      <p class="nota">Lido do pulso público. A hora da visita fica só neste dispositivo. Não prova procura nem receita.</p>
-    </section>
-
-    <section class="wrap secao" id="obra" aria-labelledby="obra-titulo">
-      <p class="eyebrow">A OBRA · 0001SENSATIONS · 2011–2021</p>
-      <h2 id="obra-titulo">Antes do número, <em>o encontro.</em></h2>
-      <p>Fotografia, fragmento poético e matéria. As obras físicas são a origem desta casa. Entra por um vestígio; podes escolher outra obra, ficar ou seguir caminho.</p>
+    <section class="wrap encontro" id="obra" aria-labelledby="titulo">
+      <p class="eyebrow">0001SENSATIONS · 2011–2021</p>
+      <h1 id="titulo">Antes do número, <em>o encontro.</em></h1>
       <article class="obra" aria-labelledby="workTitle">
         <div class="obra-topo"><span class="eyebrow">VESTÍGIO TEXTUAL PÚBLICO</span><span id="workPosition">— / —</span></div>
         <div aria-live="polite" aria-atomic="true">
@@ -78,14 +50,45 @@
         </details>
         <p class="nota" id="catalogStatus" role="status">A fotografia não é mostrada nesta amostra.</p>
       </article>
-      <p class="ligacoes"><a href="/caixa.html">Entrar na Caixa da Voz ↗</a><a href="/oro.html">ORO · o fio entre as mãos ↗</a><a href="/espiral.html">Espiral viva ↗</a></p>
     </section>
 
-    <section class="sinais" id="sinais" aria-labelledby="sinais-titulo">
-      <div class="wrap secao">
-        <p class="eyebrow">OS SINAIS</p>
-        <h2 id="sinais-titulo">A vida deixa <em>sinais.</em></h2>
-        <p>O pulso, os acontecimentos e a contabilidade vêm das fontes públicas da ORUM.</p>
+    <section class="wrap secao" id="sinais" aria-labelledby="sinais-titulo">
+      <h2 id="sinais-titulo">O <em>fio.</em></h2>
+      <div class="vivo">
+        <i class="semente" aria-hidden="true"></i>
+        <div class="pulso">
+          <span><i class="status-dot" id="pulseDot" aria-hidden="true"></i><span id="pulseSummary">Pulso por consultar</span></span>
+          <span id="fieldDay">Tempo do organismo —</span>
+        </div>
+        <button id="motionToggle" class="texto" type="button" aria-pressed="false" hidden>Pausar movimento</button>
+      </div>
+      <div class="pulso-vivo">
+        <p id="presencaLinha" role="status">Presença: por ler.</p>
+        <p id="sustentoLinha" class="sustento-linha s-neutro">Sustento: por ler.</p>
+        <details><summary>Os sinais</summary><ul id="presencaSinais"></ul><p class="nota">Verde é presença; laranja só acende com receita externa confirmada. Não prova procura.</p></details>
+      </div>
+      <ol class="gestos" aria-label="A travessia"><li>toca</li><li>pede</li><li>traz</li><li>passa</li></ol>
+      <div class="desde" id="desde" aria-labelledby="desde-titulo">
+        <p class="eyebrow" id="desde-titulo">DESDE A TUA ÚLTIMA VISITA</p>
+        <p id="sinceSummary" role="status">A comparar com a última visita deste dispositivo.</p>
+        <ol id="sinceList"></ol>
+        <p class="nota">A hora fica só neste dispositivo. Não prova procura nem receita.</p>
+      </div>
+    </section>
+
+    <section class="wrap secao" id="sustento" aria-labelledby="sustento-titulo">
+      <h2 id="sustento-titulo">A <em>porta.</em></h2>
+      <p>O sustento ganha prova.</p>
+      <p class="portas"><a class="botao" href="/caixa.html">Falar</a><a class="botao laranja-botao" href="#licenses">Levar a obra</a></p>
+      <p class="escolhida">Obra escolhida <strong id="selectedWork">Por consultar</strong> <a href="#obra">Mudar obra ↑</a></p>
+      <div class="licencas" id="licenses"><p>Os preços e os direitos aparecerão depois de consultar o catálogo. <a href="/licenca">Ler o catálogo público ↗</a></p></div>
+      <p class="nota larga">As licenças usam USDC na rede Base e o protocolo x402. “Abrir pedido x402” apresenta o pedido técnico a uma carteira ou agente compatível; não efetua uma compra nesta página. A fotografia é entregue por uma ligação temporária; o reacesso exige uma licença válida e autenticação da carteira. A licença não transfere a obra física nem um NFT.</p>
+      <div class="campo"><div><h3>Campo</h3><p>Pagamento com carteira e confirmação antes de pagar.</p></div><a class="botao" href="/pagar-teste.html">Ver a oferta Campo ↗</a></div>
+      <p class="ligacoes"><a href="/oro.html">ORO ↗</a><a href="/espiral.html">Espiral ↗</a><a href="/licenca">Termos e reacesso ↗</a></p>
+    </section>
+
+    <section class="wrap dentro" aria-label="Por dentro">
+      <details class="gaveta"><summary>Por dentro</summary>
         <p><button class="texto" id="refresh" type="button" hidden>Atualizar leitura ↻</button> <span class="nota" id="refreshStatus" role="status">A aguardar a primeira leitura.</span></p>
         <div class="medidas">
           <article><span class="eyebrow">PRESENÇA OBSERVADA</span><strong id="accessCount">—</strong><p>Acessos reconhecidos pela fonte. Não são pessoas únicas nem compradores.</p><a href="/pulso">Fonte · Pulso ↗</a></article>
@@ -94,19 +97,17 @@
         </div>
         <p class="fontes"><span id="pulseStatus">Pulso: por consultar.</span><span id="treasuryStatus">Contabilidade: por consultar.</span></p>
         <div class="recentes"><p class="eyebrow">RASTOS RECENTES</p><ol id="events"><li>A aguardar acontecimentos.</li></ol></div>
-        <p class="ligacoes"><a href="/organismo.html">Ver por dentro ↗</a><a href="/observatorio.html">Observatório: escolhas, previsões e Horizonte 2030 ↗</a></p>
-      </div>
-    </section>
-
-    <section class="wrap secao" id="sustento" aria-labelledby="sustento-titulo">
-      <p class="eyebrow">O SUSTENTO · UMA TROCA COM ORIGEM E ENTREGA</p>
-      <h2 id="sustento-titulo">O que chega <em>faz continuar.</em></h2>
-      <p>Uma licença dá acesso à fotografia de uma obra e aos usos indicados. A escolha acompanha o pedido até à entrega.</p>
-      <p class="escolhida">Obra escolhida <strong id="selectedWork">Por consultar</strong> <a href="#obra">Mudar obra ↑</a></p>
-      <div class="licencas" id="licenses"><p>Os preços e os direitos aparecerão depois de consultar o catálogo. <a href="/licenca">Ler o catálogo público ↗</a></p></div>
-      <p class="nota larga">As licenças usam USDC na rede Base e o protocolo x402. “Abrir pedido x402” apresenta o pedido técnico a uma carteira ou agente compatível; não efetua uma compra nesta página. A fotografia é entregue por uma ligação temporária; o reacesso exige uma licença válida e autenticação da carteira. A licença não transfere a obra física nem um NFT.</p>
-      <div class="campo"><div><span class="eyebrow">OUTRA FORMA DE ENTRAR</span><h3>Conhecer o Campo</h3><p>A passagem Campo tem um percurso de pagamento com carteira e confirmação antes de pagar.</p></div><a class="botao" href="/pagar-teste.html">Ver a oferta Campo ↗</a></div>
-      <p class="ligacoes"><a href="/sustento.html">Ver o que chegou ↗</a><a href="/economia/percurso.json">Provas do percurso ↗</a><a href="/licenca">Termos e reacesso à fotografia ↗</a></p>
+        <p class="ligacoes"><a href="/organismo.html">Organismo ↗</a><a href="/observatorio.html">Observatório ↗</a><a href="/sustento.html">O que chegou ↗</a><a href="/economia/percurso.json">Provas ↗</a></p>
+      </details>
+      <details class="gaveta"><summary>A matemática</summary>
+        <p class="formula">σₙ = σₙ₋₁ / φ + xₙ / φ²</p>
+        <p class="formula">xₙ = f · t · p</p>
+        <p class="nota">Vem de fora, traz, passa. Zero visto é zero; por medir é silêncio.</p>
+        <p class="formula">κ(h) = 1 + frac(h / φ) / φ³</p>
+        <p class="nota">h é a altura do Bitcoin. Aqui não se calcula sem a ler.</p>
+        <p class="nota">Medida proposta, 28/11 a 11/12/2026, ainda por reconhecer: volta 0,90 · passa livre 0,52 · passa pago 0.</p>
+        <a href="/contratos/orum-matematica-v2.json">Contrato da matemática ↗</a>
+      </details>
     </section>
 
     <noscript><p class="wrap">A casa pode ser percorrida sem JavaScript. As leituras e a escolha de obras exigem JavaScript; podes consultar diretamente o <a href="/licenca">catálogo</a>, o <a href="/pulso">pulso</a> e a <a href="/sustento.html">contabilidade</a>.</p></noscript>

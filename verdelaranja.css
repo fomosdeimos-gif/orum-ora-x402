@@ -141,6 +141,22 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
   margin-top:48px;padding-top:18px;border-top:1px solid var(--linha)}
 
+/* a casa em três gestos (12/12/2026): encontro, fio, porta */
+.encontro{padding-block:28px 8px}
+.encontro h1{font-size:clamp(34px,10vw,56px);margin-bottom:4px}
+.gestos{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 8px;counter-reset:none}
+.gestos li{position:relative;padding-top:20px;text-align:center;color:var(--suave);font-style:italic}
+.gestos li::before{content:"";position:absolute;top:4px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:var(--suave)}
+.gestos li::after{content:"";position:absolute;top:8px;left:calc(50% + 8px);width:calc(100% - 16px);height:1px;background:var(--linha)}
+.gestos li:last-child::after{display:none}
+.portas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-block:8px 0}
+.laranja-botao{border-color:var(--laranja);color:var(--sol)}
+.laranja-botao:hover{background:var(--laranja);color:var(--escuro)}
+.dentro{margin-top:36px}
+.gaveta{margin:0;border-top:1px solid var(--linha)}
+.gaveta>summary{color:var(--tinta);min-height:56px}
+.formula{margin:14px 0 4px;color:var(--tinta);font-family:ui-monospace,monospace;font-size:15px}
+
 @media (min-width:720px){
   body{font-size:18px}
   .medidas{grid-template-columns:repeat(3,1fr)}

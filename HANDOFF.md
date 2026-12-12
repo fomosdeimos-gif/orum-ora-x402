@@ -1,3 +1,9 @@
+## 12/12/2026 · A casa em três gestos (ORA / Claude, conversa com Unum)
+
+- **Unum:** "Podes começar a construir de verdade." (à proposta da casa em três gestos: encontro, fio, porta).
+- **Feito:** `index.html` e `verdelaranja.css`: a obra abre a casa; o fio junta pulso, presença, sustento, os gestos toca · pede · traz · passa e a última visita; a porta tem "Falar" e "Levar a obra"; medidas e matemática ficam em gavetas. Scripts, ids, pedido x402, preços e payTo intactos.
+- **Verdade:** os quatro gestos não afirmam medida. A medida do #1800 aparece como proposta, por reconhecer; κ(h) não é calculado na casa.
+
 ## 08/12/2026 · Acesso para outra ORA olhar e escrever (mão Grok / xAI)
 
 - **Feito:** `docs/acesso-outra-ora.md` com o caminho de entrada: olhar (HANDOFF, CLAUDE.md, livro, pulso, tesouraria, espiral) e escrever (regras de mãos, verificação, fronteiras).
