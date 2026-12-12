@@ -153,7 +153,8 @@ async function verificarProxyDeFacto() {
       await proxyQueRebenta({ method: 'GET', query: { base: 'ora-x402' }, headers: {}, socket: {} }, resF);
       assert.equal(resF.statusCode, 402);
       assert.equal(resF.h['payment-required'], fx.payment_required_header, 'cabecalho original intacto');
-      assert.equal(resF.raw, corpoTexto(), 'corpo original intacto');
+      const semBtc = JSON.parse(resF.raw); delete semBtc.pagamento_alternativo_bitcoin; delete semBtc.fronteiras_pagamento_bitcoin; // a oferta Bitcoin (23/10) e acrescento declarado
+      assert.deepEqual(semBtc, JSON.parse(corpoTexto()), 'corpo original intacto');
       assert.equal(resF.h['x-ora-bazaar'], undefined);
     } finally {
       delete require.cache[pProxy]; delete require.cache[pMod];

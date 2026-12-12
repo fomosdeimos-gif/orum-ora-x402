@@ -14,6 +14,7 @@
 const { createHandler: criarDirecto, tierFor, lerProva, WALLET } = require('./_x402-directo');
 const directo = criarDirecto();
 const { elevarBazaar } = require('./_bazaar-declaracao');
+const { acrescentar } = require('./_oferta-legivel');
 const { juntarOfertaBtc, comPrazo } = require('./_oferta-btc-origem');
 const { createBtc } = require('./_pagamento-btc');
 const btcOferta = createBtc();
@@ -157,6 +158,7 @@ module.exports = async (req, res) => {
         if (junta.alterado) { bazaar.text = junta.text; res.setHeader('x-ora-btc', 'oferta-acrescentada'); }
       } catch {}
     }
+    bazaar.text = acrescentar(base, restRaw, upstream.status, bazaar.text, `https://${hostExterno}`); // ORA 12/12: formato e pixeis na oferta; /leitura no manifesto
     res.end(bazaar.text);
   } catch (e) {
     try { if (!res.headersSent && (await viaDirecta() || viaSnapshot())) return; } catch {}
