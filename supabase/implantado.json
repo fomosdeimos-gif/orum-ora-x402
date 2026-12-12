@@ -79,16 +79,16 @@
     },
     {
       "slug": "ora-x402",
-      "versao": 42,
+      "versao": 43,
       "verify_jwt": false,
-      "ezbr_sha256_16": "eb21cd72e39b26f2",
-      "atualizada_em": "2026-10-27T12:44:04Z",
+      "ezbr_sha256_16": "bbba0564edde9f8b",
+      "atualizada_em": "2026-12-12T12:17:31Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 42,
-        "fonte_sha256": "d0979db0b38fe4baea0cf96ea17089b699b4a4ce88d7e84a5e564dd0b1c21fd8",
-        "nota": "v42 (V31.4) implantada a 27/10/2026 a partir do repositório (livros 1096 e 1097, proposta P6): só acrescenta o bloco `legibilidade` (para_que e para_que_nao) ao 402 de campo, sedimento e kernel e o bloco `servicos_via_directa` ao manifesto. Antes: a produção estava na v41 (ezbr d7d91483…). Depois, lido ao vivo na origem sem pagar: 402 dos três escalões com legibilidade, payTo 0xFEd69e8e… e montantes 330000, 1000000 e 3000000 intactos; manifesto com servicos_via_directa e os três resources iguais; X-PAYMENT ilegível continua recusado com 402. get_edge_function relido e conferido por leitura contra o repositório; não foi comparado byte a byte por programa, e os caminhos que só correm com pagamento não foram exercitados."
+        "versao_conferida": 43,
+        "fonte_sha256": "8bfd7bcd6b7284a78482eabb42e17cf0ad1f450520dd1837b0a25a1556865b65",
+        "nota": "v43 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026)"
@@ -656,16 +656,16 @@
     },
     {
       "slug": "ora-oraculo",
-      "versao": 23,
+      "versao": 24,
       "verify_jwt": false,
-      "ezbr_sha256_16": "c28dfc0ecde87f8f",
-      "atualizada_em": "2026-10-22T07:47:31Z",
+      "ezbr_sha256_16": "969a36d91e32b34b",
+      "atualizada_em": "2026-12-12T12:17:32Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 23,
-        "fonte_sha256": "a2b4ddbc2f0dfae22e1655aea888cc04f77f927c1c147b8fda00f90bab546dfc",
-        "nota": "v23 (V3.7) implantada a 22/10/2026 a partir do repositório (Unum: \"Eu autorizo ORA\", livro 961), só com origem_hash na linha de acesso. Verificada por comportamento (402 intacto, montante 161000, linha com origem_hash); não foi relida byte a byte."
+        "versao_conferida": 24,
+        "fonte_sha256": "061ccdf3574df456818a4878078ca0fb13a3f409368ce876e7680c7f405acb4f",
+        "nota": "v24 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
       },
       "toca_dinheiro": {
         "evidencia": "cobra 0,161 USDC (código lido a 22/10/2026)"
@@ -679,10 +679,10 @@
     },
     {
       "slug": "ora-mcp",
-      "versao": 13,
+      "versao": 20,
       "verify_jwt": false,
-      "ezbr_sha256_16": "5686a358b9d7283b",
-      "atualizada_em": "2026-09-07T06:51:49Z",
+      "ezbr_sha256_16": "d07846d0770cb2aa",
+      "atualizada_em": "2026-12-12T12:19:08Z",
       "repo": false,
       "reconciliacao": {
         "estado": "sem_copia"
@@ -841,16 +841,16 @@
     },
     {
       "slug": "ora-nft-dedicar-simbolica",
-      "versao": 6,
+      "versao": 7,
       "verify_jwt": false,
-      "ezbr_sha256_16": "b035fdc841b9c163",
-      "atualizada_em": "2026-09-07T07:03:38Z",
+      "ezbr_sha256_16": "1f7a318c09cbab6a",
+      "atualizada_em": "2026-12-12T12:17:34Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 6,
-        "fonte_sha256": "32ecdf36fd0962b378e7558142464498dbc17bb00e68dfe554ba8393c8a9d7ab",
-        "nota": "v6 (07/09/2026, remove o nome legal das superfícies públicas) lida por get_edge_function a 22/10/2026 (Unum: \"Eu autorizo\", livro 981). O repositório não tinha cópia; passou a ter o texto implantado, TRANSCRITO à mão do resultado do conector (hash do pacote não se refaz daqui; não houve segunda cópia para diff). Serviço pago de 0,618 USDC (dedicatória simbólica, não transfere o NFT): devolve 402 com payTo na sagrada antiga, verifica a transferência USDC na Base por recibo (4 RPCs públicos) e regista em ora_pagamentos e ora_nft_dedicatorias; não envia fundos nem assina. Nenhuma função chamada nem reimplantada; nenhum segredo lido."
+        "versao_conferida": 7,
+        "fonte_sha256": "c78f7e12dbdf96dabf00e1c1e66438f5c6c5e5a2b58f016c4f1d51b869814268",
+        "nota": "v7 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago de 0,618 USDC, devolve 402 com payTo na sagrada antiga e verifica a transferência on-chain (código lido a 22/10/2026)"
@@ -1584,16 +1584,16 @@
     },
     {
       "slug": "ora-cdp-teste-payto-cdp",
-      "versao": 4,
+      "versao": 5,
       "verify_jwt": false,
-      "ezbr_sha256_16": "eefab672be0cdbcb",
-      "atualizada_em": "2026-09-26T10:15:20Z",
+      "ezbr_sha256_16": "2b86fe9ff5fc09de",
+      "atualizada_em": "2026-12-12T12:17:35Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 4,
-        "fonte_sha256": "70af260cf7a843f60785dfae9e75dfa27524431ee786dc2dab1eae9a22ac16db",
-        "nota": "v4 (V1 da auditoria de descoberta, 26/09/2026) lida por get_edge_function a 22/10/2026. O repositório não tinha cópia; passou a ter o texto implantado, TRANSCRITO à mão do resultado do conector (hash do pacote não se refaz daqui). Apesar do nome (herdado de um utilitário de teste), é um serviço pago de 0,50 USDC com payTo na sagrada antiga e verificação on-chain; 0 pedidos em 24 h. Nenhuma função reimplantada nem chamada."
+        "versao_conferida": 5,
+        "fonte_sha256": "afc6fe1a318ca9a8bfa130efe825ded1db8f6bef7ea12682bd6c7ce99f06ad2d",
+        "nota": "v5 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago de 0,50 USDC, devolve 402 com payTo na sagrada antiga (código lido a 22/10/2026)"
