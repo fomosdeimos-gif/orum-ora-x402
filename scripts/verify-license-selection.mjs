@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import { createHash, createPrivateKey, createPublicKey, sign, verify, webcrypto } from 'node:crypto';
+import { createRequire } from 'node:module';
 
 const root = new URL('../supabase/functions/ora-licenca/', import.meta.url);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -26,13 +27,15 @@ const works = [
 const objects = new Map([['2.jpg', bytes], ['37.jpg', second]]);
 const tables = { ora_licencas_fisicas: [], ora_pagamentos: [], x402_orders: [], ora_arca_fisica_acessos_assinados: [], ora_acessos_log: [] };
 let rpcCalls = 0, settleCalls = 0, corrupt = false, signingFails = false, insertFails = false, activeTx = '', now = Date.now();
-let handler;
+let handler, lastMessage = '', failDownloadAfter = 0;
+// Estragos propositados (scripts/verify-entrega-licenca.mjs): cada um tem de fazer falhar esta corrida.
+const estrago = process.env.ESTRAGO ? JSON.parse(process.env.ESTRAGO) : null;
 const response = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 const matched = (table, params) => (tables[table] || []).filter(row => [...params].every(([k,v]) => !v.startsWith('eq.') || String(row[k]) === v.slice(3)));
 const sb = {
   rpc: async name => ({ data: name === 'orum_oro_attestor_keys' ? [{ seed_hex: seed.toString('hex') }] : name === 'orum_cdp_keys' ? [{ key_id: 'test', key_secret: Buffer.alloc(64, 7).toString('base64') }] : null }),
   storage: { from: () => ({
-    download: async path => ({ data: objects.has(path) ? new Blob([corrupt ? Buffer.from('corrupt') : objects.get(path)]) : null, error: null }),
+    download: async path => (failDownloadAfter && --failDownloadAfter === 0) ? { data: null, error: 'fixture' } : ({ data: objects.has(path) ? new Blob([corrupt ? Buffer.from('corrupt') : objects.get(path)]) : null, error: null }),
     createSignedUrl: async path => ({ data: signingFails ? null : { signedUrl: 'https://fixture.invalid/image/' + path }, error: signingFails ? 'fixture failure' : null }),
   }) },
   from: table => {
@@ -92,15 +95,21 @@ async function moduleFor(spec) {
   if(spec.includes('edge-runtime')) mod=synthetic(spec,{});
   else if(spec.includes('supabase-js')) mod=synthetic(spec,{createClient:()=>sb});
   else if(spec.includes('@noble/ed25519')) mod=synthetic(spec,ed);
-  else if(spec.includes('viem')) mod=synthetic(spec,{http:()=>null,fallback:()=>null,createPublicClient:()=>({verifyMessage:async({address,signature})=>address===payer&&signature==='0xaabb'})});
-  else mod=new vm.SourceTextModule(stripTypeScriptTypes(await readFile(new URL(spec.replace('./',''),root),'utf8'),{mode:'strip'}),{context,identifier:spec,importModuleDynamically:async name=>{const m=await moduleFor(name);if(m.status==='unlinked')await m.link(moduleFor);if(m.status==='linked')await m.evaluate();return m;}});
+  else if(spec.includes('viem')) mod=synthetic(spec,{http:()=>null,fallback:()=>null,createPublicClient:()=>({verifyMessage:async({address,signature,message})=>{lastMessage=message;return address===payer&&signature==='0xaabb';}})});
+  else {
+    let fonte=await readFile(new URL(spec.replace('./',''),root),'utf8');
+    if(estrago&&spec.replace('./','')===estrago.ficheiro){assert(fonte.includes(estrago.de),'estrago sem alvo: '+estrago.de);fonte=fonte.replace(estrago.de,estrago.para);}
+    mod=new vm.SourceTextModule(stripTypeScriptTypes(fonte,{mode:'strip'}),{context,identifier:spec,importModuleDynamically:async name=>{const m=await moduleFor(name);if(m.status==='unlinked')await m.link(moduleFor);if(m.status==='linked')await m.evaluate();return m;}});
+  }
   cache.set(spec,mod); return mod;
 }
 const main=await moduleFor('index.ts'); await main.link(moduleFor);await main.evaluate();
 const base='https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-licenca';
 const call=(url,opts={})=>handler(new Request(url,{...opts,headers:{'x-ora-host':'ora-x402-gateway.vercel.app',...opts.headers}}));
 const tx=n=>'0x'+n.toString(16).padStart(64,'0');
-const payment=n=>({'X-PAYMENT':btoa(JSON.stringify({transactionHash:tx(n)}))});
+const header=o=>({'X-PAYMENT':btoa(JSON.stringify(o))});
+const proof=(hash,extra={})=>header({transactionHash:hash,issued_at:Math.floor(now/1000),nonce:webcrypto.randomUUID(),signature:'0xaabb',...extra});
+const payment=n=>proof(tx(n));
 const sample=await (await call(base+'/amostra')).json();
 for(const link of sample.licenciar){const u=new URL(link.endpoint);assert.equal(u.searchParams.get('obra'),String(sample.obra.id));assert.equal(u.searchParams.get('sha256'),sample.obra.sha256);}
 const initial=await call(sample.licenciar[0].endpoint);assert.equal(initial.status,307);
@@ -165,6 +174,14 @@ objects.delete('2.jpg');assert.equal((await call(selectedUrl,{headers:payment(1)
 works[0].sha256='e'.repeat(64);assert.equal((await call(selectedUrl,{headers:payment(1)})).status,503);works[0].sha256=sha(bytes);
 now+=1801000;assert.equal((await call(selectedUrl,{headers:payment(1)})).status,409);now-=1801000;
 assert.equal(rpcCalls+settleCalls,before,'invalid selection must stop before settlement');
+// So quem pagou reclama: o hash sozinho, outra assinatura ou uma assinatura velha nao entregam nem gastam o pagamento.
+const nu=await call(selectedUrl,{headers:header({transactionHash:tx(1)})});assert.equal(nu.status,402);
+assert.equal(nu.headers.get('x-orum-payment-reason'),'wallet_signature_required');
+const pedido=(await nu.json()).assinar;for(const parte of [tx(1),'Work: '+sample.obra.id,sample.obra.sha256,'/licenca/consulta','Nonce: '+pedido.nonce])assert(pedido.message.includes(parte),parte);
+const alheio=await call(selectedUrl,{headers:proof(tx(1),{signature:'0xbbcc'})});assert.equal(alheio.status,401);assert.equal((await alheio.json()).acesso,undefined);
+for(const part of [tx(1),'Work: '+sample.obra.id,sample.obra.sha256,'/licenca/consulta'])assert(lastMessage.includes(part),part);
+assert.equal((await call(selectedUrl,{headers:proof(tx(1),{issued_at:Math.floor(now/1000)-301})})).status,402,'stale signature');
+assert.equal(tables.ora_pagamentos.length,0,'no claim without the payer signature');assert.equal(tables.ora_licencas_fisicas.length,0);
 const paid=await call(selectedUrl,{headers:payment(1)});assert.equal(paid.status,200);
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.attempt_id, attempt);
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.settlement, 'confirmed');
@@ -175,6 +192,9 @@ assert.equal(receipt.licenca.selecao.work_id,String(license.obra_id));assert.equ
 assert.equal(tables.x402_orders[0].payment_tx_hash,license.tx_hash);
 const delivered=await fakeFetch(receipt.licenca.acesso_a_fotografia.url);assert.equal(sha(Buffer.from(await delivered.arrayBuffer())),license.obra_sha256);
 assert.equal((await call(selectedUrl,{headers:payment(1)})).status,402,'no duplicate redemption');
+activeTx='';const hex='0x'+'ab'.repeat(32);
+assert.equal((await call(selectedUrl,{headers:proof(hex)})).status,200);
+assert.equal((await call(selectedUrl,{headers:proof('0x'+'AB'.repeat(32))})).status,402,'uppercase hex cannot redeem twice');
 const other=(await call(base+'/consulta?obra=37')).headers.get('location');
 assert.equal((await call(other,{headers:payment(1)})).status,402,'same transaction cannot redeem a second work');
 const renewal=await(await call(base+'/reacesso?tx='+tx(1))).json();
@@ -187,9 +207,29 @@ corrupt=true;assert.equal((await call(base+'/reacesso',{method:'POST',body:JSON.
 signingFails=true;assert.equal((await call(selectedUrl,{headers:payment(2)})).status,503);signingFails=false;
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.settlement,'confirmed');
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.delivery,'failed');
+assert.equal((await call(selectedUrl,{headers:payment(2)})).status,402,'licence exists: recovery is /reacesso');
 insertFails=true;assert.equal((await call(selectedUrl,{headers:payment(3)})).status,503);insertFails=false;
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.settlement,'confirmed');
 assert.equal(tables.ora_acessos_log.at(-1).x402_observation.delivery,'failed');
+// Falhas depois de pago e antes da licenca: recupera-se com o mesmo pagamento, uma so vez.
+const licencas=()=>tables.ora_licencas_fisicas.length, claims=n=>tables.ora_pagamentos.filter(r=>r.tx_hash===tx(n)).length;
+const antes=licencas();
+assert.equal((await call(selectedUrl.replace('/consulta','/consulta'),{headers:proof(tx(3),{signature:'0xbbcc'})})).status,401,'recovery still needs the payer');
+const editorial=(await call(base+'/editorial?obra=2')).headers.get('location');
+assert.equal((await call(editorial,{headers:payment(3)})).status,402,'a claim for one tier cannot become another');
+assert.equal((await call(selectedUrl,{headers:payment(3)})).status,200,'recovered after record failure');
+assert.equal(licencas(),antes+1);assert.equal(claims(3),1);
+assert.equal((await call(selectedUrl,{headers:payment(3)})).status,402,'recovered only once');
+failDownloadAfter=2;const falhou=await call(selectedUrl,{headers:payment(5)});assert.equal(falhou.status,503);
+assert.match((await falhou.json()).recuperacao,/mesmo transactionHash/);assert.equal(claims(5),1);
+const outra=(await call(base+'/consulta?obra=37')).headers.get('location');
+const rec=await call(outra,{headers:payment(5)});assert.equal(rec.status,200,'recovered after storage failure');
+assert.equal((await rec.json()).licenca.obra.id,37);assert.equal(claims(5),1);
+// Um pagamento reivindicado por outro servico nunca vira licenca.
+for(const [n,produto] of [[6,null],[7,'oraculo']]){tables.ora_pagamentos.push({tx_hash:tx(n),payer,status:'verificado_onchain',produto});
+  assert.equal((await call(selectedUrl,{headers:payment(n)})).status,402,'foreign claim refused');}
+tables.ora_pagamentos.push({tx_hash:tx(8),payer:'0x'+'2'.repeat(40),status:'verificado_onchain',produto:'licenca:consulta'});
+assert.equal((await call(selectedUrl,{headers:payment(8)})).status,402,'claim of another payer refused');
 activeTx=tx(4);const cdpProof={scheme:'exact',payload:{signature:'synthetic',authorization:{from:payer}}};
 const cdp=await call(selectedUrl,{headers:{'PAYMENT-SIGNATURE':btoa(JSON.stringify(cdpProof))}});assert.equal(cdp.status,200);
 assert.equal((await cdp.json()).licenca.obra.id,sample.obra.id);assert.equal(settleCalls,1);
@@ -205,7 +245,7 @@ console.log('PASS: sample → signed selection → challenge → simulated direc
 // behalf of the client and hiding the signed resource URL.
 const proxyModule={exports:{}};let forwarded;
 vm.runInNewContext(await readFile(new URL('../api/proxy.js',import.meta.url),'utf8'),{
-  module:proxyModule,process:{env:{}},URLSearchParams,
+  module:proxyModule,process:{env:{}},URLSearchParams,require:createRequire(new URL('../api/proxy.js',import.meta.url)),URL,Buffer,
   fetch:async(url,options)=>{forwarded={url,options};return new Response('{}',{status:307,headers:{location:selectedUrl,'cache-control':'no-store'}});},
 });
 const proxyHeaders={};let proxyBody;
