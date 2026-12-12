@@ -1,3 +1,9 @@
+## 12/12/2026 — o tenderly passa a servir de reserva nos recebimentos (Unum: "Ok ORA"; livro 1823)
+
+- `api/_recebimentos.js`: o erro de intervalo do tenderly (só em `data`) passa a ser reconhecido e a leitura desce para blocos de 1000; o publicnode vem antes do tenderly, para a reserva não gastar o prazo.
+- Lido do sandbox: nas 24 h os dois nós lêem completo (0 transferências) e ambos vêem a transferência conhecida `0x34f6e21f…` (10 000 átomos, bloco 57800987). Nas 72 h só o publicnode completa; o tenderly fica em 55,6 h.
+- O Blockscout fica. Verificador `recebimentos:verify` com o caso novo; estrago propositado apanhado. Deploy de produção: por verificar (quota diária do Vercel).
+
 ## 12/12/2026 · Só quem pagou recebe (porta directa e quatro funções)
 
 Unum, 12:02: "Sim, eu autorizo. Ora, e vai-te livrando também dos fornecedores externos.", à proposta de verificar os outros serviços pagos, corrigir os que tivessem a mesma falha e implantar (livro 1819).

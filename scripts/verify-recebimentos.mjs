@@ -184,4 +184,25 @@ assert.equal(vj.git.deploymentEnabled['claude/*'], false);
   assert.ok(lidas.some((u) => u.includes(WALLET.toLowerCase())) && lidas.some((u) => u.includes(EDGE.toLowerCase())), 'o indexador le as duas carteiras');
 }
 
+// 9) Erro de intervalo à maneira do tenderly ("invalid params", razão só em `data`): passa a blocos de 1000.
+{
+  const original = globalThis.fetch;
+  const pedidos = [];
+  globalThis.fetch = async (u, o) => {
+    const { method, params } = JSON.parse(o.body);
+    if (method === 'eth_getBlockByNumber') return { json: async () => ({ result: headBlock }) };
+    const n = parseInt(params[0].toBlock, 16) - parseInt(params[0].fromBlock, 16) + 1;
+    pedidos.push(n);
+    return { json: async () => n > 1000 ? { error: { code: -32602, message: 'invalid params', data: 'Block range too large: maximum 1000 blocks' } } : { result: [] } };
+  };
+  try {
+    const r = await m.recebimentos({ call: m.chamarRpc, fetchFn: semRede, urls: ['https://rpc-t.test'], pausa: 0 }, 24, NOW);
+    assert.equal(r.cobertura.completa, true, 'tenderly cobre 24 h');
+    assert.equal(pedidos.filter((x) => x === 1000).length, 43, 'usa blocos de 1000');
+    assert.ok(!pedidos.includes(500), 'nao desce abaixo do que o no aceita');
+  } finally { globalThis.fetch = original; }
+  const l = m.listaRpc();
+  assert.ok(l.indexOf('https://base-rpc.publicnode.com') < l.indexOf('https://base.gateway.tenderly.co'), 'o publicnode vem antes do tenderly');
+}
+
 console.log('recebimentos: RPC com intervalo limitado, indexador alternativo, falhas com diagnostico, limites, proxy e limite de 12 funcoes passaram.');

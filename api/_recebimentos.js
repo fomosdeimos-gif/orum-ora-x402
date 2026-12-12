@@ -25,14 +25,16 @@ const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a
 // em intervalos largos (p. ex. Infura) dá leitura completa; os públicos abaixo limitam o intervalo
 // (observado a 08/10/2026: mainnet.base.org 500 blocos, 1rpc 50, blastapi 10, drpc recusa) e dão
 // no máximo leitura parcial, sempre declarada em `cobertura`.
-const RPCS = ['https://mainnet.base.org', 'https://base.gateway.tenderly.co', 'https://base.drpc.org',
-  'https://base-rpc.publicnode.com', 'https://1rpc.io/base'];
+// A ordem conta: o publicnode foi o único a cobrir 72 h (medido a 12/12/2026) e vem antes do tenderly,
+// que serve de reserva (24 h em blocos de 1000) e não deve gastar o prazo primeiro.
+const RPCS = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.gateway.tenderly.co',
+  'https://base.drpc.org', 'https://1rpc.io/base'];
 // O URL com chave nunca aparece nas respostas.
 const nomeRpc = (u) => (process.env.BASE_RPC_URL && u === process.env.BASE_RPC_URL ? 'BASE_RPC_URL (ambiente)' : u);
 const listaRpc = () => (process.env.BASE_RPC_URL ? [process.env.BASE_RPC_URL, ...RPCS] : RPCS);
 const INDEXADOR = 'https://base.blockscout.com/api/v2';
 const BLOCK_S = 2;
-const TAMANHOS = [9000, 2000, 500];
+const TAMANHOS = [9000, 2000, 1000, 500];
 const MAX_PEDIDOS = 100; // 24 h = 87 pedidos de 500 blocos
 const MIN_COBERTURA_BLOCOS = 1800; // menos de ~1 h lida não conta como leitura
 const PARALELO = 4; // o mainnet.base.org responde "over rate limit" com 16 em paralelo (observado em 08/10/2026)
@@ -53,7 +55,11 @@ async function chamarRpc(url, method, params, ms) {
   const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(ms) });
   const j = await r.json();
-  if (j.error) throw new Error(j.error.message || 'rpc error');
+  if (j.error) {
+    // o tenderly responde "invalid params" e só em `data` diz que o intervalo é grande demais
+    const d = /block range[^"{}]{0,60}/i.exec(typeof j.error.data === 'string' ? j.error.data : '');
+    throw new Error((j.error.message || 'rpc error') + (d ? ': ' + d[0] : ''));
+  }
   return j.result;
 }
 
@@ -78,8 +84,8 @@ async function varrer(pedir, ranges, paralelo, pausa, limite) {
 // Se a mensagem de erro diz o intervalo máximo ("limited to a 500 range", "0 - 50 blocks range"),
 // salta directamente para um tamanho que caiba, em vez de tentar todos.
 function tamanhoIndicado(e) {
-  const m = /(\d{2,5})\s*(?:blocks?\s*)?range|0 - (\d{2,5})|up to (?:a )?(\d{2,5})/i.exec(curto(e));
-  const n = m ? Number(m[1] || m[2] || m[3]) : 0;
+  const m = /(\d{2,5})\s*(?:blocks?\s*)?range|0 - (\d{2,5})|up to (?:a )?(\d{2,5})|maximum (\d{2,5}) blocks/i.exec(curto(e));
+  const n = m ? Number(m[1] || m[2] || m[3] || m[4]) : 0;
   return n >= 10 ? n : 0;
 }
 
