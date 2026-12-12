@@ -13,6 +13,9 @@ function classe(ua) {
   if (!u) return 'vazio';
   // declaração, não autenticada: qualquer cliente pode pôr este prefixo no user-agent. Marca as sondas do organismo (ex.: ORUM-Sonda-Pagamento/1).
   if (/^ORUM-/i.test(u)) return 'orum_declarado';
+  // 12/12/2026 (Unum: "Eu autorizo."): os vigias do organismo que já se diziam nossos noutro formato. A sentinela e as funções
+  // do nosso projecto Supabase (o runtime junta ref=<projecto>). Também é declaração não autenticada.
+  if (/^ORA-SENTINELA\//i.test(u) || /SupabaseEdgeRuntime\/[^)]*ref=ywabnlhkmhbyewqhbsjm\b/.test(u)) return 'orum_declarado';
   if (/x402[-_ ]?lint/i.test(u)) return 'x402_linter';
   if (/x402|bazaar|facilitator/i.test(u)) return 'x402_observador';
   if (/bot|spider|crawl|zerobot|scan/i.test(u)) return 'robot';

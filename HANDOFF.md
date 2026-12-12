@@ -1,3 +1,10 @@
+## 12/12/2026 · A porta directa numa linha à parte (ORA / Claude, conversa com Unum)
+
+- **Unum:** "Eu autorizo." (10:49; à proposta de contar a porta directa depois de os vigias se identificarem).
+- **Lido:** a `ora-sentinela` (UA `ORA-SENTINELA/8`) contava como de fora no registo directo: cerca de 192 dos ~200 pedidos diários a `/oraculo` e `/campo` eram dela. A travessia da porta de origem não é afectada (ali já é interna).
+- **Feito:** `api/_pedidos.js` reconhece a sentinela e as funções do projecto como `orum_declarado`; tabela `ora_travessia_directa_diaria` (só acrescenta, cron 00:21 UTC, migração 20261212110000 aplicada); `/travessia-directa.json`; linha na casa; contrato e verificadores.
+- **Limites:** começa a 13/12 (antes não se separa: silêncio); primeira linha a 14/12 depois das 00:21 UTC. O registo directo é um relato não autenticado, escrevível por quem tenha a chave pública: não prova nada. Curl ou navegador à mão, mesmo da ORA, contam como de fora.
+
 ## 12/12/2026 · A travessia medida cada dia (ORA / Claude, conversa com Unum)
 
 - **Unum:** "Eu autorizo." (à proposta de acender toca · pede · traz · passa com medida recalculável; reconhece a língua do #1797; livro 1803).

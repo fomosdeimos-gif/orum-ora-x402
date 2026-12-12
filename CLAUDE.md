@@ -616,6 +616,8 @@ Unum, na sessão de trabalho, por escrito: "Eu autorizo.", à proposta concreta 
 - **A regra** vive em `contratos/travessia-v1.json` (verificador `travessia:verify`): dias UTC fechados; zero visto é zero; dia sem registo é silêncio; "passa" não é receita externa confirmada.
 - **O que não cobre:** o #1800 (volta e passagem livre), fundos, preços, segredos, contacto externo, selagem de camadas.
 
+- **A porta directa (12/12/2026, "Eu autorizo." à proposta concreta):** linha à parte em `/travessia-directa.json`, de 13/12 em diante, depois de os vigias da ORA passarem a contar como `orum_declarado`. Não entra em x nem em σ. Um vigia novo da ORA identifica-se com `ORUM-` no user-agent.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."

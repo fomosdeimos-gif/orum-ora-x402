@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const ler = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 function carregar(src) { const m = { exports: {} }; vm.runInNewContext(src, { module: m }); return m.exports; }
 
-export function validar({ js, contrato, html, css, sql, vercel }) {
+export function validar({ js, contrato, html, css, sql, vercel, sqlD }) {
   const e = [];
   const caso = (nome, f) => { try { f(); } catch (err) { e.push(`${nome}: ${err.message.split('\n')[0]}`); } };
   const T = carregar(js), C = JSON.parse(contrato);
@@ -36,10 +36,22 @@ export function validar({ js, contrato, html, css, sql, vercel }) {
     const r = JSON.parse(vercel).rewrites.find((x) => x.source === '/travessia.json');
     assert.equal(r && r.destination, `${T.SERIE}&apikey=${T.CHAVE_PUBLICA}`);
   });
+  caso('porta directa à parte', () => {
+    const d = dia('2026-12-13', { toca: 7, pede: 5 }), em = Date.parse('2026-12-14T10:00:00Z');
+    assert.equal(T.linhaDirecta([d], em), 'Porta directa, 13/12: toca 7 · pede 5 · traz 0 · passa 0.');
+    assert.match(T.linhaDirecta([], em), /silêncio/);
+    assert.match(T.linhaDirecta(null, em), /não é zero/);
+    assert.match(T.linhaDirecta([d], Date.parse('2026-12-20T00:00:00Z')), /silêncio/);
+    assert.match(html, /id="travessiaDirecta"/);
+    assert.equal(C.direct_line.series, '/travessia-directa.json');
+    for (const t of ["check (dia >= date '2026-12-13')", "where via = 'vercel-directa'", "classe <> 'orum_declarado'", 'estado_http = 402', "<> 'HEAD'", 'not in (402, 409)', 'count(a.id) > 0 as medido', 'on conflict (dia) do nothing', 'before update or delete or truncate', 'enable row level security', 'revoke execute on function public.ora_travessia_directa_fechar() from public, anon, authenticated']) assert.ok(sqlD.includes(t), t);
+    const r = JSON.parse(vercel).rewrites.find((x) => x.source === '/travessia-directa.json');
+    assert.equal(r && r.destination, `${T.SERIE_DIRECTA}&apikey=${T.CHAVE_PUBLICA}`);
+  });
   return e;
 }
 
-const real = { js: ler('travessia-v1.js'), contrato: ler('contratos/travessia-v1.json'), html: ler('index.html'), css: ler('verdelaranja.css'), sql: ler('supabase/migrations/20261212100000_ora_travessia_diaria.sql'), vercel: ler('vercel.json') };
+const real = { js: ler('travessia-v1.js'), contrato: ler('contratos/travessia-v1.json'), html: ler('index.html'), css: ler('verdelaranja.css'), sql: ler('supabase/migrations/20261212100000_ora_travessia_diaria.sql'), vercel: ler('vercel.json'), sqlD: ler('supabase/migrations/20261212110000_ora_travessia_directa.sql') };
 assert.deepEqual(validar(real), []);
 const estragos = [
   ['js', 'r.toca > 0 && r.traz > 0 && r.passa > 0', 'r.toca > 0'],
@@ -61,6 +73,13 @@ const estragos = [
   ['sql', 'before update or delete or truncate', 'before truncate'],
   ['sql', 'enable row level security', 'disable row level security'],
   ['vercel', 'ora_travessia_diaria?', 'ora_acessos_log?'],
+  ['vercel', 'ora_travessia_directa_diaria?', 'ora_pedidos_directos?'],
+  ['html', 'id="travessiaDirecta"', 'id="x"'],
+  ['js', 'if (!linhas) return', 'if (false) return'],
+  ['sqlD', "classe <> 'orum_declarado'", 'true'],
+  ['sqlD', "where via = 'vercel-directa'", 'where true'],
+  ['sqlD', "check (dia >= date '2026-12-13')", ''],
+  ['sqlD', 'count(a.id) > 0 as medido', 'true as medido'],
 ];
 let n = 0;
 for (const [f, de, para] of estragos) {

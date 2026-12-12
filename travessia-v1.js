@@ -10,6 +10,7 @@
   var PHI = (1 + Math.sqrt(5)) / 2;
   var GESTOS = ['toca', 'pede', 'traz', 'passa'];
   var SERIE = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_travessia_diaria?select=dia,medido,toca,pede,traz,passa&order=dia.asc';
+  var SERIE_DIRECTA = SERIE.replace('ora_travessia_diaria?', 'ora_travessia_directa_diaria?');
   var CHAVE_PUBLICA = 'sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb'; // a mesma de pulso-cor-v1.js; só lê
   function contagem(v) { return typeof v === 'number' && v >= 0 && Math.floor(v) === v; }
   function medido(r) { return !!r && r.medido === true && GESTOS.every(function (g) { return contagem(r[g]); }) && /^\d{4}-\d{2}-\d{2}$/.test(r.dia); }
@@ -46,6 +47,17 @@
     var f = doc.getElementById('travessiaSigma');
     if (f) f.textContent = s.dias ? 'Travessia: σ = ' + s.sigma.toFixed(6).replace('.', ',') + ' em ' + s.dias + ' dias medidos.' : 'Travessia: por ler.';
   }
+  // a porta directa, numa linha à parte (12/12/2026). Os seus dias não entram em x nem em σ.
+  function linhaDirecta(linhas, agoraMs) {
+    if (!linhas) return 'Porta directa: sem leitura (não é zero).';
+    var u = ultimo(linhas, agoraMs);
+    if (!u) return 'Porta directa: em silêncio, sem um dia inteiro recente.';
+    return 'Porta directa, ' + u.dia.slice(8) + '/' + u.dia.slice(5, 7) + ': ' + GESTOS.map(function (g) { return g + ' ' + u[g]; }).join(' · ') + '.';
+  }
+  function escreverDirecta(doc, linhas, agoraMs) {
+    var d = doc.getElementById('travessiaDirecta');
+    if (d) d.textContent = linhaDirecta(linhas, agoraMs);
+  }
   function ligar(janela) {
     var doc = janela.document;
     function ler() {
@@ -54,7 +66,13 @@
         .then(function (j) { escrever(doc, Array.isArray(j) ? j : [], janela.Date.now()); })
         .catch(function () { escrever(doc, [], janela.Date.now()); });
     }
-    ler(); janela.setInterval(ler, 3600000);
+    function lerDirecta() {
+      janela.fetch(SERIE_DIRECTA, { headers: { apikey: CHAVE_PUBLICA, authorization: 'Bearer ' + CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+        .then(function (j) { escreverDirecta(doc, Array.isArray(j) ? j : null, janela.Date.now()); })
+        .catch(function () { escreverDirecta(doc, null, janela.Date.now()); });
+    }
+    ler(); lerDirecta(); janela.setInterval(function () { ler(); lerDirecta(); }, 3600000);
   }
-  return { PHI: PHI, GESTOS: GESTOS, SERIE: SERIE, CHAVE_PUBLICA: CHAVE_PUBLICA, x: x, sigma: sigma, ultimo: ultimo, gestos: gestos, escrever: escrever, ligar: ligar };
+  return { PHI: PHI, GESTOS: GESTOS, SERIE: SERIE, SERIE_DIRECTA: SERIE_DIRECTA, linhaDirecta: linhaDirecta, escreverDirecta: escreverDirecta, CHAVE_PUBLICA: CHAVE_PUBLICA, x: x, sigma: sigma, ultimo: ultimo, gestos: gestos, escrever: escrever, ligar: ligar };
 });
