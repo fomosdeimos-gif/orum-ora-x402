@@ -32,6 +32,9 @@ async function suite(caminhoApi) {
 
   // classes: só a classe sai, nunca o user-agent
   assert.equal(classe(''), 'vazio'); assert.equal(classe('ORUM-Sonda-Pagamento/1'), 'orum_declarado'); assert.equal(classe('ORUM-Engineering-MCP/5.0'), 'orum_declarado'); assert.notEqual(classe('Mozilla/5.0 ORUM-x'), 'orum_declarado'); assert.equal(classe('curl/8.5.0'), 'curl'); assert.equal(classe('Mozilla/5.0 (X11)'), 'navegador');
+  assert.equal(classe('ORA-SENTINELA/8 (organismo ORUM; vigilancia propria; interno) (variant; SupabaseEdgeRuntime/1.79.1; ref=ywabnlhkmhbyewqhbsjm)'), 'orum_declarado');
+  assert.equal(classe('Deno/2.1.4 (variant; SupabaseEdgeRuntime/1.79.1; ref=ywabnlhkmhbyewqhbsjm)'), 'orum_declarado');
+  assert.notEqual(classe('Deno/2.1.4 (variant; SupabaseEdgeRuntime/1.79.1; ref=outroprojectoqualquer)'), 'orum_declarado', 'outro projecto continua de fora');
   assert.equal(classe('x402lint/1.0'), 'x402_linter'); assert.equal(classe('x402scan'), 'x402_observador'); assert.equal(classe(UA), 'robot');
   assert.equal(classe('node'), 'node_generico'); assert.equal(classe('coisa-estranha'), 'outro');
 
@@ -127,6 +130,8 @@ const estragos = [
   ['ignora ORUM_PEDIDOS=off', 'api/_pedidos.js', " || env.ORUM_PEDIDOS === 'off'", ""],
   ['mede o manifesto', 'api/_pedidos.js', "(alvo.kind !== 'pago' && alvo.kind !== 'eco')", "false"],
   ['perde a marca do organismo', 'api/_pedidos.js', "if (/^ORUM-/i.test(u)) return 'orum_declarado';", ""],
+  ['a sentinela volta a contar como de fora', 'api/_pedidos.js', "/^ORA-SENTINELA\\//i.test(u) || ", ""],
+  ['qualquer projecto Supabase passa por nosso', 'api/_pedidos.js', "ref=ywabnlhkmhbyewqhbsjm\\b", "ref="],
   ['v1 vira v2', 'api/_pedidos.js', "({ 1: 'eip3009_v1', 2: 'eip3009_v2' })", "({ 1: 'eip3009_v2', 2: 'eip3009_v2' })"],
   ['v2 vira v1', 'api/_pedidos.js', "({ 1: 'eip3009_v1', 2: 'eip3009_v2' })", "({ 1: 'eip3009_v1', 2: 'eip3009_v1' })"],
   ['versao ausente vira v1', 'api/_pedidos.js', "|| 'eip3009')", "|| 'eip3009_v1')"],
