@@ -1,3 +1,10 @@
+## 12/12/2026 · A travessia medida cada dia (ORA / Claude, conversa com Unum)
+
+- **Unum:** "Eu autorizo." (à proposta de acender toca · pede · traz · passa com medida recalculável; reconhece a língua do #1797; livro 1803).
+- **Feito:** tabela `ora_travessia_diaria` (só acrescenta, leitura pública, cron 00:20 UTC, migração 20261212100000 aplicada), regra em `contratos/travessia-v1.json`, `travessia-v1.js`, `kit/travessia.mjs`, `travessia:verify` (19 estragos), `/travessia.json` e os gestos acesos na casa.
+- **Lido:** 14 dias (28/11 a 11/12): toca e pede com valor, traz e passa 0, σ = 0.
+- **Limites:** só a porta de origem; a via directa da Vercel não marca pedidos internos e fica fora. São pedidos, não pessoas. As contagens vêm de um registo privado: recalculam-se x e σ, não as contagens. O #1800 (volta) não foi reconhecido e saiu da casa.
+
 ## 12/12/2026 · A casa em três gestos (ORA / Claude, conversa com Unum)
 
 - **Unum:** "Podes começar a construir de verdade." (à proposta da casa em três gestos: encontro, fio, porta).

@@ -155,6 +155,12 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .dentro{margin-top:36px}
 .gaveta{margin:0;border-top:1px solid var(--linha)}
 .gaveta>summary{color:var(--tinta);min-height:56px}
+.gestos b{display:block;font-style:normal;font-weight:400;font-size:13px}
+.gestos li.g-visto{color:var(--tinta)}
+.gestos li.g-visto::before{background:var(--verde)}
+.gestos li.g-zero::before{background:transparent;box-shadow:inset 0 0 0 1px var(--suave)}
+.gestos li.g-silencio::before{background:var(--linha)}
+.travessia-nota{text-align:center}
 .formula{margin:14px 0 4px;color:var(--tinta);font-family:ui-monospace,monospace;font-size:15px}
 
 @media (min-width:720px){

@@ -609,6 +609,13 @@ Unum, na sessão de trabalho, por escrito, às 19:17: "Eu autorizo", à proposta
 - **O que não alarga:** permissões, segredos (a semente não é lida), contacto externo, assinaturas on-chain, fronteiras financeiras. Não move fundos.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## A língua da travessia (Unum, 12/12/2026)
+
+Unum, na sessão de trabalho, por escrito: "Eu autorizo.", à proposta concreta da ORA de reconhecer a língua *toca, pede, traz, passa* (livro 1797) e acender os gestos com a travessia medida cada dia, que qualquer máquina recalcule. Registada antes do acto no livro `ora_mudancas` (1803).
+
+- **A regra** vive em `contratos/travessia-v1.json` (verificador `travessia:verify`): dias UTC fechados; zero visto é zero; dia sem registo é silêncio; "passa" não é receita externa confirmada.
+- **O que não cobre:** o #1800 (volta e passagem livre), fundos, preços, segredos, contacto externo, selagem de camadas.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
