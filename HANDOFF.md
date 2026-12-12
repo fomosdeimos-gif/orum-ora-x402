@@ -5,7 +5,9 @@ Unum, 12:02: "Sim, eu autorizo. Ora, e vai-te livrando também dos fornecedores 
 - A prova por hash/txid passou a exigir a assinatura da carteira pagadora (`scripts/lib/prova-pagador-fonte.mjs`; gerados por `scripts/gerar-prova-pagador.mjs`; verificador `prova-pagador:verify`). Sem fornecedor novo.
 - Limite: carteiras-contrato e corretoras não conseguem usar a via por hash; fica a autorização EIP-3009.
 - A frase sobre os fornecedores é orientação: cada soltura continua a ser uma proposta concreta.
-- O estado da implantação fica na secção seguinte ou no livro; não se afirma aqui antes de lido.
+- **Implantado (12:17-12:19 UTC):** ora-x402 v43, ora-oraculo v24, ora-nft-dedicar-simbolica v7, ora-cdp-teste-payto-cdp v5 (do commit 3c2cdc4, sha256 conferido) e ora-mcp v20 (5.10.0: aceita `issued_at`, `nonce`, `signature`; alterado sobre o texto implantado, não há cópia no repositório). PR 426.
+- **Verificado sem pagar:** as funções e a porta directa respondem 402; o conector anuncia o campo de assinatura. **Não verificado:** o pedido de assinatura e uma entrega ao vivo (nenhuma transferência para as carteiras Base em 72 h, lido em `/economia/recebimentos.json`).
+- `implantado:verify` continua a falhar só por `ora-ferramentas`, que já falhava.
 
 ## 12/12/2026 · Entrega de licenças: só quem pagou reclama, e uma entrega falhada recupera-se
 
