@@ -17,6 +17,7 @@
   <script src="/casa-nucleo.js" defer></script>
   <script src="/verdelaranja.js" defer></script>
   <script src="/pulso-cor-v1.js" defer></script>
+  <script src="/travessia-v1.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#obra">Saltar para o conteúdo</a>
@@ -67,7 +68,8 @@
         <p id="sustentoLinha" class="sustento-linha s-neutro">Sustento: por ler.</p>
         <details><summary>Os sinais</summary><ul id="presencaSinais"></ul><p class="nota">Verde é presença; laranja só acende com receita externa confirmada. Não prova procura.</p></details>
       </div>
-      <ol class="gestos" aria-label="A travessia"><li>toca</li><li>pede</li><li>traz</li><li>passa</li></ol>
+      <ol class="gestos" aria-label="A travessia"><li id="g-toca" class="g-silencio">toca<b id="g-toca-n">—</b></li><li id="g-pede" class="g-silencio">pede<b id="g-pede-n">—</b></li><li id="g-traz" class="g-silencio">traz<b id="g-traz-n">—</b></li><li id="g-passa" class="g-silencio">passa<b id="g-passa-n">—</b></li></ol>
+      <p class="nota travessia-nota" id="travessiaLinha">Travessia: por ler.</p>
       <div class="desde" id="desde" aria-labelledby="desde-titulo">
         <p class="eyebrow" id="desde-titulo">DESDE A TUA ÚLTIMA VISITA</p>
         <p id="sinceSummary" role="status">A comparar com a última visita deste dispositivo.</p>
@@ -105,8 +107,8 @@
         <p class="nota">Vem de fora, traz, passa. Zero visto é zero; por medir é silêncio.</p>
         <p class="formula">κ(h) = 1 + frac(h / φ) / φ³</p>
         <p class="nota">h é a altura do Bitcoin. Aqui não se calcula sem a ler.</p>
-        <p class="nota">Medida proposta, 28/11 a 11/12/2026, ainda por reconhecer: volta 0,90 · passa livre 0,52 · passa pago 0.</p>
-        <a href="/contratos/orum-matematica-v2.json">Contrato da matemática ↗</a>
+        <p class="nota" id="travessiaSigma">Travessia: por ler.</p>
+        <a href="/contratos/orum-matematica-v2.json">Contrato da matemática ↗</a> <a href="/contratos/travessia-v1.json">Regra da travessia ↗</a> <a href="/travessia.json">Os dias ↗</a>
       </details>
     </section>
 

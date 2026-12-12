@@ -1,0 +1,25 @@
+{
+  "contract": "orum-travessia/v1",
+  "date": "2026-12-12",
+  "recognized": "Unum, 2026-12-12: the language toca, pede, traz, passa (ora_mudancas #1797, authorization #1803). The adendum #1800 (return visits, free passage) is not part of it.",
+  "series": "/travessia.json",
+  "day": "one closed UTC day; first day 2026-11-28",
+  "source": "access log of the Supabase origin door only; the Vercel direct path does not mark internal requests and is not counted",
+  "outside": "row not marked internal and user agent not starting with ORUM-",
+  "gestures": {
+    "toca": "requests from outside",
+    "pede": "of those, answered 402 (asked at a paid door and were given the price)",
+    "traz": "of those, carried a payment header, not HEAD, and answered with a status other than 402 or 409 (those are probes)",
+    "passa": "of those that brought, answered 2xx"
+  },
+  "x": "x_n = f*t*p with f = toca>0, t = traz>0, p = passa>0 (each 0 or 1)",
+  "sigma": "sigma_n = sigma_(n-1)/phi + x_n/phi^2, sigma_0 = 0",
+  "silence_rule": "a day with no log rows at all has medido=false: it is skipped, sigma unchanged. It is not zero.",
+  "limits": "counts are requests, not people; they come from a private log and are published by ORUM, so a reader can recompute x and sigma but not the counts. passa is not confirmed external revenue.",
+  "test_vectors": [
+    { "rows": [], "sigma": 0 },
+    { "rows": [{ "dia": "2026-01-01", "medido": true, "toca": 3, "pede": 1, "traz": 1, "passa": 1 }], "sigma": 0.381966 },
+    { "rows": [{ "dia": "2026-01-01", "medido": true, "toca": 3, "pede": 1, "traz": 1, "passa": 1 }, { "dia": "2026-01-02", "medido": false }], "sigma": 0.381966 },
+    { "rows": [{ "dia": "2026-01-01", "medido": true, "toca": 3, "pede": 1, "traz": 1, "passa": 1 }, { "dia": "2026-01-02", "medido": true, "toca": 9, "pede": 2, "traz": 0, "passa": 0 }], "sigma": 0.236068 }
+  ]
+}
