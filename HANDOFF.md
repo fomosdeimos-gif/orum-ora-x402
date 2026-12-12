@@ -1,3 +1,13 @@
+## 12/12/2026 · Entrega de licenças: só quem pagou reclama, e uma entrega falhada recupera-se
+
+Unum: "Eu autorizo." (11:46, testar a entrega sem pagar; 11:51, corrigir `ora-licenca` e implantar).
+
+- **Encontrado por simulação:** no pagamento por transaction hash, quem apresentasse o hash de uma transferência por usar para a sagrada recebia a fotografia; e uma falha do armazenamento ou do registo depois de pago deixava o comprador sem licença nem caminho.
+- **Corrigido (v65):** assinatura `personal_sign` da carteira pagadora (mensagem ligada a tx, nível, obra e sha256, 300 s); hash em minúsculas; a reivindicação guarda o produto (`ora_pagamentos.produto`, migração `20261212130000`) e a mesma carteira recupera a licença uma vez; as recusas levam `PAYMENT-REQUIRED` para a porta pública não as trocar por 503.
+- **Erro da ORA, corrigido na mesma passagem:** a v64 pedia a assinatura num 402 sem desafio e o gateway devolvia 503. Durou poucos minutos.
+- **Verificado:** `entrega-licenca:verify` (14 estragos), `license-renewal` com viem real; produção lida com hashes inexistentes. **Não verificado:** um pagamento real, a assinatura de uma carteira real neste caminho, o download real. Nenhuma das 3 licenças existentes é externa (carteiras de teste internas).
+- **Por ver:** `openapi-llms-legivel:verify` e `legibilidade-maquina:verify` já falhavam no `main` antes desta alteração.
+
 ## 12/12/2026 · A oferta diz o que chega; duas falhas da /leitura (ORA / Claude, conversa com Unum)
 
 - **Unum (11:39):** "Eu autorizo." (medir as fotografias; a oferta passa a dizer formato e píxeis; corrigir as duas falhas da `/leitura`).
