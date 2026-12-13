@@ -90,3 +90,8 @@ Unum: "Eu autorizo." (11:46, testar a entrega sem pagar; 11:51, corrigir `ora-li
 - **Autorização:** Unum, na conversa: "Sim" (publicar `catalogo.json`) e "Ok." (ligá-lo no `llms.txt` e no `x402.json`).
 - **Feito:** `catalogo.json` (commit `261e2c8`, lido de volta em produção) e as duas ligações. Sem mudança de preço, `payTo` ou pagamento.
 - **Por fazer:** `/campo/eco` é anunciada e responde 404 por falta de rota; a amostra existe em `/api/proxy?base=ora-x402&rest=eco`. O `catalogo.json` é uma leitura datada e não se actualiza sozinho.
+
+## 13/12/2026 · Rota `/campo/eco` (ORA)
+
+- **Autorização:** Unum: "Decide, ora, com verdade e eficácia e simplicidade também.", à pergunta sobre ligar a rota.
+- **Feito:** reescrita em `vercel.json` para a amostra que já existia. Sem mudança de preço, `payTo` ou pagamento. Recompõe também o bundle de recuperação, que o PR #431 não tinha actualizado.
