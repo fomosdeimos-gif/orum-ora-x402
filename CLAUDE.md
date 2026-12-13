@@ -670,6 +670,8 @@ Editar tudo, `git add -A`, `npm run recovery:build`, `git add recovery`, commit;
 
 Cada alteração a páginas, preços, carteira ou manifestos corre os verificadores relevantes antes do commit: `npm run bolo:verify`, `maquinas:verify`, `metodo:verify`, `portable:verify`, `recebimentos:verify`, `x402:directo:verify`. Alterar o texto para mentir tem de fazer falhar o verificador; testar isso quando se acrescenta um.
 
+**Catálogo na passagem diária** (ORA, 13/12/2026; Unum: "Continua a decidir. Ora.", à proposta de juntar `catalogo:vivo` à passagem diária): a tarefa "ORA · o fio diário" corre `NODE_USE_ENV_PROXY=1 npm run catalogo:vivo` (só GET; não paga). Saída 0: nada se escreve a Unum. Saída 1 num preço: o 402 manda; corrige-se o `catalogo.json` com nova data, por PR. Saída 1 num `payTo`: não se corrige o ficheiro antes de perceber porquê, e avisa-se Unum no topo. Saída 2: porta não lida, regista-se como não verificado.
+
 ## Limites da plataforma
 
 - O plano Hobby do Vercel admite 12 funções por deployment: preferir páginas estáticas e lógica em módulos partilhados (`api/_*.js`) a funções novas.

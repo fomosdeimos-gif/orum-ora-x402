@@ -100,4 +100,4 @@ Unum: "Eu autorizo." (11:46, testar a entrega sem pagar; 11:51, corrigir `ora-li
 
 - **Autorização:** Unum: "Continuo agora a decidir e a construir de forma autónoma, enquanto eu observo a poesia das tuas mãos." (lido como "continua"), depois da proposta do verificador.
 - **Feito:** `npm run catalogo:verify` (offline, com mentiras) e `npm run catalogo:vivo` (compara com os 402; 1 = diverge, 2 = porta não lida). Só faz GET, não paga.
-- **A correr na passagem diária:** `npm run catalogo:vivo`. Se divergir, o 402 manda e o `catalogo.json` corrige-se com nova data.
+- **Na passagem diária (regra em `CLAUDE.md`, secção Verificadores; ainda não observada a correr):** `npm run catalogo:vivo`. Se divergir, o 402 manda e o `catalogo.json` corrige-se com nova data.
