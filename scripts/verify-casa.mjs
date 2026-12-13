@@ -10,6 +10,8 @@ const SCRIPTS = ['casa-nucleo.js', 'verdelaranja.js', 'live-refresh-v1.js', 'des
 const IDS_DO_NUCLEO = createRequire(import.meta.url)('../casa-nucleo.js').IDS;
 const PROMESSAS = /receita garantida|reembolso garantido|rendimento garantido|904 anos garantidos|compra garantida/i;
 const LIGACOES = ['/pagar-teste.html', '/caixa.html', '/oro.html', '/organismo.html', '/observatorio.html', '/sustento.html', '/licenca', '/pulso'];
+// A única morada fora da casa: quatro salas sem fotografias da outra mão (Unum, 13/12/2026). A galeria fica de fora.
+const OUTRA_CASA = ['/valium/', '/berco/index.html', '/2930/index.html', '/904/modelo.html'].map((c) => 'href="https://orum-weave-hands.fomosdeimos.chatgpt.site' + c + '"');
 const lerReal = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 // Os ids que os scripts pedem: $('id') e o par escolhido por expressão em sourceStatus().
@@ -47,7 +49,7 @@ export function validar(html, css, ler = lerReal, idsNucleo = IDS_DO_NUCLEO) {
   if (!/não são pessoas únicas nem compradores/i.test(html)) e.push('falta a fronteira "não são pessoas únicas nem compradores"');
   if (!/@media \(prefers-reduced-motion:\s*reduce\)/.test(css)) e.push('o CSS não respeita prefers-reduced-motion');
   if (/<script(?![^>]*\ssrc=)[^>]*>/.test(html)) e.push('script inline: a casa só liga ficheiros que se verificam');
-  if (/https?:\/\/(?!ora-x402-gateway\.vercel\.app)/.test(html.replace(/xmlns="[^"]*"/g, ''))) e.push('o HTML liga a um terceiro');
+  if (/https?:\/\/(?!ora-x402-gateway\.vercel\.app)/.test(OUTRA_CASA.reduce((t, h) => t.split(h).join(''), html).replace(/xmlns="[^"]*"/g, ''))) e.push('o HTML liga a um terceiro');
   return e;
 }
 
@@ -63,6 +65,8 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     assert.ok(r.some((x) => x.includes(trecho)), `estrago não apanhado (${nome}): ${JSON.stringify(r)}`);
     n++;
   };
+  falha('liga a galeria da outra casa', html.replace('/valium/', '/sensacoes/galeria.html'), css, 'liga a um terceiro');
+  falha('liga outro terceiro', html.replace('href="/caixa.html"', 'href="https://exemplo.org/"'), css, 'liga a um terceiro');
   falha('id que um script liga desaparece', html.replace(' id="pulseStatus"', ''), css, 'falta o id que um script liga: pulseStatus');
   falha('id do par por expressão desaparece', html.replace(' id="treasuryStatus"', ''), css, 'falta o id que um script liga: treasuryStatus');
   falha('id de desde-visita desaparece', html.replace(' id="sinceList"', ''), css, 'falta o id que um script liga: sinceList');
