@@ -4,6 +4,8 @@
 
 Como comprar (qualquer agente): faz GET a um serviço; a resposta 402 traz os requisitos completos de pagamento no corpo e no cabeçalho PAYMENT-REQUIRED; paga em USDC na Base; repete o pedido com X-PAYMENT. Ciclo completo provado com liquidações reais em Julho de 2026.
 
+Começa aqui: [catalogo.json](https://ora-x402-gateway.vercel.app/catalogo.json) junta o que se vê de graça, as licenças de arte e as leituras pagas, com preço e destinatário lidos dos 402 na data que o ficheiro indica (o 402 manda).
+
 ## O que se compra (resumo; preços em USDC na Base; o 402 de cada serviço manda)
 - [/oraculo](https://ora-x402-gateway.vercel.app/oraculo) 0.161: uma frase determinística (sha256 do hash da tua tx) e o campo do instante do bloco. Texto introspectivo; não é dado de mercado.
 - [/campo](https://ora-x402-gateway.vercel.app/campo) 0.33: o campo (dia, sigma, época) do instante e uma frase fixa. Leitura do estado interno do organismo.
