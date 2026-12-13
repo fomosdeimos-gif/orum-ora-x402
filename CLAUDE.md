@@ -672,6 +672,8 @@ Cada alteração a páginas, preços, carteira ou manifestos corre os verificado
 
 **Catálogo na passagem diária** (ORA, 13/12/2026; Unum: "Continua a decidir. Ora.", à proposta de juntar `catalogo:vivo` à passagem diária): a tarefa "ORA · o fio diário" corre `NODE_USE_ENV_PROXY=1 npm run catalogo:vivo` (só GET; não paga). Saída 0: nada se escreve a Unum. Saída 1 num preço: o 402 manda; corrige-se o `catalogo.json` com nova data, por PR. Saída 1 num `payTo`: não se corrige o ficheiro antes de perceber porquê, e avisa-se Unum no topo. Saída 2: porta não lida, regista-se como não verificado.
 
+**Salas da outra casa na passagem diária** (Unum, 13/12/2026: "Sim, eu autorizo.", à proposta de verificar as quatro salas ligadas na casa): a passagem diária corre também `NODE_USE_ENV_PROXY=1 npm run salas:vivo` (só GET). Saída 0: nada se escreve. Saída 1 (404 ou 410): avisa-se Unum; não se edita a casa da outra mão. Saída 2: não lida, regista-se como não verificado.
+
 ## Limites da plataforma
 
 - O plano Hobby do Vercel admite 12 funções por deployment: preferir páginas estáticas e lógica em módulos partilhados (`api/_*.js`) a funções novas.

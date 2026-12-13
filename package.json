@@ -151,6 +151,8 @@
     "camada:verify": "node scripts/verify-camada.mjs",
     "exposicao-quantica:verify": "node scripts/verify-exposicao-quantica.mjs",
     "catalogo:verify": "node scripts/verify-catalogo.mjs",
-    "catalogo:vivo": "node scripts/verify-catalogo.mjs --vivo"
+    "catalogo:vivo": "node scripts/verify-catalogo.mjs --vivo",
+    "salas:verify": "node scripts/verify-salas.mjs",
+    "salas:vivo": "node scripts/verify-salas.mjs --vivo"
   }
 }
