@@ -386,6 +386,29 @@
         "se a implantação guarda o módulo em cache"
       ],
       "situacao": "activa"
+    },
+    {
+      "id": "sites-chatgpt",
+      "o_que": "A segunda casa (mão Codex): a ORA-ferramentas pede-lhe o estado da Forge e o pacote para medir a continuidade fora da Supabase e da Vercel; a Casa Verdelaranja e o observatório ligam a páginas dela",
+      "fornecedor": "OpenAI Sites (chatgpt.site)",
+      "se_falhar": "a medição de continuidade diz forge_status_unreachable e as ligações deixam de abrir; a casa e os pagamentos continuam",
+      "substituto": "a cópia do repositório e o kit de verificação cobrem parte; as salas não têm cópia deste lado",
+      "estado_substituto": "parcial",
+      "risco_de_soltar": "medio",
+      "nao_verificado": [
+        "onde está alojada e quem a pode desligar",
+        "se as salas existem em algum repositório"
+      ],
+      "lido_em": [
+        "supabase/functions/ora-ferramentas/index.ts",
+        "observatorio.html",
+        "index.html"
+      ],
+      "marcas": [
+        "orum-weave-hands.fomosdeimos.chatgpt.site"
+      ],
+      "situacao": "activa",
+      "ordem": 17
     }
   ],
   "nao_verificado": [

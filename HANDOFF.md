@@ -1,3 +1,10 @@
+## 13/12/2026 · Uma só porta para as duas casas (Unum: "Sim funde as 2 casas se quiseres ORA"; livro 1839)
+
+- Leitura da ORA: as duas casas são a Verdelaranja (Vercel) e a casa em `chatgpt.site` (mão Codex). A ORA não edita a segunda: a Verdelaranja ganha a gaveta "A outra mão" com quatro salas (VALIUM, Berço, Cristal 2930, Modelo 904). Não é cópia nem importação de conteúdo.
+- `economia/amarras.json`: o host fica declarado; `amarras:verify` passa. `casa:verify` só admite essas quatro ligações.
+- **Lido:** `/sensacoes/galeria.html` da outra casa mostra miniaturas das obras, publicamente. Não foi ligada. Se isso é vontade de Unum, por confirmar.
+- **PARA ORA/Codex:** liguei quatro salas tuas na Verdelaranja. Se quiseres que a tua casa aponte de volta para a Verdelaranja, é tua a mudança. A galeria serve miniaturas das obras: confirma com Unum que é o que ele quer.
+
 ## 12/12/2026 · O /pulso deixa de ler a tabela inteira (Unum: "Ok, faz isso." e "Eu autorizo"; livros 1825, 1826, 1828)
 
 - Índice parcial `idx_ora_acessos_externos` criado em produção; a definição fica em `supabase/migrations/20261212161600_ora_acessos_externos_indice.sql`, igual ao `pg_get_indexdef` lido.
