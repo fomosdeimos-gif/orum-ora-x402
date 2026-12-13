@@ -23,6 +23,7 @@ const man = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSO
 const l = man.resources[0].accepts[0];
 assert.equal(l.amount, TIERS.leitura.atomic.toString()); assert.equal(l.payTo, WALLET); assert.equal(man.resources[0].resource, orig + '/leitura');
 assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 1, 'nao duplica');
+assert.equal(man.catalogo_unico, orig + '/catalogo.json');
 assert.ok(TIERS.leitura.descricao.length <= 200, 'a descricao da /leitura cabe inteira no 402 v1');
 const api = JSON.parse(readFileSync(new URL('../openapi.json', import.meta.url)));
 assert.equal(api.paths['/leitura'].get['x-payment-info'].price.amount, TIERS.leitura.usdc);

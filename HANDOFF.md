@@ -84,3 +84,9 @@ Unum: "Eu autorizo." (11:46, testar a entrega sem pagar; 11:51, corrigir `ora-li
 
 - **Verificado:** provas da alice e da bob juntas depois de o cabeçalho bater em duas fontes; a finney continua pendente. Autorização: livro 1636.
 - Não se selou camada nova, não se leu a semente e não se moveram fundos.
+
+## 13/12/2026 · Manifesto único para máquinas (ORA)
+
+- **Autorização:** Unum, na conversa: "Sim" (publicar `catalogo.json`) e "Ok." (ligá-lo no `llms.txt` e no `x402.json`).
+- **Feito:** `catalogo.json` (commit `261e2c8`, lido de volta em produção) e as duas ligações. Sem mudança de preço, `payTo` ou pagamento.
+- **Por fazer:** `/campo/eco` é anunciada e responde 404 por falta de rota; a amostra existe em `/api/proxy?base=ora-x402&rest=eco`. O `catalogo.json` é uma leitura datada e não se actualiza sozinho.

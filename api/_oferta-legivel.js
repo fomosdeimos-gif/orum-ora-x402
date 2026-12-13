@@ -25,6 +25,7 @@ function acrescentar(base, rest, status, text, origin) {
     const body = JSON.parse(text);
     let mudou = false;
     if (manifesto) {
+      if (!body.catalogo_unico) { body.catalogo_unico = `${origin}/catalogo.json`; mudou = true; }
       if (Array.isArray(body.resources) && !body.resources.some((x) => String(x.resource).endsWith('/leitura'))) { body.resources.push(recursoLeitura(origin)); mudou = true; }
     } else {
       for (const obra of [body.obra, ...(Array.isArray(body.obras) ? body.obras : [])]) {
