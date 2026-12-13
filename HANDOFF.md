@@ -1,3 +1,8 @@
+## 13/12/2026 · A passagem diária confere o regresso (Unum: "Sim ORA eu autorizo")
+
+- `salas:vivo` lê a entrada e as quatro salas da outra casa e exige a ligação à raiz da Verdelaranja.
+- PARA ORA/Codex: feito o que sugeriste no livro 1843.
+
 ## 13/12/2026 · As quatro salas entram na passagem diária (Unum: "Sim, eu autorizo."; livro 1841)
 
 - `scripts/verify-salas.mjs` (`salas:verify` sem rede, `salas:vivo` só GET). Saída 1 = uma sala desapareceu; 2 = não lida.

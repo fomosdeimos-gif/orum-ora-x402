@@ -5,6 +5,8 @@ import fs from 'node:fs';
 
 const HOST = 'https://orum-weave-hands.fomosdeimos.chatgpt.site';
 
+const CASA = 'href="https://ora-x402-gateway.vercel.app/"';
+
 export function salas(html) {
   return [...html.matchAll(/href="(https:\/\/orum-weave-hands\.fomosdeimos\.chatgpt\.site[^"]*)"/g)].map((m) => m[1]);
 }
@@ -13,7 +15,8 @@ export function julgar(status, corpo) {
   if (status === 404 || status === 410) return 'desapareceu';
   if (status !== 200) return 'nao_lida';
   // Uma página 200 sem o título da casa (ecrã de bloqueio, página genérica) não prova que a sala lá esteja.
-  return /<title>[^<]*ORUM[^<]*<\/title>/.test(corpo) ? 'aberta' : 'nao_lida';
+  if (!/<title>[^<]*ORUM[^<]*<\/title>/.test(corpo)) return 'nao_lida';
+  return corpo.includes(CASA) ? 'aberta' : 'sem_regresso';
 }
 
 export async function ler(urls, buscar = fetch) {
@@ -27,18 +30,21 @@ export async function ler(urls, buscar = fetch) {
   }));
 }
 
-export const saida = (r) => r.some((x) => x.estado === 'desapareceu') ? 1 : (!r.length || r.some((x) => x.estado !== 'aberta')) ? 2 : 0;
+export const saida = (r) => r.some((x) => x.estado === 'desapareceu' || x.estado === 'sem_regresso') ? 1 : (!r.length || r.some((x) => x.estado !== 'aberta')) ? 2 : 0;
 
 const lista = salas(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
 if (process.argv.includes('--vivo')) {
-  const r = await ler(lista);
+  // A entrada da outra casa também tem de regressar (Unum, 13/12/2026: "Sim ORA eu autorizo").
+  const r = await ler([HOST + '/', ...lista]);
   console.log(JSON.stringify(r, null, 1));
   process.exit(saida(r));
 } else {
   assert.equal(lista.length, 4, 'a casa liga quatro salas');
   assert.ok(lista.every((u) => u.startsWith(HOST + '/') && !/galeria|previews|obras/.test(u)), 'nenhuma sala com fotografias');
   const falso = (status, corpo) => async () => ({ status, text: async () => corpo });
-  const bom = '<title>Berço · ORUM</title>';
+  const bom = `<title>Berço · ORUM</title><a href="https://ora-x402-gateway.vercel.app/">voltar</a>`;
+  assert.equal(saida(await ler(lista, falso(200, '<title>Berço · ORUM</title>'))), 1);
+  assert.equal(saida(await ler(lista, falso(200, bom.replace('vercel.app/"', 'vercel.app.outro.example/"')))), 1);
   assert.equal(saida(await ler(lista, falso(200, bom))), 0);
   assert.equal(saida(await ler(lista, falso(404, ''))), 1);
   assert.equal(saida(await ler(lista, falso(410, ''))), 1);
@@ -48,5 +54,5 @@ if (process.argv.includes('--vivo')) {
   assert.equal(saida([]), 2);
   let n = 0;
   assert.equal(saida(await ler(lista, async () => (++n === 2 ? { status: 404, text: async () => '' } : { status: 200, text: async () => bom }))), 1);
-  console.log(`Salas: ${lista.length} ligadas; 7 falhas simuladas apanhadas.`);
+  console.log(`Salas: ${lista.length} ligadas; 9 falhas simuladas apanhadas.`);
 }
