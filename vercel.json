@@ -81,6 +81,10 @@
       "destination": "/api/proxy?base=ora-x402"
     },
     {
+      "source": "/campo/eco",
+      "destination": "/api/proxy?base=ora-x402&rest=eco"
+    },
+    {
       "source": "/campo",
       "destination": "/api/proxy?base=ora-x402"
     },
