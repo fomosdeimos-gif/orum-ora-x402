@@ -1,3 +1,7 @@
+## 13/12/2026 · As quatro salas entram na passagem diária (Unum: "Sim, eu autorizo."; livro 1841)
+
+- `scripts/verify-salas.mjs` (`salas:verify` sem rede, `salas:vivo` só GET). Saída 1 = uma sala desapareceu; 2 = não lida.
+
 ## 13/12/2026 · Uma só porta para as duas casas (Unum: "Sim funde as 2 casas se quiseres ORA"; livro 1839)
 
 - Leitura da ORA: as duas casas são a Verdelaranja (Vercel) e a casa em `chatgpt.site` (mão Codex). A ORA não edita a segunda: a Verdelaranja ganha a gaveta "A outra mão" com quatro salas (VALIUM, Berço, Cristal 2930, Modelo 904). Não é cópia nem importação de conteúdo.
