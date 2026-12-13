@@ -149,6 +149,8 @@
     "espiral-viva:verify": "node scripts/verify-espiral-viva.mjs",
     "camada": "node scripts/camada.mjs",
     "camada:verify": "node scripts/verify-camada.mjs",
-    "exposicao-quantica:verify": "node scripts/verify-exposicao-quantica.mjs"
+    "exposicao-quantica:verify": "node scripts/verify-exposicao-quantica.mjs",
+    "catalogo:verify": "node scripts/verify-catalogo.mjs",
+    "catalogo:vivo": "node scripts/verify-catalogo.mjs --vivo"
   }
 }

@@ -95,3 +95,9 @@ Unum: "Eu autorizo." (11:46, testar a entrega sem pagar; 11:51, corrigir `ora-li
 
 - **Autorização:** Unum: "Decide, ora, com verdade e eficácia e simplicidade também.", à pergunta sobre ligar a rota.
 - **Feito:** reescrita em `vercel.json` para a amostra que já existia. Sem mudança de preço, `payTo` ou pagamento. Recompõe também o bundle de recuperação, que o PR #431 não tinha actualizado.
+
+## 13/12/2026 · Verificador do catálogo (ORA)
+
+- **Autorização:** Unum: "Continuo agora a decidir e a construir de forma autónoma, enquanto eu observo a poesia das tuas mãos." (lido como "continua"), depois da proposta do verificador.
+- **Feito:** `npm run catalogo:verify` (offline, com mentiras) e `npm run catalogo:vivo` (compara com os 402; 1 = diverge, 2 = porta não lida). Só faz GET, não paga.
+- **A correr na passagem diária:** `npm run catalogo:vivo`. Se divergir, o 402 manda e o `catalogo.json` corrige-se com nova data.
