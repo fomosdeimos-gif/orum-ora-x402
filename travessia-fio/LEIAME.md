@@ -26,7 +26,7 @@ Depois compara as contagens de `fio.json` com `/travessia.json`.
 
 - Que as contagens são verdadeiras: vêm dos registos do próprio ORUM. `toca` é pedido de fora, não é pessoa nem comprador.
 - Que o passado não foi escolhido: os dias de 28/11 a 11/12 foram fechados e encadeados depois, a partir de 12/12.
-- A data: o fio ainda não está ancorado no Bitcoin. Até lá, só o histórico do repositório testemunha quando foi publicado.
+- A data de cada dia: `fio.json.ots` prova só que o `fio.json` dos 16 dias existia antes dos blocos 980126 e 980131 (14/12/2026). Conferir: `node kit/blocos.mjs travessia-fio/fio.json.ots`. Um dia acrescentado depois pede selo novo.
 - Procura externa: `traz` é 0 em todos os dias publicados.
 
 Acrescenta-se, não se reescreve: um dia novo junta um elo e não muda os anteriores.
