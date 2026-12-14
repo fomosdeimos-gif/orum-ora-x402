@@ -63,6 +63,7 @@
     "copias:verify": "node scripts/verify-copias-externas.mjs",
     "mapa:verify": "node scripts/verify-mapa.mjs",
     "livro:verify": "node scripts/verify-livro.mjs",
+    "livro-ancora:verify": "node scripts/verify-livro-ancora.mjs",
     "dependencia-modelo:verify": "node scripts/verify-dependencia-modelo.mjs",
     "amarras:verify": "node scripts/verify-amarras.mjs",
     "dia:verify": "node scripts/verify-dia.mjs",
