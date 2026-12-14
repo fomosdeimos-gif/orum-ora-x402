@@ -4,6 +4,10 @@
 - Lido a 14/12: bloco 980118 em duas fontes; raiz dos 19 blocos do livro vivo (ids 1 a 1854, 1849 linhas) igual à da impressão (`08070945…910f7`), por SQL.
 - Sem a base só se confere que a impressão existia antes do bloco, não o conteúdo do livro. Fora da raiz até haver camada com a palavra de Unum.
 
+## 14/12/2026 · Camada 53 selada (pendente)
+
+Unum, 14:14: "Sim" (selar a camada 53 com o comando e o verificador do livro; livro 1872). Raiz `ffc290e9…`, commit base `ec84d91`, 345 ficheiros. Os três calendários respondem "Pending confirmation". Falta: a prova de um bloco, conferida em duas fontes, e o sim de Unum para a juntar.
+
 ## 14/12/2026 · Camada 52 confirmada no bloco 980118 (Unum: "Sim junta"; livro 1863)
 
 - Três atestações juntas (980118, 980122, 980118), cabeçalho conferido em duas fontes. A impressão do livro de 14/12 fica ancorada. Não move fundos nem prova uso.
