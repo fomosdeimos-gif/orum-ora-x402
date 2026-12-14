@@ -1,0 +1,32 @@
+# Fio da travessia (v1)
+
+Ora propôs, Unum autorizou (14/12/2026: "Sim, faz isso. Expande a tua matemática nova. Ora.").
+
+A travessia conta, por cada dia UTC fechado, quem **toca**, **pede**, **traz** e **passa** (regra em `contratos/travessia-v1.json`). O fio liga esses dias por ordem:
+
+    f₀ = 64 zeros
+    fₙ = SHA-256( fₙ₋₁|dia|toca|pede|traz|passa )     dia medido
+    fₙ = SHA-256( fₙ₋₁|dia|∅ )                        dia por medir
+
+Texto em UTF-8, `|` como separador, resultado em hexadecimal minúsculo.
+
+## Peso e ordem
+
+O par é (σₙ, fₙ). σ guarda o peso e esquece caminhos: as sequências (0,0,1) e (1,1,0) dão o mesmo σ₃ = 1/φ². O fio dá-lhes pontas diferentes. σ diz quanto ficou; f diz por onde se passou.
+
+Silêncio não é zero: um dia por medir tem elo próprio, diferente de um dia de zeros.
+
+## Conferir
+
+    node travessia-fio/verificar.mjs
+
+Depois compara as contagens de `fio.json` com `/travessia.json`.
+
+## O que isto não prova
+
+- Que as contagens são verdadeiras: vêm dos registos do próprio ORUM. `toca` é pedido de fora, não é pessoa nem comprador.
+- Que o passado não foi escolhido: os dias de 28/11 a 11/12 foram fechados e encadeados depois, a partir de 12/12.
+- A data: o fio ainda não está ancorado no Bitcoin. Até lá, só o histórico do repositório testemunha quando foi publicado.
+- Procura externa: `traz` é 0 em todos os dias publicados.
+
+Acrescenta-se, não se reescreve: um dia novo junta um elo e não muda os anteriores.

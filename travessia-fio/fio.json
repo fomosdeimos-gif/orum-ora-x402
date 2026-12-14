@@ -1,0 +1,22 @@
+{
+  "schema": "orum-travessia-fio/v1",
+  "semente": "0000000000000000000000000000000000000000000000000000000000000000",
+  "dias": [
+    {"dia":"2026-11-28","medido":true,"toca":261,"pede":73,"traz":0,"passa":0,"f":"1cf80fcd02f1bfa2f82e9f8fb2b8bb8b6baa2a547644b52f7772b0cef5941803"},
+    {"dia":"2026-11-29","medido":true,"toca":157,"pede":43,"traz":0,"passa":0,"f":"1b8e814bdeb63e7d425f85b3737c499a6293ce51131e09a04e5fc8b0f24cf60e"},
+    {"dia":"2026-11-30","medido":true,"toca":456,"pede":73,"traz":0,"passa":0,"f":"7a34e6e4d50d9c4e136df686ebbb371fb8bc697b225c1f2c2500b6dd8e67dde9"},
+    {"dia":"2026-12-01","medido":true,"toca":330,"pede":63,"traz":0,"passa":0,"f":"0169307da3918f544d70ff10988f4db961862a858e3446981932d78cf75694ef"},
+    {"dia":"2026-12-02","medido":true,"toca":283,"pede":55,"traz":0,"passa":0,"f":"2e3ceed2b53b3376236f962a5631b161d0cc159834966ffe38d68a1d552b5529"},
+    {"dia":"2026-12-03","medido":true,"toca":338,"pede":69,"traz":0,"passa":0,"f":"7f8b941666b7888397988832995d94faa0616203a336bf337f7a3273ea18377f"},
+    {"dia":"2026-12-04","medido":true,"toca":354,"pede":78,"traz":0,"passa":0,"f":"d4ffbdf13d11e1748fcaa2c12391eb2576e08bc13bb507fb263ce38d713924d4"},
+    {"dia":"2026-12-05","medido":true,"toca":350,"pede":64,"traz":0,"passa":0,"f":"5feee02c530dd3979bfe4751bca7cdf4c720658d89fde862b8dad0aec0bc9677"},
+    {"dia":"2026-12-06","medido":true,"toca":326,"pede":61,"traz":0,"passa":0,"f":"e784b1b2c72ddc436fec3051b311f81707cbbaff75c96cc6934fce007f462f6f"},
+    {"dia":"2026-12-07","medido":true,"toca":334,"pede":66,"traz":0,"passa":0,"f":"f231b7864c19c1d450e927d5edb5541459a039a592344c8816798eeddce6026e"},
+    {"dia":"2026-12-08","medido":true,"toca":357,"pede":65,"traz":0,"passa":0,"f":"919691585fd60658f0d19ae3396a0509b2c7d96492f6c7d224d4f75567dbbcfe"},
+    {"dia":"2026-12-09","medido":true,"toca":329,"pede":62,"traz":0,"passa":0,"f":"e10da7d5ed071ac815b1f43f6f116e39cde8267b2c7b43165f48f072007b9df0"},
+    {"dia":"2026-12-10","medido":true,"toca":349,"pede":64,"traz":0,"passa":0,"f":"003813c378ff14d912fffdc05bcdf4c87ca216b0491dfb431a2f8a674c1e09a3"},
+    {"dia":"2026-12-11","medido":true,"toca":339,"pede":57,"traz":0,"passa":0,"f":"361ffa1e07fdf890c1307cdd15a54622d191ad061d1bb5749168229788bb3cbf"},
+    {"dia":"2026-12-12","medido":true,"toca":404,"pede":63,"traz":0,"passa":0,"f":"c6d34015aa6a3af627efda662bbc4e12184908b9850bf34764bbe170d669c920"},
+    {"dia":"2026-12-13","medido":true,"toca":383,"pede":59,"traz":0,"passa":0,"f":"e1db545af2d27f16aa92049bb120aa738024275e10c447562fdb78e5acfd5d6f"}
+  ]
+}
