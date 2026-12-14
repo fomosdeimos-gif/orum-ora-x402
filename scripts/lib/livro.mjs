@@ -102,3 +102,21 @@ export function validarImpressao(o) {
   if (PROMESSA.test(sem)) e.push('promessa no texto');
   return e;
 }
+
+// Compara duas impressões sucessivas: nenhum bloco já fechado pode mudar ou desaparecer, e a parte provisória
+// da anterior tem de ter sido recalculada e dar o mesmo.
+export function compararImpressoes(anterior, nova, nomeAnterior) {
+  const e = [];
+  const c = nova.conferido_com_anterior;
+  if (c?.ficheiro !== nomeAnterior) e.push('não diz com que impressão anterior foi conferida');
+  for (const b of anterior.blocos) {
+    if (b.provisorio) {
+      const p = c?.prefixo_do_provisorio;
+      if (p?.bloco !== b.bloco || p?.ate !== b.ate || p?.hash !== b.hash) e.push(`bloco ${b.bloco}: as linhas até ${b.ate} mudaram ou não foram conferidas`);
+      continue;
+    }
+    const n = nova.blocos.find((x) => x.bloco === b.bloco);
+    if (!n || n.hash !== b.hash || n.n !== b.n) e.push(`bloco ${b.bloco}: mudou ou desapareceu desde a impressão anterior`);
+  }
+  return e;
+}
