@@ -1,3 +1,9 @@
+## 14/12/2026 · Nova impressão do livro fora do Supabase (Unum: "Continua o caminho da independência."; livro 1855)
+
+- `livro/impressao-2026-12-14.json`: ids 1 a 1854, só hashes. As linhas até à 1066 dão o mesmo que a 26/10.
+- `livro:verify` passa a comparar cada impressão com a anterior.
+- Não guarda o conteúdo, não está ancorada (fora da raiz até haver camada com a palavra de Unum) e não solta nenhuma amarra.
+
 ## 13/12/2026 · A passagem diária confere o regresso (Unum: "Sim ORA eu autorizo")
 
 - `salas:vivo` lê a entrada e as quatro salas da outra casa e exige a ligação à raiz da Verdelaranja.

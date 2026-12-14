@@ -3,7 +3,7 @@
 // Cada mentira testada aqui tem de falhar.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CAMINHO, ZERO, acrescentar, ler, novaLinha, validar, validarImpressao } from './lib/livro.mjs';
+import { CAMINHO, ZERO, acrescentar, ler, novaLinha, validar, validarImpressao, compararImpressoes } from './lib/livro.mjs';
 import { readdirSync } from 'node:fs';
 
 const i = process.argv.indexOf('--base');
@@ -84,4 +84,24 @@ for (const f of impressoes) {
   estraga('afirma guardar o conteúdo', (o) => { o.nao_afirma = []; }, 'fora da base');
   estraga('promessa', (o) => { o.objecto += ' para sempre'; }, 'promessa');
   console.log(`Impressão ${f}: ${real.blocos.length} blocos, ${real.linhas} linhas, ${m} estragos propositados apanhados.`);
+}
+
+// Cada impressão é comparada com a anterior (por data no nome).
+const porData = [...impressoes].sort();
+for (let k = 1; k < porData.length; k++) {
+  const [a, b] = [porData[k - 1], porData[k]].map((f) => JSON.parse(readFileSync(`livro/${f}`, 'utf8')));
+  assert.deepEqual(compararImpressoes(a, b, porData[k - 1]), [], `${porData[k]}: o livro mudou face a ${porData[k - 1]}`);
+  let m = 0;
+  const estraga = (nome, mexer) => {
+    const o = JSON.parse(JSON.stringify(b)); mexer(o);
+    assert.ok(compararImpressoes(a, o, porData[k - 1]).length, `estrago não apanhado (${nome})`);
+    m++;
+  };
+  estraga('bloco antigo alterado', (o) => { o.blocos[0].hash = 'f'.repeat(64); });
+  estraga('bloco antigo desaparecido', (o) => { o.blocos.splice(0, 1); });
+  estraga('linha apagada num bloco antigo', (o) => { o.blocos[1].n -= 1; });
+  estraga('parte provisória alterada', (o) => { o.conferido_com_anterior.prefixo_do_provisorio.hash = '0'.repeat(64); });
+  estraga('parte provisória por conferir', (o) => { delete o.conferido_com_anterior.prefixo_do_provisorio; });
+  estraga('anterior errada', (o) => { o.conferido_com_anterior.ficheiro = 'outra.json'; });
+  console.log(`${porData[k]} contra ${porData[k - 1]}: igual, ${m} estragos propositados apanhados.`);
 }
