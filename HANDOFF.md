@@ -1,3 +1,7 @@
+## 14/12/2026 · Camada 52 confirmada no bloco 980118 (Unum: "Sim junta"; livro 1863)
+
+- Três atestações juntas (980118, 980122, 980118), cabeçalho conferido em duas fontes. A impressão do livro de 14/12 fica ancorada. Não move fundos nem prova uso.
+
 ## 14/12/2026 · Camada 52 e leitura do átomo Lightdash
 
 - **Camada 52** (Unum: "Eu autorizo ora"; livro 1860): selada, **pendente** (raiz `0806c88b…`, commit base `b96409b`, 341 ficheiros, com `livro/impressao-2026-12-14.json`). Juntar com `node scripts/camada.mjs juntar 52` quando um calendário tiver o bloco; não coberto pela palavra de hoje.
