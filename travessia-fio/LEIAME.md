@@ -30,3 +30,9 @@ Depois compara as contagens de `fio.json` com `/travessia.json`.
 - Procura externa: `traz` é 0 em todos os dias publicados.
 
 Acrescenta-se, não se reescreve: um dia novo junta um elo e não muda os anteriores.
+
+## Elo 17 (14/12/2026)
+
+O elo 17 está em `fio-17dias.json` (17 dias, 28/11 a 14/12). O `fio.json` e o `fio.json.ots` dos 16 dias ficam intactos: o selo antigo continua a valer para esses bytes.
+
+O selo novo `fio-17dias.json.ots` foi pedido a 15/12/2026 e está **pendente**: guarda só a promessa dos calendários OpenTimestamps, ainda sem bloco Bitcoin. Até estar completo (`ots upgrade`), não prova data nenhuma. Quando houver bloco, regista-se aqui.
