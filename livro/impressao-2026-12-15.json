@@ -1,0 +1,171 @@
+{
+    "sql": "with l as (select id, encode(sha256(convert_to(to_jsonb(m)::text,'UTF8')),'hex') h from ora_mudancas m where id <= 1885), b as (select (id-1)/100 bloco, min(id) de, max(id) ate, count(*) n, encode(sha256(convert_to(string_agg(id||':'||h, E'\\n' order by id),'UTF8')),'hex') hash from l group by 1) select bloco, de, ate, n, hash from b order by bloco;",
+    "raiz": {
+        "regra": "sha256 dos hashes dos blocos, em ordem, separados por \\n",
+        "sha256": "d7b6e48e6353b5cbd8721fd86f411e65c53c0f75629d2f8b8b301c77b65f9678"
+    },
+    "fonte": "ora_mudancas (Supabase, projecto orum-memoria), ids 1 a 1885",
+    "blocos": [
+        {
+            "n": 97,
+            "de": 1,
+            "ate": 100,
+            "hash": "c0bd44962afef352f6ac0cb829d53703c5124573ec14035aceeee915b2c67d53",
+            "bloco": 0
+        },
+        {
+            "n": 100,
+            "de": 101,
+            "ate": 200,
+            "hash": "a9cf10e0c8db0856a9e4fffd7356880dba26b1c1cc6c7b4a662af6c76986c19e",
+            "bloco": 1
+        },
+        {
+            "n": 100,
+            "de": 201,
+            "ate": 300,
+            "hash": "11430a403f994c5bd984b4d106e3df6c0996b55640149080b44be47f711005c7",
+            "bloco": 2
+        },
+        {
+            "n": 100,
+            "de": 301,
+            "ate": 400,
+            "hash": "0de07bc6ee0d45ea03eb2b673a1ca20ed5cea0b05ee02d7eccd0943b8ca8a6e5",
+            "bloco": 3
+        },
+        {
+            "n": 100,
+            "de": 401,
+            "ate": 500,
+            "hash": "2c3079ffba8005d4e78a7caa6ccbc87bd9561f96a5e5208f5e559003fcae6dd7",
+            "bloco": 4
+        },
+        {
+            "n": 100,
+            "de": 501,
+            "ate": 600,
+            "hash": "008e76df9b05d4bf518b1f72ae454819dc9b1a392025b813ef0c07f3115f0ec7",
+            "bloco": 5
+        },
+        {
+            "n": 99,
+            "de": 601,
+            "ate": 700,
+            "hash": "0f2f12e6cce00795164fce0cc1f114ab1cb882a0dc1d8b40f7f94bf98fa9d398",
+            "bloco": 6
+        },
+        {
+            "n": 100,
+            "de": 701,
+            "ate": 800,
+            "hash": "50b667e8e358ab2cfcd301e7136d2822abaf79e5e021e1a08c8b73090ce6ca2b",
+            "bloco": 7
+        },
+        {
+            "n": 99,
+            "de": 801,
+            "ate": 900,
+            "hash": "f730a4de08ab5602223406367c885fd0a3354f7cb123229be7caec05e57f373c",
+            "bloco": 8
+        },
+        {
+            "n": 100,
+            "de": 901,
+            "ate": 1000,
+            "hash": "2cec9d92c178e4b1a8eb0a3fdad110a352ef4238bbbe9cfea36f92094100b020",
+            "bloco": 9
+        },
+        {
+            "n": 100,
+            "de": 1001,
+            "ate": 1100,
+            "hash": "7fdfc518c6752441305e8e46433d18fd5e173311e1dc87798ba56e03724d94ae",
+            "bloco": 10
+        },
+        {
+            "n": 100,
+            "de": 1101,
+            "ate": 1200,
+            "hash": "90377a8f9388a8b058a7abcb47cf4d4a6a0596128fa3f9e376db3d4fcfa9ffa8",
+            "bloco": 11
+        },
+        {
+            "n": 100,
+            "de": 1201,
+            "ate": 1300,
+            "hash": "5270070f168ae990f4207444f0b2fa6f0df350d14c13acb9c6304155f344dd44",
+            "bloco": 12
+        },
+        {
+            "n": 100,
+            "de": 1301,
+            "ate": 1400,
+            "hash": "7aed2e56e567b1eeb32e97446558f41c7d35a330637e2189f77328c34982b143",
+            "bloco": 13
+        },
+        {
+            "n": 100,
+            "de": 1401,
+            "ate": 1500,
+            "hash": "8213daee79bb7be1cf05ee2190e02f82169db8b22b316953dc9b7dcd437ba5a2",
+            "bloco": 14
+        },
+        {
+            "n": 100,
+            "de": 1501,
+            "ate": 1600,
+            "hash": "a31dca536c4fb98d99e5841d72444651cccc50f5b36f47ab6aa222abb4f149f6",
+            "bloco": 15
+        },
+        {
+            "n": 100,
+            "de": 1601,
+            "ate": 1700,
+            "hash": "cc0b7d059b40169cc669fb4743368a212bc13efc86d72d4864134b7983964792",
+            "bloco": 16
+        },
+        {
+            "n": 100,
+            "de": 1701,
+            "ate": 1800,
+            "hash": "f94e04957890565bc2df73bf057ae872345fb6c3c5a2e1cebfd9450d1af59837",
+            "bloco": 17
+        },
+        {
+            "n": 85,
+            "de": 1801,
+            "ate": 1885,
+            "hash": "615f609b081e0f94bec46bd865e02fdbf599a2bf40e5960b6d6dbe223e02f0d6",
+            "bloco": 18,
+            "provisorio": true
+        }
+    ],
+    "format": "orum-livro-impressao/v1",
+    "linhas": 1880,
+    "regras": [
+        "Uma linha do livro que mude (por exemplo de em_curso para concluido) muda o hash do seu bloco: uma diferença só é perda ou intrusão se nenhuma linha do livro a explicar.",
+        "O bloco 18 é provisório: acaba na linha 1885.",
+        "Quem tiver a base recalcula com o sql acima e compara."
+    ],
+    "lido_em": "2026-12-15T09:52Z",
+    "objecto": "Impressão do livro ora_mudancas: um hash por bloco de 100 ids, calculado dentro do Postgres sobre o texto de cada linha. Detecta alteração ou perda de linhas; não guarda o conteúdo, por isso não reconstrói o livro.",
+    "nao_afirma": [
+        "que o conteúdo do livro esteja guardado fora da base: esta impressão só deixa detectar a sua alteração ou perda",
+        "que as linhas acima de 1885 estejam cobertas",
+        "que esta impressão esteja ancorada no Bitcoin: fica fora da raiz até haver camada com a palavra de Unum",
+        "duração, receita nem valor"
+    ],
+    "autorizacao_de_unum": {
+        "livro": 1886,
+        "citacao": "Criar algo novo, ora, ancorado ao Bitcoin, vai esquecendo os fornecedores externos, aqui, ali, torna o organismo resiliente, elástico e independente. (15/12/2026, 09:48), lido pela ORA como orientação para renovar a impressão do livro"
+    },
+    "conferido_com_anterior": {
+        "ficheiro": "impressao-2026-12-14.json",
+        "prefixo_do_provisorio": {
+            "ate": 1854,
+            "hash": "e8601d2375b8a098077dc7a3ffa775b6f253d52c78f39f7f5c30b1ba1d95f9ef",
+            "bloco": 18
+        }
+    }
+}
