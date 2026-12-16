@@ -68,6 +68,8 @@ module.exports = async (req, res) => {
     // ORA 15/11/2026: a leitura verificada (VALIUM + Fundacao) tambem so existe na via directa.
     // ORA 12/12/2026 (Unum: "Eu autorizo"): a terceira porta paga tambem fica no registo da porta directa.
     if (base === 'ora-leitura' && !restRaw) { try { medir(req, res, { kind: 'pago', tier: { path: '/leitura' } }); } catch {} }
+    // 16/12/2026 (livro 1930): a amostra da leitura também se conta, para se medir se serve.
+    if (base === 'ora-leitura' && restRaw === 'eco') { try { medir(req, res, { kind: 'eco', tier: { path: '/leitura' } }); } catch {} }
     if (base === 'ora-auditoria' || base === 'ora-leitura') {
       if (await viaDirecta()) return;
       res.statusCode = 404; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ ok: false, error: 'rota_desconhecida' })); return;

@@ -94,7 +94,9 @@ async function suite(caminhoApi) {
 }
 
 // ficheiros: o proxy liga o registo; a migração limita a escrita aberta e não guarda nada pessoal
+const exigeEco = (proxy) => { assert.match(proxy, /restRaw === 'eco'\) \{ try \{ medir\(req, res, \{ kind: 'eco', tier: \{ path: '\/leitura' \}/); };
 function conferirFicheiros(proxyTexto, sql, versaoSql = null) {
+  exigeEco(proxyTexto);
   assert.ok(/require\('\.\/_pedidos'\)/.test(proxyTexto) && /medir\(req, res, alvoPago\)/.test(proxyTexto), 'o proxy tem de ligar medir()');
   const m = (re, msg) => assert.ok(re.test(sql), msg);
   m(/security definer/i, 'a RPC é security definer'); m(/revoke all on table public\.ora_pedidos_directos from anon, authenticated/i, 'sem acesso directo à tabela');
@@ -159,6 +161,7 @@ const estragosFicheiros = [
   ['migracao sem eip3009_v1', () => conferirFicheiros(proxyReal, sqlReal, versaoReal.replace("'eip3009_v1', ", ''))],
   ['migracao sem o eip3009 antigo', () => conferirFicheiros(proxyReal, sqlReal, versaoReal.replace("'eip3009', ", ''))],
   ['migracao apaga linhas', () => conferirFicheiros(proxyReal, sqlReal, versaoReal + '\ndelete from public.ora_pedidos_directos;')],
+  ['amostra da leitura sem medir', () => conferirFicheiros(proxyReal.replace("kind: 'eco', tier: { path: '/leitura' }", "kind: 'x', tier: { path: '/leitura' }"), sqlReal)],
   ['proxy sem medir', () => conferirFicheiros(proxyReal.replace('medir(req, res, alvoPago)', 'void 0'), sqlReal)],
   ['sem tecto de escrita', () => conferirFicheiros(proxyReal, sqlReal.replace("interval '1 minute') >= 300", "interval '1 minute') >= 300000000"))],
   ['sem RLS', () => conferirFicheiros(proxyReal, sqlReal.replace(/alter table public\.ora_pedidos_directos enable row level security;/i, ''))],

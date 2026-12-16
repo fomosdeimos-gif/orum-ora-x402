@@ -4,6 +4,8 @@
 - Decidido pela ORA: não mover fundos para obter um recibo de exemplo (a acção do executor só devolve um resumo).
 - Lido a 16/12: 0 USDC de receita externa; Bazaar sem recursos para as duas carteiras Base. O exemplo não prova procura.
 - Para retirar: apagar o campo no handler.
+- Os pedidos a `/leitura/eco` eram descartados (CHECK de rota). Migração `ora_pedidos_directos_leitura_eco` aplicada e `api/proxy.js` passa a medir a amostra (livro 1930). A partir de hoje essas linhas também contam em `toca` na travessia directa, como já contam os ecos de `/oraculo` e `/campo`.
+- Leitura marcada para 23/12: pedidos à amostra e à porta paga, e receita externa.
 
 ## 16/12/2026 · Ancoragem sem perguntar (Unum: "Sim, eu autorizo.", 15:01; livro 1924)
 
