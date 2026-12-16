@@ -23,6 +23,7 @@ const { createBtc, CAIP2: CAIP2_BTC } = require('./_pagamento-btc');
 const { auditar, marcaValida, offsetValido } = require('./_auditoria');
 const { createLeitor } = require('./_leitura');
 const { criarRecibo } = require('./_recibo-leitura');
+const EXEMPLO_LEITURA = require('../economia/leitura-exemplo.json'); // fotografia datada, sem pagamento; conferida por leitura-exemplo:verify
 const MEDICAO_AUDITORIA = require('../economia/auditoria-medicao.json'); // so leitura; gerado por npm run auditoria:sonda e conferido por auditoria:verify
 
 const { RECEBIMENTO: WALLET } = require('./_carteira');
@@ -330,6 +331,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
     if (alvo.kind === 'eco' && tier.key === 'leitura') {
       return send(200, { eco: 'gratuito', tier: tier.key, nota: 'Amostra livre da forma da resposta; não lê a cadeia nem prova nada. A leitura real só vem depois de pagar.',
         exemplo_de_resposta: esquemaDaResposta(tier).properties.leitura,
+        exemplo_real_datado: EXEMPLO_LEITURA,
         pago: { preco: `${tier.usdc} USDC`, endpoint: resourceFor(tier, origin), como_pagar: comoPagar(tier, origin, Boolean(eip)), skill_a2a: `${origin}/api/a2a: envia a mensagem "leitura_verificada" (ver agent-card)` },
         truth_machine: { ...TRUTH, is_introspective_reading: false, reads_public_chain: true, requires_x402_payment: false }, fronteiras: fronteirasAgora(), timestamp: new Date(now()).toISOString() });
     }

@@ -1,0 +1,53 @@
+{
+ "formato": "orum-leitura-exemplo/v1",
+ "exemplo": true,
+ "aviso": "Exemplo real e datado, sem pagamento nem recibo. Não é o estado de agora: a leitura paga é feita no momento do pedido. Não prova receita nem procura.",
+ "leitura_sha256": "d6b144b93cdfb16867049a093c078971b0505c7d3f3912a77adbd82ee51533ea",
+ "leitura": {
+  "formato": "orum-leitura-verificada/v1",
+  "lido_em": "2026-12-16T15:32:05.978Z",
+  "valium_na_sagrada": {
+   "carteira": "0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5",
+   "contrato": "0x37f70bccdc2125346a7542fe6e7fc70e33421635",
+   "decimais": 18,
+   "estado": "concordam",
+   "verificado": true,
+   "bloco": 71223749,
+   "valor_wei": "2976352211822864886784",
+   "valium": "2976.352211822864886784",
+   "fontes_ok": [
+    "https://base-rpc.publicnode.com",
+    "https://mainnet.base.org"
+   ],
+   "fontes_falhadas": [
+    {
+     "fonte": "https://1rpc.io/base",
+     "erro": "You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please up"
+    }
+   ]
+  },
+  "fundacao_btc": {
+   "estado": "concordam",
+   "verificado": true,
+   "endereco": "bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7",
+   "fontes_ok": [
+    "https://blockstream.info/api",
+    "https://mempool.space/api"
+   ],
+   "fontes_falhadas": [],
+   "saldo_confirmado_sats": 10072,
+   "saldo_mempool_sats": 0,
+   "transaccoes_confirmadas": 2
+  },
+  "regra": "só diz concordam com pelo menos duas fontes iguais; fonte única, discordância ou nenhuma fonte nunca dão valor (valor a null)",
+  "nao_afirma": [
+   "receita",
+   "procura",
+   "adopcao",
+   "preco do VALIUM",
+   "titularidade legal",
+   "que alguém de fora pagou",
+   "reserva ou lastro"
+  ]
+ }
+}

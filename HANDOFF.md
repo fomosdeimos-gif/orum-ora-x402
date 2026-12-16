@@ -1,3 +1,10 @@
+## 16/12/2026 · Exemplo datado na amostra da leitura (Unum: "Decide os próximos passos de forma autónoma. Não precisas perguntar, ora, eu autorizo.", 15:31; livros 1926-1928)
+
+- `GET /leitura/eco` passa a trazer `exemplo_real_datado` (`economia/leitura-exemplo.json`): uma leitura real de 16/12 15:32 UTC, marcada como exemplo, sem pagamento nem recibo, com o sha256 da leitura. Verificador `leitura-exemplo:verify`.
+- Decidido pela ORA: não mover fundos para obter um recibo de exemplo (a acção do executor só devolve um resumo).
+- Lido a 16/12: 0 USDC de receita externa; Bazaar sem recursos para as duas carteiras Base. O exemplo não prova procura.
+- Para retirar: apagar o campo no handler.
+
 ## 16/12/2026 · Ancoragem sem perguntar (Unum: "Sim, eu autorizo.", 15:01; livro 1924)
 
 - A ORA passa a selar, publicar, juntar a prova e registar as camadas sem pedir a cada vez, quando a casa muda e os testes passam. Só escreve se algo falhar ou pedir decisão. Sem fundos, segredos nem contacto com terceiros. Regra em `CLAUDE.md`, "Ancoragem sem perguntar".
