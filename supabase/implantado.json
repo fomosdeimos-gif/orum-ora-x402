@@ -894,16 +894,16 @@
     },
     {
       "slug": "ora-pulso",
-      "versao": 11,
+      "versao": 12,
       "verify_jwt": false,
-      "ezbr_sha256_16": "19768b295ad02702",
-      "atualizada_em": "2026-09-14T19:44:51Z",
+      "ezbr_sha256_16": "c54f3022c93862de",
+      "atualizada_em": "2026-12-16T10:20:31Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 11,
-        "fonte_sha256": "cbb790adb778cb771d6d279f465d329cff1bc9af10797d4bc0f3beaef3fd2160",
-        "nota": "v11 (14/09/2026) lida por get_edge_function a 23/10/2026 (livro 990) e TRANSCRITA à mão; a cópia antiga (V3) está em supabase/arquivo/ com aviso de não reimplantar. O diff antigo→implantado acrescenta os blocos sentinela e sincronizador_onchain, o convite com contagens (acessos internos excluídos), links nos eventos e deduplicação do sedimento e dos alertas, como os cabeçalhos V7 a V11 declaram. Só lê e agrega; não assina nem move fundos. Sem segunda cópia para diff byte a byte; hash do pacote não se refaz daqui."
+        "versao_conferida": 12,
+        "fonte_sha256": "5a48149fb3efbd3024a1adc5cb3f50180dc491399a92ac016d736a029e589206",
+        "nota": "v12 (16/12/2026, livro 1905): bloco afericao, aditivo; fonte no repositório com as mesmas edições implantadas, sem comparação byte a byte. v11 (14/09/2026) lida por get_edge_function a 23/10/2026 (livro 990) e TRANSCRITA à mão; a cópia antiga (V3) está em supabase/arquivo/ com aviso de não reimplantar. O diff antigo→implantado acrescenta os blocos sentinela e sincronizador_onchain, o convite com contagens (acessos internos excluídos), links nos eventos e deduplicação do sedimento e dos alertas, como os cabeçalhos V7 a V11 declaram. Só lê e agrega; não assina nem move fundos. Sem segunda cópia para diff byte a byte; hash do pacote não se refaz daqui."
       },
       "toca_dinheiro": null,
       "uso_24h": {

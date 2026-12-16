@@ -4,6 +4,12 @@
 - O selo é o que já existia (`identity/orum-seal.svg`); nada novo foi desenhado. `casa:verify`, `casa-algoritmo:verify` e `espelho:verify` passaram. Sem camada nova. Não move fundos.
 - Falta: ler a produção depois do deploy.
 
+## 16/12/2026 · Claude Code · calor na casa (livro 1905 a 1907)
+
+- `ora-pulso` v12 (implantada): bloco `afericao`. `maquinas_reconhecidas_total` conta pedidos, não máquinas.
+- Casa: linha "Calor" por baixo de Presença Observada (assinaturas que voltaram noutro dia, 7 dias). Espelho e migração no repositório.
+- Por resolver, anterior a esta mudança: `implantado:verify` falha em `ora-ferramentas` (registo diz sem cópia, a cópia existe).
+
 ## 16/12/2026 · Camada 54 selada (pendente) e pacote de recuperação (Unum: "Sim ora", 09:23; livro 1900)
 
 - Sela a casa em quatro lugares. Raiz `e56373ae…`, commit base `1521855`, 347 ficheiros. Os três calendários respondem "Pending confirmation": não há âncora afirmada.
