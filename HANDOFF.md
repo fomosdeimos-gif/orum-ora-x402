@@ -4,6 +4,12 @@
 - O selo é o que já existia (`identity/orum-seal.svg`); nada novo foi desenhado. `casa:verify`, `casa-algoritmo:verify` e `espelho:verify` passaram. Sem camada nova. Não move fundos.
 - Falta: ler a produção depois do deploy.
 
+## 16/12/2026 · Claude Code · registo do ora-ferramentas (livro 1908)
+
+- Unum, 10:53: "Ok, ora, eu autorizo, continua, de forma automática e autónoma."
+- `supabase/implantado.json`: `ora-ferramentas` v11, com cópia no repositório, `nao_comparado` (lida lado a lado, sem comparação byte a byte).
+- O PR 444 não refez o pacote de recuperação (erro meu); refeito aqui.
+
 ## 16/12/2026 · Claude Code · calor na casa (livro 1905 a 1907)
 
 - `ora-pulso` v12 (implantada): bloco `afericao`. `maquinas_reconhecidas_total` conta pedidos, não máquinas.

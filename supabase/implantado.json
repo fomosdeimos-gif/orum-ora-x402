@@ -17,12 +17,12 @@
   "como_conferir": "Chamar list_edge_functions e comparar, por slug, versao e impressão com este ficheiro; qualquer diferença é uma mudança que não passou por aqui. Depois de implantar uma função, acrescentar a nova linha e, se o código vier do repositório, reconciliar (igual) e fixar o sha256 do ficheiro.",
   "resumo": {
     "total": 100,
-    "com_copia_no_repositorio": 29,
-    "sem_copia_no_repositorio": 71,
+    "com_copia_no_repositorio": 30,
+    "sem_copia_no_repositorio": 70,
     "igual": 16,
     "diverge": 0,
-    "nao_comparado": 13,
-    "sem_copia": 71,
+    "nao_comparado": 14,
+    "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
   },
   "so_no_repositorio": [
@@ -1640,13 +1640,14 @@
     },
     {
       "slug": "ora-ferramentas",
-      "versao": 10,
+      "versao": 11,
       "verify_jwt": false,
-      "ezbr_sha256_16": "444ef08150ba2f96",
-      "atualizada_em": "2026-09-06T13:16:29Z",
-      "repo": false,
+      "ezbr_sha256_16": "ddcbd60bcd476f5c",
+      "atualizada_em": "2026-11-30T12:09:47Z",
+      "repo": true,
       "reconciliacao": {
-        "estado": "sem_copia"
+        "estado": "nao_comparado",
+        "nota": "16/12/2026 (livro 1908): v11 lida por get_edge_function. index.ts e payment-segmentation.ts, lidos lado a lado com o repositório, não mostraram diferença; sem comparação byte a byte, por isso não se declara igual."
       },
       "toca_dinheiro": null,
       "uso_24h": {
