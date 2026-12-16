@@ -1,7 +1,8 @@
 // Verifica o executor de pagamento de teste (supabase/functions/ora-cdp-agente-teste) e que o
 // proprio verificador apanha as mentiras: cada variante adulterada tem de falhar, a real tem de passar.
-// Sem rede, sem pagamentos. Autorização de Unum, 21/10/2026 (livro 943); v3 a 26/10/2026 (livros 1041-1043):
-// destino fixo na operacional, recurso fixo no /oraculo da via directa da Vercel, trava 'v3'.
+// Sem rede, sem pagamentos. A fonte é a v6 implantada (Unum, 23/11/2026; trazida ao repositório a 16/12/2026):
+// destino fixo na sagrada antiga, recurso fixo na aferição da ORA Weave Hands, 0,01 USDC, trava 'v6'.
+// A v3 está em docs/supabase-funcoes-substituidas/.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -11,6 +12,7 @@ const carteira = require('../api/_carteira.js');
 const fonte = readFileSync(new URL('../supabase/functions/ora-cdp-agente-teste/index.ts', import.meta.url), 'utf8');
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+const RECURSO = 'https://orum-weave-hands.fomosdeimos.chatgpt.site/api/x402/afericao/63abea035725405fda553f5f09079fbca482c31ab91393f605b0eda723aefe20';
 const PAGADOR = '0x2Cf1C0Bcd06A75A836F333001f47aaeB33Fe51f1';
 
 function constante(src, nome) {
@@ -22,14 +24,15 @@ function constante(src, nome) {
 export function verificar(src, ref) {
   const erros = [];
   const x = (m) => erros.push(m);
-  if (constante(src, 'DESTINO_FIXO') !== ref.destino) x(`DESTINO_FIXO diferente da operacional (${ref.destino})`);
-  if (constante(src, 'MONTANTE_FIXO') !== '161000') x('MONTANTE_FIXO diferente de 161000 (0,161 USDC)');
+  if (constante(src, 'DESTINO_FIXO') !== ref.destino) x(`DESTINO_FIXO diferente da sagrada antiga (${ref.destino})`);
+  if (constante(src, 'MONTANTE_FIXO') !== '10000') x('MONTANTE_FIXO diferente de 10000 (0,01 USDC)');
   if (constante(src, 'PAGADOR_FIXO') !== PAGADOR) x('PAGADOR_FIXO diferente da carteira de teste');
   if (constante(src, 'USDC_BASE') !== USDC) x('USDC_BASE diferente do USDC da Base');
   if (constante(src, 'CAIP2') !== 'eip155:8453') x('rede diferente da Base');
-  if (!/const RESOURCE = 'https:\/\/ora-x402-gateway\.vercel\.app\/oraculo';/.test(src)) x('RECURSO deixou de ser o /oraculo da via directa da Vercel');
-  if (!/\.insert\(\{ chave: 'v3' \}\)/.test(src)) x('a trava não usa a chave v3');
-
+  if (constante(src, 'RESOURCE') !== RECURSO) x('RECURSO deixou de ser a aferição autorizada');
+  if (!/\.insert\(\{ chave: 'v6' \}\)/.test(src)) x('a trava não usa a chave v6');
+  if (!/\/\^\[a-f0-9\]\{64\}\$\/\.test\(seg\)\) return resposta/.test(src)) x('não recusa sem x-purchase-secret');
+  if (!/corpo\?\.resource\?\.url !== RESOURCE/.test(src)) x('não confere o recurso do desafio vivo');
   const iTrava = src.indexOf(".from('ora_teste_pagamento_padrao').insert(");
   const iPk = src.indexOf("rpc('orum_cdp_teste_pk')");
   const iSign = src.indexOf('signTypedData(');
@@ -51,27 +54,29 @@ export function verificar(src, ref) {
   return erros;
 }
 
-const ref = { destino: carteira.RECEBIMENTO };
-assert.equal(ref.destino, '0x89460d9e0590559e63860197dfe2ac648A753584', 'o payTo da via directa é a operacional');
+const ref = { destino: carteira.RECEBIMENTO_EDGE };
+assert.equal(ref.destino, '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5', 'a sagrada antiga');
 assert.deepEqual(verificar(fonte, ref), [], 'o executor real devia passar: ' + verificar(fonte, ref).join('; '));
 
 let mentiras = 0;
 const falha = (nome, src) => { assert.ok(verificar(src, ref).length > 0, `devia falhar: ${nome}`); mentiras++; };
 const troca = (de, para) => { assert.ok(fonte.includes(de), `a fonte já não contém «${de}»; actualiza o verificador`); return fonte.replace(de, para); };
 
-falha('destino trocado (sagrada antiga)', troca("const DESTINO_FIXO = '0x89460d9e0590559e63860197dfe2ac648A753584'", "const DESTINO_FIXO = '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'"));
-falha('montante trocado', troca("const MONTANTE_FIXO = '161000'", "const MONTANTE_FIXO = '1610000'"));
+falha('destino trocado (operacional)', troca("const DESTINO_FIXO = '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'", "const DESTINO_FIXO = '0x89460d9e0590559e63860197dfe2ac648A753584'"));
+falha('montante trocado', troca("const MONTANTE_FIXO = '10000'", "const MONTANTE_FIXO = '100000'"));
 falha('pagador trocado', troca("const PAGADOR_FIXO = '0x2Cf1C0Bcd06A75A836F333001f47aaeB33Fe51f1'", "const PAGADOR_FIXO = '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'"));
 falha('rede trocada', troca("const CAIP2 = 'eip155:8453'", "const CAIP2 = 'eip155:1'"));
-falha('sem trava', troca(".from('ora_teste_pagamento_padrao').insert({ chave: 'v3' })", ".from('ora_teste_pagamento_padrao').select('chave')"));
-falha('chave lida antes da trava', troca("    // 2) Trava de execução única, ANTES de qualquer chave ou assinatura.", "    await sb.rpc('orum_cdp_teste_pk');\n    // 2) Trava de execução única, ANTES de qualquer chave ou assinatura."));
+falha('sem trava', troca(".insert({ chave: 'v6' })", ".select('chave')"));
+falha('chave lida antes da trava', troca("    const trava = await", "    await sb.rpc('orum_cdp_teste_pk');\n    const trava = await"));
 falha('sem conferir o pagador', troca("conta.address.toLowerCase() !== PAGADOR_FIXO.toLowerCase()", 'false'));
 falha('sem conferir o payTo do desafio', troca("String(aceita.payTo).toLowerCase() !== DESTINO_FIXO.toLowerCase()", 'false'));
 falha('sem conferir o montante do desafio', troca("String(aceita.amount) !== MONTANTE_FIXO", 'false'));
+falha('sem conferir o recurso do desafio', troca("corpo?.resource?.url !== RESOURCE", 'false'));
+falha('sem exigir o segredo da compra', troca("if (!/^[a-f0-9]{64}$/.test(seg)) return resposta", "if (false) return resposta"));
 falha('autorização paga a outro destino', troca("to: DESTINO_FIXO, value: MONTANTE_FIXO", "to: aceita.payTo, value: MONTANTE_FIXO"));
 falha('resposta com assinatura', troca("return resposta({ ok: feito, pagador: conta.address,", "return resposta({ ok: feito, signature, pagador: conta.address,"));
 falha('resposta com chave', troca("return resposta({ ok: feito, pagador: conta.address,", "return resposta({ ok: feito, pk, pagador: conta.address,"));
-falha('recurso trocado', troca("const RESOURCE = 'https://ora-x402-gateway.vercel.app/oraculo'", "const RESOURCE = `${SUPABASE_URL}/functions/v1/ora-licenca`"));
-falha('trava com a chave v1 (já gasta)', troca(".insert({ chave: 'v3' })", ".insert({ chave: 'v1' })"));
+falha('recurso trocado', troca("const RESOURCE = 'https://orum-weave-hands", "const RESOURCE = 'https://outro"));
+falha('trava com a chave v3 (já gasta)', troca(".insert({ chave: 'v6' })", ".insert({ chave: 'v3' })"));
 
 console.log(JSON.stringify({ verified: true, destino: ref.destino, casos_de_mentira: mentiras }));

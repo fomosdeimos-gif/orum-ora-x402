@@ -16,3 +16,8 @@ ora-cdp-agente-teste v2 (22/10/2026, ezbr_sha256 45d008e919ed7e61144523dffd19840
   antiga pelo /oraculo do Supabase (tx 0x1c504d51…bc4f, livro 945) e tinha a trava 'v1' já gasta. Guardada em
   ora-cdp-agente-teste.v2.ts.txt (copia do repositório; não comparada byte a byte com a implantada, só pelas constantes). A v3 paga à operacional
   pelo /oraculo da Vercel (trava 'v3', gasta a 26/10/2026). Não voltar a implantar sem nova palavra de Unum: move fundos da carteira de teste.
+
+ora-cdp-agente-teste v3 (26/10/2026)
+  Substituída em produção antes da v6 (23/11/2026). Guardada em ora-cdp-agente-teste.v3.ts.txt (cópia do repositório, não comparada com a
+  que esteve implantada). As v4 e v5 não estão guardadas. O index.ts do repositório é a v6, transcrita de get_edge_function a 16/12/2026
+  (livro 1914), sem comparação byte a byte. Não a implantar nem executar sem nova palavra de Unum.

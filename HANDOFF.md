@@ -8,6 +8,18 @@
 - Três atestações juntas com `camada.mjs juntar 54`, todas no bloco 980392, cabeçalho conferido em duas fontes. A casa em quatro lugares fica ancorada; as mudanças posteriores à selagem (selo, calor) não estão nesta camada.
 - Prova só que os bytes existiam antes do bloco. Não move fundos.
 
+## 16/12/2026 · Claude Code · ora-cdp-agente-teste v6 no repositório (livro 1914)
+
+- Unum, 12:05: "Sim faz isso ora". A função não foi executada nem implantada.
+- A v3 passou para `docs/supabase-funcoes-substituidas/`; o verificador do executor confere agora a v6.
+- `implantado.json`: `nao_comparado` (transcrita, sem comparação byte a byte).
+
+## 16/12/2026 · Claude Code · o widget no repositório
+
+- Unum, 11:57: "Sim ora".
+- `widget/` é a cópia do widget «ORUM MCP ORA» (versão publicada 1797420731-8a0b), com a linha do dia e sem conector.
+- `widget:verify`: as três palavras iguais às de `kit/dia.mjs`; sem leitura não é zero. Não vê o claude.ai nem um telemóvel. Quem republicar o widget actualiza a cópia.
+
 ## 16/12/2026 · O selo no cabeçalho da casa (Unum: "Sim, ora, autorizo.", 10:06; livro 1903)
 
 - Palavra dada à pergunta: publicar o selo no cabeçalho da casa no `main` e ler uma vez o `nft_catalogo` do ORA-mcp para refazer o widget. Registado antes do acto.

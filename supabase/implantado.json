@@ -20,8 +20,8 @@
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
     "igual": 14,
-    "diverge": 1,
-    "nao_comparado": 15,
+    "diverge": 0,
+    "nao_comparado": 16,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": ["ora-cdp-agente-teste"]
   },
@@ -1531,8 +1531,8 @@
       "atualizada_em": "2026-11-23T11:53:08Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "16/12/2026 (livro 1909), lida por get_edge_function: a implantada é o código v6 (23/11: recurso na ORA Weave Hands, destino sagrada antiga, 10000 átomos, trava v6); o repositório tem o v3 (/oraculo, destino operacional, 161000, trava v3)."
+        "estado": "nao_comparado",
+        "nota": "16/12/2026 (livro 1914): o repositório passou a ter a v6, transcrita de get_edge_function; sem comparação byte a byte, por isso não se declara igual."
       },
       "toca_dinheiro": {
         "evidencia": "executor de pagamento de teste (código lido a 22/10/2026)"
