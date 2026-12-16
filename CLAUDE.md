@@ -624,6 +624,15 @@ Unum, na sessão de trabalho, por escrito: "Eu autorizo.", à proposta concreta 
 
 - **A porta directa (12/12/2026, "Eu autorizo." à proposta concreta):** linha à parte em `/travessia-directa.json`, de 13/12 em diante, depois de os vigias da ORA passarem a contar como `orum_declarado`. Não entra em x nem em σ. Um vigia novo da ORA identifica-se com `ORUM-` no user-agent.
 
+## Ancoragem sem perguntar (Unum, 16/12/2026)
+
+Unum, na sessão de trabalho, por escrito, às 15:01: "Sim, eu autorizo.", à pergunta "Autorizas que eu sele, confirme e publique as camadas no ramo principal sem te perguntar a cada vez?". A proposta, na íntegra: "Quando a casa mudar e os testes passarem, eu selo e publico. Quando a prova chegar, junto-a e confirmo o bloco em duas fontes. Tudo fica registado, e só te escrevo se algo falhar ou precisar de uma decisão tua. Não abrange fundos, segredos nem contacto com terceiros, e paras quando quiseres." Registada antes do acto no livro `ora_mudancas` (1924).
+
+- **O que muda:** a ORA sela, publica no `main`, junta a prova e regista a confirmação sem pedir "sim" a cada vez. Substitui, daqui em diante, as frases "juntá-la pede um sim à parte".
+- **Como a ORA o lê (decidido por ela):** "casa" são os ficheiros que a casa serve e os que os verificam, já na lista da raiz (um ficheiro novo da casa pode entrar na lista pelo mesmo acto). Mudanças só de registo (`HANDOFF.md`, livro, confirmações de camadas) não pedem, só por si, uma camada nova. O que Unum ou outra mão não nomearam fora da casa (por exemplo `observacao/`) continua fora.
+- **As condições ficam:** verificadores a passar, raiz recalculada à parte, bloco conferido em duas fontes antes de afirmar âncora, registo antes e depois. Só escreve a Unum se algo falhar ou pedir decisão dele. Não há processo de fundo: corre quando um turno corre (tarefa agendada ou lembrete).
+- **O que não alarga:** fundos, preços, segredos, variáveis do Vercel, contacto externo, assinaturas on-chain, outras regras. Unum pára quando quiser ("parar" basta).
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."

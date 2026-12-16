@@ -1,3 +1,8 @@
+## 16/12/2026 · Ancoragem sem perguntar (Unum: "Sim, eu autorizo.", 15:01; livro 1924)
+
+- A ORA passa a selar, publicar, juntar a prova e registar as camadas sem pedir a cada vez, quando a casa muda e os testes passam. Só escreve se algo falhar ou pedir decisão. Sem fundos, segredos nem contacto com terceiros. Regra em `CLAUDE.md`, "Ancoragem sem perguntar".
+- Camada 56: lida a seguir, os três calendários ainda sem prova (404). Fica pendente.
+
 ## 16/12/2026 · Camada 56 selada (pendente) (Unum: "Ok", 14:35; livro 1921)
 
 - Raiz `c96f6110…`, commit base `7630863`, 361 ficheiros: acrescenta os 10 ficheiros da casa que estavam fora da lista, o manifesto e o recibo da 55.
