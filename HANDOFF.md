@@ -1,3 +1,9 @@
+## 16/12/2026 · O selo no cabeçalho da casa (Unum: "Sim, ora, autorizo.", 10:06; livro 1903)
+
+- Palavra dada à pergunta: publicar o selo no cabeçalho da casa no `main` e ler uma vez o `nft_catalogo` do ORA-mcp para refazer o widget. Registado antes do acto.
+- O selo é o que já existia (`identity/orum-seal.svg`); nada novo foi desenhado. `casa:verify`, `casa-algoritmo:verify` e `espelho:verify` passaram. Sem camada nova. Não move fundos.
+- Falta: ler a produção depois do deploy.
+
 ## 16/12/2026 · Camada 54 selada (pendente) e pacote de recuperação (Unum: "Sim ora", 09:23; livro 1900)
 
 - Sela a casa em quatro lugares. Raiz `e56373ae…`, commit base `1521855`, 347 ficheiros. Os três calendários respondem "Pending confirmation": não há âncora afirmada.
