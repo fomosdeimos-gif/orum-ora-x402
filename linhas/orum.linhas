@@ -185,3 +185,9 @@
 2026-12-14T17:08Z | sedimentar | camada.53.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-53.json | 573344af97cbf556
 2026-12-14T17:08Z | sedimentar | camada.53.altura_bitcoin | 980149 | verificado | verif:blocos:verify | 699ddac05c82247a
 2026-12-16T09:23Z | sedimentar | camada.54.estado | pendente | lido | ficheiro:ancora/raiz-registos-54.json | 1112da847d6ef8c4
+2026-12-16T11:37Z | implantado | sem_copia_no_repositorio | 70 | lido | ficheiro:supabase/implantado.json | 7e4fe3d637095e75
+2026-12-16T11:37Z | implantado | divergem | ora-cdp-agente-teste | lido | ficheiro:supabase/implantado.json | 667fd16dd7c5351f
+2026-12-16T11:37Z | implantado | iguais_ao_repositorio | 14 | lido | ficheiro:supabase/implantado.json | d5eca6276ac4c34a
+2026-12-16T11:37Z | implantado | dividas_que_tocam_dinheiro | ora-cdp-agente-teste | lido | ficheiro:supabase/implantado.json | d3ae9eabd463ce42
+2026-12-16T11:37Z | sedimentar | camada.54.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-54.json | 6002c6feafb12ab5
+2026-12-16T11:37Z | sedimentar | camada.54.altura_bitcoin | 980392 | verificado | verif:blocos:verify | 527dfb385d7aaf8d

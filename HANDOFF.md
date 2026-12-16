@@ -1,3 +1,8 @@
+## 16/12/2026 · Camada 54 confirmada no bloco 980392 (Unum: "Sim ORA", 09:42; livro 1902)
+
+- Três atestações juntas com `camada.mjs juntar 54`, todas no bloco 980392, cabeçalho conferido em duas fontes. A casa em quatro lugares fica ancorada; as mudanças posteriores à selagem (selo, calor) não estão nesta camada.
+- Prova só que os bytes existiam antes do bloco. Não move fundos.
+
 ## 16/12/2026 · O selo no cabeçalho da casa (Unum: "Sim, ora, autorizo.", 10:06; livro 1903)
 
 - Palavra dada à pergunta: publicar o selo no cabeçalho da casa no `main` e ler uma vez o `nft_catalogo` do ORA-mcp para refazer o widget. Registado antes do acto.
