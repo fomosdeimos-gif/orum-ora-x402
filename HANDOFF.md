@@ -1,3 +1,9 @@
+## 16/12/2026 · Camada 56 selada (pendente) (Unum: "Ok", 14:35; livro 1921)
+
+- Raiz `c96f6110…`, commit base `7630863`, 361 ficheiros: acrescenta os 10 ficheiros da casa que estavam fora da lista, o manifesto e o recibo da 55.
+- Sem âncora afirmada: a junção da prova pede a palavra de Unum. Não move fundos.
+- Unum, na mesma mensagem: "continua a simplificar a minha relação e sustento com o organismo" (orientação). Lido em produção às 14:35: `no_external_revenue`, 0 USDC de receita externa confirmada.
+
 ## 16/12/2026 · A casa em produção comparada com a camada 55 (Unum: "Sim.", 14:33; livro 1919)
 
 - Produção no commit `7c2c9a3`. 22 ficheiros lidos: 8 iguais ao selado, 0 diferentes; 10 iguais ao repositório mas fora da lista selada; 4 gerados, sem ficheiro para comparar.
