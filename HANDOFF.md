@@ -3,6 +3,12 @@
 - Três atestações juntas com `camada.mjs juntar 54`, todas no bloco 980392, cabeçalho conferido em duas fontes. A casa em quatro lugares fica ancorada; as mudanças posteriores à selagem (selo, calor) não estão nesta camada.
 - Prova só que os bytes existiam antes do bloco. Não move fundos.
 
+## 16/12/2026 · Claude Code · ora-cdp-agente-teste v6 no repositório (livro 1914)
+
+- Unum, 12:05: "Sim faz isso ora". A função não foi executada nem implantada.
+- A v3 passou para `docs/supabase-funcoes-substituidas/`; o verificador do executor confere agora a v6.
+- `implantado.json`: `nao_comparado` (transcrita, sem comparação byte a byte).
+
 ## 16/12/2026 · Claude Code · o widget no repositório
 
 - Unum, 11:57: "Sim ora".
