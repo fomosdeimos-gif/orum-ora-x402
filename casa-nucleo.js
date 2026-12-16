@@ -21,7 +21,7 @@
   const DIA24 = 24 * 60 * 60 * 1000;
   // Os elementos da página (ids) que o núcleo escreve com texto. A casca e o verificador leem esta lista.
   const IDS = [
-    'pulseSummary', 'pulseStatus', 'fieldDay', 'accessCount', 'sentinelState', 'sentinelDescription', 'pulseSourceTime',
+    'pulseSummary', 'pulseStatus', 'fieldDay', 'accessCount', 'heatLine', 'sentinelState', 'sentinelDescription', 'pulseSourceTime',
     'revenue', 'treasuryStatus',
     'workId', 'workTitle', 'workDescription', 'workPosition', 'workHash', 'selectedWork', 'catalogStatus',
   ];
@@ -35,6 +35,12 @@
       : 'hora desconhecida';
   };
   const antigo = (v, idade, agora) => !v || !Number.isFinite(Date.parse(v)) || agora - Date.parse(v) > idade;
+
+  // Calor: assinaturas (nomes que os clientes declaram) que voltaram. Sem as duas contagens, silêncio; nunca zero inventado.
+  function calor(a) {
+    if (!a || !numero(a.calor_voltaram_7d) || !numero(a.assinaturas_7d)) return 'Calor: por ler.';
+    return 'Calor: ' + formatar(a.calor_voltaram_7d) + ' de ' + formatar(a.assinaturas_7d) + ' assinaturas voltaram noutro dia (7 dias). Uma assinatura não é uma máquina contada.';
+  }
 
   function rastos(lista, limite) {
     const vistos = new Set();
@@ -54,6 +60,7 @@
         const obs = quando(dado.snapshot_observado_em);
         const visivel = {
           fieldDay: numero(dado.campo.dia) ? 'Dia ' + formatar(dado.campo.dia) + ' do organismo' : 'Tempo do organismo desconhecido',
+          heatLine: 'Calor: por ler.',
           accessCount: '—', sentinelState: 'Sem vigilância viva',
           sentinelDescription: 'A fonte viva não respondeu. Isto é uma cópia de recurso e não prova actividade posterior.',
           pulseSourceTime: 'Cópia de recurso observada em ' + obs + ' (Lisboa).',
@@ -66,6 +73,7 @@
       const velho = antigo(dado.sentinela.verificado_em, MIN30, agora);
       const visivel = {
         accessCount: formatar(dado.convite.maquinas_reconhecidas_total),
+        heatLine: calor(dado.afericao),
         fieldDay: numero(dado.campo.dia) ? 'Dia ' + formatar(dado.campo.dia) + ' do organismo' : 'Tempo do organismo desconhecido',
         sentinelState: dado.sentinela.veredicto || 'Sem veredicto',
         sentinelDescription: dado.sentinela.frase || 'A fonte não publicou uma descrição.',

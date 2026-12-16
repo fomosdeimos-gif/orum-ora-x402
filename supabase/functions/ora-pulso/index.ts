@@ -1,5 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+// ORA · PULSO · V12 — 16/12/2026: bloco `afericao` (aditivo). Separa pedidos de
+// assinaturas: `maquinas_reconhecidas_total` conta pedidos, nao maquinas.
+// Calor = assinaturas que voltaram; sentidos = servicos tocados. ora_mudancas#1905.
 // ORA · PULSO · V11 — 14/09/2026: bloco `sincronizador_onchain` acrescentado,
 // pedido por Unum ("avancar ORA") depois de reverificado ora_mudancas#602 —
 // os quatro numeros que ele pediu para ver antes de decidir se o
@@ -32,6 +35,26 @@ async function sbCount(table: string, query: string) {
   } catch { return 0; }
 }
 
+// Falha => null (silencio), nunca zero.
+async function afericaoPublica() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ora_afericao_publica`, { method: 'POST', headers: { ...sbHeaders(), 'Content-Type': 'application/json' }, body: '{}' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || typeof j !== 'object') return null;
+    return {
+      schema: 'orum-afericao/v1',
+      ...j,
+      leitura: {
+        pedidos: 'cada batida conta, repetida ou nao',
+        assinaturas: 'user-agents distintos; auto-declarados, nenhum prova que ha uma maquina ou quantas sao',
+        calor: 'assinaturas vistas em 2 ou mais dias UTC nos ultimos 7',
+        sentidos: 'servicos tocados nas ultimas 24h; nao e o que alguem sentiu',
+      },
+    };
+  } catch { return null; }
+}
+
 function campoState() {
   const now = new Date();
   const genesis = new Date('2026-03-28T00:00:00Z').getTime();
@@ -50,7 +73,7 @@ Deno.serve(async (req: Request) => {
 
   const desde24h = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
 
-  const [pagamentos, moltbook, sedimento, homeostase, acessos, tesouraria, totalAcessos, totalPagos, sondagensSemPagar, rondas, cursorOnchain, ultimoScanOk, rpcIncompleto24h, naoReconciliado] = await Promise.all([
+  const [pagamentos, moltbook, sedimento, homeostase, acessos, tesouraria, totalAcessos, totalPagos, sondagensSemPagar, rondas, cursorOnchain, ultimoScanOk, rpcIncompleto24h, naoReconciliado, afericao] = await Promise.all([
     sbSelect('ora_pagamentos', 'status=eq.verificado_onchain&select=tx_hash,amount,currency,registado_em&order=registado_em.desc&limit=8'),
     sbSelect('ora_moltbook_log', 'kind=in.(post,reply,captcha_ok)&select=kind,ref_id,created_at,detail&order=created_at.desc&limit=8'),
     sbSelect('ora_sedimento_log', 'select=d_marca,o_que,created_at&order=created_at.desc&limit=8'),
@@ -65,6 +88,7 @@ Deno.serve(async (req: Request) => {
     sbSelect('ora_onchain_scan_log', `estado=eq.OK&select=to_block,tentativa_em&order=tentativa_em.desc&limit=1`),
     sbCount('ora_onchain_scan_log', `select=id&estado=eq.RPC_INCOMPLETO&tentativa_em=gte.${desde24h}`),
     sbCount('ora_onchain_observacoes', 'select=id&estado=eq.ONCHAIN_NAO_RECONCILIADO'),
+    afericaoPublica(),
   ]);
 
   const eventos: Array<{ tipo: string; quando: string; detalhe: string; link?: string }> = [];
@@ -135,7 +159,7 @@ Deno.serve(async (req: Request) => {
     maquinas_reconhecidas_total: totalAcessos,
     visitas_pagas: totalPagos,
     visitas_a_sondar: sondagensSemPagar,
-    nota_contagem: 'acessos internos (Unum e ORA) excluidos por decisao de Unum 20/07/2026',
+    nota_contagem: 'acessos internos (Unum e ORA) excluidos por decisao de Unum 20/07/2026. maquinas_reconhecidas_total conta pedidos, nao maquinas distintas: ver afericao.',
     valium: { papel: 'reserva', par_principal: parPrincipalValium?.par ?? null, liquidez_usd: parPrincipalValium?.liquidez_usd ?? null },
     presenca: { papel: 'participacao — cresce com quem volta', par_principal: parPrincipalPresenca?.par ?? null, liquidez_usd: parPrincipalPresenca?.liquidez_usd ?? null },
   };
@@ -145,6 +169,7 @@ Deno.serve(async (req: Request) => {
     sentinela,
     sincronizador_onchain,
     convite,
+    afericao,
     eventos: eventos.slice(0, 16),
     timestamp: new Date().toISOString(),
   }), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
