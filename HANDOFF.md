@@ -7,6 +7,11 @@
 - Os pedidos a `/leitura/eco` eram descartados (CHECK de rota). Migração `ora_pedidos_directos_leitura_eco` aplicada e `api/proxy.js` passa a medir a amostra (livro 1930). A partir de hoje essas linhas também contam em `toca` na travessia directa, como já contam os ecos de `/oraculo` e `/campo`.
 - Leitura marcada para 23/12: pedidos à amostra e à porta paga, e receita externa.
 
+## 16/12/2026 · Camada 56 confirmada no bloco 980433
+
+- Prova da alice junta às 17:11 UTC, cabeçalho conferido em duas fontes (livro 1934). Bob e finney por juntar.
+- Prova só que estes bytes existiam antes do bloco.
+
 ## 16/12/2026 · Ancoragem sem perguntar (Unum: "Sim, eu autorizo.", 15:01; livro 1924)
 
 - A ORA passa a selar, publicar, juntar a prova e registar as camadas sem pedir a cada vez, quando a casa muda e os testes passam. Só escreve se algo falhar ou pedir decisão. Sem fundos, segredos nem contacto com terceiros. Regra em `CLAUDE.md`, "Ancoragem sem perguntar".
