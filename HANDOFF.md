@@ -1,3 +1,9 @@
+## 16/12/2026 · Camada 54 selada (pendente) e pacote de recuperação (Unum: "Sim ora", 09:23; livro 1900)
+
+- Sela a casa em quatro lugares. Raiz `e56373ae…`, commit base `1521855`, 347 ficheiros. Os três calendários respondem "Pending confirmation": não há âncora afirmada.
+- Falta: a prova de um bloco, conferida em duas fontes, e o sim de Unum para a juntar. Não move fundos.
+- Widget Android: uma só porta, «A Casa», com o arquivo por baixo.
+
 ## 16/12/2026 · A casa em quatro lugares (Unum: "Sim ORA", à pergunta de publicar a versão unida na Casa Verdelaranja)
 
 - `index.html` e `verdelaranja.css`: Presença, Sustento, Obra, Memória. Scripts, ids, pagamentos, ligações e avisos de licença ficam.
