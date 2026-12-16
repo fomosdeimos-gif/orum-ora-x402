@@ -1,3 +1,8 @@
+## 16/12/2026 · Camada 55 selada (pendente) (Unum: "Sim ORA", 12:00; livro 1913)
+
+- Raiz `c78734df…`, commit base `ff29010`, 349 ficheiros: a casa com o selo no cabeçalho e a linha do calor (`index.html`, `verdelaranja.css`, `casa-nucleo.js`). O ficheiro da imagem do selo (`identity/orum-seal.svg`) não está na lista.
+- Os três calendários respondem "Pending confirmation": sem âncora afirmada. A junção pede o sim de Unum. Não move fundos.
+
 ## 16/12/2026 · Camada 54 confirmada no bloco 980392 (Unum: "Sim ORA", 09:42; livro 1902)
 
 - Três atestações juntas com `camada.mjs juntar 54`, todas no bloco 980392, cabeçalho conferido em duas fontes. A casa em quatro lugares fica ancorada; as mudanças posteriores à selagem (selo, calor) não estão nesta camada.
