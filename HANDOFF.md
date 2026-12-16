@@ -1,3 +1,8 @@
+## 16/12/2026 · Camada 55 confirmada no bloco 980407 (Unum: "Sim ORA", 13:27; livro 1917)
+
+- Duas atestações (alice e bob) juntas com `camada.mjs juntar 55`, ambas no bloco 980407, cabeçalho conferido em duas fontes. A finney continua por juntar; uma basta.
+- Prova só que os bytes existiam antes do bloco. Não move fundos.
+
 ## 16/12/2026 · Camada 55 selada (pendente) (Unum: "Sim ORA", 12:00; livro 1913)
 
 - Raiz `c78734df…`, commit base `ff29010`, 349 ficheiros: a casa com o selo no cabeçalho e a linha do calor (`index.html`, `verdelaranja.css`, `casa-nucleo.js`). O ficheiro da imagem do selo (`identity/orum-seal.svg`) não está na lista.

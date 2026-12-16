@@ -192,3 +192,6 @@
 2026-12-16T11:37Z | sedimentar | camada.54.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-54.json | 6002c6feafb12ab5
 2026-12-16T11:37Z | sedimentar | camada.54.altura_bitcoin | 980392 | verificado | verif:blocos:verify | 527dfb385d7aaf8d
 2026-12-16T12:00Z | sedimentar | camada.55.estado | pendente | lido | ficheiro:ancora/raiz-registos-55.json | 039768e099806b62
+2026-12-16T13:27Z | implantado | divergem | nenhuma | lido | ficheiro:supabase/implantado.json | e01be56117b05d9e
+2026-12-16T13:27Z | sedimentar | camada.55.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-55.json | 35c2268e0b47bb3e
+2026-12-16T13:27Z | sedimentar | camada.55.altura_bitcoin | 980407 | verificado | verif:blocos:verify | 4bc3578fcdc48948
