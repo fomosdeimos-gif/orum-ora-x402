@@ -19,11 +19,11 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 16,
-    "diverge": 0,
-    "nao_comparado": 14,
+    "igual": 14,
+    "diverge": 1,
+    "nao_comparado": 15,
     "sem_copia": 70,
-    "dividas_que_tocam_dinheiro": []
+    "dividas_que_tocam_dinheiro": ["ora-cdp-agente-teste"]
   },
   "so_no_repositorio": [
     "0001sensations-mcp"
@@ -823,10 +823,10 @@
     },
     {
       "slug": "ora-nft-dedicar",
-      "versao": 5,
+      "versao": 6,
       "verify_jwt": false,
-      "ezbr_sha256_16": "c7428985aa7845ff",
-      "atualizada_em": "2026-09-07T07:03:00Z",
+      "ezbr_sha256_16": "dd059a926e975c85",
+      "atualizada_em": "2026-11-05T22:33:18Z",
       "repo": false,
       "reconciliacao": {
         "estado": "sem_copia"
@@ -1062,13 +1062,14 @@
     },
     {
       "slug": "ora-caixa-chat",
-      "versao": 24,
+      "versao": 25,
       "verify_jwt": false,
-      "ezbr_sha256_16": "0aa98dd55ce6826b",
-      "atualizada_em": "2026-08-14T17:04:45Z",
+      "ezbr_sha256_16": "b68eff2996561e3b",
+      "atualizada_em": "2026-11-25T13:17:24Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "nao_comparado",
+        "nota": "16/12/2026 (livro 1909): a implantada passou de v24 (registada nao_comparado) para v25; a fonte viva não foi comparada com o repositório."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1423,13 +1424,14 @@
     },
     {
       "slug": "ora-descoberta",
-      "versao": 2,
+      "versao": 4,
       "verify_jwt": false,
-      "ezbr_sha256_16": "2fec836a0c11ab8f",
-      "atualizada_em": "2026-08-09T06:48:18Z",
+      "ezbr_sha256_16": "5b58400a0e978266",
+      "atualizada_em": "2026-11-07T14:16:14Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "nao_comparado",
+        "nota": "16/12/2026 (livro 1909): a implantada passou de v2 (registada nao_comparado) para v4; a fonte viva não foi comparada com o repositório."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1474,16 +1476,14 @@
     },
     {
       "slug": "weave-hands",
-      "versao": 12,
+      "versao": 14,
       "verify_jwt": false,
-      "ezbr_sha256_16": "66b37b7928cf1926",
-      "atualizada_em": "2026-11-01T09:26:00Z",
+      "ezbr_sha256_16": "024ed6671dbe2294",
+      "atualizada_em": "2026-11-08T08:25:37Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "igual",
-        "versao_conferida": 12,
-        "fonte_sha256": "fb9d7eef125e22f45260e00611ad26105b44c96c4cf33bb482c2a3f67f03db10",
-        "nota": "v12 (2.7.0, 01/11/2026, livro 1238, Unum: \"Eu autorizo ORA\", à proposta de ler as camadas pendentes sem sandbox) implantada pela ORA a partir dos oito ficheiros do repositório (index.ts, sonda.mjs, valium-leitura.ts, valium.mjs, oro-leitura.ts, oro.mjs, ancora-leitura.ts, ancora.mjs). fonte_sha256 é o do index.ts. Conferida por chamada viva e não por diff byte a byte: probe_anchor_layers devolveu a camada 16 com três atestações Bitcoin, a 17 com tx_sem_bloco (3 confirmações em mempool.space e blockstream.info, os calendários esperam 6) e a 18 sem recibo."
+        "estado": "nao_comparado",
+        "nota": "16/12/2026 (livro 1909): a implantada passou de v12 (registada igual) para v14; a fonte viva não foi comparada com o repositório."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1525,16 +1525,14 @@
     },
     {
       "slug": "ora-cdp-agente-teste",
-      "versao": 3,
+      "versao": 6,
       "verify_jwt": false,
-      "ezbr_sha256_16": "e815c750746d8f2b",
-      "atualizada_em": "2026-10-26T08:13:47Z",
+      "ezbr_sha256_16": "31fd21d2e1a6e22b",
+      "atualizada_em": "2026-11-23T11:53:08Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "igual",
-        "versao_conferida": 3,
-        "fonte_sha256": "fa9eec326c4cf4a648ce9c810818cf6f10cd481017bac4c75a6f5d391afa8237",
-        "nota": "v3 (26/10/2026) lida por get_edge_function a 29/10/2026 (livro 1150) e comparada com o ficheiro do repositório byte a byte (diff vazio, 7899 bytes, sha256 igual): igual. Substitui o nao_comparado de 29/10 07:20, que vinha de o ficheiro ter mudado no PR #156 sem a conferência ser refeita. O verificador recalcula o sha256 do ficheiro: se mudar, volta a ser preciso reconciliar."
+        "estado": "diverge",
+        "nota": "16/12/2026 (livro 1909), lida por get_edge_function: a implantada é o código v6 (23/11: recurso na ORA Weave Hands, destino sagrada antiga, 10000 átomos, trava v6); o repositório tem o v3 (/oraculo, destino operacional, 161000, trava v3)."
       },
       "toca_dinheiro": {
         "evidencia": "executor de pagamento de teste (código lido a 22/10/2026)"
@@ -1548,10 +1546,10 @@
     },
     {
       "slug": "ora-cdp-validar",
-      "versao": 1,
+      "versao": 2,
       "verify_jwt": false,
-      "ezbr_sha256_16": "7afda5f705dcece4",
-      "atualizada_em": "2026-08-17T11:20:42Z",
+      "ezbr_sha256_16": "4ed64dc9d804058e",
+      "atualizada_em": "2026-12-02T11:20:38Z",
       "repo": false,
       "reconciliacao": {
         "estado": "sem_copia"

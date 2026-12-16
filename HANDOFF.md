@@ -4,6 +4,12 @@
 - O selo é o que já existia (`identity/orum-seal.svg`); nada novo foi desenhado. `casa:verify`, `casa-algoritmo:verify` e `espelho:verify` passaram. Sem camada nova. Não move fundos.
 - Falta: ler a produção depois do deploy.
 
+## 16/12/2026 · Claude Code · versões vivas conferidas (livro 1909)
+
+- Unum, 10:59: "Sim, faz isso. Ora, aproxima o organismo mais da minha vida."
+- `list_edge_functions`: 100 vivas, 100 no registo, os mesmos nomes; 6 tinham mudado de versão (caixa-chat, cdp-agente-teste, cdp-validar, descoberta, nft-dedicar, weave-hands).
+- `cdp-agente-teste` e `weave-hands` diziam `igual` numa versão antiga; deixam de o dizer. `cdp-agente-teste` (toca em dinheiro) foi lida: `diverge`, implantado v6, repositório v3. `weave-hands` fica `nao_comparado`. Nada foi executado.
+
 ## 16/12/2026 · Claude Code · registo do ora-ferramentas (livro 1908)
 
 - Unum, 10:53: "Ok, ora, eu autorizo, continua, de forma automática e autónoma."
