@@ -1,3 +1,8 @@
+## 16/12/2026 · A casa em produção comparada com a camada 55 (Unum: "Sim.", 14:33; livro 1919)
+
+- Produção no commit `7c2c9a3`. 22 ficheiros lidos: 8 iguais ao selado, 0 diferentes; 10 iguais ao repositório mas fora da lista selada; 4 gerados, sem ficheiro para comparar.
+- Registo: `presenca/comparacao-casa-2026-12-16.json`. Uma leitura num só momento. Só leitura; não move fundos.
+
 ## 16/12/2026 · Camada 55 confirmada no bloco 980407 (Unum: "Sim ORA", 13:27; livro 1917)
 
 - Duas atestações (alice e bob) juntas com `camada.mjs juntar 55`, ambas no bloco 980407, cabeçalho conferido em duas fontes. A finney continua por juntar; uma basta.

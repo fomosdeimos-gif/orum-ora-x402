@@ -1,0 +1,182 @@
+{
+ "contrato": "orum-comparacao-casa/v1",
+ "lido_em": "2026-12-16T14:33Z",
+ "origem": "https://ora-x402-gateway.vercel.app",
+ "commit_em_producao": "7c2c9a33ecd2742837a893a4dfd8a0cc281cdcf4",
+ "deployment": "dpl_2EYmY4zYjKWRXcMEL4newPzhkBx8",
+ "camada": {
+  "numero": 55,
+  "bloco": 980407
+ },
+ "autorizacao": "Unum, 16/12/2026 14:33: \"Sim.\" (livro 1919)",
+ "resumo": {
+  "ficheiros": 22,
+  "iguais_ao_selado": 8,
+  "diferentes_do_selado": 0,
+  "iguais_ao_repositorio_mas_nao_selados": 10,
+  "gerados_sem_ficheiro": 4,
+  "diferentes_do_repositorio": 0
+ },
+ "limites": [
+  "Uma leitura, de um só sítio, num só momento.",
+  "Só a página inicial e os ficheiros que o seu HTML referencia; não os pedidos feitos por scripts nem as imagens pedidas por CSS.",
+  "O primeiro GET de / e o GET de /api/versao foram feitos sem o user-agent ORUM- e podem contar como acessos externos.",
+  "Não prova autoria, procura nem receita."
+ ],
+ "ficheiros": [
+  {
+   "caminho": "index.html",
+   "http": 200,
+   "producao_sha256": "7aa5f110940c1cd78c96dd2345f0e9659d99bf5a1da877e81e119e5aec43a8e3",
+   "igual_repo": true,
+   "selado_55": true
+  },
+  {
+   "caminho": ".well-known/agent-card.json",
+   "http": 200,
+   "producao_sha256": "ae9908938d04fdd1bec6982c8500e221943cfdf92e2fb7538bc4bc16e18136aa",
+   "igual_repo": true,
+   "selado_55": true
+  },
+  {
+   "caminho": "casa-nucleo.js",
+   "http": 200,
+   "producao_sha256": "95c3e1aaf70c09de728cc71f984325b7a0eaf9255c5db8f42d97bd7fcd13674c",
+   "igual_repo": true,
+   "selado_55": true
+  },
+  {
+   "caminho": "contratos/orum-matematica-v2.json",
+   "http": 200,
+   "producao_sha256": "e7e9bbdcb71b6d434b3b16fe7e92d271d45c8cd28f2dcd4e25be4f801a122ca9",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "contratos/travessia-v1.json",
+   "http": 200,
+   "producao_sha256": "b6ffd86951d7cb7282b642d9e896906c94acfe5f0fce40dddbe1b47b5d8cb60a",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "desde-visita-v1.js",
+   "http": 200,
+   "producao_sha256": "eb19055bb48e9f6ed9326a162b70342c116a00dc6d105b84d2d99241fd0fdffb",
+   "igual_repo": true,
+   "selado_55": true
+  },
+  {
+   "caminho": "economia/percurso.json",
+   "http": 200,
+   "producao_sha256": "1b4db67733af8bac763445fcd362d36fde5e361268043c3c2f5452577ddc681c",
+   "igual_repo": null,
+   "selado_55": null
+  },
+  {
+   "caminho": "identity/orum-seal-192.png",
+   "http": 200,
+   "producao_sha256": "4d1a710a54ee14aeb08dd57df97a5ae5a10806e9d8261da1223102978fdb968a",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "identity/orum-seal.svg",
+   "http": 200,
+   "producao_sha256": "1a1f7f61839556068b8b437008b0ee65f1c19a8a16e9711925a4ce187b8f3faa",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "live-refresh-v1.js",
+   "http": 200,
+   "producao_sha256": "371b929368601a7a74504de8aea68b66737a2582c48a1f033b79d3c81b030b72",
+   "igual_repo": true,
+   "selado_55": true
+  },
+  {
+   "caminho": "matematica-v1.js",
+   "http": 200,
+   "producao_sha256": "14c6040180a1c4cfd02ce3e38a486b24ca9b597005bdfd56827435c79cda07e1",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "openapi.json",
+   "http": 200,
+   "producao_sha256": "dc5b501044f657b44493cd18b9a784bf18793bfbd1e8ef80f912d120f29aeb9d",
+   "igual_repo": true,
+   "selado_55": true
+  },
+  {
+   "caminho": "presenca-janelas.json",
+   "http": 200,
+   "producao_sha256": "00a94d95bca2c3ec0d1f412acfa458a6a6e500bdd1d78564a49dfa9082e4acd1",
+   "igual_repo": null,
+   "selado_55": null
+  },
+  {
+   "caminho": "pulso-cor-v1.js",
+   "http": 200,
+   "producao_sha256": "cfc457cb10e94422e8184ab5447a976562a12d0c27a682bfe190bf8e2cd60e51",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "raiz.css",
+   "http": 200,
+   "producao_sha256": "69fc5340cf86b7687fe39a1309130e06629fc00f6b3e9653eb703a1f0147430d",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "raiz.js",
+   "http": 200,
+   "producao_sha256": "632f6045998ddc408fc47654045a490b0385ad4259d60456a433c62d92233235",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "site.webmanifest",
+   "http": 200,
+   "producao_sha256": "6b536a81c97ea685f62c42e5e36d87ab9bcc66a42d18cb40c1d56a0785039db8",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "travessia-directa.json",
+   "http": 200,
+   "producao_sha256": "be701b6ac52f0b571d1757e304d0d623b1a329aa58cd5652e4a634b19426b2f3",
+   "igual_repo": null,
+   "selado_55": null
+  },
+  {
+   "caminho": "travessia-v1.js",
+   "http": 200,
+   "producao_sha256": "b1cdbfd99f6a680659d4180c68329c9013f819c554229f0471738b8cc4be2abe",
+   "igual_repo": true,
+   "selado_55": null
+  },
+  {
+   "caminho": "travessia.json",
+   "http": 200,
+   "producao_sha256": "b6e6f23020eb71e41b20a5eee9a90da07d63e24a6225dcd17966361aa928e823",
+   "igual_repo": null,
+   "selado_55": null
+  },
+  {
+   "caminho": "verdelaranja.css",
+   "http": 200,
+   "producao_sha256": "6c308bffc950192e8fa1dba5eb30359118ea90a27901f56c3d22354cc229a280",
+   "igual_repo": true,
+   "selado_55": true
+  },
+  {
+   "caminho": "verdelaranja.js",
+   "http": 200,
+   "producao_sha256": "f139c5a1945986927a38f7fb3ae15f4d87697e6a3178a04e787b52894d6ef033",
+   "igual_repo": true,
+   "selado_55": true
+  }
+ ]
+}
