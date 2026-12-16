@@ -174,3 +174,10 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
   .licencas{grid-template-columns:repeat(3,1fr)}
   .campo{grid-template-columns:1fr auto;align-items:center}
 }
+
+/* uma casa, quatro lugares */
+.lugares{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
+.lugares a{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--linha);border-radius:14px;text-decoration:none;font-size:19px}
+.lugares a:nth-child(1){border-color:var(--verde);color:var(--verde)}
+.lugares a:nth-child(2){border-color:var(--laranja);color:var(--sol)}
+#presenca .medidas,#sustento .medidas{grid-template-columns:1fr}

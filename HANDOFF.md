@@ -1,3 +1,9 @@
+## 16/12/2026 · A casa em quatro lugares (Unum: "Sim ORA", à pergunta de publicar a versão unida na Casa Verdelaranja)
+
+- `index.html` e `verdelaranja.css`: Presença, Sustento, Obra, Memória. Scripts, ids, pagamentos, ligações e avisos de licença ficam.
+- Antes do envio: `verify-casa`, `-casa-algoritmo`, `-pulso-cor`, `-matematica`, `-lexico`, `-desde-visita`, `-espiral-viva`, `-campo-checkout` e `-raiz` (clone completo com PR) passaram. Capturas locais sem leituras vivas.
+- Sem camada nova: a raiz não sela esta versão. Não move fundos.
+
 ## 14/12/2026 · Um só comando confere livro, camada 52 e bloco (Unum: "Sim"; livro 1870)
 
 - `node kit/livro.mjs` (`--sem-rede`, `--blocos f`); verificador `livro-ancora:verify`, 13 estragos apanhados.
