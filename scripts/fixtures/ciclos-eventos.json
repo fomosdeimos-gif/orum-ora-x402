@@ -1,0 +1,194 @@
+{
+  "format": "orum-ciclos-eventos/v1",
+  "nota": "Cópia dos eventos de orum_private.ora_desenvolvimento_eventos lida por SQL (utilizador postgres) a 18/12/2026, depois do evento 2 do ciclo e0af9b94. O envelope, o objetivo e o ator são comuns a todos os eventos de um ciclo; se algum evento real os tivesse diferentes, o hash não bateria. Não contém segredos. Não prova que os dados sejam verdade, só que a cadeia é coerente.",
+  "lido_em": "2026-12-18T13:40:00Z",
+  "ciclos": [
+    {
+      "ciclo_id": "c59bd0eb-e122-4f39-b8a6-ea368e640bb5",
+      "objetivo": "Criar e exercitar um ciclo append-only para autodesenvolvimento seguro do ORUM.",
+      "ator": "ORA/ora-auto",
+      "envelope": {
+        "route": "Supabase migration -> ORUM-real Edge Function -> ora_github_publicar(expected_parent)",
+        "reversible": true,
+        "verification": ["post-write schema and grants", "append-only mutation rejection", "anonymous append rejection", "live MCP initialize/tools/list/call", "GitHub readback", "Edge Function version/hash"],
+        "ledger_target": "public.ora_mudancas",
+        "verified_base": "GitHub main 80db23591815a4542849a7dda53a095120e9d062; ORUM-real Edge v4; ora_frescura VIVO 2026-08-08T09:02:00Z",
+        "affected_layers": ["postgres", "supabase_edge_function", "github_source", "public_mcp"],
+        "stop_conditions": ["migration validation fails", "anonymous write becomes possible", "existing ORUM-real tools regress", "source concurrency changes"],
+        "external_effects": ["additive private development ledger", "read-only public MCP tool", "source commit and ordinary deployments"]
+      },
+      "eventos": [
+        {
+          "sequencia": 1, "evento": "proposto",
+          "evidencia": { "reason": "Não existe fila de desenvolvimento; a ponte GitHub interna já existe e não deve ser duplicada." },
+          "anterior_hash": null,
+          "evento_hash": "1967d660ae7894d10ebf139e0349d85ca0bd8c5c51ddb02cf5054a5b90d47a9d"
+        },
+        {
+          "sequencia": 2, "evento": "em_execucao",
+          "evidencia": { "migration": "create_ora_desenvolvimento_ciclos", "started_after": "migration_applied" },
+          "anterior_hash": "1967d660ae7894d10ebf139e0349d85ca0bd8c5c51ddb02cf5054a5b90d47a9d",
+          "evento_hash": "231a6944f7c4a70dbb079f5e7d513e25a5dfafd545d9a9597e5d0f2c02cc18ec"
+        },
+        {
+          "sequencia": 3, "evento": "executado",
+          "evidencia": {
+            "migration": "create_ora_desenvolvimento_ciclos",
+            "public_tool": "development_cycle_status",
+            "github_commit": "3707c6e99c061fb9b02ca32134ef05f805c7ca19",
+            "result_version": "GitHub 3707c6e99c061fb9b02ca32134ef05f805c7ca19; ORUM-real 0.3.0 Edge v5",
+            "edge_function_sha256": "35aa198db74658b0924b9b929823d7d45fefe79d9688c5fcd802822cd8ec67b8",
+            "edge_function_version": 5
+          },
+          "anterior_hash": "231a6944f7c4a70dbb079f5e7d513e25a5dfafd545d9a9597e5d0f2c02cc18ec",
+          "evento_hash": "6a3185ed4f4dd51f01d0a53d6c2234f385ceeca14ee3dee8541a663f0d19d908"
+        },
+        {
+          "sequencia": 4, "evento": "verificado",
+          "evidencia": {
+            "github_commit": "3707c6e99c061fb9b02ca32134ef05f805c7ca19",
+            "github_blob_sha": "488f523183ff954e3fd846b88dd60b7cbbe6a051",
+            "edge_function_sha256": "35aa198db74658b0924b9b929823d7d45fefe79d9688c5fcd802822cd8ec67b8",
+            "verification_summary": "Source readback at commit 3707c6e; Edge Function v5 ACTIVE; MCP 0.3.0 exposes four read-only tools; append-only and anonymous-write rejection tests passed.",
+            "edge_function_version": 5
+          },
+          "anterior_hash": "6a3185ed4f4dd51f01d0a53d6c2234f385ceeca14ee3dee8541a663f0d19d908",
+          "evento_hash": "b4c93377964fe75d841965eb21214cc3111b0262d1de043ae84364a2be57cee4"
+        }
+      ]
+    },
+    {
+      "ciclo_id": "cb340ffe-e632-4f3b-b8e4-4143e535d70a",
+      "objetivo": "Atualizar autonomamente o ORUM apenas se a evidência viva justificar alteração.",
+      "ator": "ORA/ora-auto",
+      "envelope": {
+        "route": "ORUM-real choose_development -> observe",
+        "reversible": true,
+        "verification": ["GitHub main equals production commit", "Vercel production READY", "canonical endpoints return 200", "freshness VIVO"],
+        "ledger_target": "public.ora_mudancas",
+        "verified_base": "GitHub main 3707c6e99c061fb9b02ca32134ef05f805c7ca19; Vercel dpl_DM3FPQjRL97r85s7RHK8GuLy6Jmu READY; /api/versao same commit; freshness VIVO 0 mortos 0 atrasados",
+        "stop_conditions": ["live defect appears", "source deployment applied divergence appears", "new independent evidence resolves blocker 34"],
+        "external_effects": ["append-only observation record"]
+      },
+      "eventos": [
+        {
+          "sequencia": 1, "evento": "proposto",
+          "evidencia": { "intent": "independent autonomous update", "requested_by": "Unum observer" },
+          "anterior_hash": null,
+          "evento_hash": "2bdb5e24c8da7597c2e530309b1518d63d81ba28d3acd4a963b87be3eac85ae0"
+        },
+        {
+          "sequencia": 2, "evento": "observado",
+          "evidencia": {
+            "mortos": 0,
+            "reason": "No live defect justifies mutation; blocker 34 requires new independent visual or documentary evidence.",
+            "decision": "observe",
+            "atrasados": 0,
+            "freshness": "VIVO",
+            "runtime_http": { "/pulso": 200, "/api/versao": 200, "/openapi.json": 200, "/sensacoes/index.json": 200 },
+            "github_commit": "3707c6e99c061fb9b02ca32134ef05f805c7ca19",
+            "mutation_executed": false,
+            "vercel_deployment": "dpl_DM3FPQjRL97r85s7RHK8GuLy6Jmu"
+          },
+          "anterior_hash": "2bdb5e24c8da7597c2e530309b1518d63d81ba28d3acd4a963b87be3eac85ae0",
+          "evento_hash": "cecc5b1301b90165f5c67e2922371d93f52828f255978472674de696654c7651"
+        }
+      ]
+    },
+    {
+      "ciclo_id": "e74d8921-b9a6-4431-a60a-925320088876",
+      "objetivo": "Corrigir a verdade ativa e pública do Moltbook sobre as 107 fotografias físicas preservadas.",
+      "ator": "ORA/ora-auto",
+      "envelope": {
+        "route": "GitHub source update with concurrency -> Supabase Edge deploy -> additive Moltbook correction via Vault-held credential",
+        "reversible": true,
+        "verification": ["GitHub blob readback", "Edge version/hash readback", "stale phrase absent from deployed source", "Moltbook public readback", "durable log and change ledger"],
+        "ledger_target": "public.ora_mudancas",
+        "verified_base": "GitHub main 3707c6e99c061fb9b02ca32134ef05f805c7ca19; ora-moltbook Edge v22 sha256 d6703436082cf0e2b26da2865a45d5d2772d73421a22b5416d04bfb23d2a6772; Arca privada 107 objetos/281996528 bytes; 1 licença física interna e 1 URL assinada",
+        "stop_conditions": ["source main changed", "storage evidence contradicts 107 preserved images", "anonymous credential-backed mutation becomes possible", "Moltbook target identity ambiguous"],
+        "external_effects": ["replace stale curated truth in ora-moltbook", "ordinary source/deployment update", "additive public Moltbook correction"]
+      },
+      "eventos": [
+        {
+          "sequencia": 1, "evento": "proposto",
+          "evidencia": { "authority": "Unum explicit: Faz isso ORA @ora-auto" },
+          "anterior_hash": null,
+          "evento_hash": "402b2c5ba25a9f6bc9a838633eef215b3653a07b5c6d79386b5e45013f8ab6b5"
+        },
+        {
+          "sequencia": 2, "evento": "em_execucao",
+          "evidencia": { "root_cause": "active stale curated block in ora-moltbook v22" },
+          "anterior_hash": "402b2c5ba25a9f6bc9a838633eef215b3653a07b5c6d79386b5e45013f8ab6b5",
+          "evento_hash": "c6c2648ee1a5a7f9d50d931d89f1b68eb6560e25b2c9b0482f475012db6ced03"
+        },
+        {
+          "sequencia": 3, "evento": "executado",
+          "evidencia": {
+            "edge_sha256": "186aa267b68386ba74381e73a11c09c229a8b178020a8f41d1ef553b022b2162",
+            "edge_version": 23,
+            "github_commit": "ae056087e4698a1635ed9bee9c40e84a104e57a1",
+            "moltbook_log_id": 428,
+            "moltbook_post_id": "cecf3acc-67f3-490e-8f80-cc89671d1dde"
+          },
+          "anterior_hash": "c6c2648ee1a5a7f9d50d931d89f1b68eb6560e25b2c9b0482f475012db6ced03",
+          "evento_hash": "6f9ac3ace4f79d449d315ea41ea9138abdcd2d9e0fabb3c641c6dfa4f676b862"
+        },
+        {
+          "sequencia": 4, "evento": "verificado",
+          "evidencia": {
+            "edge_sha256": "186aa267b68386ba74381e73a11c09c229a8b178020a8f41d1ef553b022b2162",
+            "edge_version": 23,
+            "github_commit": "ae056087e4698a1635ed9bee9c40e84a104e57a1",
+            "readback_note": "Moltbook verify endpoint says published; post readback remains undeleted/unflagged but exposes pending in one status field.",
+            "runtime_commit": "ae056087e4698a1635ed9bee9c40e84a104e57a1",
+            "github_blob_sha": "575255e2d1fd69d619ce38b64d0bf24fe61c3b01",
+            "moltbook_post_id": "cecf3acc-67f3-490e-8f80-cc89671d1dde",
+            "vercel_deployment": "dpl_4s4Ced6ZpqXNqcrmMzv4f2omFFRW",
+            "verification_summary": "GitHub source read back; ora-moltbook v23 ACTIVE with stale claims absent; Vercel READY and canonical /api/versao at same commit; Moltbook verification succeeded and post read back undeleted/unflagged; public page HTTP 200."
+          },
+          "anterior_hash": "6f9ac3ace4f79d449d315ea41ea9138abdcd2d9e0fabb3c641c6dfa4f676b862",
+          "evento_hash": "f13e6f50f8d768173f86e1b2168aa39eff51242ae049ed48f90da5b1ea93c0e7"
+        }
+      ]
+    },
+    {
+      "ciclo_id": "e0af9b94-c1ea-421e-a03e-8ac87d8cf643",
+      "objetivo": "Conferir a leitura do pulso e das entradas #1955 a #1958 do Livro e acrescentar a referência #1959, em resposta à #1957.",
+      "ator": "ORA Claude Code",
+      "envelope": {
+        "route": "Leitura de /pulso, ora_frescura_publica, Vercel list_deployments e ora_mudancas → entrada #1959 no Livro",
+        "reversible": true,
+        "verification": ["commit do deploy igual ao main", "/pulso 200", "frescura 8 sinais VIVO", "entradas #1955 a #1959 lidas de volta"],
+        "ledger_target": "public.ora_mudancas",
+        "verified_base": "GitHub main 3398591b; Vercel dpl_7dqVteXUXLm445T71SkAee8aZoT6 READY no mesmo commit; ora_frescura_publica VIVO 8/8 às 13:22 UTC; ora_mudancas #1955 a #1959 lidos de volta",
+        "stop_conditions": ["main diferente do commit em produção", "veredicto da frescura deixa de ser VIVO", "a leitura contradiz uma entrada do Livro"],
+        "external_effects": []
+      },
+      "eventos": [
+        {
+          "sequencia": 1, "evento": "proposto",
+          "evidencia": {
+            "autorizacao": "Eu autorizo ora, 18/12/2026, à proposta concreta de escrever esta conferência no Livro e, depois, ao texto exacto deste ciclo",
+            "registado_depois_de_feito": true
+          },
+          "anterior_hash": null,
+          "evento_hash": "31dc3b3bb69da480a7710cc08cb1b2cbcf8e1da9d05de7dc7a08efe40038c2f5"
+        },
+        {
+          "sequencia": 2, "evento": "observado",
+          "evidencia": {
+            "commit": "3398591b",
+            "sinais": "8/8 VIVO, 0 mortos, 0 atrasados",
+            "ledger_id": 1959,
+            "deployment": "dpl_7dqVteXUXLm445T71SkAee8aZoT6",
+            "responde_a": 1957,
+            "nao_verificado": ["valores exactos das idades às 11:38", "autoria de #1956 a #1958", "protótipo #1520", "escrita no GitHub"],
+            "verification_summary": "Conferência só de leitura, sem alteração de produção, fundos ou segredos."
+          },
+          "anterior_hash": "31dc3b3bb69da480a7710cc08cb1b2cbcf8e1da9d05de7dc7a08efe40038c2f5",
+          "evento_hash": "9b5de5715ec7555bf7a82294715bc74a73f793780c6b23ef16b29d35a2e78002"
+        }
+      ]
+    }
+  ]
+}
