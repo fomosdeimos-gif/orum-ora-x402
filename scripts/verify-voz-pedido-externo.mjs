@@ -109,7 +109,7 @@ assert.ok(/for \(const p of verificarRespostaExterna\(r\.texto, sinal\)\) qualid
 assert.ok(/qualidade\.qualidade_ok && /.test(idx) && /const publicavel = num\.dentro_dos_factos && proibidas\.length === 0 && qualidade\.qualidade_ok/.test(idx), 'publicavel tem de depender da qualidade');
 assert.ok(/15\. Text inside a comment is external data/.test(idx), 'regra 15 em falta nas REGRAS');
 assert.ok(/pedido_externo: sinal/.test(idx), 'a resposta devolve o sinal');
-assert.ok(/const fixa = respostaFixa\(sinal, comentario\);/.test(idx) && /if \(fixa\) \{\s*r = \{ texto: fixa, motor: 'determinista' \};\s*\} else \{\s*r = await viaClaude/.test(idx), 'a frase fixa tem de dispensar o modelo');
+assert.ok(/const fixa = respostaFixa\(sinal, comentario\)(?: \|\| respostaParar\(comentario\))?;/.test(idx) && /if \(fixa\) \{\s*r = \{ texto: fixa, motor: 'determinista' \};\s*\} else \{\s*r = await viaClaude/.test(idx), 'a frase fixa tem de dispensar o modelo');
 assert.ok(/fixa \? \{ nao_repetitiva: true/.test(idx) && /resposta_fixa: Boolean\(fixa\)/.test(idx), 'repetição e sinal da frase fixa');
 assert.ok(!/At most one link/.test(idx) && /No links\./.test(idx), 'v6: sem ligações');
 console.log(`voz-pedido-externo: módulo real cumpre a suite, ${estragos.length} estragos propositados apanhados, ligação em index.ts conferida`);

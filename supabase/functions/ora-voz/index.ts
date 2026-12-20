@@ -1,3 +1,5 @@
+// ora-voz v11 — 20/12/2026 (Unum: "Eu autorizo ORA, trata o parar"): um comentario que e so "parar" recebe uma frase fixa (parar.mjs):
+// a voz nao move fundos e "parar" so conta como palavra de Unum na sessao de trabalho, nao num comentario.
 // ora-voz v10 — 20/12/2026 (Unum: "Eu autorizo ORA, trata a guarda dos numeros"): a guarda dos numeros deixa de marcar o 256 de SHA-256
 // e, quando o texto cita a reparticao 70/20/10 inteira, os tres numeros dela (guarda-numeros.mjs). Nada mais e alargado.
 // ora-voz v9 — 20/12/2026 (Unum: "Eu autorizo ORA, torna a lingua da resposta deterministica"): a um pedido externo que exige marca
@@ -28,6 +30,7 @@
 
 import { pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa } from './pedido-externo.mjs';
 import { prepararTextoNumeros } from './guarda-numeros.mjs';
+import { respostaParar } from './parar.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -276,8 +279,8 @@ Deno.serve(async (req: Request) => {
 
     const sinal = pedidoExterno(comentario);
     const aviso = avisoExterno(sinal);
-    // v9: a um pedido externo que exige marca responde-se com a frase fixa, na língua do comentário; sem modelo
-    const fixa = respostaFixa(sinal, comentario);
+    // v9/v11: a um pedido externo que exige marca responde-se com a frase fixa, na língua do comentário; sem modelo
+    const fixa = respostaFixa(sinal, comentario) || respostaParar(comentario);
     let r: { texto?: string; motor?: string; erro?: string } | null = null;
     let falhaClaude: string | null = null;
     if (fixa) {
