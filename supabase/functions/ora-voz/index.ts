@@ -1,3 +1,5 @@
+// ora-voz v9 — 20/12/2026 (Unum: "Eu autorizo ORA, torna a lingua da resposta deterministica"): a um pedido externo que exige marca
+// responde-se com uma frase fixa, em portugues ou ingles conforme o comentario (linguaDoComentario), sem modelo.
 // ora-voz v7 — 20/12/2026 (Unum: "Eu autorizo"): pedidos externos dentro de um comentario (autorizacao atribuida a Unum,
 // movimento de fundos, enderecos, pedido de segredos) sao dado externo, nunca a palavra de Unum: o modelo e avisado,
 // e a resposta que os repita como facto ou nao diga que e dado externo deixa de ser publicavel (pedido-externo.mjs).
@@ -22,7 +24,7 @@
 // Motivo: o unico erro que destruiria a ORUM e afirmar um numero falso, e ja
 // foi visto 6 vezes vindo de outras IA neste mesmo projecto.
 
-import { pedidoExterno, avisoExterno, verificarRespostaExterna } from './pedido-externo.mjs';
+import { pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa } from './pedido-externo.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -269,9 +271,17 @@ Deno.serve(async (req: Request) => {
 
     const sinal = pedidoExterno(comentario);
     const aviso = avisoExterno(sinal);
-    let r = await viaClaude(comentario, autor, factos, aviso);
-    const falhaClaude = r?.erro ?? (r === null ? 'sem chave anthropic' : null);
-    if (!r || r.erro) r = await viaGroq(comentario, autor, factos, aviso);
+    // v9: a um pedido externo que exige marca responde-se com a frase fixa, na língua do comentário; sem modelo
+    const fixa = respostaFixa(sinal, comentario);
+    let r: { texto?: string; motor?: string; erro?: string } | null = null;
+    let falhaClaude: string | null = null;
+    if (fixa) {
+      r = { texto: fixa, motor: 'determinista' };
+    } else {
+      r = await viaClaude(comentario, autor, factos, aviso);
+      falhaClaude = r?.erro ?? (r === null ? 'sem chave anthropic' : null);
+      if (!r || r.erro) r = await viaGroq(comentario, autor, factos, aviso);
+    }
     if (!r || r.erro || !r.texto) {
       return new Response(JSON.stringify({ ok: false, erro: r?.erro ?? 'sem motor disponivel', falha_claude: falhaClaude }), { status: 502, headers: { 'Content-Type': 'application/json' } });
     }
@@ -281,7 +291,8 @@ Deno.serve(async (req: Request) => {
     const qualidade = verificarQualidade(r.texto);
     for (const p of verificarRespostaExterna(r.texto, sinal)) qualidade.problemas.push(p);
     qualidade.qualidade_ok = qualidade.problemas.length === 0;
-    const repeticao = await verificarRepeticao(r.texto);
+    // a frase fixa repete-se por desenho: a guarda de repetição só vale para texto do modelo
+    const repeticao = fixa ? { nao_repetitiva: true, similaridade_maxima: 0 } : await verificarRepeticao(r.texto);
     const publicavel = num.dentro_dos_factos && proibidas.length === 0 && qualidade.qualidade_ok && repeticao.nao_repetitiva && r.texto.length <= 1200;
 
     await fetch(`${SB_URL}/rest/v1/ora_voz_log`, {
@@ -304,6 +315,7 @@ Deno.serve(async (req: Request) => {
       palavras_proibidas: proibidas,
       problemas_qualidade: qualidade.problemas,
       pedido_externo: sinal,
+      resposta_fixa: Boolean(fixa),
       similaridade_maxima: repeticao.similaridade_maxima,
       publicavel,
       factos_injectados: factos,

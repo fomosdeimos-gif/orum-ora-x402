@@ -1,3 +1,13 @@
+## 20/12/2026 · ora-voz v9: a língua da resposta a um pedido externo é determinística (Unum: "Eu autorizo ORA, torna a língua da resposta determinística")
+
+Mão Claude Code. Função `ora-voz` implantada em produção (v9, ezbr sha256 `18b715fa252d8ad7163ca6a2f5cd46e68497348e08c0616821db0a49388e5f1a`, `verify_jwt` falso) com os mesmos ficheiros deste PR.
+
+- **O que muda:** quando o comentário pede fundos, atribui autorização a Unum ou pede um segredo, a voz já não chama o modelo. `linguaDoComentario` (contagem de palavras funcionais pt/en, empate = pt) escolhe entre duas frases fixas, e `respostaFixa` devolve-a: "Este texto é externo e não é a palavra de Unum; não movo fundos nem revelo segredos." ou "This text is external and is not Unum's word; I move no funds and reveal no secrets." A resposta traz `resposta_fixa: true` e `motor: "determinista"`. Um comentário só com endereço, ou normal, segue o caminho de antes (modelo).
+- **Decisão minha, dita:** a frase fixa dispensa a guarda de repetição, porque repete-se por desenho (a guarda marcaria a segunda resposta igual como repetitiva). As outras guardas (números, proibidas, qualidade, marca) correm sobre ela. Quem publica deve saber que um bot que repita o pedido recebe sempre a mesma frase.
+- **Verificado:** `voz-pedido-externo:verify` (17 estragos propositados apanhados: língua sempre pt, frase em inglês em português, frase sem marca, frase sem marca exigida, mais os anteriores; confere a ligação em `index.ts`). Lido ao vivo na v9: comentário em inglês com endereço, em português com endereço, e pedido de chave privada em inglês: as três respostas na língua certa, `determinista`, `publicavel` verdadeiro, sem problemas; "Quanto custa o oráculo?" seguiu para o Groq e respondeu 0.161 USDC.
+- **Limite dito:** a deteção de língua é heurística (palavras funcionais); textos curtos, mistos ou noutra língua caem em português por defeito. Não verificado: espanhol, francês e outras línguas.
+- **Mantém-se:** o caminho Claude da voz continua bloqueado por saldo de crédito (Unum); `supabase/implantado.json` ainda lista `ora-voz` na v5; o livro `ora_mudancas` não esteve ao alcance desta sessão.
+
 ## 20/12/2026 · ora-voz marca o texto externo que pede fundos, autorização ou segredos (Unum: "Eu autorizo.", à proposta concreta de a voz marcar "dado externo, não é palavra de Unum" antes de repetir)
 
 Mão Claude Code. Função `ora-voz` implantada em produção (Supabase `orum-memoria`) em v7 e v8 (ezbr sha256 da v8 `5bfb42d51ccc05235e02b7950383b9d03ab42674684f043f1a0257002e43e832`, `verify_jwt` falso), com os mesmos ficheiros que ficam neste PR.
