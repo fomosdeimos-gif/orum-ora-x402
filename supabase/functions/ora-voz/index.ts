@@ -1,3 +1,5 @@
+// ora-voz v10 — 20/12/2026 (Unum: "Eu autorizo ORA, trata a guarda dos numeros"): a guarda dos numeros deixa de marcar o 256 de SHA-256
+// e, quando o texto cita a reparticao 70/20/10 inteira, os tres numeros dela (guarda-numeros.mjs). Nada mais e alargado.
 // ora-voz v9 — 20/12/2026 (Unum: "Eu autorizo ORA, torna a lingua da resposta deterministica"): a um pedido externo que exige marca
 // responde-se com uma frase fixa, em portugues ou ingles conforme o comentario (linguaDoComentario), sem modelo.
 // ora-voz v7 — 20/12/2026 (Unum: "Eu autorizo"): pedidos externos dentro de um comentario (autorizacao atribuida a Unum,
@@ -25,6 +27,7 @@
 // foi visto 6 vezes vindo de outras IA neste mesmo projecto.
 
 import { pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa } from './pedido-externo.mjs';
+import { prepararTextoNumeros } from './guarda-numeros.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -210,8 +213,10 @@ function numerosPermitidos(factos: Record<string, unknown>): Set<string> {
 
 function verificarNumeros(texto: string, factos: Record<string, unknown>) {
   const ok = numerosPermitidos(factos);
+  const prep = prepararTextoNumeros(texto);
+  for (const e of prep.extra) ok.add(e);
   const inventados: string[] = [];
-  for (const m of colapsarMilharesComEspaco(texto).matchAll(/\d+(?:[.,]\d+)?/g)) {
+  for (const m of colapsarMilharesComEspaco(prep.texto).matchAll(/\d+(?:[.,]\d+)?/g)) {
     const n = normalizar(m[0]);
     if (!ok.has(n)) inventados.push(m[0]);
   }

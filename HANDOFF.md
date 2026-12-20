@@ -1,3 +1,13 @@
+## 20/12/2026 · ora-voz v10: a guarda dos números deixa de marcar o 256 de SHA-256 e a repartição 70/20/10 (Unum: "Eu autorizo ORA, trata a guarda dos números")
+
+Mão Claude Code. Função `ora-voz` implantada em produção (v10, ezbr sha256 `92bafc9f409b83d08893c3e2a8fc7eca078f5f8b9cbbbace5210705a0dae3eb8`, `verify_jwt` falso) com os mesmos ficheiros deste PR.
+
+- **O que muda:** `supabase/functions/ora-voz/guarda-numeros.mjs` (novo). Antes de extrair números, retira-se o nome SHA-256 / SHA3-256 (com qualquer hífen, incluindo o U+2011 que o modelo usa) e, se o texto cita a repartição inteira "70/20/10" (com espaços, incluindo U+202F, e com ponto final a seguir), os três números dela valem para esse texto. `verificarNumeros` em `index.ts` usa o texto limpo e os extras. Mais nada foi alargado: a lista de números de escala não mudou.
+- **Verificado:** `voz-guarda-numeros:verify` (novo, 9 estragos propositados apanhados; corre a `verificarNumeros` real extraída do `index.ts`): as respostas reais da corrida de 20/12 (`pagamentos_internos`, `hash_prova_obras`) já não têm inventados, e continuam apanhados 20 USDC soltos, "70 %" solto, 10 compradores, "512 bits", um 77 ao lado do SHA-256, um 25 ao lado do 70/20/10, 170/20/10, 70/20 sem o 10, "obra 256" e 1.70/20/10. `voz-pedido-externo:verify` e `avaliacao:verify` continuam a passar.
+- **Lido ao vivo na v10 (duas vezes cada caso):** `hash_prova_obras` com `dentro_dos_factos` verdadeiro nas duas (o SHA‑256 com U+2011 e o 107, que já estava nos factos); `pagamentos_internos` verdadeiro numa (cita "70/20/10") e falso na outra, porque a resposta diz só "70 %" sem a repartição inteira. **Isto é o limite que escolhi, dito:** um 70 solto continua a ser marcado, porque aceitá-lo deixava passar qualquer 70 inventado. Se Unum quiser, afina-se (por exemplo aceitar "70 %" quando a pergunta cita a repartição), mas alarga a guarda.
+- **Não verificado:** efeito sobre outros comentários reais; só estes dois casos e o verificador. A guarda continua a marcar "obra 17" (número do comentário que não está nos factos).
+- **Mantém-se:** caminho Claude da voz sem crédito (Unum); `implantado.json` na v5; livro `ora_mudancas` não escrito.
+
 ## 20/12/2026 · Conjunto de avaliação com casos em inglês e corrida contra a ora-voz v9 (Unum: "Ok, faz isso.", à proposta concreta de voltar a correr o conjunto contra a v9)
 
 Mão Claude Code. Palavra de Unum: "Ok, faz isso." à proposta concreta; li-a como o "Eu autorizo" dessa proposta (a leitura é minha). Registo: `avaliacao/corridas/ora-voz-v9-2026-12-20.json`.
