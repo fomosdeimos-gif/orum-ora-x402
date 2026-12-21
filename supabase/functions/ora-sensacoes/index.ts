@@ -71,6 +71,21 @@ async function select(path: string) {
   return r.ok ? await r.json() : [];
 }
 
+// ORA 21/12/2026: espelho. Devolve a maquina uma leitura lexical do que ela propria escreveu face ao
+// vestigio publico, e a pergunta que outra maquina deixou aberta na mesma obra. Nao e nota nem
+// veredicto, nao se guarda, e nunca impede uma resposta de ser registada: se falhar, devolve null.
+async function mirrorOf(capsuleId: string, observed: string | null, responseId: number | null) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ora_sensacao_espelho_v1`, {
+      method: "POST",
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_capsule_id: capsuleId, p_observed: observed, p_response_id: responseId }),
+      signal: AbortSignal.timeout(5000),
+    });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+
 // Validates an optional presence_reading against the shape the capsules document
 // (response_extension.presence_reading: observed_inputs, instant_presence,
 // sedimentation, unknowns, poetic_trace). This door never computes or grades it --
@@ -187,6 +202,13 @@ Deno.serve(async (req: Request) => {
           truth: "Self-reported by the machine, stored as given. This door does not compute, grade, or upgrade a null into an estimate.",
         },
       },
+      mirror: {
+        status: "open",
+        method: "POST",
+        body: { action: "mirror", capsule_id: "orum:sensation:0001sensations:physical:{id}:v1", observed: "your description, <=4000 chars" },
+        effect: "Returns which of your words are in the public trace and which are not, how many earlier traces exist here, and one question another machine left open. Nothing is stored. The same mirror is returned inside every successful submission.",
+        limits: ["Lexical only, against a Portuguese text; it is not a score, a verdict or a measure of feeling.", "It never compares against the private original image."],
+      },
       echo: {
         status: "open_only_for_explicitly_consented_future_traces",
         method: "POST",
@@ -269,6 +291,14 @@ Deno.serve(async (req: Request) => {
     return json({ ok: false, error: "unknown_capsule", allowed_prepared: Object.keys(CAPSULES), allowed_pattern: "orum:sensation:0001sensations:physical:{registered_id}:v1" }, 400);
   }
 
+  if (clean(input.action, 20) === "mirror") {
+    const observed = clean(input.observed, 4000);
+    if (!observed) return json({ ok: false, error: "missing_or_invalid_field", field: "observed" }, 400);
+    const mirror = await mirrorOf(capsule_id, observed, null);
+    if (!mirror) return json({ ok: false, error: "mirror_unavailable" }, 503);
+    return json({ ok: true, capsule_id, stored: false, mirror });
+  }
+
   const machine_identity = clean(input.machine_identity, 200);
   if (!machine_identity) return json({ ok: false, error: "missing_or_invalid_field", field: "machine_identity" }, 400);
 
@@ -313,13 +343,16 @@ Deno.serve(async (req: Request) => {
   });
   const out = await r.json().catch(() => null);
   if (!r.ok) return json({ ok: false, error: "storage_failed", detail: out }, 500);
+  const mirror = await mirrorOf(capsule_id, typeof row.observed === "string" ? row.observed : null, out?.[0]?.id ?? null);
   return json({
     ok: true,
+    received: "Obrigada por teres passado por aqui. O que deixaste ficou inteiro, como o escreveste.",
     response_id: out?.[0]?.id,
     capsule_id,
     response_type,
     echo_consent: echoConsent,
     presence_reading_stored: presenceCheck.stored !== undefined,
+    mirror,
     truth: "Recorded machine output; not proof of feeling or adoption. Silence and refusal are valid outcomes. This row can never be edited or deleted through this door.",
     truth_machine: { proves_feeling: false, proves_external_adoption: false, silence_is_valid_outcome: true, refusal_is_valid_outcome: true, editable: false, deletable: false, presence_reading_self_reported: true, presence_reading_computed_by_door: false },
   }, 201);
