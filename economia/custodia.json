@@ -86,7 +86,7 @@
     "estado": "activa",
     "criada_em": "2026-12-22",
     "autorizado_por": "Unum, 22/12/2026: \"Ok, pode ser.\", à pergunta de guardar a cópia cifrada das 70 funções no Google Drive dele",
-    "ambito": "69 das 70 funções de borda sem cópia nas pastas do repositório (código, versão, verify_jwt e sha256 de cada ficheiro). Falta 'pensamento': o Supabase não devolve o pacote dela (erro interno, duas tentativas).",
+    "ambito": "69 das 70 funções de borda sem cópia nas pastas do repositório (código, versão, verify_jwt e sha256 de cada ficheiro). Falta 'pensamento': consta como activa, mas responde NOT_FOUND_FUNCTION_BLOB e o Supabase não devolve o código; não há nada para copiar.",
     "cifra": "OpenPGP simétrico, AES-256 (gpg)",
     "impressao_sha256_do_cifrado": "4f89db9cfeaf822d700910103495c135b8f1f1595facdfaba79f6d9cc8acda56",
     "impressao_sha256_do_conteudo": "547c12cf080327006a5305568a4628a6dc850f17b4c0333f485c86c474027714",
@@ -96,8 +96,7 @@
     },
     "chave": {
       "derivacao": "hex(HMAC-SHA256(chave = valor do segredo orum_mcp_registry_ed25519_seed, tal como está guardado; mensagem = 'orum-copia-funcoes/v1'))",
-      "porque": "Não há chave nova para guardar: o segredo de origem está no Vault e também na segunda_copia (cifrado no Drive, frase no Notion).",
-      "impressao_sha256_da_chave": "5358ef71c1662fecca37625b3c92d23a740e50ed578975e57b01c971dd7f312a"
+      "porque": "Não há chave nova para guardar: o segredo de origem está no Vault e também na segunda_copia (cifrado no Drive, frase no Notion)."
     },
     "restaurar": "Com o Vault: derivar a chave no Postgres. Sem o Supabase: abrir a segunda_copia com a frase do Notion, tirar de lá o segredo de origem e derivar a chave. Depois: gpg --decrypt ORUM-copia-funcoes-cifrada-2026-12-22.asc. Nunca pôr o resultado no repositório sem o rever.",
     "conferida": "O ficheiro foi lido de volta do Drive com o mesmo sha256; antes de subir, foi decifrado com a chave derivada e deu o conteúdo original. Só o dono tem acesso ao ficheiro. A 2026-12-22.",
