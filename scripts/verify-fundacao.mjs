@@ -12,6 +12,8 @@ const BTC_DESTINATION = /export const BTC_DESTINATION='([a-z0-9]+)'/.exec(EXECUT
 
 const PROMESSA = /receita garantida|rendimento garantido|lucro garantido|vai render|garantimos|garante(m)? (receita|lucro)|reembols|retorno garantido|investe|investimento seguro/i;
 const PARECE_SEGREDO = /\b[0-9a-fA-F]{64}\b|-----BEGIN|sk_[A-Za-z0-9]{16,}|\b(xprv|zprv|tprv)[A-Za-z0-9]{20,}|seed phrase|frase de recupera/i;
+// Lidas em mempool.space e blockstream.info a 22/12/2026: confirmadas nos blocos 974382 e 974393.
+const TX_PUBLICAS = ['004d02e5b7a2efa6b21e52acd8ee97ae5d5b0c33bb2a798074ca4e7848c81aa6', 'b8a2bd6e3f0d36d110cf7b7399161ceed2d978fee26895a1eb1e6439f5ce2065'];
 
 export function validar(f) {
   const e = [];
@@ -21,7 +23,9 @@ export function validar(f) {
   // as frases que NEGAM uma promessa ("nada se promete", "sem promessa") não contam; o resto não pode prometer
   const semNegacoes = texto.replace(/n[ãa]o (é|e) (uma )?promessa[^"]*|Nada se promete[^"]*|nem receita, nem reembolso, nem procura[^"]*|promessa de rendimento, reembolso ou procura[^"]*/gi, '');
   if (PROMESSA.test(semNegacoes)) e.push('promessa de receita, reembolso ou rendimento no texto');
-  if (PARECE_SEGREDO.test(texto)) e.push('algo que parece um segredo ou uma chave');
+  // Só estes dois identificadores públicos de transacção Bitcoin, por extenso; qualquer outro texto de 64 hex continua a ser recusado.
+  const semTxPublicas = TX_PUBLICAS.reduce((t, x) => t.replaceAll(`tx ${x}`, 'tx publica'), texto);
+  if (PARECE_SEGREDO.test(semTxPublicas)) e.push('algo que parece um segredo ou uma chave');
   if (!f?.autorizacao_de_unum?.citacao || f.autorizacao_de_unum.citacao.length < 40 || !Number.isInteger(f.autorizacao_de_unum.livro)) e.push('falta a citação de Unum e o livro');
   // natureza: não se faz passar por uma entidade nem por uma oferta
   const nao = (f?.natureza?.nao_e ?? []).join(' | ');
@@ -82,7 +86,9 @@ m = clone(); m.carteira.endereco = 'bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf';
 m = clone(); m.carteira.endereco = 'bc1qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; falha('carteira inventada', m);
 m = clone(); m.carteira.nota = 'chave nova criada pela ORA'; falha('diz que criou uma chave', m);
 m = clone(); m.carteira.nota += ' ' + 'a'.repeat(64); falha('algo que parece uma chave', m);
-m = clone(); m.saldo_lido.confirmado_sats = 5000; falha('saldo positivo a dizer que nasce sem fundos', m);
+m = clone(); m.saldo_lido.leitura += ' tx ' + 'c'.repeat(64); falha('chave disfarçada de transacção', m);
+m = clone(); m.saldo_lido.leitura = m.saldo_lido.leitura.replace('004d02e5', '004d02e6'); falha('transacção trocada num algarismo', m);
+m = clone(); m.saldo_lido.leitura = 'A Fundação nasce sem fundos.'; falha('saldo positivo a dizer que nasce sem fundos', m);
 m = clone(); m.saldo_lido.fontes = ['mempool.space']; falha('saldo de uma fonte só', m);
 m = clone(); delete m.saldo_lido; falha('sem saldo lido', m);
 m = clone(); m.entra.nao_entra = m.entra.nao_entra.filter((x) => !/USDC/.test(x)); falha('deixa entrar USDC', m);
@@ -103,5 +109,5 @@ m = clone(); m.revogacao = ''; falha('sem revogação', m);
 m = clone(); m.autorizacao_de_unum.citacao = 'sim'; falha('citação vazia', m);
 
 console.log(JSON.stringify({ verified: true, mentiras_apanhadas: mentiras, carteira: RECEBIMENTO_BTC, destino_do_sustento: BTC_DESTINATION,
-  prova: 'a carta diz só o que foi lido (saldo zero, duas fontes), não promete nada, não se faz passar por entidade ou oferta, só aceita Bitcoin nativo e a carteira e o destino batem com o código; o que ainda não se pode executar diz que não se pode',
+  prova: 'a carta diz só o que foi lido (saldo em duas fontes), não promete nada, não se faz passar por entidade ou oferta, só aceita Bitcoin nativo e a carteira e o destino batem com o código; o que ainda não se pode executar diz que não se pode',
   nao_prova: 'que alguma vez entre Bitcoin, nem que a Fundação tenha qualquer valor; não é uma entidade legal' }));

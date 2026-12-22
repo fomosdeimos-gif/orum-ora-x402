@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { verificarRaiz, manifestosDeCamadas } from '../kit/raiz.mjs';
 import { lerRecibo } from './lib/ots.mjs';
+import { exigirCommits } from './lib/commits-ancorados.mjs';
 import { nomeCamada, caminhosDaCamada, ficheirosDaCamada, escolherCaminhos, FICHEIROS, FICHEIROS_DA_CAMADA_4_EM_DIANTE, FICHEIROS_DA_CAMADA_5_EM_DIANTE, FICHEIROS_DA_CAMADA_6_EM_DIANTE, FICHEIROS_DA_CAMADA_7_EM_DIANTE, FICHEIROS_DA_CAMADA_8_EM_DIANTE, FICHEIROS_DA_CAMADA_9_EM_DIANTE, FICHEIROS_DA_CAMADA_10_EM_DIANTE, FICHEIROS_DA_CAMADA_11_EM_DIANTE, FICHEIROS_DA_CAMADA_12_EM_DIANTE, FICHEIROS_DA_CAMADA_13_EM_DIANTE, FICHEIROS_DA_CAMADA_14_EM_DIANTE, FICHEIROS_DA_CAMADA_15_EM_DIANTE, FICHEIROS_DA_CAMADA_16_EM_DIANTE, FICHEIROS_DA_CAMADA_17_EM_DIANTE, FICHEIROS_DA_CAMADA_18_EM_DIANTE, FICHEIROS_DA_CAMADA_19_EM_DIANTE, FICHEIROS_DA_CAMADA_20_EM_DIANTE, FICHEIROS_DA_CAMADA_23_EM_DIANTE, FICHEIROS_DA_CAMADA_24_EM_DIANTE, FICHEIROS_DA_CAMADA_26_EM_DIANTE, FICHEIROS_DA_CAMADA_27_EM_DIANTE, FICHEIROS_DA_CAMADA_28_EM_DIANTE, FICHEIROS_DA_CAMADA_29_EM_DIANTE, FICHEIROS_DA_CAMADA_30_EM_DIANTE, FICHEIROS_DA_CAMADA_31_EM_DIANTE, FICHEIROS_DA_CAMADA_33_EM_DIANTE, FICHEIROS_DA_CAMADA_34_EM_DIANTE, FICHEIROS_DA_CAMADA_38_EM_DIANTE, FICHEIROS_DA_CAMADA_39_EM_DIANTE, FICHEIROS_DA_CAMADA_41_EM_DIANTE, FICHEIROS_DA_CAMADA_43_EM_DIANTE, FICHEIROS_DA_CAMADA_46_EM_DIANTE, FICHEIROS_DA_CAMADA_47_EM_DIANTE, FICHEIROS_DA_CAMADA_48_EM_DIANTE, FICHEIROS_DA_CAMADA_49_EM_DIANTE, FICHEIROS_DA_CAMADA_50_EM_DIANTE, FICHEIROS_DA_CAMADA_51_EM_DIANTE, FICHEIROS_DA_CAMADA_52_EM_DIANTE, FICHEIROS_DA_CAMADA_53_EM_DIANTE } from './lib/raiz.mjs';
 
 function verificarCamada(caminhoManifesto) {
@@ -37,6 +38,8 @@ function verificarCamada(caminhoManifesto) {
 
 const camadas = manifestosDeCamadas('.');
 assert.ok(camadas.length >= 1 && camadas[0] === 'ancora/raiz-registos.json', 'falta a camada 1');
+exigirCommits(camadas.map((c) => JSON.parse(fs.readFileSync(c)).commit_base));
+assert.throws(() => exigirCommits(['a', 'b'], (c) => c === 'a'), /por conferir.*origin b$/, 'um commit em falta tem de ser dito');
 let estragos = 0;
 for (const c of camadas) estragos += verificarCamada(c);
 console.log(`Estragos propositados apanhados: ${estragos} (em ${camadas.length} camada(s)).`);

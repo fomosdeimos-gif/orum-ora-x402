@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { verificarSha3, verificarSha3Compacto, manifestosDeCamadas, lerDoGit } from '../kit/raiz.mjs';
 import { sha256, sha3_256, raiz, raizSha3, textoCanonicoCom, entradaSha3DeCamada } from './lib/raiz.mjs';
+import { exigirCommits } from './lib/commits-ancorados.mjs';
 
 // 1. Respostas conhecidas do SHA3-256 (FIPS 202): apanham quem troque o algoritmo por outro
 assert.equal(sha3_256(Buffer.from('')), 'a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a');
@@ -15,6 +16,7 @@ let mentiras = 3;
 // 2. O complemento real, contra os commits reais
 const gitLer = (commit, p) => execFileSync('git', ['show', `${commit}:${p}`], { maxBuffer: 64 * 1024 * 1024 });
 const manifestosReais = Object.fromEntries(manifestosDeCamadas('.').map((p) => [p, fs.readFileSync(p)]));
+exigirCommits(Object.values(manifestosReais).map((b) => JSON.parse(b).commit_base));
 const realBytes = fs.readFileSync('ancora/raiz-sha3.json');
 const real = verificarSha3({ complementoBytes: realBytes, manifestos: manifestosReais, ler: gitLer });
 assert.ok(real.camadas.length >= 1);

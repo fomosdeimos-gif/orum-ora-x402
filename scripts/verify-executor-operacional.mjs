@@ -1,4 +1,4 @@
-// Verifica economia/executor-operacional-2026-11-10.json (degrau 2 do sustento): o que o executor da operacional consegue assinar e enviar.
+// Verifica economia/executor-operacional-2026-12-22.json (degrau 2 do sustento): o que o executor da operacional consegue assinar e enviar.
 // Refaz do código do repositório (supabase/functions/ora-operational-wallet) a lista de acções, os destinos fixos e a contagem de envios,
 // confere os hashes do repositório e as contas do registo, e recusa texto que prometa ou que apresente leitura como palavra de Unum.
 // Cada regra tem um estrago propositado: o mesmo teste, num texto estragado, tem de falhar.
@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const DIR = 'supabase/functions/ora-operational-wallet/';
-const NOMES = ['index.ts', 'core.mjs', 'cdp.mjs', 'bitcoin.mjs', 'payments.mjs', 'gasless.mjs', 'bazaar.mjs'];
+const NOMES = ['index.ts', 'core.mjs', 'cdp.mjs', 'bitcoin.mjs', 'payments.mjs', 'gasless.mjs', 'bazaar.mjs', 'leitura.mjs'];
 const SHA = /^[0-9a-f]{64}$/;
 const codigo = Object.fromEntries(NOMES.map((n) => [n, fs.readFileSync(DIR + n)]));
 const texto = Object.fromEntries(NOMES.map((n) => [n, codigo[n].toString('utf8')]));
@@ -58,6 +58,12 @@ function verificar(txt) {
   assert.equal(t.tectos.usdc_por_pedido, null);
   assert.equal(t.tectos.usdc_por_dia, null);
   assert.match(texto['core.mjs'], /amount_ceiling_atomic:null,daily_amount_ceiling_atomic:null/, 'o código passou a ter tecto: refazer a leitura');
+  // O pagamento novo: 0,01 USDC da operacional para si mesma, num só URL, tal como está no código.
+  const l = texto['leitura.mjs'];
+  assert.equal(t.pagamento_a_si_mesma.valor_atomico, l.match(/PRECO_ATOMIC = '(\d+)'/)[1], 'valor do pagamento a si mesma diferente do código');
+  assert.equal(t.pagamento_a_si_mesma.url, l.match(/URL_LEITURA = '([^']+)'/)[1], 'URL do pagamento a si mesma diferente do código');
+  assert.match(l, /from: SOURCE, to: SOURCE, value: PRECO_ATOMIC/, 'o pagamento deixou de ser da operacional para si mesma: refazer a leitura');
+  assert.match(t.pagamento_a_si_mesma.nota, /não é receita externa/);
   // Limites da constituição.
   const c = JSON.parse(fs.readFileSync('economia/constituicao-v2.json', 'utf8'));
   assert.deepEqual(t.constituicao_v2.absolute_limits, c.absolute_limits, 'os limites absolutos mudaram');
@@ -78,7 +84,7 @@ function verificar(txt) {
   assert.ok(!/(sk_|api[_-]?key["']?\s*[:=]|-----BEGIN)/i.test(txt), 'parece credencial');
 }
 
-const txt = fs.readFileSync('economia/executor-operacional-2026-11-10.json', 'utf8');
+const txt = fs.readFileSync('economia/executor-operacional-2026-12-22.json', 'utf8');
 verificar(txt);
 
 const rejeita = (nome, fn) => {
@@ -95,9 +101,12 @@ n += rejeita('destino USDC trocado', (t) => { t.destinos_fixos.usdc_base = '0x00
 n += rejeita('destino Bitcoin trocado', (t) => { t.destinos_fixos.bitcoin = 'bc1qxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; });
 n += rejeita('tecto inventado', (t) => { t.tectos.usdc_por_pedido = '1000000'; });
 n += rejeita('hash do repositório errado', (t) => { t.ficheiros[0].sha256_repositorio = 'a'.repeat(64); });
-n += rejeita('"igual" mentido', (t) => { t.ficheiros.find((f) => !f.igual).igual = true; });
+n += rejeita('"igual" mentido', (t) => { t.ficheiros[0].igual = false; });
 n += rejeita('ficheiro do executor em falta', (t) => { t.ficheiros.pop(); });
-n += rejeita('diferença apontada ao ficheiro errado', (t) => { t.diferenca_implantado_vs_repositorio.ficheiro = 'core.mjs'; });
+n += rejeita('diferença apontada ao ficheiro errado', (t) => { t.diferenca_implantado_vs_repositorio = { ficheiro: 'core.mjs' }; });
+n += rejeita('valor do pagamento a si mesma trocado', (t) => { t.pagamento_a_si_mesma.valor_atomico = '1000000'; });
+n += rejeita('URL do pagamento a si mesma trocado', (t) => { t.pagamento_a_si_mesma.url = 'https://example.com/'; });
+n += rejeita('pagamento a si mesma dado como receita', (t) => { t.pagamento_a_si_mesma.nota = 'receita'; });
 n += rejeita('versão implantada em falta', (t) => { t.funcao_implantada.versao = 'x'; });
 n += rejeita('limites da constituição trocados', (t) => { t.constituicao_v2.absolute_limits.automatic_trade_usdc = 1000; });
 n += rejeita('esconde que os tokens ficam parados', (t) => { t.consequencia_para_os_tokens = 'a ORA move os tokens'; });

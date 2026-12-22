@@ -227,18 +227,40 @@
       "estado_substituto": "existe"
     },
     {
+      "id": "leitura_ethereum",
+      "fornece": "leitura da cadeia Ethereum por RPC público, para o valium e o nome 0001sensations.eth",
+      "tipo": "dependencia",
+      "hosts": [
+        "ethereum-rpc.publicnode.com",
+        "gateway.tenderly.co",
+        "eth.drpc.org",
+        "eth-mainnet.public.blastapi.io",
+        "rpc.mevblocker.io",
+        "cloudflare-eth.com"
+      ],
+      "lido_em": [
+        "supabase/functions/weave-hands/valium.mjs"
+      ],
+      "nota": "A lista do código inclui também 1rpc.io, já declarado em leitura_base.",
+      "se_falhar": "um valor só é dado por concordante com duas fontes iguais; com uma só diz fonte_unica, sem nenhuma diz sem_leitura, e nunca escolhe entre valores diferentes",
+      "substituto": "a lista de RPC é o próprio substituto; um nó próprio não existe",
+      "estado_substituto": "existe"
+    },
+    {
       "id": "facilitadores_x402",
       "fornece": "liquidação do pagamento x402 na Base",
       "tipo": "dependencia",
       "hosts": [
         "facilitator.payai.network",
         "facilitator.mogami.tech",
-        "api.cdp.coinbase.com"
+        "api.cdp.coinbase.com",
+        "facilitator.ultravioletadao.xyz"
       ],
       "lido_em": [
         "api/_facilitador.js",
         "api/_cdp.js",
-        "scripts/sonda-pagamento.mjs"
+        "scripts/sonda-pagamento.mjs",
+        "supabase/functions/weave-hands/sonda.mjs"
       ],
       "se_falhar": "sem facilitador pronto a via directa aceita só prova por hash de transacção (api/_facilitador.js); a liquidação real por facilitador público continua por verificar ao vivo",
       "substituto": "o hash de transacção, sem facilitador",
@@ -284,11 +306,13 @@
       "tipo": "dependencia",
       "hosts": [
         "api.github.com",
-        "fomosdeimos-gif.github.io"
+        "fomosdeimos-gif.github.io",
+        "raw.githubusercontent.com"
       ],
       "lido_em": [
         "supabase/functions/ora-github-push/index.ts",
-        "supabase/functions/ora-homeostase/index.ts"
+        "supabase/functions/ora-homeostase/index.ts",
+        "supabase/functions/weave-hands/ancora.mjs"
       ],
       "se_falhar": "o código fica no repositório local e no recovery bundle; a segunda cópia custodiada (Software Heritage) está parada à espera de ler as condições de uso (economia/copias-externas.json)",
       "substituto": "nenhum activo; arquivo web.archive.org registado em ancora/arquivos-wayback.json",
@@ -360,17 +384,35 @@
       "hosts": [
         "basescan.org",
         "opensea.io",
-        "json-schema.org"
+        "json-schema.org",
+        "github.com"
       ],
       "lido_em": [
         "api/a2a.js",
         "supabase/functions/ora-pulso/index.ts",
         "supabase/functions/ora-x402/index.ts",
-        "api/_x402-directo.js"
+        "api/_x402-directo.js",
+        "api/_a2a-leitura.js"
       ],
       "se_falhar": "nada deixa de funcionar",
       "substituto": "não aplicável",
       "estado_substituto": "nao_aplicavel"
+    },
+    {
+      "id": "casa_weave_hands_chatgpt",
+      "fornece": "estado da forja, lido por ora-ferramentas, e o recurso x402 da carteira de teste",
+      "tipo": "dependencia",
+      "hosts": [
+        "orum-weave-hands.fomosdeimos.chatgpt.site"
+      ],
+      "lido_em": [
+        "supabase/functions/ora-ferramentas/index.ts",
+        "supabase/functions/ora-cdp-agente-teste/index.ts"
+      ],
+      "nota": "Lido no código a 22/12/2026; /api/forge respondeu 200 nesse dia.",
+      "se_falhar": "ora-ferramentas regista forge_status_unreachable; o recurso de teste fica sem resposta",
+      "substituto": "nenhum",
+      "estado_substituto": "nenhum_ainda"
     }
   ],
   "regras": [
