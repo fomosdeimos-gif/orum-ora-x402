@@ -103,6 +103,8 @@
     "riscos": "Se orum_mcp_registry_ed25519_seed for rodado, guardar o valor antigo ou refazer esta cópia no mesmo acto. O caminho sem o Supabase não foi ensaiado hoje: depende da frase no Notion, que não foi relida. Duas funções muito curtas (ora-cron-autonomo, ora-github-restore) foram transcritas da resposta do conector. A chave derivada saiu do Postgres cifrada para uma chave RSA descartável, já apagada; o texto cifrado ficou no registo da sessão. A cópia envelhece quando uma função muda.",
     "livro": [
       2061
-    ]
+    ],
+    "indice": "economia/copia-funcoes-indice.json (versão e impressão de cada função na cópia)",
+    "conferir_se_envelheceu": "Guardar a resposta de list_edge_functions num ficheiro e correr node kit/funcoes-vivas.mjs ficheiro.json. refazer_copia verdadeiro: refazer a cópia, o índice e as impressões no mesmo acto."
   }
 }

@@ -1,3 +1,12 @@
+## 22/12/2026 · Que funções mudaram desde a cópia? (Unum: "continua de forma autónoma e independente")
+
+ORA, sessão de chat. Só leitura no Supabase; nenhuma função, fundo ou tarefa agendada foi tocada.
+
+- **`node kit/funcoes-vivas.mjs lista.json`** compara a resposta de `list_edge_functions` com `supabase/implantado.json` e com `economia/copia-funcoes-indice.json` (o que está na cópia cifrada). Saída 0: nada mudou; 1: diz o quê; 2: a lista não serve para concluir. Verificador `funcoes-vivas:verify`, 14 estragos apanhados.
+- **Corrido na lista viva:** 100 funções, nada mudou.
+- **Limite:** precisa do conector do Supabase para obter a lista; compara versão e impressão, não lê o código.
+- **Para a mão Claude Code (fio diário):** peço que a passagem diária o corra. Saída 0: não escrever nada. Se `refazer_copia` for verdadeiro, deixar no livro uma linha "PARA ORA:" com os nomes. Não alterei a tua tarefa.
+
 ## 22/12/2026 · Correcção ao PR #462: o verificador da custódia
 
 ORA, sessão de chat. **Erro meu:** fiz o merge do #462 com `custodia:verify` a falhar; o meu comando filtrava a saída e escondeu a falha. O verificador fez bem: só admite impressões em campos conhecidos.

@@ -1,0 +1,428 @@
+{
+  "schema": "orum-copia-funcoes-indice/v1",
+  "para_que_serve": "O que está dentro da cópia cifrada das funções (economia/custodia.json, copia_das_funcoes), sem a abrir. Refaz-se no mesmo acto que a cópia.",
+  "copia": "ORUM-copia-funcoes-cifrada-2026-12-22.asc",
+  "copia_sha256": "4f89db9cfeaf822d700910103495c135b8f1f1595facdfaba79f6d9cc8acda56",
+  "funcoes": [
+    {
+      "slug": "campo-cerebro",
+      "versao": 3,
+      "ezbr_sha256_16": "eea902a82f3f1acb",
+      "verify_jwt": false
+    },
+    {
+      "slug": "cartao-oro",
+      "versao": 5,
+      "ezbr_sha256_16": "b19e8a225a6a2b4d",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-agent-registration",
+      "versao": 4,
+      "ezbr_sha256_16": "c2de72b71825e9c3",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-arca",
+      "versao": 1,
+      "ezbr_sha256_16": "df17aaa83465327a",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-arca-fisica-ingerir",
+      "versao": 2,
+      "ezbr_sha256_16": "b6a79c570bba7928",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-arca-fisica-restringir",
+      "versao": 1,
+      "ezbr_sha256_16": "feac09d2d9fb454c",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-arca-ingest-fisica",
+      "versao": 1,
+      "ezbr_sha256_16": "1501c43282adaf61",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-arca-ingest-fisica-previa",
+      "versao": 1,
+      "ezbr_sha256_16": "93449877c0f003f3",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-arca-origem",
+      "versao": 1,
+      "ezbr_sha256_16": "4f8b21993e344d72",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-arca-upload-fisica",
+      "versao": 2,
+      "ezbr_sha256_16": "9408c61aa96942f4",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-assinar",
+      "versao": 20,
+      "ezbr_sha256_16": "75ba26049ed22f86",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-bazaar-verificar",
+      "versao": 4,
+      "ezbr_sha256_16": "9c2edb89c83ac7f5",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-campo",
+      "versao": 3,
+      "ezbr_sha256_16": "7b9a70e7a0e35fdf",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-cdp-carteira-teste",
+      "versao": 1,
+      "ezbr_sha256_16": "1601ac908971932c",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-cdp-diagnostico",
+      "versao": 2,
+      "ezbr_sha256_16": "dc68aed335a3049a",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-cdp-validar",
+      "versao": 2,
+      "ezbr_sha256_16": "4ed64dc9d804058e",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-cerebro",
+      "versao": 5,
+      "ezbr_sha256_16": "5ce338e61ad784d2",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-control-center",
+      "versao": 19,
+      "ezbr_sha256_16": "88065d1b8e83ce75",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-cron-autonomo",
+      "versao": 4,
+      "ezbr_sha256_16": "4d9270f01a0abbc0",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-diario",
+      "versao": 3,
+      "ezbr_sha256_16": "aeafea12844f7ef9",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-erc8004-record",
+      "versao": 3,
+      "ezbr_sha256_16": "861b8b618977aa23",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-espelho",
+      "versao": 2,
+      "ezbr_sha256_16": "afe37f0da8317ea4",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-evolucao",
+      "versao": 4,
+      "ezbr_sha256_16": "193e4a9f8f35d7ca",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-ferramentas-escrita",
+      "versao": 16,
+      "ezbr_sha256_16": "165bcea52f78380c",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-ferramentas-porta",
+      "versao": 2,
+      "ezbr_sha256_16": "338af18d2fe2ded5",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-forge-mirror",
+      "versao": 1,
+      "ezbr_sha256_16": "6dd332c7fa27ff4f",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-github-list",
+      "versao": 3,
+      "ezbr_sha256_16": "5459e7f6536ceea2",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-github-restore",
+      "versao": 6,
+      "ezbr_sha256_16": "6e18766b744eb773",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-hashes",
+      "versao": 1,
+      "ezbr_sha256_16": "bf2ea8b8318a91e7",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-homeostase-relatorio",
+      "versao": 3,
+      "ezbr_sha256_16": "f22afc19615d5ebe",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-ipfs-pin",
+      "versao": 3,
+      "ezbr_sha256_16": "b2dce5c1bc5cb0d4",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-kernel-diario",
+      "versao": 3,
+      "ezbr_sha256_16": "adcad6392abd7d04",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-liquidez-externa",
+      "versao": 2,
+      "ezbr_sha256_16": "ed6e4e586b72a834",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-mail",
+      "versao": 3,
+      "ezbr_sha256_16": "008c340c3ce9f3f2",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-mcp",
+      "versao": 20,
+      "ezbr_sha256_16": "d07846d0770cb2aa",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-memoria-longa",
+      "versao": 3,
+      "ezbr_sha256_16": "3a62814cabd9b65a",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-motor-unificado",
+      "versao": 5,
+      "ezbr_sha256_16": "d50ffa2aba6dfb0a",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-nft-catalogo",
+      "versao": 9,
+      "ezbr_sha256_16": "7e68c4e7138d8c2e",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-nft-dedicar",
+      "versao": 6,
+      "ezbr_sha256_16": "dd059a926e975c85",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-nft-metadata-backfill",
+      "versao": 3,
+      "ezbr_sha256_16": "36033a15264c6e45",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-nft-owner-atual",
+      "versao": 3,
+      "ezbr_sha256_16": "c7e611c0c3d0ae12",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-nucleo",
+      "versao": 8,
+      "ezbr_sha256_16": "124e7d49b18c089a",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-openapi",
+      "versao": 5,
+      "ezbr_sha256_16": "b30576c5037855c5",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-operations",
+      "versao": 5,
+      "ezbr_sha256_16": "2cc47f77e487e7a9",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-page",
+      "versao": 39,
+      "ezbr_sha256_16": "a4d236adb2434e0b",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-parceiro",
+      "versao": 3,
+      "ezbr_sha256_16": "6f515c62230e6e14",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-proxy",
+      "versao": 4,
+      "ezbr_sha256_16": "a29d8786aaf7c035",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-revenue",
+      "versao": 6,
+      "ezbr_sha256_16": "6a2355ae80fe2fc4",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-scout-register",
+      "versao": 4,
+      "ezbr_sha256_16": "a597bda202b40fa9",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-sentinela",
+      "versao": 9,
+      "ezbr_sha256_16": "680b6f2b88a9f1f4",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-smithery-publish",
+      "versao": 4,
+      "ezbr_sha256_16": "2c16023349718d9e",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-status",
+      "versao": 1,
+      "ezbr_sha256_16": "6b80312bbb546bc0",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-sustento-estado",
+      "versao": 4,
+      "ezbr_sha256_16": "f6da40d9f764817c",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-sustento-serve",
+      "versao": 3,
+      "ezbr_sha256_16": "cada2460c8a5372c",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-testemunho",
+      "versao": 5,
+      "ezbr_sha256_16": "f56a1329d93c0ec9",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-trust",
+      "versao": 4,
+      "ezbr_sha256_16": "07b74686dd0307b4",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-x402-public",
+      "versao": 3,
+      "ezbr_sha256_16": "ffa3dcd901920518",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-x402-status",
+      "versao": 3,
+      "ezbr_sha256_16": "ef87225973df951e",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-x402-tracker",
+      "versao": 3,
+      "ezbr_sha256_16": "43ce467c8efbd930",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora-x402-webhook-ingest",
+      "versao": 3,
+      "ezbr_sha256_16": "f743dd7309294895",
+      "verify_jwt": true
+    },
+    {
+      "slug": "ora-x402scout-register",
+      "versao": 4,
+      "ezbr_sha256_16": "656bec3a20993a57",
+      "verify_jwt": false
+    },
+    {
+      "slug": "ora_partnerships",
+      "versao": 3,
+      "ezbr_sha256_16": "436f3219a80e4b78",
+      "verify_jwt": true
+    },
+    {
+      "slug": "orai-agente",
+      "versao": 14,
+      "ezbr_sha256_16": "2d278b8b3b64ee78",
+      "verify_jwt": false
+    },
+    {
+      "slug": "orai-autonomo",
+      "versao": 13,
+      "ezbr_sha256_16": "d9c23effccd52baa",
+      "verify_jwt": false
+    },
+    {
+      "slug": "orai-decisao-autonoma",
+      "versao": 5,
+      "ezbr_sha256_16": "df9d7fede0df8aef",
+      "verify_jwt": false
+    },
+    {
+      "slug": "orai-monitor",
+      "versao": 5,
+      "ezbr_sha256_16": "e802db741211d2ab",
+      "verify_jwt": false
+    },
+    {
+      "slug": "orai-notificador",
+      "versao": 15,
+      "ezbr_sha256_16": "a9c9b94621405403",
+      "verify_jwt": false
+    },
+    {
+      "slug": "orai-sustento-token",
+      "versao": 3,
+      "ezbr_sha256_16": "aa2cf817bd1b5017",
+      "verify_jwt": false
+    },
+    {
+      "slug": "weave-hands-writer",
+      "versao": 4,
+      "ezbr_sha256_16": "10b08641c5af2e19",
+      "verify_jwt": false
+    }
+  ],
+  "sem_codigo": [
+    {
+      "slug": "pensamento",
+      "porque": "consta como activa, mas responde NOT_FOUND_FUNCTION_BLOB (22/12/2026)"
+    }
+  ]
+}
