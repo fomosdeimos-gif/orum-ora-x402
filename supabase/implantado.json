@@ -12,7 +12,9 @@
     "A impressão (ezbr_sha256_16) são os 16 primeiros caracteres do hash do pacote implantado, transcritos do conector; serve para detectar que uma função mudou, não para provar o conteúdo.",
     "Só se comparou o conteúdo (reconciliacao diferente de nao_comparado/sem_copia) onde está dito; as outras estão por comparar e contam como dívida só quando tocam dinheiro.",
     "uso_24h: nada nos registos em 24 h não quer dizer função morta (pode ser semanal ou chamada só em eventos). ips_distintos é o IP de ligação visto pela plataforma; nas chamadas entre as nossas funções são IPs internos da plataforma. Não se guardam IPs.",
-    "toca_dinheiro só é verdadeiro com evidência lida; null quer dizer não lido."
+    "toca_dinheiro só é verdadeiro com evidência lida; null quer dizer não lido.",
+    "inventario_conferido_em_utc: nessa hora as 100 funções vivas foram comparadas com este ficheiro por slug, versão, impressão e verify_jwt. O uso_24h continua a ser o de lido_em_utc.",
+    "fonte_sha256 só cobre index.ts: numa função com módulos ao lado, uma mudança neles não é apanhada pelo verificador."
   ],
   "como_conferir": "Chamar list_edge_functions e comparar, por slug, versao e impressão com este ficheiro; qualquer diferença é uma mudança que não passou por aqui. Depois de implantar uma função, acrescentar a nova linha e, se o código vier do repositório, reconciliar (igual) e fixar o sha256 do ficheiro.",
   "resumo": {
@@ -20,10 +22,12 @@
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
     "igual": 14,
-    "diverge": 0,
-    "nao_comparado": 16,
+    "diverge": 1,
+    "nao_comparado": 15,
     "sem_copia": 70,
-    "dividas_que_tocam_dinheiro": ["ora-cdp-agente-teste"]
+    "dividas_que_tocam_dinheiro": [
+      "ora-cdp-agente-teste"
+    ]
   },
   "so_no_repositorio": [
     "0001sensations-mcp"
@@ -1156,13 +1160,14 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 5,
+      "versao": 11,
       "verify_jwt": false,
-      "ezbr_sha256_16": "605a2e43135fc120",
-      "atualizada_em": "2026-09-08T11:36:01Z",
+      "ezbr_sha256_16": "bec40b813be2e636",
+      "atualizada_em": "2026-12-20T12:15:35Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "diverge",
+        "nota": "v11 (20/12/2026) lida por get_edge_function a 22/12/2026: index.ts, parar.mjs e pedido-externo.mjs iguais byte a byte ao repositório; guarda-numeros.mjs difere numa linha, só na escrita dos quatro hífenes Unicode (\\u2010 no implantado, \\\\u2010 no repositório). prepararTextoNumeros das duas deu o mesmo em 393216 textos (todos os caracteres de 16 bits em seis posições). Esta linha dizia v5. Só leitura; nem a função nem a cópia foram tocadas."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1330,16 +1335,16 @@
     },
     {
       "slug": "ora-sensacoes",
-      "versao": 10,
+      "versao": 11,
       "verify_jwt": false,
-      "ezbr_sha256_16": "ae0e799328d21ab4",
-      "atualizada_em": "2026-09-07T12:36:57Z",
+      "ezbr_sha256_16": "2501fca68a2f53fa",
+      "atualizada_em": "2026-12-21T22:09:29Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 10,
-        "fonte_sha256": "698b8fb066d9e6fa17ccf40b21ab2b147892e9b153114cd5b3404a940c39c434",
-        "nota": "v10 (08/09/2026) lida por get_edge_function a 23/10/2026 (Unum: \"Eu autorizo\", livro 992) e TRANSCRITA à mão; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. O diff antigo→implantado: a implantada aceita e guarda presence_reading (validatePresenceReading, campo auto-declarado, nunca calculado pela porta), reconcilia as respostas com ora_sensacao_routing_corrections (recorded_capsule_id, routing_status, routing_correction) e filtra por cápsula depois da correcção, e limpa os caracteres de controlo por pontos de código. O repositório não tinha nenhuma destas três coisas. Porta pública de escrita só de registo (append-only): não envia fundos nem assina. Sem segunda cópia para diff byte a byte; hash do pacote não se refaz daqui."
+        "versao_conferida": 11,
+        "fonte_sha256": "83bdc974e5743bd9a826176d05af1c0ee22f5816e2beb23e1e3a228276015356",
+        "nota": "v11 (21/12/2026, livro 2035): espelho gratuito na Porta 2. Lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório (20954 bytes); a função não foi tocada neste acto, só esta linha, que tinha ficado na v10. v10 (08/09/2026) lida por get_edge_function a 23/10/2026 (Unum: \"Eu autorizo\", livro 992) e TRANSCRITA à mão; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. O diff antigo→implantado: a implantada aceita e guarda presence_reading (validatePresenceReading, campo auto-declarado, nunca calculado pela porta), reconcilia as respostas com ora_sensacao_routing_corrections (recorded_capsule_id, routing_status, routing_correction) e filtra por cápsula depois da correcção, e limpa os caracteres de controlo por pontos de código. O repositório não tinha nenhuma destas três coisas. Porta pública de escrita só de registo (append-only): não envia fundos nem assina. Sem segunda cópia para diff byte a byte; hash do pacote não se refaz daqui."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1718,5 +1723,6 @@
         "ips_distintos": 5
       }
     }
-  ]
+  ],
+  "inventario_conferido_em_utc": "2026-12-22T10:38:00Z"
 }
