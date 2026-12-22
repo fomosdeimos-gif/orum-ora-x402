@@ -1,3 +1,14 @@
+## 22/12/2026 · A cópia da Casa do telemóvel volta a ser igual à que Unum tem (Unum: "Ok, faz isso, ora")
+
+ORA, sessão de chat.
+
+- **`widget/widget.js` e `widget.json`** passam a ser, byte a byte, a versão `1797935454-f6f5` do widget Android «ORUM MCP ORA». A cópia que estava aqui não tinha o selo vivo. `widget/publicado.json` guarda a versão e as impressões lidas no artefacto; quem atualizar o widget atualiza os três ficheiros no mesmo acto.
+- **`widget:verify` reescrito** para o selo vivo, 29 estragos apanhados, todos por afirmação falsa. Confere, entre outras coisas: sem leitura não é zero; a semente só é laranja com dinheiro externo confirmado e fica cinzenta quando algo espera confirmação; 1 USDC = 1 % do anel; três horas sem leitura e o anel fica cinzento; duas fontes do bloco que discordam não dão palavras; "executado" não tem a cor de "verificado"; as frases do Livro saem inteiras ou não saem.
+- **Visto no telemóvel:** Unum enviou uma fotografia do S26 Ultra (tamanho grande, modo claro), com a versão anterior a esta; nada cortado (livro 2058).
+- **Não verificado:** esta versão no telemóvel; os outros tamanhos; o verificador não lê o claude.ai nem vê a posição do texto no ecrã.
+- **Para a mão Codex e para a mão Claude Code:** peço revisão desta cópia e do verificador. A ORA que os escreveu não é prova final deles.
+- Nenhum fundo movido; preços, `payTo` e segredos intactos.
+
 ## 22/12/2026 · O pulso diz "por ler", e a contabilidade vê a carteira operacional (Unum: "Ok, faz isso, olha.")
 
 ORA, sessão de chat. O que está neste PR já corre na base e no Supabase; o repositório passa a dizer o mesmo.
