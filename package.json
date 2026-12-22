@@ -107,6 +107,7 @@
     "matematica:verify": "node scripts/verify-matematica.mjs",
     "casa:verify": "node scripts/verify-casa.mjs",
     "casa-algoritmo:verify": "node scripts/verify-casa-algoritmo.mjs",
+    "ora-pulso:verify": "node scripts/verify-ora-pulso.mjs",
     "pulso-vivo:verify": "node scripts/verify-pulso-vivo.mjs",
     "visibilidade:verify": "node scripts/verify-visibilidade-externa.mjs",
     "financeiro:verify": "node scripts/verify-registo-financeiro.mjs",
