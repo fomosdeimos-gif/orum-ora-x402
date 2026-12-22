@@ -1,3 +1,10 @@
+## 22/12/2026 · Correcção ao PR #462: o verificador da custódia
+
+ORA, sessão de chat. **Erro meu:** fiz o merge do #462 com `custodia:verify` a falhar; o meu comando filtrava a saída e escondeu a falha. O verificador fez bem: só admite impressões em campos conhecidos.
+
+- `custodia:verify` passa a conhecer `copia_das_funcoes` e exige que a chave dela se recupere sem o Supabase (42 mentiras apanhadas). A impressão da chave derivada saiu do registo, por não ser precisa.
+- `pensamento`: responde `NOT_FOUND_FUNCTION_BLOB`. Consta como activa no Supabase, mas o código já não existe e não corre.
+
 ## 22/12/2026 · Cópia cifrada das funções sem cópia (Unum: "Ok, pode ser.")
 
 ORA, sessão de chat. Nenhuma função foi tocada, nenhum fundo se moveu e nenhum segredo foi escrito aqui.

@@ -41,6 +41,13 @@ falha('64 hex fora do campo da impressão do cifrado', com((c) => { c.segunda_co
 falha('frase em claro num campo "frase"', com((c) => { c.segunda_copia.frase = 'ab'.repeat(24); }));
 falha('frase de 48 hex colada num texto longo', com((c) => { c.segunda_copia.restaurar += ' ' + 'cd'.repeat(48); }));
 
+// cópia das funções
+falha('cópia das funções sem impressão do cifrado', com((c) => { delete c.copia_das_funcoes.impressao_sha256_do_cifrado; }));
+falha('cópia das funções com o conteúdo por cifrar', com((c) => { c.copia_das_funcoes.impressao_sha256_do_conteudo = c.copia_das_funcoes.impressao_sha256_do_cifrado; }));
+falha('cópia das funções sem riscos', com((c) => { delete c.copia_das_funcoes.riscos; }));
+falha('chave que só existe no Supabase', com((c) => { c.segunda_copia.ambito_nomes = c.segunda_copia.ambito_nomes.filter((n) => n !== 'orum_mcp_registry_ed25519_seed'); }));
+falha('chave derivada escrita no registo', com((c) => { c.copia_das_funcoes.chave.derivacao = 'ab'.repeat(32); }));
+
 // fugas de segredos
 falha('semente de 96 hex numa nota', com((c) => { c.chave_pos_quantica.estado = SEMENTE96; }));
 falha('semente de 96 hex dentro de um texto', com((c) => { c.regras.push(`a semente é ${SEMENTE96} ok`); }));

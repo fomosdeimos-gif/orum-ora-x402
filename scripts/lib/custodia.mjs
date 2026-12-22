@@ -3,7 +3,8 @@
 const HEX64 = /^[0-9a-f]{64}$/;
 const PROIBIDAS = /^(valor|value|secret|segredo|senha|password|passphrase|frase|token|chave_privada|private|privada|seed|semente_valor|pk|sk|mnemonic)$/i;
 // onde uma cadeia de 64 hex é uma impressão pública e não um segredo
-const PERMITIDOS_64 = new Set(['impressao_da_lista.sha256', 'chave_pos_quantica.impressao_sha256_da_semente', 'segunda_copia.impressao_sha256_do_cifrado']);
+const PERMITIDOS_64 = new Set(['impressao_da_lista.sha256', 'chave_pos_quantica.impressao_sha256_da_semente', 'segunda_copia.impressao_sha256_do_cifrado',
+  'copia_das_funcoes.impressao_sha256_do_cifrado', 'copia_das_funcoes.impressao_sha256_do_conteudo']);
 
 function percorrer(no, caminho, f) {
   if (Array.isArray(no)) no.forEach((v, i) => percorrer(v, `${caminho}[${i}]`, f));
@@ -36,6 +37,13 @@ export function validarCustodia(c) {
       if (!/\d+ de \d+/.test(sc.conferida ?? '')) e('segunda_copia activa sem conferência de ida e volta');
       if (!sc.restaurar || !sc.riscos) e('segunda_copia sem o modo de restaurar e os riscos');
     }
+  }
+  const cf = c?.copia_das_funcoes;
+  if (cf) {
+    if (!HEX64.test(cf.impressao_sha256_do_cifrado ?? '') || !HEX64.test(cf.impressao_sha256_do_conteudo ?? '') || cf.impressao_sha256_do_cifrado === cf.impressao_sha256_do_conteudo) e('copia_das_funcoes sem as duas impressões, distintas');
+    if (!cf.ambito || !cf.restaurar || !cf.riscos || !cf.conferida || !cf.cifrado_guardado_em?.ficheiro) e('copia_das_funcoes sem âmbito, sítio, conferência, modo de restaurar ou riscos');
+    // A chave deriva-se de um segredo que tem de estar também na segunda cópia: senão, sem o Supabase, esta cópia não se abre.
+    if (!(sc?.estado === 'activa' && (sc.ambito_nomes ?? []).some((n) => (cf.chave?.derivacao ?? '').includes(n)))) e('a chave da copia_das_funcoes não se recupera sem o Supabase');
   }
   if (!Array.isArray(c?.regras) || !c.regras.some((r) => /Nenhum valor de segredo se escreve/.test(r))) e('falta a regra de nunca escrever valores');
   if (!Array.isArray(c?.riscos_ditos) || !c.riscos_ditos.some((r) => /Custodiante único/.test(r))) e('falta o risco do custodiante único: não se esconde');
