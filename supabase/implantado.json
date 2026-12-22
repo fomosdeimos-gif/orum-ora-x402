@@ -14,7 +14,8 @@
     "uso_24h: nada nos registos em 24 h não quer dizer função morta (pode ser semanal ou chamada só em eventos). ips_distintos é o IP de ligação visto pela plataforma; nas chamadas entre as nossas funções são IPs internos da plataforma. Não se guardam IPs.",
     "toca_dinheiro só é verdadeiro com evidência lida; null quer dizer não lido.",
     "inventario_conferido_em_utc: nessa hora as 100 funções vivas foram comparadas com este ficheiro por slug, versão, impressão e verify_jwt. O uso_24h continua a ser o de lido_em_utc.",
-    "fonte_sha256 cobre index.ts; uma função igual com mais de um ficheiro tem de trazer fonte_pasta_sha256, que cobre todos."
+    "fonte_sha256 cobre index.ts; uma função igual com mais de um ficheiro tem de trazer fonte_pasta_sha256, que cobre todos.",
+    "sem_copia quer dizer sem cópia nas pastas do repositório. A 22/12/2026, 69 dessas 70 ficaram numa cópia cifrada no Google Drive de Unum (economia/custodia.json, copia_das_funcoes); falta 'pensamento', que o Supabase não devolve."
   ],
   "como_conferir": "Chamar list_edge_functions e comparar, por slug, versao e impressão com este ficheiro; qualquer diferença é uma mudança que não passou por aqui. Depois de implantar uma função, acrescentar a nova linha e, se o código vier do repositório, reconciliar (igual) e fixar o sha256 do ficheiro.",
   "resumo": {
