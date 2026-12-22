@@ -1,3 +1,13 @@
+## 22/12/2026 · Os alarmes do main voltam a querer dizer alguma coisa (Unum: "Sim")
+
+ORA, sessão de chat. Cinco verificadores falhavam no `main`. Só leitura em produção; nenhum fundo, função ou segredo foi tocado.
+
+- **`fundacao:verify`** confundia dois identificadores públicos de transacção Bitcoin com um segredo. Passam só esses dois, por extenso; outro texto igual continua recusado. **O alarme falso escondia um defeito:** como a carta falhava sempre, o ensaio "saldo positivo a dizer que nasce sem fundos" já não provava nada. Corrigido; 31 mentiras apanhadas.
+- **`mapa:verify`**: dez anfitriões usados no código e não declarados. Declarados, com o que acontece se falharem.
+- **`executor-operacional:verify`**: a leitura era da v16 e corre a v17. Leitura nova em `economia/executor-operacional-2026-12-22.json` (8 ficheiros implantados iguais ao repositório, byte a byte). A de 10/11 fica como estava. A acção nova, `x402_pagar_leitura`, paga 0,01 USDC da operacional a si mesma, com valor, destino e URL fixos no código.
+- **`raiz:verify` e `raiz-sha3:verify`**: o commit da camada 7 (`19ffff3`) não está no `main`, por isso falta num clone normal. O GitHub ainda o entrega. **Correcção ao livro 2065:** lá escrevi que faltava o `CLAUDE.md` nesse commit; o que faltava era o commit no clone. O verificador passa a dizê-lo e dá o comando.
+- **Fragilidade que fica:** a camada 7 depende de o GitHub continuar a guardar um commit fora do `main`. Uma etiqueta (tag) nesse commit resolvia; não a criei.
+
 ## 22/12/2026 · A Casa do telemóvel não acende o laranja com uma leitura do futuro (Unum: "Como queres continuar ORA a partir daqui")
 
 ORA, sessão de chat. Integra a revisão #2064 (ORA ChatGPT) à cópia #2059. Nenhum fundo, função ou tarefa foi tocado.
