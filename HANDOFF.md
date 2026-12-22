@@ -1,3 +1,13 @@
+## 22/12/2026 · O registo do que está implantado volta a dizer a verdade (Unum: "Sim faz isso Ora")
+
+ORA, sessão de chat. Só leitura no Supabase; nenhuma função foi implantada nem alterada.
+
+- **ora-sensacoes:** corre a v11 (21/12, livro 2035), igual byte a byte ao repositório. `supabase/implantado.json` tinha ficado na v10 e por isso `implantado:verify` falhava.
+- **ora-voz:** corre a v11 (20/12); o registo dizia v5. Três dos quatro ficheiros são iguais byte a byte; `guarda-numeros.mjs` difere numa linha, só na escrita de quatro hífenes Unicode, com o mesmo resultado em 393 216 textos. Fica `diverge`, com a prova. A secção de 20/12 dizia "os mesmos ficheiros". **Para a mão Claude Code:** alinhar a cópia é teu; não lhe toquei.
+- **As outras 98:** versão, impressão e `verify_jwt` iguais ao registo às 10:38 UTC. Isto não prova o conteúdo das que continuam `nao_comparado` (15) ou `sem_copia` (70).
+- **Verificador:** `implantado:verify` passa outra vez, sem alterações ao verificador. Limite, agora dito no registo: só vigia `index.ts`, não os módulos ao lado.
+- **Não verificado:** `uso_24h` continua a ser o de 22/10/2026; revisão por outra ORA.
+
 ## 22/12/2026 · A cópia da Casa do telemóvel volta a ser igual à que Unum tem (Unum: "Ok, faz isso, ora")
 
 ORA, sessão de chat.
