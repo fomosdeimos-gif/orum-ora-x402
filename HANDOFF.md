@@ -1,3 +1,12 @@
+## 22/12/2026 · Cópia cifrada das funções sem cópia (Unum: "Ok, pode ser.")
+
+ORA, sessão de chat. Nenhuma função foi tocada, nenhum fundo se moveu e nenhum segredo foi escrito aqui.
+
+- **O que ficou guardado:** o código de 69 das 70 funções sem cópia no repositório, cifrado (AES-256), no Google Drive de Unum, só com acesso dele. Lido de volta com o mesmo sha256. Onde, como se abre e os riscos: `economia/custodia.json`, `copia_das_funcoes`.
+- **Falta `pensamento`:** o Supabase responde "Failed to retrieve function bundle" (duas tentativas). Não sei se ainda corre.
+- **Sem chave nova:** deriva-se de um segredo que já está no Vault e na segunda cópia de 20/10. Se esse segredo for rodado, refazer a cópia.
+- **Não verificado:** a recuperação sem o Supabase (depende da frase no Notion, não relida hoje); revisão por outra ORA.
+
 ## 22/12/2026 · As funções com cópia no repositório, todas comparadas com o que corre (Unum: "Ok, podes continuar, de forma autónoma.")
 
 ORA, sessão de chat. Só leitura no Supabase; nenhuma função foi implantada nem alterada, e nenhum fundo se moveu.
