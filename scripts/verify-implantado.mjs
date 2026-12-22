@@ -15,6 +15,7 @@ const fsReal = {
   sha: (slug) => createHash('sha256').update(readFileSync(new URL(`supabase/functions/${slug}/index.ts`, raiz))).digest('hex'),
   // Pasta com vários ficheiros (contraparte): sha256 de "nome\0sha256(ficheiro)\n" por ficheiro, por ordem de nome.
   shaPasta: (dir) => createHash('sha256').update(readdirSync(new URL(`supabase/functions/${dir}/`, raiz)).sort().map((n) => `${n}\0${createHash('sha256').update(readFileSync(new URL(`supabase/functions/${dir}/${n}`, raiz))).digest('hex')}\n`).join('')).digest('hex'),
+  nFicheiros: (dir) => readdirSync(new URL(`supabase/functions/${dir}/`, raiz)).length,
   pastas: () => readdirSync(new URL('supabase/functions/', raiz)).filter((d) => statSync(new URL(`supabase/functions/${d}`, raiz)).isDirectory()).sort(),
 };
 
@@ -48,6 +49,8 @@ export function verificar(reg, fs) {
       if (!/^[0-9a-f]{64}$/.test(r.fonte_sha256 ?? '')) e('igual sem fonte_sha256');
       else if (existe && r.fonte_sha256 !== (viaContraparte ? fs.shaPasta(r.contraparte_no_repositorio) : fs.sha(f.slug))) e('o ficheiro do repositório mudou desde a conferência (sha256 diferente): reconciliar outra vez');
     }
+    if (r.estado === 'igual' && fs.existe(f.slug) && fs.nFicheiros(f.slug) > 1 && !r.fonte_pasta_sha256) e('igual com vários ficheiros mas só o index.ts conferido: falta fonte_pasta_sha256');
+    if (r.fonte_pasta_sha256 && (!fs.existe(f.slug) || r.fonte_pasta_sha256 !== fs.shaPasta(f.slug))) e('um ficheiro da pasta mudou desde a conferência (fonte_pasta_sha256): reconciliar outra vez');
     if (f.toca_dinheiro !== null && !(f.toca_dinheiro?.evidencia)) e('toca_dinheiro sem evidência');
     if (!f.uso_24h || !Number.isInteger(f.uso_24h.pedidos) || f.uso_24h.pedidos < 0) e('uso_24h inválido');
   }
@@ -95,6 +98,8 @@ const falha = (nome, reg, fs = fsReal) => { assert.ok(verificar(reg, fs).length 
 { const fs = { ...fsReal, shaPasta: (d) => (d === 'ora-operational-wallet' ? 'd'.repeat(64) : fsReal.shaPasta(d)) }; falha('ficheiro da contraparte mudou depois de conferir', clone(), fs); }
 { const r = clone(); get(r, 'ora-cdp-carteira-real').versao = 16; falha('contraparte igual com a versão implantada mudada', r); }
 { const r = clone(); get(r, 'ora-cdp-carteira-real').reconciliacao.contraparte_no_repositorio = 'nao-existe'; get(r, 'ora-cdp-carteira-real').reconciliacao.estado = 'igual'; falha('igual com contraparte inexistente', r); }
+{ const fs = { ...fsReal, shaPasta: (d) => (d === 'ora-caixa-chat' ? 'e'.repeat(64) : fsReal.shaPasta(d)) }; const erros = verificar(clone(), fs); assert.ok(erros.length === 1 && /fonte_pasta_sha256/.test(erros[0]), 'devia falhar: um módulo ao lado do index.ts mudou depois de conferir'); mentiras++; }
+{ const r = clone(); delete get(r, 'ora-x402').reconciliacao.fonte_pasta_sha256; falha('esconde que os módulos ao lado não foram conferidos', r); }
 { const r = clone(); delete r.como_conferir; falha('sem como conferir', r); }
 
 console.log(JSON.stringify({ verified: true, funcoes: real.funcoes.length, ...real.resumo, dividas: real.resumo.dividas_que_tocam_dinheiro.length, casos_de_mentira: mentiras }));

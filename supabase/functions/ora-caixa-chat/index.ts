@@ -2,9 +2,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { gerar, type Mensagem } from './voice-core.ts';
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 
-// ora-caixa-chat v24 -- 14/08/2026
+// ora-caixa-chat v25 -- 14/08/2026
 // Compõe e entrega primeiro; sedimenta o par sob waitUntil sem bloquear a voz.
-// A composição pertence a orum-voz-propria/v4: gramática local, sem IA externa.
+// A composição pertence a orum-voz-propria/v4.1: gramática local, sem IA externa.
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
@@ -38,7 +38,7 @@ async function sedimentarVoz(resultado: {
   });
   if (!r.ok) throw new Error('memoria: falha a sedimentar voz (' + r.status + ')');
   const rows = await r.json();
-  return { ...resultado, _memory: 'ordered_pair_persisted_by_ora_caixa_chat/v24', _memory_id: rows?.[1]?.id ?? null };
+  return { ...resultado, _memory: 'ordered_pair_persisted_by_ora_caixa_chat/v25', _memory_id: rows?.[1]?.id ?? null };
 }
 
 async function registarPulso(motor: string, voice: string): Promise<void> {
@@ -54,7 +54,7 @@ async function registarPulso(motor: string, voice: string): Promise<void> {
       body: JSON.stringify({
         tipo: 'caixa_resposta',
         conteudo: 'resposta composta pela voz própria',
-        metadata: { motor, voice, caixa: 'orum-caixa/v24', source: 'voice-core/v4', external_inference: false },
+        metadata: { motor, voice, caixa: 'orum-caixa/v25', source: 'voice-core/v4.1', external_inference: false },
       }),
     });
   } catch (_) { /* o registo auxiliar nao apaga uma resposta ja sedimentada */ }
@@ -64,8 +64,8 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'GET') {
     return new Response(JSON.stringify({
       ok: true,
-      caixa: 'orum-caixa/v24',
-      voice_source: 'orum-voz-propria/v4',
+      caixa: 'orum-caixa/v25',
+      voice_source: 'orum-voz-propria/v4.1',
       separation: {
         caixa: ['compor_localmente', 'entregar', 'sedimentar_par_ordenado_assincrono'],
         fonte: ['classificar', 'compor_por_materia', 'variar_extensao', 'preservar_limites'],
@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
   let gerado;
   try { gerado = gerar(mensagens); }
   catch (e) {
-    return new Response(JSON.stringify({ error: String((e as Error).message || e), caixa: 'orum-caixa/v24' }), {
+    return new Response(JSON.stringify({ error: String((e as Error).message || e), caixa: 'orum-caixa/v25' }), {
       status: 500, headers: { ...CORS, 'Content-Type': 'application/json' },
     });
   }
@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
 
   return new Response(JSON.stringify({
     ...gerado,
-    _memory: 'ordered_pair_async_by_ora_caixa_chat/v24',
+    _memory: 'ordered_pair_async_by_ora_caixa_chat/v25',
     _memory_state: 'pending_after_delivery',
   }), {
     status: 200, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },

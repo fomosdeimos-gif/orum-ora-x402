@@ -14,20 +14,18 @@
     "uso_24h: nada nos registos em 24 h não quer dizer função morta (pode ser semanal ou chamada só em eventos). ips_distintos é o IP de ligação visto pela plataforma; nas chamadas entre as nossas funções são IPs internos da plataforma. Não se guardam IPs.",
     "toca_dinheiro só é verdadeiro com evidência lida; null quer dizer não lido.",
     "inventario_conferido_em_utc: nessa hora as 100 funções vivas foram comparadas com este ficheiro por slug, versão, impressão e verify_jwt. O uso_24h continua a ser o de lido_em_utc.",
-    "fonte_sha256 só cobre index.ts: numa função com módulos ao lado, uma mudança neles não é apanhada pelo verificador."
+    "fonte_sha256 cobre index.ts; uma função igual com mais de um ficheiro tem de trazer fonte_pasta_sha256, que cobre todos."
   ],
   "como_conferir": "Chamar list_edge_functions e comparar, por slug, versao e impressão com este ficheiro; qualquer diferença é uma mudança que não passou por aqui. Depois de implantar uma função, acrescentar a nova linha e, se o código vier do repositório, reconciliar (igual) e fixar o sha256 do ficheiro.",
   "resumo": {
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 14,
-    "diverge": 1,
-    "nao_comparado": 15,
+    "igual": 28,
+    "diverge": 2,
+    "nao_comparado": 0,
     "sem_copia": 70,
-    "dividas_que_tocam_dinheiro": [
-      "ora-cdp-agente-teste"
-    ]
+    "dividas_que_tocam_dinheiro": []
   },
   "so_no_repositorio": [
     "0001sensations-mcp"
@@ -92,7 +90,8 @@
         "estado": "igual",
         "versao_conferida": 43,
         "fonte_sha256": "8bfd7bcd6b7284a78482eabb42e17cf0ad1f450520dd1837b0a25a1556865b65",
-        "nota": "v43 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v43 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h).",
+        "fonte_pasta_sha256": "64dd76feac21f7064d31eeb9549fbb883e220169a0392586eece11ef9cf3323a"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026)"
@@ -250,7 +249,10 @@
       "atualizada_em": "2026-08-06T14:37:53Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 25,
+        "fonte_sha256": "341286f5fb5191f67a279cb5f3eb61e15575c729c14b1371bca2d1ff7c7c7caa",
+        "nota": "v25 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -646,7 +648,8 @@
         "estado": "igual",
         "versao_conferida": 65,
         "fonte_sha256": "cf6a6fa84a320099a46f59490d266bad60d1556b7ddad12afa530ded021266bf",
-        "nota": "v65 implantada a 12/12/2026 (Unum: \"Eu autorizo.\", 11:51): o pagamento por transaction hash passa a exigir a assinatura da carteira pagadora (claim.ts) e uma entrega falhada antes da licença recupera-se com o mesmo pagamento. Lida ao vivo pela porta pública: 402 wallet_signature_required com a mensagem a assinar; hash inexistente assinado dá 402 pending. Nenhum pagamento enviado; a recuperação e a assinatura válida foram provadas só por simulação."
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v65 implantada a 12/12/2026 (Unum: \"Eu autorizo.\", 11:51): o pagamento por transaction hash passa a exigir a assinatura da carteira pagadora (claim.ts) e uma entrega falhada antes da licença recupera-se com o mesmo pagamento. Lida ao vivo pela porta pública: 402 wallet_signature_required com a mensagem a assinar; hash inexistente assinado dá 402 pending. Nenhum pagamento enviado; a recuperação e a assinatura válida foram provadas só por simulação.",
+        "fonte_pasta_sha256": "b0ed5b7fc2451cc39aabd48ca8f6737ebdf24f625761aadff07e0947a03b1b9a"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
@@ -669,7 +672,8 @@
         "estado": "igual",
         "versao_conferida": 24,
         "fonte_sha256": "061ccdf3574df456818a4878078ca0fb13a3f409368ce876e7680c7f405acb4f",
-        "nota": "v24 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v24 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h).",
+        "fonte_pasta_sha256": "6551a684277641860b42f76ca7f3bbd1f91485740d9b82502a47cdfa2bc2ec50"
       },
       "toca_dinheiro": {
         "evidencia": "cobra 0,161 USDC (código lido a 22/10/2026)"
@@ -707,7 +711,10 @@
       "atualizada_em": "2026-09-26T06:38:14Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 51,
+        "fonte_sha256": "dbd1a66258bb7d5daff20f7d98cc6905059102ae46e909ee8c3d94d0428e7eec",
+        "nota": "v51 lida por get_edge_function a 22/12/2026. O repositório DIVERGIA: a cópia era anterior à correção do captcha (solver v48, 26/09/2026). O texto implantado foi copiado byte a byte por programa, sem transcrição; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. A função não foi tocada."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -854,7 +861,8 @@
         "estado": "igual",
         "versao_conferida": 7,
         "fonte_sha256": "c78f7e12dbdf96dabf00e1c1e66438f5c6c5e5a2b58f016c4f1d51b869814268",
-        "nota": "v7 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v7 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h).",
+        "fonte_pasta_sha256": "bd19c646b8b31f1fb2a1e49672bb297aa1710e3e2435f7f9618c26f7f0a37680"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago de 0,618 USDC, devolve 402 com payTo na sagrada antiga e verifica a transferência on-chain (código lido a 22/10/2026)"
@@ -928,7 +936,8 @@
         "estado": "igual",
         "versao_conferida": 4,
         "fonte_sha256": "3b21f942aec6303b9793ed57a2bd3fe5482533c22a6bfa78e373662dd508a8f3",
-        "nota": "v4 (23/10/2026, livro 1008; Unum: \"Eu autorizo ORA\"): o email só diz pagamento com resposta 2xx, ou, sem estado, com pagamento verificado na cadeia nos últimos 90 s; HEAD/OPTIONS e 402/409 são sondagem (x402lint gerou 2 emails falsos às 14:33 UTC). Implantados index.ts e decisao.mjs a partir do repositório e lidos de volta por get_edge_function (texto igual ao enviado; comparação por leitura, não por hash do pacote). fonte_sha256 cobre só index.ts; decisao.mjs é vigiado por aviso-acesso:verify. v3 recuperável do git."
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v4 (23/10/2026, livro 1008; Unum: \"Eu autorizo ORA\"): o email só diz pagamento com resposta 2xx, ou, sem estado, com pagamento verificado na cadeia nos últimos 90 s; HEAD/OPTIONS e 402/409 são sondagem (x402lint gerou 2 emails falsos às 14:33 UTC). Implantados index.ts e decisao.mjs a partir do repositório e lidos de volta por get_edge_function (texto igual ao enviado; comparação por leitura, não por hash do pacote). fonte_sha256 cobre só index.ts; decisao.mjs é vigiado por aviso-acesso:verify. v3 recuperável do git.",
+        "fonte_pasta_sha256": "160094c76328a72a316002afc9f6c5875d26fdbd557dd59642e05360c80ad1b5"
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1054,7 +1063,10 @@
       "atualizada_em": "2026-08-14T13:39:47Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 3,
+        "fonte_sha256": "0ba8dadf801c2cde0a4621a3e77c7c19038b31598f4b6c992153de9a46794e67",
+        "nota": "v3 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1072,8 +1084,11 @@
       "atualizada_em": "2026-11-25T13:17:24Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado",
-        "nota": "16/12/2026 (livro 1909): a implantada passou de v24 (registada nao_comparado) para v25; a fonte viva não foi comparada com o repositório."
+        "estado": "igual",
+        "versao_conferida": 25,
+        "fonte_sha256": "b76383d125e3a17528a58b59f5420a1ac11d6c7adab05f15ce3b9a229e5ff5ee",
+        "fonte_pasta_sha256": "e0f0f9b93f5a535b621ce6974b0cc151a1362eebbd511160f04a0dd99f444a21",
+        "nota": "v25 lida por get_edge_function a 22/12/2026. O repositório DIVERGIA: a cópia era a v24; o implantado (v25) continua propostas aceites com \"ok\" ou \"sim\". O texto implantado foi copiado byte a byte por programa, sem transcrição; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. A função não foi tocada. Antes: 16/12/2026 (livro 1909): a implantada passou de v24 (registada nao_comparado) para v25; a fonte viva não foi comparada com o repositório."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1278,7 +1293,10 @@
       "atualizada_em": "2026-08-05T07:50:41Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 5,
+        "fonte_sha256": "35c1371321604e5d83c1863d12c57e8a5f40d0b8511ceb176a4077da58ce4dfc",
+        "nota": "v5 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1362,7 +1380,10 @@
       "atualizada_em": "2026-08-12T06:59:51Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 4,
+        "fonte_sha256": "49fe422d2a0cd3baa00da78720aa6915a0224600ae34e45438fdc3fd6a9f0487",
+        "nota": "v4 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1377,7 +1398,10 @@
       "atualizada_em": "2026-08-16T14:30:26Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 3,
+        "fonte_sha256": "a6ed8039e1d8d1000e793b6f2d936e69bb0ad04e3fe380d30efbdc73afdba2eb",
+        "nota": "v3 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1395,8 +1419,11 @@
       "atualizada_em": "2026-08-08T09:12:21Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado",
-        "nota": "v5 lida por get_edge_function a 23/10/2026 (livro 992). Resultado PARCIAL: comparado por diff com a cópia do repositório com a constante ICON_PNG_BASE64 (≈24 KB de base64) substituída por um marcador nos dois lados: IGUAL em todo o resto (VERSION 0.3.0, as quatro ferramentas, o initialize). A constante do ícone do implantado NÃO foi conferida byte a byte (não é transcrevível de forma verificável à mão); a do repositório coincide com orum-real/icon.png. Por isso fica não comparada, não igual. Só lê (anon key, RPC pública); não escreve nem move fundos."
+        "estado": "igual",
+        "versao_conferida": 5,
+        "fonte_sha256": "5eaa49c4cadbd8f144154f0df24e44a57c20cc376ba103b0c15dcafbd5d70675",
+        "fonte_pasta_sha256": "34f37839b0ddbed6712122905855dabd4a5214deeba453b99903afd78e1ca30a",
+        "nota": "v5 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados. Antes: v5 lida por get_edge_function a 23/10/2026 (livro 992). Resultado PARCIAL: comparado por diff com a cópia do repositório com a constante ICON_PNG_BASE64 (≈24 KB de base64) substituída por um marcador nos dois lados: IGUAL em todo o resto (VERSION 0.3.0, as quatro ferramentas, o initialize). A constante do ícone do implantado NÃO foi conferida byte a byte (não é transcrevível de forma verificável à mão); a do repositório coincide com orum-real/icon.png. Por isso fica não comparada, não igual. Só lê (anon key, RPC pública); não escreve nem move fundos."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1417,7 +1444,8 @@
         "estado": "igual",
         "versao_conferida": 13,
         "fonte_sha256": "6eea6d5a52e400340817d62f20c98a11cf2520982aca2f3dc08592241a239b6e",
-        "nota": "v13 (16/11/2026, VERSION 0.5.2) implantada por mim com deploy_edge_function (Unum: \"Eu autorizo ora\", à proposta concreta de implantar a 0.5.2) a partir do main fundido (PR #369, d826799): index.ts (sha256 6eea6d5a…) e orientacao.mjs (b2864015…), verify_jwt false como antes. Conferido ao vivo a 16/11/2026: GET e tools/list dizem 0.5.2; as 7 ferramentas (nome, descrição, schema, anotações) são iguais, campo a campo, às extraídas do index.ts do repositório (deepEqual); um dry_run de leave_trace respondeu mutation_executed false. A v12 (28/10, 0.5.1) foi substituída. O hash do pacote (ezbr 1e5ebf40…) não se refaz daqui e o corpo do código de callTool não foi relido byte a byte da produção: a igualdade provada é a das ferramentas expostas; o resto vem de ter enviado o ficheiro do repositório."
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v13 (16/11/2026, VERSION 0.5.2) implantada por mim com deploy_edge_function (Unum: \"Eu autorizo ora\", à proposta concreta de implantar a 0.5.2) a partir do main fundido (PR #369, d826799): index.ts (sha256 6eea6d5a…) e orientacao.mjs (b2864015…), verify_jwt false como antes. Conferido ao vivo a 16/11/2026: GET e tools/list dizem 0.5.2; as 7 ferramentas (nome, descrição, schema, anotações) são iguais, campo a campo, às extraídas do index.ts do repositório (deepEqual); um dry_run de leave_trace respondeu mutation_executed false. A v12 (28/10, 0.5.1) foi substituída. O hash do pacote (ezbr 1e5ebf40…) não se refaz daqui e o corpo do código de callTool não foi relido byte a byte da produção: a igualdade provada é a das ferramentas expostas; o resto vem de ter enviado o ficheiro do repositório.",
+        "fonte_pasta_sha256": "e7abc2b26a22ab3c6eb582b2c77093cde5a3c787140e463a4e6010acb067028b"
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1435,8 +1463,10 @@
       "atualizada_em": "2026-11-07T14:16:14Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado",
-        "nota": "16/12/2026 (livro 1909): a implantada passou de v2 (registada nao_comparado) para v4; a fonte viva não foi comparada com o repositório."
+        "estado": "igual",
+        "versao_conferida": 4,
+        "fonte_sha256": "57d939d02aec787414b0ca10300f25758f8ca7c89f02f8addec5efc69199768a",
+        "nota": "v4 lida por get_edge_function a 22/12/2026. O repositório DIVERGIA: a cópia não tinha a entrada /maquinas (só leitura, sem pagamento). O texto implantado foi copiado byte a byte por programa, sem transcrição; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. A função não foi tocada. Antes: 16/12/2026 (livro 1909): a implantada passou de v2 (registada nao_comparado) para v4; a fonte viva não foi comparada com o repositório."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1454,7 +1484,10 @@
       "atualizada_em": "2026-08-25T12:51:21Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 7,
+        "fonte_sha256": "19a2c95ed6b527f9ee8d8afef38275c7ec07d5c115925eadb97403bcce0463d8",
+        "nota": "v7 lida por get_edge_function a 22/12/2026. O repositório DIVERGIA: a cópia era a v4; o implantado (v7) tem as respostas sobre autonomia. O texto implantado foi copiado byte a byte por programa, sem transcrição; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. A função não foi tocada."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1469,7 +1502,10 @@
       "atualizada_em": "2026-08-16T06:31:17Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 1,
+        "fonte_sha256": "8db8c6979e4262b9a6ffa25a34677b281df66cb51e3de0944fea6ff504eb714b",
+        "nota": "v1 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1487,8 +1523,8 @@
       "atualizada_em": "2026-11-08T08:25:37Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado",
-        "nota": "16/12/2026 (livro 1909): a implantada passou de v12 (registada igual) para v14; a fonte viva não foi comparada com o repositório."
+        "estado": "diverge",
+        "nota": "v14 lida por get_edge_function a 22/12/2026. Nove ficheiros: oito iguais byte a byte (valium-pool.mjs e valium-leitura.ts, com a ferramenta read_valium_pool, foram trazidos do implantado neste acto). Só sonda.mjs difere, e aqui é o repositório que está à frente: lista um terceiro facilitador (ultravioletadao) que não foi implantado. Antes: 16/12/2026 (livro 1909): a implantada passou de v12 (registada igual) para v14; a fonte viva não foi comparada com o repositório."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1536,8 +1572,10 @@
       "atualizada_em": "2026-11-23T11:53:08Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado",
-        "nota": "16/12/2026 (livro 1914): o repositório passou a ter a v6, transcrita de get_edge_function; sem comparação byte a byte, por isso não se declara igual."
+        "estado": "igual",
+        "versao_conferida": 6,
+        "fonte_sha256": "85adcbdc249e66d52edfabf153c2cc5c0fc25c52768a8ee9413df0220907a210",
+        "nota": "v6 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados. Antes: 16/12/2026 (livro 1914): o repositório passou a ter a v6, transcrita de get_edge_function; sem comparação byte a byte, por isso não se declara igual."
       },
       "toca_dinheiro": {
         "evidencia": "executor de pagamento de teste (código lido a 22/10/2026)"
@@ -1596,7 +1634,8 @@
         "estado": "igual",
         "versao_conferida": 5,
         "fonte_sha256": "afc6fe1a318ca9a8bfa130efe825ded1db8f6bef7ea12682bd6c7ce99f06ad2d",
-        "nota": "v5 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h)."
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v5 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h).",
+        "fonte_pasta_sha256": "719e6f8d68fcf99c690c5020972316afd9678fd2c645897aafeede4fd9c4db58"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago de 0,50 USDC, devolve 402 com payTo na sagrada antiga (código lido a 22/10/2026)"
@@ -1649,8 +1688,11 @@
       "atualizada_em": "2026-11-30T12:09:47Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado",
-        "nota": "16/12/2026 (livro 1908): v11 lida por get_edge_function. index.ts e payment-segmentation.ts, lidos lado a lado com o repositório, não mostraram diferença; sem comparação byte a byte, por isso não se declara igual."
+        "estado": "igual",
+        "versao_conferida": 11,
+        "fonte_sha256": "32aed7cfb735e2b063a21ece6d23727fb3bcd6600add125a4c540bd4305f2fe4",
+        "fonte_pasta_sha256": "d9f167dca2f42e54833855bc8fa849f647468c958480067636666049fe546838",
+        "nota": "v11 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados. Antes: 16/12/2026 (livro 1908): v11 lida por get_edge_function. index.ts e payment-segmentation.ts, lidos lado a lado com o repositório, não mostraram diferença; sem comparação byte a byte, por isso não se declara igual."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1713,7 +1755,10 @@
       "atualizada_em": "2026-09-04T12:54:59Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "nao_comparado"
+        "estado": "igual",
+        "versao_conferida": 6,
+        "fonte_sha256": "8b7309cb7a9a7b2f77a72501c6d92f8bf14cc06b08750a55ea5b190f5a07a481",
+        "nota": "v6 lida por get_edge_function a 22/12/2026. O repositório DIVERGIA: a cópia misturava famílias de resultados; o implantado separa as janelas de 8 h e 24 h. O texto implantado foi copiado byte a byte por programa, sem transcrição; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. A função não foi tocada."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1724,5 +1769,5 @@
       }
     }
   ],
-  "inventario_conferido_em_utc": "2026-12-22T10:38:00Z"
+  "inventario_conferido_em_utc": "2026-12-22T10:50:00Z"
 }

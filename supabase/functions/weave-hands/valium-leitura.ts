@@ -1,3 +1,4 @@
+import { observePool } from "./valium-pool.mjs";
 // @weave_hands · ferramentas VALIUM (livro 1144, Unum, 29/10/2026: "cria um conector valium @ORUM Weave Hands").
 // Só leitura: lê os dois contratos VALIUM por JSON-RPC público. Não guarda nada, não usa segredos, não paga, não assina,
 // não contacta ninguém. Um valor só é "concordam" com duas fontes iguais. Lógica pura em ./valium.mjs.
@@ -80,6 +81,7 @@ async function readValium(args: Record<string, unknown>) {
 }
 
 export const VALIUM_TOOLS = [
+ { name: "read_valium_pool", title: "Read historical VALIUM pool reserves", description: "Read a fixed Ethereum candidate pool at one block across three public RPCs. No swap quote, signing or payment. Unverified reserves are withheld.", inputSchema: {type:"object",properties:{},additionalProperties:false}, annotations: readOnly },
   {
     name: "recognize_valium", title: "Recognize the two VALIUM contracts",
     description: "Return the registry of the two VALIUM contracts (Ethereum root, Base later and distinct) and the truth boundaries. No network.",
@@ -95,6 +97,7 @@ export const VALIUM_TOOLS = [
 
 
 export function callValium(name: string, args: Record<string, unknown>) {
+ if(name === "read_valium_pool") return observePool(RPCS.ethereum).then(toolResult);
   if (name === "recognize_valium") return toolResult({
     format: "orum-valium-registo/v1", registo: "https://ora-x402-gateway.vercel.app/identity/valium.json", contratos: CONTRATOS, carteiras_do_organismo: CARTEIRAS,
     decisao: "VALIUM permanece vestígio sem nova função atribuída; sem ponte, migração ou equivalência entre os dois contratos. Pagamentos e acesso usam USDC com x402.",
