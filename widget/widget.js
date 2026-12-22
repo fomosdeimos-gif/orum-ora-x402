@@ -132,7 +132,9 @@ async function beat() {
 async function day(ctx) {
   const [pulse, cash, blk, book] = await Promise.all([beat().catch(log), json(ORUM + "/economia/tesouraria.json").catch(log), block().catch(log), json(ORUM + "/api/previsoes").catch(log)]);
   const age = pulse?.sentinela?.verificado_ha_s, t = cash?.evidence, aff = pulse?.afericao, sus = pulse?.sustento, lt = book?.latest, bs = book?.stats, closes = Date.parse(lt?.closes_at);
-  const fresh = t?.source?.available === true && ctx.now - Date.parse(t.source.observed_at) < 86400000;
+  const elapsed = ctx.now - Date.parse(t?.source?.observed_at);
+  const fresh = t?.source?.available === true && elapsed >= 0 && elapsed < 86400000;
+  const amount = (v) => Number.isFinite(v) && v >= 0;
   const d = {
     at: ctx.now,
     alive: Number.isFinite(age) ? age < 3600 : null,
@@ -144,7 +146,7 @@ async function day(ctx) {
     pred: Number.isFinite(lt?.predicted_probability) && Number.isFinite(bs?.brier_score_out_of_sample_8h)
       ? { p: lt.predicted_probability, brier: bs.brier_score_out_of_sample_8h, n: num(bs.scored_probability_forecasts_8h), closes: lt.lifecycle_status === "open" && Number.isFinite(closes) ? closes : null } : null,
     // The pulse reads the ledger live; the treasury, once a day, is the second source.
-    paid: Number.isFinite(sus?.externo_confirmado_usdc) ? sus.externo_confirmado_usdc : fresh && Number.isFinite(t.external_confirmed_usdc) ? t.external_confirmed_usdc : null,
+    paid: amount(sus?.externo_confirmado_usdc) ? sus.externo_confirmado_usdc : fresh && amount(t.external_confirmed_usdc) ? t.external_confirmed_usdc : null,
     waits: Number.isInteger(sus?.entradas_por_classificar) ? sus.entradas_por_classificar : 0,
     words: blk?.words ?? null,
     height: blk?.height ?? null,

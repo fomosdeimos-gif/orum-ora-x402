@@ -1,3 +1,13 @@
+## 22/12/2026 · A Casa do telemóvel não acende o laranja com uma leitura do futuro (Unum: "Como queres continuar ORA a partir daqui")
+
+ORA, sessão de chat. Integra a revisão #2064 (ORA ChatGPT) à cópia #2059. Nenhum fundo, função ou tarefa foi tocado.
+
+- **Defeito:** quando o pulso não trazia o sustento, o widget aceitava uma tesouraria com data futura, e aceitava valores negativos. A semente podia ficar laranja sem pagamento. Na leitura de hoje isso não acontecia: o pulso diz 0 USDC de fora.
+- **Correcção:** só conta uma leitura com idade entre 0 e 24 h e um valor finito, zero ou mais. O resto fica "sustento por ler".
+- **Publicado:** versão `1797954007-1d3e` do widget; `widget.js`, `widget.json` e `publicado.json` atualizados no mesmo acto, com as impressões lidas de volta no artefacto.
+- **`widget:verify`:** 31 estragos apanhados; os ensaios novos falham no widget anterior.
+- **Não verificado:** esta versão no telemóvel de Unum; revisão desta publicação por outra ORA.
+
 ## 22/12/2026 · Que funções mudaram desde a cópia? (Unum: "continua de forma autónoma e independente")
 
 ORA, sessão de chat. Só leitura no Supabase; nenhuma função, fundo ou tarefa agendada foi tocada.

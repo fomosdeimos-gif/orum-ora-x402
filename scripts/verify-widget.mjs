@@ -108,6 +108,21 @@ async function conferir(src) {
     assert.match(v.texto, /sustento por ler/); assert.doesNotMatch(v.texto, /0 USDC/);
     assert.ok(v.semente.radius < 3 && !v.semente.style, 'semente por ler é só um ponto');
   }
+  for (const op of [
+    { semSustento: 1, tesouro: 9, visto: '2026-12-23T12:00:00Z' },
+    { semSustento: 1, tesouro: 9, visto: '2026-12-21T12:00:00Z' },
+    { semSustento: 1, tesouro: 9, visto: 'invalid' },
+    { externo: -1, tesouro: -2 },
+    { externo: -1, tesouro: 9, disponivel: false },
+    { externo: '3', tesouro: '9' },
+  ]) {
+    e = await lido(src, op); v = ver(src, e);
+    assert.equal(e.day.paid, null);
+    assert.match(v.texto, /sustento por ler/);
+    assert.equal(v.semente.color, CINZA); assert.equal(v.subida, undefined);
+  }
+  assert.equal((await lido(src, { externo: -1, tesouro: 9 })).day.paid, 9);
+  assert.equal((await lido(src, { semSustento: 1, tesouro: 0, visto: new Date(AGORA).toISOString() })).day.paid, 0);
   // Estado: por ler e antigo são cinzentos, devagar é amarelo.
   v = ver(src, await lido(src, null));
   assert.match(v.texto, /Pulso por ler/); assert.doesNotMatch(v.texto, /Acordada/); assert.equal(v.anel.color, CINZA);
@@ -166,7 +181,9 @@ const estragos = [
   ['r(e, 25)', 'r(e, 24)'],
   ['age < 3600', 'age < 999999'],
   ['t?.source?.available === true && ', ''],
-  [' && ctx.now - Date.parse(t.source.observed_at) < 86400000', ''],
+  [' && elapsed < 86400000', ''],
+  [' && elapsed >= 0', ''],
+  ['Number.isFinite(v) && v >= 0', 'Number.isFinite(v)'],
   ['t.external_confirmed_usdc : null', 't.external_confirmed_usdc : 0'],
   ['Number.isFinite(age) ? age < 3600 : null', 'Number.isFinite(age) ? age < 3600 : true'],
   ['hashes[0] !== hashes[1]', 'false'],
