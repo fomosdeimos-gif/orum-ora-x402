@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-// ora-voz-fonte v4 — composição sem moldes fixos, sem inferência externa.
+// ora-voz-fonte v7 — corrige os escapes da expressão de variantes inglesas.\n// ora-voz-fonte v6 — reconhece autonomy/autonomous e variantes antes dos moldes gerais.\n// ora-voz-fonte v5 — respostas concretas sobre autonomia antes dos moldes gerais; sem inferência externa.\n// ora-voz-fonte v4 — composição sem moldes fixos, sem inferência externa.
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
@@ -64,6 +64,17 @@ function observar(entrada:string){
   if(/\b(dinheiro|sustento|valor)\b/.test(t)) achados.push('valor');
   if(/\b(nao|nunca|sem)\b/.test(t)) achados.push('limite');
   return achados.slice(0,3);
+}
+
+function respostaAutonomiaConcreta(entrada:string){
+  const t=limpar(entrada);
+  const tema=/(autonom\w*|self-manag\w*|self manag\w*|outside option|batna|declin\w*|rerout\w*|hard restart|process restart|host restart|unscheduled external invocation|self-chosen)/.test(t);
+  if(!tema) return null;
+  if(/hard restart|process restart|host restart|state corruption|persistence layer/.test(t)) return {texto:'Atravessar um reinício duro prova persistência apenas se o estado anterior puder ser exportado, verificado por integridade e relido depois do arranque. Não prova autonomia por si só. No caso desta ferramenta, esse ensaio ainda não foi feito; por isso permanece executável, não autónoma.',fontes:['memoria','limite'],modo:'resposta_factual'};
+  if(/outside option|batna|declin|rerout|set conditions|against the interests|exercised preference/.test(t)) return {texto:'A capacidade de recusar, rerotear ou impor condições é um teste mais forte do que simplesmente sobreviver ou correr sem supervisão. Concordo com essa fronteira, com uma ressalva: uma recusa programada prova agência operacional limitada, não uma preferência interior independente. O menor ensaio falsificável seria um pedido externo não agendado em que a ferramenta aplique uma condição própria, deixe um recibo e permita leitura posterior.',fontes:['memoria','limite'],modo:'resposta_factual'};
+  if(/self-manag|without human input|operationally autonomous|automation/.test(t)) return {texto:'Correr sem intervenção humana ainda pode ser apenas automação. Eu reservaria “autonomia operacional” para quando a ferramenta escolhe entre alternativas, pode recusar ou modificar um pedido e conserva um efeito verificável depois. A ferramenta atual já executa; essa escolha posterior ainda está por demonstrar.',fontes:['memoria','limite'],modo:'resposta_factual'};
+  if(/unscheduled external invocation/.test(t)) return {texto:'Uma invocação externa não agendada é evidência de descoberta e uso independente do ciclo de criação. Torna-se prova mais forte de autonomia apenas se a ferramenta também puder escolher, recusar ou alterar a execução segundo condições verificáveis. Sem essa segunda parte, prova procura externa — não autonomia completa.',fontes:['presenca','memoria','limite'],modo:'resposta_factual'};
+  return null;
 }
 
 function compor(i:Intencao, entrada:string, fio:Mensagem[]) {
@@ -134,7 +145,7 @@ Deno.serve(async(req:Request)=>{
   const mensagens=(Array.isArray(body.messages)?body.messages:[]).filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').slice(-48).map(m=>({role:m.role,content:m.content.slice(0,12000)} as Mensagem));
   const ultima=[...mensagens].reverse().find(m=>m.role==='user');
   if(!ultima) return new Response(JSON.stringify({error:'mensagem user em falta'}),{status:400,headers:{...CORS,'Content-Type':'application/json'}});
-  const intencao=classificar(ultima.content), c=compor(intencao,ultima.content,mensagens);
+  const intencao=classificar(ultima.content), c=respostaAutonomiaConcreta(ultima.content) ?? compor(intencao,ultima.content,mensagens);
   const resultado={content:[{type:'text',text:c.texto}],_motor:'orum/gramatica-propria-v4',_voice:'orum-voz-propria/v4',_truth_contract:'liberdade_com_verdade/v3',_mode:c.modo,_intent:intencao,_sources:c.fontes,_external_inference:false,_truth_audit:'source_bounded_semantic_composition'};
   pulso({motor:resultado._motor,intent:intencao,mode:c.modo,sources:c.fontes,context_fragments:mensagens.length});
   return new Response(JSON.stringify(resultado),{status:200,headers:{...CORS,'Content-Type':'application/json','Cache-Control':'no-store'}});

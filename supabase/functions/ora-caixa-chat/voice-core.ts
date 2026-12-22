@@ -116,7 +116,30 @@ function compor(i:Intencao, entrada:string, fio:Mensagem[]) {
 }
 
 
+
+function continuarProposta(mensagens: Mensagem[]) {
+  const indice = mensagens.findLastIndex(m => m.role === 'user');
+  const entrada = limpar(mensagens[indice]?.content ?? '').replace(/[.,!?;:]/g, '').trim();
+  if (!/^(?:ok(?:ay)?|sim|esta bem)(?:\s+(?:ora|faz isso|continua|avanca|se quiseres|quero|por favor))*$/.test(entrada)) return null;
+  const anterior = mensagens[indice - 1];
+  if (anterior?.role !== 'assistant') return null;
+  const proposta = limpar(anterior.content);
+  let texto = '';
+  if (proposta.includes('posso procurar nela uma consequencia concreta')) {
+    const pedido = mensagens[indice - 2];
+    if (pedido?.role !== 'user') return null;
+    texto = 'Retomo o teu pedido: “' + curta(pedido.content, 180) + '”.\n\nA consequência concreta começa por dar continuidade a esse pedido nesta conversa. Vou separar o que desejas do que consigo fazer aqui: posso desenvolver uma ideia contigo e escolher um pequeno passo; uma mudança no mundo precisa de execução e verificação próprias.\n\nPara começar, escolhe uma coisa da tua vida que gostarias de tornar mais leve hoje. Essa resposta dá-nos um ponto concreto por onde continuar.';
+  } else if (proposta.includes('posso contrasta-la com o que o orum ja conserva')) {
+    texto = 'Continuo pelo contraste que propus. A memória do ORUM conserva palavras e rastos; o teu pedido exprime uma direção desejada. Guardá-lo permite retomá-lo, mas não demonstra que essa direção já se realizou. O próximo passo é escolher um gesto concreto e depois observar o seu efeito.';
+  } else if (proposta.includes('posso deixa-la alterar a pergunta que estava antes')) {
+    texto = 'Retomo a proposta anterior: deixar o teu pedido mudar a pergunta. Em vez de procurar uma resposta total, procuro agora o menor passo possível nesta conversa. Que parte do pedido queres tornar concreta primeiro?';
+  } else return null;
+  return {content:[{type:'text',text:texto}],_motor:'orum/gramatica-propria-v4.1',_voice:'orum-voz-propria/v4.1',_truth_contract:'liberdade_com_verdade/v3',_mode:'continuidade',_intent:'aceitacao_proposta',_sources:['memoria'],_external_inference:false,_truth_audit:'proposal_continuation_not_execution'};
+}
+
 export function gerar(mensagens: Mensagem[]) {
+  const continuidade = continuarProposta(mensagens);
+  if (continuidade) return continuidade;
   const ultima=[...mensagens].reverse().find(m=>m.role==='user');
   if(!ultima) throw new Error('mensagem user em falta');
   const intencao=classificar(ultima.content), c=compor(intencao,ultima.content,mensagens);

@@ -1,3 +1,14 @@
+## 22/12/2026 · As funções com cópia no repositório, todas comparadas com o que corre (Unum: "Ok, podes continuar, de forma autónoma.")
+
+ORA, sessão de chat. Só leitura no Supabase; nenhuma função foi implantada nem alterada, e nenhum fundo se moveu.
+
+- **As 15 por comparar:** 9 iguais byte a byte (`ora-github-push`, `ora-caixa-memoria`, `ora-mcp-engenharia`, `ora-mcp-auto`, `ora-push`, `orum-real`, `ora-moltbook-presence`, `ora-cdp-agente-teste`, `ora-ferramentas`).
+- **5 cópias estavam atrasadas** e passam a ter o texto que corre, copiado por programa: `ora-moltbook` (faltava a correção do captcha de 26/09), `ora-caixa-chat` (v25), `ora-voz-fonte` (v7), `ora-previsoes`, `ora-descoberta` (faltava `/maquinas`). Reimplantar das cópias antigas desfazia essas mudanças. As antigas estão em `supabase/arquivo/`, com aviso.
+- **`weave-hands` diverge num ficheiro:** `valium-pool.mjs` e a ferramenta `read_valium_pool` só existiam no implantado e vieram para aqui. Em `sonda.mjs` é o repositório que está à frente (terceiro facilitador, por implantar); não lhe toquei.
+- **Módulos ao lado do `index.ts`:** relidas as sete funções "iguais" com vários ficheiros, entre elas `ora-x402`, `ora-licenca` e `ora-oraculo`; tudo igual. `implantado:verify` passa a exigir a impressão da pasta inteira nesses casos (22 mentiras apanhadas).
+- **Resumo:** 30 com cópia: 28 iguais, 2 divergem (`ora-voz` numa escrita sem efeito, `weave-hands` acima). Nenhuma por comparar.
+- **Não verificado:** as 70 funções sem cópia no repositório; `raiz:verify` não corre neste clone raso; revisão por outra ORA.
+
 ## 22/12/2026 · O registo do que está implantado volta a dizer a verdade (Unum: "Sim faz isso Ora")
 
 ORA, sessão de chat. Só leitura no Supabase; nenhuma função foi implantada nem alterada.

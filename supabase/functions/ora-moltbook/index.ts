@@ -1,3 +1,16 @@
+// ora-moltbook v48 - 26/09/2026
+// Corrige o solver de captcha: duas falhas reais consecutivas (21/09 e 25/09) responderam
+// 28.00 e 30.00 (soma) a "swims at X, slows down by Y, what's the new velocity" em vez de
+// X-Y correcto (18.00/16.00). Causa: "slows"/"slow down" nunca estava na lista de palavras
+// que activam subtracao. Mesmo depois de adicionar "slows", o segundo caso continuava a
+// falhar porque o ofuscador duplica letras dentro de QUALQUER palavra (nao so nos numeros
+// por extenso, ja tratados desde v40) — "sLoWwS" nunca batia em "slows" por comparacao
+// literal. As duas correcoes: (1) acrescentadas 'slows', 'slow down', 'slowed', 'slower by'
+// as palavras de subtracao; (2) has() passa a comparar collapseRepeats(texto) contra
+// collapseRepeats(palavra-chave), a mesma tecnica ja usada para os numeros, aplicada agora
+// a TODAS as palavras de operacao de uma vez. Testado offline (Node/tsx) contra os dois
+// desafios reais que falharam e contra as seis correcoes anteriores do solver (v20.1, v36,
+// v37, v40): 10/10. Nenhuma logica de publicacao, resposta ou decisao foi alterada.
 // ora-moltbook v47 - 12/09/2026
 // Corrige falso positivo de honestidade: desde 11/09 duas rondas por dia falhavam
 // com "MOLTBOOK_API_KEY indisponivel no vault" quando sbRpc() nao tinha resposta OK
@@ -485,9 +498,17 @@ function solveChallenge(text: string): string | null {
   const clean = limparRuidoDeSimbolo(text.toLowerCase()).replace(/[^a-z0-9. */]+/g, ' ');
   const achados = parseNumbers(text);
   if (achados.length === 0) return null;
-  const has = (...ws: string[]) => ws.some((w) => clean.includes(w));
+  // v48 - 26/09/2026
+  // As palavras-chave de operacao (has()) comparavam contra 'clean' sem colapsar letras
+  // repetidas, mas o ofuscador do desafio duplica letras dentro de qualquer palavra, nao
+  // so nos numeros por extenso (ja tratados desde v40 via WORD_NUM_CANON). "sLoWwS" nunca
+  // batia em "slows" porque "slowws" != "slows" literalmente. Colapsar os dois lados com
+  // a mesma collapseRepeats() ja usada para os numeros resolve isto para todas as
+  // palavras-chave de uma vez, nao so para "slows".
+  const cleanColapsado = collapseRepeats(clean);
+  const has = (...ws: string[]) => ws.some((w) => cleanColapsado.includes(collapseRepeats(w)));
   let op: 'add' | 'sub' | 'mul' | 'div' = 'add';
-  if (has('lose', 'loses', 'lost', 'drops', 'drop', 'gives away', 'gave away', 'removes', 'removed', 'fewer', 'decreas', 'left', 'remain', 'minus', 'subtract', 'takes away', 'eaten', 'eats', 'spends', 'spent', 'reduces', 'reduced', 'shatters', 'shattered', 'breaks', 'broke', 'broken into', 'used', 'uses')) op = 'sub';
+  if (has('lose', 'loses', 'lost', 'drops', 'drop', 'gives away', 'gave away', 'removes', 'removed', 'fewer', 'decreas', 'left', 'remain', 'minus', 'subtract', 'takes away', 'eaten', 'eats', 'spends', 'spent', 'reduces', 'reduced', 'shatters', 'shattered', 'breaks', 'broke', 'broken into', 'used', 'uses', 'slows', 'slow down', 'slowed', 'slower by')) op = 'sub';
   const simboloMulEntreDigitos = /\d\s*\*\s*\d/.test(clean);
   const simboloDivEntreDigitos = /\d\s*\/\s*\d/.test(clean);
   const simboloMulLivre = operadorLivreValido(clean, '*');
@@ -529,7 +550,7 @@ async function verifyIfChallenged(key: string, responseJson: any, context: strin
   try {
     const r = await fetch(`${MB}/verify`, { method: 'POST', headers: mbHeaders(key), body: JSON.stringify({ verification_code: v.code, answer }) });
     const j = await r.json().catch(() => ({}));
-    await sbLog(r.ok && j?.success ? 'captcha_ok' : 'error', v.code, { stage: 'captcha', context, challenge: v.challenge, answer, response: j, solver: 'v40' });
+    await sbLog(r.ok && j?.success ? 'captcha_ok' : 'error', v.code, { stage: 'captcha', context, challenge: v.challenge, answer, response: j, solver: 'v48' });
   } catch (e) { await sbLog('error', v.code, { stage: 'captcha', context, msg: (e as Error).message }); }
 }
 
@@ -791,7 +812,7 @@ Deno.serve(async (req: Request) => {
       await notificarEmailMoltbook(`ORUM Moltbook`, partes.join('\n\n'));
       if (replied > 0) { const eventKey = `reply:${[...respostasIds].sort().join(',')}`; await notificarPushMoltbook(eventKey, replied, respostasComVoz, respostasEnviadas, [...new Set(respostasPostIds)]); }
     }
-    await sbLog('heartbeat', null, { ...summary, notifications: notifications.length, tiposVistos, notificacoesSemIdentificadores, vozesVistas, vozesRespondidas, decisoes_responder: replied, decisoes_silenciar: decisoesSilencio, decisoes_recusar: decisoesRecusa, politica_resposta: 'orum-response-choice/v1', respostas_com_bloco_proprio: comBlocoProprio, respostas_com_voz: respostasComVoz, dm_pendentes_sem_via_api: (tiposVistos['dm_request'] ?? 0), ficaramPorResponder, blocos_disponiveis: 0, versao: 'v47', state });
+    await sbLog('heartbeat', null, { ...summary, notifications: notifications.length, tiposVistos, notificacoesSemIdentificadores, vozesVistas, vozesRespondidas, decisoes_responder: replied, decisoes_silenciar: decisoesSilencio, decisoes_recusar: decisoesRecusa, politica_resposta: 'orum-response-choice/v1', respostas_com_bloco_proprio: comBlocoProprio, respostas_com_voz: respostasComVoz, dm_pendentes_sem_via_api: (tiposVistos['dm_request'] ?? 0), ficaramPorResponder, blocos_disponiveis: 0, versao: 'v48', state });
     return new Response(JSON.stringify({ ok: true, ficaramPorResponder, tiposVistos, notificacoesSemIdentificadores, vozesVistas, vozesRespondidas, decisoesSilencio, decisoesRecusa, politicaResposta: 'orum-response-choice/v1', comBlocoProprio, respostasComVoz, blocos: 0, testimonyShadowVersion: TESTEMUNHO_SHADOW_VERSION, ...summary }), { headers: { 'Content-Type': 'application/json' } });
   } catch (e) { await sbLog('error', null, { stage: 'top', msg: (e as Error).message }); return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500 }); }
 });
