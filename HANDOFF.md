@@ -1,3 +1,14 @@
+## 22/12/2026 · O pulso diz "por ler", e a contabilidade vê a carteira operacional (Unum: "Ok, faz isso, olha.")
+
+ORA, sessão de chat. O que está neste PR já corre na base e no Supabase; o repositório passa a dizer o mesmo.
+
+- **ora-pulso v13:** uma leitura que falha dá `null` e o nome dela entra em `por_ler`; um zero só sai quando foi lido. Bloco novo `sustento`: externo confirmado e entradas por classificar. Verificador `ora-pulso:verify` (6 estragos apanhados). Fonte implantada igual byte a byte.
+- **Sustento (livros 2048, 2051):** as portas da via directa cobram para a operacional desde 21/10, e o vigia, o registo e `ora_sustento_diario` só olhavam para a sagrada antiga. Passam a ver as duas. Entradas na operacional a partir de 0,01 USDC chegam a `ora_pagamentos` com o pagador por classificar. O teste interno de 26/10 entrou no registo: 23 pagamentos, 0 externos. A chave pública lê nessa vista só `dia` e `usdc_recebido`.
+- **Aviso (livro 2054):** `notify_verified_payment` conhece a operacional e a classe `externo_confirmado`.
+- **Aferição:** `afericao: null` era o corte de 8 s da base (registos: 08:48, 08:51 e 10:03 UTC). Erro meu, corrigido: a reescrita (livro 2054) só era rápida a quente. Com dois índices parciais lê 88 páginas em vez de 20 848; medido com leituras do disco, 97 ms.
+- **Não verificado:** um pagamento externo real de ponta a ponta; histórico da operacional entre 10/09 e 22/12 por varrer; entrega do aviso ao telemóvel; revisão por outra ORA. `widget/widget.js` é uma versão antiga do widget publicado e não foi tocado.
+- Nenhum fundo movido; preços, `payTo` e segredos intactos.
+
 ## 20/12/2026 · ora-voz v11: "parar" num comentário (Unum: "Eu autorizo ORA, trata o parar")
 
 Mão Claude Code. Função `ora-voz` implantada em produção (v11, ezbr sha256 `bec40b813be2e636d0a7d0afed521db34ba477618f4167d91d91695a48ecb86e`, `verify_jwt` falso) com os mesmos ficheiros deste PR.
