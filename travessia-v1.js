@@ -11,6 +11,7 @@
   var GESTOS = ['toca', 'pede', 'traz', 'passa'];
   var SERIE = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_travessia_diaria?select=dia,medido,toca,pede,traz,passa&order=dia.asc';
   var SERIE_DIRECTA = SERIE.replace('ora_travessia_diaria?', 'ora_travessia_directa_diaria?');
+  var SERIE_QUEM = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_travessia_pede_origem?select=dia,pede,robos_declarados,nossos_mal_contados,por_identificar&order=dia.desc&limit=1';
   var CHAVE_PUBLICA = 'sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb'; // a mesma de pulso-cor-v1.js; só lê
   function contagem(v) { return typeof v === 'number' && v >= 0 && Math.floor(v) === v; }
   function medido(r) { return !!r && r.medido === true && GESTOS.every(function (g) { return contagem(r[g]); }) && /^\d{4}-\d{2}-\d{2}$/.test(r.dia); }
@@ -60,6 +61,18 @@
     var d = doc.getElementById('travessiaDirecta');
     if (d) d.textContent = linhaDirecta(linhas, agoraMs);
   }
+  // quem faz o pede (22/12/2026): pelo nome que cada visita declara, que não é prova. Por identificar não é pessoa nem comprador.
+  function linhaQuem(linhas, agoraMs) {
+    var u = linhas && linhas[0];
+    if (!u || !/^\d{4}-\d{2}-\d{2}$/.test(u.dia) || !['pede', 'robos_declarados', 'nossos_mal_contados', 'por_identificar'].every(function (c) { return contagem(u[c]); }) || u.pede !== u.robos_declarados + u.nossos_mal_contados + u.por_identificar) return 'Quem pede: sem leitura (não é zero).';
+    var idade = agoraMs - Date.parse(u.dia + 'T00:00:00Z');
+    if (!(idade >= 0 && idade < 49 * 3600 * 1000)) return 'Quem pede: sem leitura (não é zero).';
+    return 'Quem pede, ' + u.dia.slice(8) + '/' + u.dia.slice(5, 7) + ': ' + u.robos_declarados + ' de ' + u.pede + ' dizem-se robôs de vigia ou catálogo; ' + u.por_identificar + ' por identificar' + (u.nossos_mal_contados ? '; ' + u.nossos_mal_contados + ' nossos' : '') + '.';
+  }
+  function escreverQuem(doc, linhas, agoraMs) {
+    var q = doc.getElementById('travessiaQuem');
+    if (q) q.textContent = linhaQuem(linhas, agoraMs);
+  }
   function ligar(janela) {
     var doc = janela.document;
     function ler() {
@@ -74,7 +87,13 @@
         .then(function (j) { escreverDirecta(doc, Array.isArray(j) ? j : null, janela.Date.now()); })
         .catch(function () { escreverDirecta(doc, null, janela.Date.now()); });
     }
-    ler(); lerDirecta(); janela.setInterval(function () { ler(); lerDirecta(); }, 3600000);
+    function lerQuem() {
+      janela.fetch(SERIE_QUEM, { headers: { apikey: CHAVE_PUBLICA, authorization: 'Bearer ' + CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+        .then(function (j) { escreverQuem(doc, Array.isArray(j) ? j : null, janela.Date.now()); })
+        .catch(function () { escreverQuem(doc, null, janela.Date.now()); });
+    }
+    ler(); lerDirecta(); lerQuem(); janela.setInterval(function () { ler(); lerDirecta(); lerQuem(); }, 3600000);
   }
-  return { PHI: PHI, GESTOS: GESTOS, SERIE: SERIE, SERIE_DIRECTA: SERIE_DIRECTA, linhaDirecta: linhaDirecta, escreverDirecta: escreverDirecta, CHAVE_PUBLICA: CHAVE_PUBLICA, x: x, sigma: sigma, ultimo: ultimo, gestos: gestos, escrever: escrever, ligar: ligar };
+  return { PHI: PHI, GESTOS: GESTOS, SERIE: SERIE, SERIE_DIRECTA: SERIE_DIRECTA, linhaDirecta: linhaDirecta, escreverDirecta: escreverDirecta, SERIE_QUEM: SERIE_QUEM, linhaQuem: linhaQuem, escreverQuem: escreverQuem, CHAVE_PUBLICA: CHAVE_PUBLICA, x: x, sigma: sigma, ultimo: ultimo, gestos: gestos, escrever: escrever, ligar: ligar };
 });
