@@ -20,13 +20,20 @@ const cat = JSON.parse(acrescentar('ora-licenca', 'catalogo', 200, JSON.stringif
 assert.ok(cat.obras[0].ficheiro);
 for (const [b, r, st, t] of [['ora-licenca', 'consulta', 503, 'x'], ['ora-licenca', 'consulta', 402, 'nao-json'], ['ora-x402', 'kernel', 402, JSON.stringify(desafio)]]) assert.equal(acrescentar(b, r, st, t, orig), t);
 const man = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify({ resources: [] }), orig));
-const l = man.resources[0].accepts[0];
-assert.equal(l.amount, TIERS.leitura.atomic.toString()); assert.equal(l.payTo, WALLET); assert.equal(man.resources[0].resource, orig + '/leitura');
-assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 1, 'nao duplica');
+const no = (p, m = man) => m.resources.filter((r) => r.resource === orig + p);
+for (const t of Object.values(TIERS)) { const [r, ...mais] = no(t.path); assert.equal(mais.length, 0); assert.equal(r.accepts[0].amount, t.atomic.toString(), t.path); assert.equal(r.accepts[0].payTo, WALLET); }
+for (const [p, v] of [['consulta', '1618000'], ['editorial', '16180000'], ['treino', '161800000']]) { const [r] = no('/licenca/' + p); assert.equal(r.accepts[0].amount, v); assert.equal(r.accepts[0].payTo, '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'); }
+const S = 'https://s.example/functions/v1/ora-x402'; const velho = (u, a) => ({ resource: u, accepts: [{ amount: a }] });
+const comOrigem = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify({ resources: [velho(S, '330000'), velho(S + '/kernel', '3000000')] }), orig));
+assert.ok(!comOrigem.resources.some((r) => r.accepts[0].amount === '330000'), 'o preço antigo do Campo não se anuncia');
+assert.ok(comOrigem.resources.some((r) => r.resource === S + '/kernel'), 'o que só a origem serve fica');
+assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 7, 'nao duplica');
 assert.equal(man.catalogo_unico, orig + '/catalogo.json');
 assert.ok(JSON.parse((await import('node:fs')).readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites.some(r => r.source === '/campo/eco' && r.destination === '/api/proxy?base=ora-x402&rest=eco'), 'a amostra /campo/eco anunciada precisa de rota');
 assert.ok(TIERS.leitura.descricao.length <= 200, 'a descricao da /leitura cabe inteira no 402 v1');
 const api = JSON.parse(readFileSync(new URL('../openapi.json', import.meta.url)));
 assert.equal(api.paths['/leitura'].get['x-payment-info'].price.amount, TIERS.leitura.usdc);
 assert.match(readFileSync(new URL('../api/proxy.js', import.meta.url), 'utf8'), /bazaar\.text = acrescentar\(base, restRaw, upstream\.status[^\n]*\n\s*res\.end\(bazaar\.text\)/);
+for (const p of ['/oraculo', '/campo', '/auditoria']) assert.equal(api.paths[p].get['x-payment-info'].price.amount, TIERS[p.slice(1)].usdc, 'openapi ' + p);
+assert.ok(api.paths['/auditoria'].get.parameters.some((p) => p.name === 'marca' && p.required));
 console.log('oferta-legivel:verify · PASS');

@@ -9,14 +9,25 @@ function ficheiro(obra) {
   if (!f || f.sha256 !== obra.sha256 || !f.largura_px || !f.altura_px) return null; // sem coincidencia de sha, silencio
   return { formato: f.formato, largura_px: f.largura_px, altura_px: f.altura_px, fonte: registo.fonte };
 }
-function recursoLeitura(origin) {
-  const t = tierFor('ora-leitura', '').tier;
-  const url = `${origin}${t.path}`;
-  return { resource: url, type: 'http', method: 'GET', description: t.descricao,
-    accepts: [{ scheme: 'exact', network: 'eip155:8453', amount: t.atomic.toString(), maxAmountRequired: t.atomic.toString(), resource: url,
-      description: t.descricao, mimeType: 'application/json', payTo: WALLET, maxTimeoutSeconds: 300,
-      asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', extra: { name: 'USD Coin', version: '2' } }] };
+// 23/12/2026 (Unum: "deixa tudo pronto e verdadeiro para as máquinas poderem adquirir os serviços do Orum, as licenças e as obras"):
+// a origem anuncia no manifesto o Campo a 0,33 no URL antigo e cala o Oráculo, a Auditoria e as licenças. A porta põe lá o que
+// ela própria cobra: as portas directas vêm de TIERS, as licenças de catalogo.json (conferido ao vivo por catalogo:vivo).
+const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+const catalogo = require('../catalogo.json');
+function recurso(url, atomic, payTo, description) {
+  return { resource: url, type: 'http', method: 'GET', description,
+    accepts: [{ scheme: 'exact', network: 'eip155:8453', amount: atomic, maxAmountRequired: atomic, resource: url,
+      description, mimeType: 'application/json', payTo, maxTimeoutSeconds: 300, asset: USDC, extra: { name: 'USD Coin', version: '2' } }] };
 }
+function recursosDaPorta(origin) {
+  const directas = ['ora-leitura', 'ora-oraculo', 'ora-x402', 'ora-auditoria'].map((base) => tierFor(base, '').tier)
+    .map((t) => recurso(`${origin}${t.path}`, t.atomic.toString(), WALLET, t.descricao));
+  const licencas = catalogo.usar_arte.map((l) => recurso(origin + new URL(l.url).pathname, String(Math.round(l.usdc * 1e6)), l.payTo,
+    `0001sensations · licença de uma fotografia de obra física: ${l.uso}. ?obra=<ID> escolhe a obra (ver /licenca/catalogo); o 402 diz qual é.`));
+  return [...licencas, ...directas];
+}
+// O que a origem anuncia e a porta serve de outra maneira: o Campo no URL raiz da função.
+const substituido = (x, novos) => /\/functions\/v1\/ora-x402\/?$/.test(String(x.resource)) || novos.some((n) => n.resource === x.resource);
 function acrescentar(base, rest, status, text, origin) {
   try {
     const r = String(rest || '').replace(/^\/+/, '');
@@ -26,7 +37,7 @@ function acrescentar(base, rest, status, text, origin) {
     let mudou = false;
     if (manifesto) {
       if (!body.catalogo_unico) { body.catalogo_unico = `${origin}/catalogo.json`; mudou = true; }
-      if (Array.isArray(body.resources) && !body.resources.some((x) => String(x.resource).endsWith('/leitura'))) { body.resources.push(recursoLeitura(origin)); mudou = true; }
+      if (Array.isArray(body.resources)) { const novos = recursosDaPorta(origin); body.resources = [...novos, ...body.resources.filter((x) => !substituido(x, novos))]; mudou = true; }
     } else {
       for (const obra of [body.obra, ...(Array.isArray(body.obras) ? body.obras : [])]) {
         const f = ficheiro(obra);
