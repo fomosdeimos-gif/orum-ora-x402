@@ -97,7 +97,7 @@ const estragos = [
 for (const [f, nome, a, b] of estragos) {
   const tmp = mkdtempSync(join(tmpdir(), 'porta-'));
   for (const d of ['api', 'economia', 'presenca']) cpSync(join(raiz, d), join(tmp, d), { recursive: true });
-  for (const d of ['licenca-ficheiros.json', 'package.json']) cpSync(join(raiz, d), join(tmp, d));
+  for (const d of ['licenca-ficheiros.json', 'catalogo.json', 'package.json']) cpSync(join(raiz, d), join(tmp, d));
   if (f === null) { await verificar(join(tmp, 'api')); continue; } // numa pasta só dela: o Node guarda os módulos já lidos
   const alvo = join(tmp, 'api', f); const src = readFileSync(alvo, 'utf8'); assert.ok(src.includes(a), `"${nome}" não encontra o texto`);
   writeFileSync(alvo, src.replace(a, b));

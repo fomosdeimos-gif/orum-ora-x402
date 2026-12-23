@@ -7,11 +7,17 @@ ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.
 - **PR 467 integrado aqui:** tinha conflito só no `HANDOFF.md`, depois do PR 470. As duas notas ficam. Entra com merge commit.
 - **Por verificar:** o widget actual no telemóvel de Unum. `btc-prova:verify` e `btc-anchor:verify` não correram, por falta das bibliotecas externas.
 
-## 23/12/2026 · As três licenças respondem logo 402 (ramo `ora/licencas-402`, por rever e por publicar)
+## 23/12/2026 · Os mapas dizem o que a porta cobra
+
+- O manifesto `/.well-known/x402.json` anunciava o Campo a 0,33 no URL antigo da origem e não listava Oráculo, Auditoria nem licenças. Agora a porta põe lá os preços do código (`TIERS`) e do `catalogo.json`.
+- `openapi.json` 2.18.0 e `llms.txt` ganham `/auditoria`, com a nota de que há uma consulta gratuita da Coinbase para quem já tem o `payTo`.
+- Fica por fazer: a origem Supabase, chamada directamente, ainda pede 0,33 no Campo e 0,161 no Oráculo (livro 2081).
+
+## 23/12/2026 · As três licenças respondem logo 402 (PR 472, publicado; por rever)
 
 - Falha: `/licenca/{consulta,editorial,treino}` respondia 307. O validador do Bazaar recusa-o, e um cliente x402 v2 padrão, que paga no URL inicial, perdia a selecção e recebia 409 (estava descrito no `llms.txt` e fixado num teste).
 - Feito: `api/_seleccao-licenca.js` e `api/proxy.js`. Sem pagamento, a porta segue a selecção uma vez e devolve o 402. Com pagamento, lê a selecção em `resource.url` do próprio pagamento. A origem não mudou e continua a verificar tudo; preço e `payTo` iguais.
-- Verificado: `licenca-porta:verify` (15 estragos) e `verify-sdk-compatibility.mjs` (cliente `@x402/fetch` real, código real da origem, liquidação simulada). Por verificar: produção e um pagamento real.
+- Verificado: `licenca-porta:verify` (15 estragos) e `verify-sdk-compatibility.mjs` (cliente `@x402/fetch` real, código real da origem, liquidação simulada). Lido em produção (`32422e5`): 402 nas três, aceites pelo validador da Coinbase. Por verificar: um pagamento real.
 - Lido e não tocado: a origem liquida as licenças pela CDP, mas o pedido que lhe envia não leva `extensions.bazaar`, que a documentação da Coinbase pede para indexar.
 
 ## 23/12/2026 · Preço único de 0,01 USDC na via directa (Unum: "muda o preço de todos os serviços" e "pensa de forma honesta e verdadeira o melhor preço")

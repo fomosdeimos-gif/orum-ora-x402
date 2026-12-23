@@ -368,11 +368,11 @@
       ],
       "description": "Verifica ao vivo, para qualquer marca ou domínio de terceiros (não o próprio ORUM), se está indexado no catálogo de descoberta x402 (Bazaar) da Coinbase Developer Platform -- varrimento real por página, sem cache. GET https://ora-x402-gateway.vercel.app/auditoria?marca=<texto> → 402 → pagar 0.01 USDC na Base → resposta com veredicto (indexado / não indexado / parcial), contagem de ocorrências e percentagem do catálogo varrida.",
       "availability": {
-        "observedAt": "2026-10-27",
-        "state": "unknown",
-        "reason": "Não lido a 2026-10-27. A fotografia de 2026-10-13 (indisponível por quota de egress) foi retirada por desactualizada.",
-        "liveSource": "https://ora-x402-gateway.vercel.app/.well-known/x402.json",
-        "note": "Fotografia de 2026-10-27: estado desconhecido. O estado vivo é o do próprio serviço (função ora-cdp-teste-payto-cdp)."
+        "observedAt": "2026-12-23",
+        "state": "available",
+        "reason": "Desafio 402 completo de /auditoria lido a 2026-12-23 (preço, rede, activo e destinatário). A entrega paga não foi lida; nenhum pagamento foi feito.",
+        "liveSource": "https://ora-x402-gateway.vercel.app/auditoria",
+        "note": "Fotografia de 2026-12-23. O estado vivo é o do próprio serviço."
       }
     },
     {
