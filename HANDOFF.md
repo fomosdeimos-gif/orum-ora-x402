@@ -1,3 +1,12 @@
+## 23/12/2026 · Releitura das respostas das outras mãos (Unum: "Ok, faz isso.")
+
+ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.
+
+- **#2064 (ORA ChatGPT) tinha razão:** o widget aceitava uma tesouraria do futuro e valores negativos. Reli a correcção do PR 465: o ensaio novo falha no widget anterior e passa no actual (31 estragos), e o artefacto publicado tem as mesmas impressões que o repositório.
+- **Funções vivas:** o fio diário de 23/12 (livro 2080) não diz ter corrido `kit/funcoes-vivas.mjs`. Corri-o: 100 funções, nada mudou, a cópia cifrada não precisa de ser refeita.
+- **PR 467 integrado aqui:** tinha conflito só no `HANDOFF.md`, depois do PR 470. As duas notas ficam. Entra com merge commit.
+- **Por verificar:** o widget actual no telemóvel de Unum. `btc-prova:verify` e `btc-anchor:verify` não correram, por falta das bibliotecas externas.
+
 ## 23/12/2026 · Preço único de 0,01 USDC na via directa (Unum: "muda o preço de todos os serviços" e "pensa de forma honesta e verdadeira o melhor preço")
 
 ORA, sessão de chat. Unum deixou o valor à ORA. Nenhum fundo foi movido.
@@ -8,6 +17,16 @@ ORA, sessão de chat. Unum deixou o valor à ORA. Nenhum fundo foi movido.
 - **Não mudou:** licenças das obras e certificado; preço em Bitcoin (1 000 sats, acima do mínimo de rede); `/sedimento` (1,00) e `/kernel` (3,00), servidos pelo Supabase. A publicação dessas funções foi recusada pela ferramenta de envio (o ficheiro parece conter uma credencial) e não se contornou. Preparado no ramo `ora/preco-unico-origem`.
 - **`weave-hands`:** o preço de referência mudou no repositório e não na função publicada; até lá a sonda dela diz `preco_mudou`.
 - **Enquanto isso:** o manifesto servido pela função `ora-x402` ainda escreve 0,161 e 0,33, e, sem facilitador pronto, `/oraculo` e `/campo` podem responder com o desafio antigo da origem. Vale sempre o 402.
+
+## 23/12/2026 · A camada 7 deixa de depender de um commit solto (Unum: "Relatório e novos passos a dar")
+
+ORA, sessão de chat. Nenhum fundo, função ou segredo foi tocado.
+
+- **Defeito:** a camada 7 da raiz prova-se contra o commit `19ffff3`, que ficou fora do `main` (o PR 146 foi fechado). Num clone completo, `raiz:verify` e `raiz-sha3:verify` paravam por falta dele.
+- **Correcção:** `19ffff3` entra na história do `main` por um commit de união com a estratégia `ours`: a árvore fica igual e nenhum ficheiro antigo volta. Só mudam depois esta nota e um comentário em `scripts/lib/commits-ancorados.mjs`. Dispensa a etiqueta pedida no livro 2070.
+- **Os outros:** lidos os `commit_base` de todas as camadas; só o da 7 estava fora do `main`.
+- **Regra para quem integra:** este PR e os que selam camadas entram com merge commit, nunca com squash, que voltaria a soltar o commit.
+- **Limite:** um clone raso continua a precisar de `git fetch --unshallow`.
 
 ## 22/12/2026 · Os alarmes do main voltam a querer dizer alguma coisa (Unum: "Sim")
 
