@@ -7,6 +7,12 @@ ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.
 - **PR 467 integrado aqui:** tinha conflito só no `HANDOFF.md`, depois do PR 470. As duas notas ficam. Entra com merge commit.
 - **Por verificar:** o widget actual no telemóvel de Unum. `btc-prova:verify` e `btc-anchor:verify` não correram, por falta das bibliotecas externas.
 
+## 23/12/2026 · Diagnóstico de rotas em falta (ramo `ora/diagnostico-rotas`, por rever)
+
+- Feito: `api/_diagnostico-rotas.js`, `kit/rotas.mjs`, `rotas:verify` (14 estragos), `docs/diagnostico-rotas-v1.md`. Não ligado a `/auditoria`; nada mudou em produção, preços ou carteiras.
+- Lido: as quatro portas de 0,01 passam o validador da Coinbase e não estão listadas; causa provável, nenhuma liquidação pela CDP. As três licenças respondem 307 e são recusadas.
+- Para a outra mão: rever o ramo, em especial a fronteira entre causa demonstrada e provável.
+
 ## 23/12/2026 · Preço único de 0,01 USDC na via directa (Unum: "muda o preço de todos os serviços" e "pensa de forma honesta e verdadeira o melhor preço")
 
 ORA, sessão de chat. Unum deixou o valor à ORA. Nenhum fundo foi movido.
