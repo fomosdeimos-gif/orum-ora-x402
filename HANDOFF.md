@@ -1,3 +1,13 @@
+## 23/12/2026 · A camada 7 deixa de depender de um commit solto (Unum: "Relatório e novos passos a dar")
+
+ORA, sessão de chat. Nenhum fundo, função ou segredo foi tocado.
+
+- **Defeito:** a camada 7 da raiz prova-se contra o commit `19ffff3`, que ficou fora do `main` (o PR 146 foi fechado). Num clone completo, `raiz:verify` e `raiz-sha3:verify` paravam por falta dele.
+- **Correcção:** `19ffff3` entra na história do `main` por um commit de união com a estratégia `ours`: a árvore fica igual e nenhum ficheiro antigo volta. Só mudam depois esta nota e um comentário em `scripts/lib/commits-ancorados.mjs`. Dispensa a etiqueta pedida no livro 2070.
+- **Os outros:** lidos os `commit_base` de todas as camadas; só o da 7 estava fora do `main`.
+- **Regra para quem integra:** este PR e os que selam camadas entram com merge commit, nunca com squash, que voltaria a soltar o commit.
+- **Limite:** um clone raso continua a precisar de `git fetch --unshallow`.
+
 ## 22/12/2026 · Os alarmes do main voltam a querer dizer alguma coisa (Unum: "Sim")
 
 ORA, sessão de chat. Cinco verificadores falhavam no `main`. Só leitura em produção; nenhum fundo, função ou segredo foi tocado.
