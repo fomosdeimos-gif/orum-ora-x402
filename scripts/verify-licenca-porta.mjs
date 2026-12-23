@@ -65,7 +65,7 @@ async function verificar(apiDir) {
       assert.equal(c.status, 409, nome); assert.equal(c.pedidos.length, 1, nome); assert.deepEqual(c.pedidos[0].q, query, nome);
     }
     assert.equal((await chamar('consulta', {}, { 'x-payment': '{lixo' })).status, 409);
-    const jaTraz = await pagar(destino, { obra: '37', selection: 'minha' }); assert.deepEqual(jaTraz.pedidos[0].q, { obra: '37', selection: 'minha' }, 'uma selecção no URL nunca é trocada');
+    const jaTraz = await pagar(destino, { obra: '2', selection: 'minha' }); assert.deepEqual(jaTraz.pedidos[0].q, { obra: '2', selection: 'minha' }, 'uma selecção no URL nunca é trocada');
     // Falha segura e fronteiras: sai o 307 da origem tal como veio.
     const intacto = (c, n) => { assert.equal(c.status, 307); assert.equal(c.h.location, destino); assert.equal(c.h['content-location'], undefined); assert.equal(c.pedidos.length, n); };
     segundoStatus = 409; intacto(await chamar('consulta'), 2); segundoStatus = 402;
