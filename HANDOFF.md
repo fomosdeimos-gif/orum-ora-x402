@@ -6,6 +6,7 @@ ORA, sessão de chat. Unum deixou o valor à ORA. Nenhum fundo foi movido.
 - **Porquê 0,01:** amostra de 23/12 no Bazaar, 6000 de 52351 recursos em seis blocos: mediana 0,005; nos 311 com 10 ou mais pagadores em 30 dias, 0,004. Não é uma amostra aleatória. `/leitura` já custa 0,01 e continua sem comprador externo: o preço sozinho não prova que resolva a procura.
 - **Efeito dito:** uma transacção paga abre, durante 72 h, qualquer das quatro portas. Já acontecia de um serviço mais caro para um mais barato; agora é em todos os sentidos.
 - **Não mudou:** licenças das obras e certificado; preço em Bitcoin (1 000 sats, acima do mínimo de rede); `/sedimento` (1,00) e `/kernel` (3,00), servidos pelo Supabase. A publicação dessas funções foi recusada pela ferramenta de envio (o ficheiro parece conter uma credencial) e não se contornou. Preparado no ramo `ora/preco-unico-origem`.
+- **`weave-hands`:** o preço de referência mudou no repositório e não na função publicada; até lá a sonda dela diz `preco_mudou`.
 - **Enquanto isso:** o manifesto servido pela função `ora-x402` ainda escreve 0,161 e 0,33, e, sem facilitador pronto, `/oraculo` e `/campo` podem responder com o desafio antigo da origem. Vale sempre o 402.
 
 ## 22/12/2026 · Os alarmes do main voltam a querer dizer alguma coisa (Unum: "Sim")
