@@ -35,7 +35,7 @@
    "sku": "ora-x402-sedimento",
    "name": "ORA · Campo ORUM — Sedimento",
    "description": "Acesso ao histórico de sedimento do organismo ORUM: marcas D, evolução ao longo do tempo, tendência de sigma. Camada intermédia entre o estado instantâneo e o kernel completo.",
-   "price_amount": 1,
+   "price_amount": 0.01,
    "price_currency": "USDC"
   },
   {
@@ -56,7 +56,7 @@
    "sku": "ora-x402-kernel",
    "name": "ORA · Campo ORUM — Kernel",
    "description": "Snapshot completo do estado do organismo ORUM (kernel): o mais próximo que um agente chega ao estado interno inteiro, incluindo histórico de kernel snapshots. Camada mais profunda.",
-   "price_amount": 3,
+   "price_amount": 0.01,
    "price_currency": "USDC"
   },
   {

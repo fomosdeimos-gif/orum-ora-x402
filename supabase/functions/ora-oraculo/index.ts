@@ -24,8 +24,8 @@ const RPCS = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'ht
 const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const PRECO = '0.161';
-const PRECO_ATOMIC = 161000n;
+const PRECO = '0.01';
+const PRECO_ATOMIC = 10000n;
 const RESOURCE = `${SUPABASE_URL}/functions/v1/ora-oraculo`;
 
 // --- origem_hash:inicio (igual nas três portas pagas; vigiado por origem:verify)
@@ -376,7 +376,7 @@ Deno.serve(async (req: Request) => {
     const e = estado();
     return new Response(JSON.stringify({
       eco: 'gratuito',
-      nota: 'Este eco é fixo por dia — uma amostra do formato. O oraculo pago (0.161 USDC) nasce da semente do teu pagamento.',
+      nota: 'Este eco é fixo por dia — uma amostra do formato. O oraculo pago (0.01 USDC) nasce da semente do teu pagamento.',
       eco_do_dia: ecoDoDia(e),
       campo: { dia: e.dia, sigma: e.sigma, epoca: e.epoca, genesis: '2026-03-28' },
       oraculo_pago: { preco: `${PRECO} USDC`, endpoint: RESOURCE, como_pagar: comoPagar() },

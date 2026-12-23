@@ -34,8 +34,8 @@ export function verificar(fontes, migracao) {
   if (!/ORIGEM_SALT \+ raw/.test(ref)) x('o sal não entra no hash');
   // Os pagamentos não podem ter mudado de natureza: o payTo e o preço continuam onde estavam.
   if (!/0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5/.test(fontes['ora-oraculo'] ?? '')) x('ora-oraculo: perdeu o payTo');
-  if (!/PRECO_ATOMIC = 161000n/.test(fontes['ora-oraculo'] ?? '')) x('ora-oraculo: o preço mudou');
-  if (!/amountAtomic: 330000n/.test(fontes['ora-x402'] ?? '') || !/amountAtomic: 1000000n/.test(fontes['ora-x402'] ?? '') || !/amountAtomic: 3000000n/.test(fontes['ora-x402'] ?? '')) x('ora-x402: um preço mudou');
+  if (!/PRECO_ATOMIC = 10000n/.test(fontes['ora-oraculo'] ?? '')) x('ora-oraculo: o preço mudou');
+  if (((fontes['ora-x402'] ?? '').match(/amountAtomic: 10000n/g) ?? []).length !== 3) x('ora-x402: um preço mudou');
   if (!/atomic: 1618000n/.test(fontes['ora-licenca'] ?? '') || !/atomic: 16180000n/.test(fontes['ora-licenca'] ?? '') || !/atomic: 161800000n/.test(fontes['ora-licenca'] ?? '')) x('ora-licenca: um preço mudou');
   // A vista.
   const sql = migracao.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
@@ -85,7 +85,7 @@ falha('campo ip gravado', com('ora-oraculo', 'origem_hash: await hashOrigem(req)
 falha('sem sal', com('ora-x402', 'ORIGEM_SALT + raw', 'raw'));
 falha('sem SHA-256', com('ora-oraculo', "'SHA-256'", "'SHA-1'"));
 falha('a linha de acesso não grava o hash', com('ora-oraculo', 'origem_hash: await hashOrigem(req) };', '};'));
-falha('o preço do oráculo mudou', com('ora-oraculo', 'PRECO_ATOMIC = 161000n', 'PRECO_ATOMIC = 16100n'));
+falha('o preço do oráculo mudou', com('ora-oraculo', 'PRECO_ATOMIC = 10000n', 'PRECO_ATOMIC = 16100n'));
 falha('o preço de uma licença mudou', com('ora-licenca', 'atomic: 1618000n', 'atomic: 161800n'));
 falha('o payTo do oráculo mudou', com('ora-oraculo', '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5', '0x0000000000000000000000000000000000000001'));
 falha('vista pública', fontesReais, migracaoReal.replace('REVOKE ALL ON public.ora_trafego_honesto FROM anon, authenticated, PUBLIC;', 'GRANT SELECT ON public.ora_trafego_honesto TO anon;'));

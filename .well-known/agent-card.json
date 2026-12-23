@@ -264,7 +264,7 @@
         "base",
         "introspection"
       ],
-      "description": "Registo sedimentar interno do organismo -- introspecção, não previsão. GET /sedimento → 402 → 1.00 USDC.",
+      "description": "Registo sedimentar interno do organismo -- introspecção, não previsão. GET /sedimento → 402 → 0.01 USDC.",
       "availability": {
         "observedAt": "2026-10-27",
         "state": "available",
@@ -282,7 +282,7 @@
         "base",
         "introspection"
       ],
-      "description": "Snapshot completo do estado interno -- o mais caro por ser o mais completo, nao por ter mais utilidade fora do sistema. GET /kernel → 402 → 3.00 USDC.",
+      "description": "Snapshot completo do estado interno -- o mais completo, sem utilidade conhecida fora do sistema. GET /kernel → 402 → 0.01 USDC.",
       "availability": {
         "observedAt": "2026-10-27",
         "state": "available",

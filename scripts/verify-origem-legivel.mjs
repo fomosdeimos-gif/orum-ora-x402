@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const carteira = require('../api/_carteira.js');
 const src = readFileSync(new URL('../supabase/functions/ora-x402/index.ts', import.meta.url), 'utf8');
 
-const PRECOS = { campo: ['0.33', '330000n'], sedimento: ['1.00', '1000000n'], kernel: ['3.00', '3000000n'] };
+const PRECOS = { campo: ['0.01', '10000n'], sedimento: ['0.01', '10000n'], kernel: ['0.01', '10000n'] };
 const PROMESSA = /garant|vais ganhar|reembolso garantido|valor assegurado|receita certa/i;
 
 export function verificar(t) {
@@ -42,7 +42,7 @@ export function verificar(t) {
     for (const u of ['https://ora-x402-gateway.vercel.app/oraculo', 'https://ora-x402-gateway.vercel.app/campo', 'https://ora-x402-gateway.vercel.app/oraculo/eco', 'https://ora-x402-gateway.vercel.app/campo/eco']) if (!m.includes(`'${u}'`)) x(`servicos_via_directa sem ${u}`);
     if (!m.includes(carteira.RECEBIMENTO)) x('servicos_via_directa nao cita a carteira operacional actual de api/_carteira.js');
     if (!/vem sempre no 402 de cada URL/.test(m)) x('servicos_via_directa nao manda ler o payTo no 402');
-    if (!/0\.161 USDC/.test(m) || !/0\.33 USDC/.test(m)) x('servicos_via_directa nao diz os precos');
+    if (!/oraculo \(0\.01 USDC\)/.test(m) || !/campo \(0\.01 USDC\)/.test(m)) x('servicos_via_directa nao diz os precos');
     if (PROMESSA.test(m)) x('servicos_via_directa promete algo');
   }
   if (!/resources: \(Object\.values\(TIERS\) as Tier\[\]\)\.map\(\(tier\) => \(\{ resource: resourceUrl\(tier, origin\)/.test(t)) x('resources do manifesto foi alterado');
@@ -61,7 +61,7 @@ falha('kernel muda a consulta para 10', (t) => t.replace("ora_kernel_snapshots',
 falha('legibilidadeFor deixa de recusar promessas', (t) => t.replace('e nao promete valor, receita nem reembolso.', 'e rende.'));
 falha('o 402 perde a legibilidade', (t) => t.replace('legibilidade: legibilidadeFor(tier), como_pagar', 'como_pagar'));
 falha('a legibilidade entra em accepts', (t) => t.replace("outputSchema: outputSchemaFor(tier), extra:", "outputSchema: outputSchemaFor(tier), para_que: PARA_QUE[tier.key], extra:"));
-falha('preco do kernel muda', (t) => t.replace("amountUsdc: '3.00', amountAtomic: 3000000n", "amountUsdc: '2.00', amountAtomic: 2000000n"));
+falha('preco do kernel muda', (t) => t.replace("sku: 'ora-x402-kernel', amountUsdc: '0.01', amountAtomic: 10000n", "sku: 'ora-x402-kernel', amountUsdc: '2.00', amountAtomic: 2000000n"));
 falha('payTo da origem muda', (t) => t.replace(`const WALLET = '${carteira.RECEBIMENTO_EDGE}'`, `const WALLET = '${carteira.RECEBIMENTO}'`));
 falha('manifesto perde servicos_via_directa', (t) => t.replace('    servicos_via_directa: {', '    servicos_x: {'));
 falha('manifesto esquece o /oraculo', (t) => t.replace("      oraculo: 'https://ora-x402-gateway.vercel.app/oraculo',\n", ''));

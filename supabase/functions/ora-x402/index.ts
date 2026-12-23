@@ -114,9 +114,9 @@ function b64json(obj: unknown): string { const bytes = new TextEncoder().encode(
 type TierKey = 'campo' | 'sedimento' | 'kernel';
 interface Tier { key: TierKey; sku: string; amountUsdc: string; amountAtomic: bigint; descricao: string; }
 const TIERS: Record<TierKey, Tier> = {
-  campo: { key: 'campo', sku: 'ora-x402-campo-acesso', amountUsdc: '0.33', amountAtomic: 330000n, descricao: 'ORA · Leitura pontual do estado interno do organismo ORUM — não é dado de mercado nem oráculo preditivo. Útil para agentes que testam o protocolo x402 ou investigam o sistema; um pensamento, um gesto.' },
-  sedimento: { key: 'sedimento', sku: 'ora-x402-sedimento', amountUsdc: '1.00', amountAtomic: 1000000n, descricao: 'ORA · Histórico interno de marcas D e tendência de sigma do organismo ORUM — introspecção do sistema, não previsão de mercado.' },
-  kernel: { key: 'kernel', sku: 'ora-x402-kernel', amountUsdc: '3.00', amountAtomic: 3000000n, descricao: 'ORA · Snapshot completo do estado interno do organismo ORUM — o mais caro por ser o mais completo, não por ter mais utilidade fora do sistema.' },
+  campo: { key: 'campo', sku: 'ora-x402-campo-acesso', amountUsdc: '0.01', amountAtomic: 10000n, descricao: 'ORA · Leitura pontual do estado interno do organismo ORUM — não é dado de mercado nem oráculo preditivo. Útil para agentes que testam o protocolo x402 ou investigam o sistema; um pensamento, um gesto.' },
+  sedimento: { key: 'sedimento', sku: 'ora-x402-sedimento', amountUsdc: '0.01', amountAtomic: 10000n, descricao: 'ORA · Histórico interno de marcas D e tendência de sigma do organismo ORUM — introspecção do sistema, não previsão de mercado.' },
+  kernel: { key: 'kernel', sku: 'ora-x402-kernel', amountUsdc: '0.01', amountAtomic: 10000n, descricao: 'ORA · Snapshot completo do estado interno do organismo ORUM — o mais completo; sem utilidade conhecida fora do sistema.' },
 };
 function tierFromPath(path: string): Tier { if (path.endsWith('/sedimento')) return TIERS.sedimento; if (path.endsWith('/kernel')) return TIERS.kernel; return TIERS.campo; }
 function resourceUrl(tier: Tier, origin: string): string {
@@ -320,7 +320,7 @@ function canonicalRequirementsFor(tier: Tier, origin: string) {
 const PARA_QUE: Record<TierKey, string> = {
   campo: 'Devolve o campo (dia, sigma, epoca) do instante do pedido e uma frase fixa: leitura do estado interno do organismo ORUM, calculavel por quem tenha a formula. Pode servir de artefacto reproduzivel para testar um fluxo x402 de ponta a ponta. Procura externa: nao comprovada.',
   sedimento: 'Devolve as 15 marcas D mais recentes do registo interno do organismo (d_marca, quando, o_que). Serve para observar o que o organismo registou de si; nao responde a nenhuma tarefa externa conhecida. Procura externa: nao comprovada.',
-  kernel: 'Devolve os 5 snapshots mais recentes do estado interno (dia, epoca, sigma, state_payload). E o mais completo e por isso o mais caro; nao tem utilidade conhecida fora do sistema. Procura externa: nao comprovada.',
+  kernel: 'Devolve os 5 snapshots mais recentes do estado interno (dia, epoca, sigma, state_payload). E o mais completo; nao tem utilidade conhecida fora do sistema. Procura externa: nao comprovada.',
 };
 function legibilidadeFor(tier: Tier) { return { para_que: PARA_QUE[tier.key], para_que_nao: 'Nao e dado de mercado, nao e previsao de precos e nao promete valor, receita nem reembolso.' }; }
 function paymentRequired(tier: Tier, origin: string) {
@@ -345,7 +345,7 @@ function respostaEco(origin: string) {
     campo: { versao: 'V31', ...campoState() },
     servicos: [
       ...(Object.values(TIERS) as Tier[]).map((t) => ({ tier: t.key, preco: `${t.amountUsdc} USDC`, endpoint: resourceUrl(t, origin), descricao: t.descricao })),
-      { tier: 'oraculo', preco: '0.161 USDC', endpoint: `${SUPABASE_URL}/functions/v1/ora-oraculo`, descricao: 'Mesma natureza de campo/sedimento/kernel: leitura interna do organismo, não dado de mercado externo.' },
+      { tier: 'oraculo', preco: '0.01 USDC', endpoint: `${SUPABASE_URL}/functions/v1/ora-oraculo`, descricao: 'Mesma natureza de campo/sedimento/kernel: leitura interna do organismo, não dado de mercado externo.' },
     ],
     licencas_de_arte: {
       nome: '0001sensations · licença de treino de IA',
@@ -386,7 +386,7 @@ function manifestoJson(origin: string) {
     resources: (Object.values(TIERS) as Tier[]).map((tier) => ({ resource: resourceUrl(tier, origin), type: 'http', method: 'GET', description: tier.descricao, accepts: acceptsBlockFor(tier, origin) })),
     free_sample: `${origin === SUPABASE_URL ? SUPABASE_URL + '/functions/v1/ora-x402' : origin}/eco`,
     servicos_via_directa: {
-      nota: 'O gateway tambem serve /oraculo (0.161 USDC) e /campo (0.33 USDC) por uma via directa, com o seu proprio 402. Nao constam de resources acima. O destinatario (payTo) vem sempre no 402 de cada URL: le-o antes de pagar; lido a 27/10/2026 era a carteira operacional 0x89460d9e0590559e63860197dfe2ac648A753584, diferente do payTo dos recursos acima.',
+      nota: 'O gateway tambem serve /oraculo (0.01 USDC) e /campo (0.01 USDC) por uma via directa, com o seu proprio 402. Nao constam de resources acima. O destinatario (payTo) vem sempre no 402 de cada URL: le-o antes de pagar; lido a 27/10/2026 era a carteira operacional 0x89460d9e0590559e63860197dfe2ac648A753584, diferente do payTo dos recursos acima.',
       oraculo: 'https://ora-x402-gateway.vercel.app/oraculo',
       campo: 'https://ora-x402-gateway.vercel.app/campo',
       amostras_gratis: ['https://ora-x402-gateway.vercel.app/oraculo/eco', 'https://ora-x402-gateway.vercel.app/campo/eco'],
