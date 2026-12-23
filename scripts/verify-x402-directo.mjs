@@ -17,12 +17,12 @@ const pad = (hex) => '0x' + hex.replace(/^0x/, '').toLowerCase().padStart(64, '0
 const PAYER = CARTEIRA.endereco;
 const tx = (n) => '0x' + String(n).repeat(64).slice(0, 64);
 const chain = {
-  [tx(1)]: { value: 161000n, ageS: 60 },            // oraculo exacto
-  [tx(2)]: { value: 330000n, ageS: 3600 },          // campo exacto
-  [tx(3)]: { value: 100000n, ageS: 60 },            // insuficiente
+  [tx(1)]: { value: 10000n, ageS: 60 },            // oraculo exacto
+  [tx(2)]: { value: 10000n, ageS: 3600 },          // campo exacto
+  [tx(3)]: { value: 9999n, ageS: 60 },            // insuficiente
   [tx(4)]: { value: 400000n, ageS: 80 * 3600 },     // fora da janela
-  [tx(5)]: { value: 161000n, ageS: 60, to: '0x2222222222222222222222222222222222222222' },
-  [tx(6)]: { value: 161000n, ageS: 60, failed: true },
+  [tx(5)]: { value: 10000n, ageS: 60, to: '0x2222222222222222222222222222222222222222' },
+  [tx(6)]: { value: 10000n, ageS: 60, failed: true },
   [tx(7)]: { value: 10000n, ageS: 60 },             // leitura exacta (0,01 USDC)
   [tx(8)]: { value: 9999n, ageS: 60 },              // leitura: um atomo a menos
 };
@@ -65,7 +65,7 @@ assert.equal(req.x402Version, 2);
 assert.equal(req.resource.url, ORIGIN + '/oraculo');
 assert.deepEqual(req.accepts, ch.body.x402_v2.accepts);
 assert.deepEqual(ch.body.x402_v2, req, "a copia v2 do corpo e o cabecalho PAYMENT-REQUIRED, byte a byte");
-assert.equal(req.accepts[0].amount, '161000');
+assert.equal(req.accepts[0].amount, '10000');
 assert.equal(req.accepts[0].payTo, d.WALLET);
 // Bazaar discovery: x402scan so marca a rota como invocavel com input schema.
 assert.equal(req.extensions.bazaar.info.input.type, 'http');
@@ -89,9 +89,9 @@ assert.equal(pr.transaction, tx(1));
 assert.deepEqual((await call('ora-oraculo', '', { transactionHash: tx(1) })).body, ok.body);
 assert.equal(ok.body.fronteiras.livro_interno_escrito, false);
 
-// Campo accepts its own price; oraculo-sized payment does not buy campo.
+// Campo accepts its own price; one atomic unit less does not buy campo.
 assert.equal((await call('ora-x402', '', { transactionHash: tx(2) })).status, 200);
-assert.match((await call('ora-x402', '', { transactionHash: tx(1) })).body.detalhe, /valor insuficiente/);
+assert.match((await call('ora-x402', '', { transactionHash: tx(3) })).body.detalhe, /valor insuficiente/);
 
 // Rejections.
 assert.match((await call('ora-oraculo', '', { transactionHash: tx(3) })).body.detalhe, /valor insuficiente/);
@@ -163,9 +163,9 @@ assert.equal(dres.statusCode, 503);
   // eco: forma sem leitura real
   const el = await callL('eco');
   assert.equal(el.status, 200); assert.equal(el.body.eco, 'gratuito'); assert.ok(el.body.exemplo_de_resposta.properties.valium_na_sagrada); assert.ok(!('leitura' in el.body));
-  // o servico mais caro nao e comprado com o preco da leitura
-  assert.equal((await call('ora-oraculo', '', { transactionHash: tx(7) })).status, 402);
-  assert.equal((await call('ora-x402', '', { transactionHash: tx(7) })).status, 402);
+  // preco unico desde 23/12/2026: um atomo a menos nao compra nenhum servico
+  assert.equal((await call('ora-oraculo', '', { transactionHash: tx(8) })).status, 402);
+  assert.equal((await call('ora-x402', '', { transactionHash: tx(8) })).status, 402);
 }
 
 // Free sample and manifest.
@@ -173,7 +173,7 @@ assert.equal((await call('ora-oraculo', 'eco')).status, 200);
 const man = await call('ora-x402', '.well-known/x402.json');
 assert.equal(man.status, 200);
 assert.deepEqual(man.body.resources.map((r) => r.resource), [ORIGIN + '/oraculo', ORIGIN + '/campo', ORIGIN + '/auditoria', ORIGIN + '/leitura']);
-assert.deepEqual(man.body.resources.map((r) => r.accepts[0].amount), ['161000', '330000', '500000', '10000']);
+assert.deepEqual(man.body.resources.map((r) => r.accepts[0].amount), ['10000', '10000', '10000', '10000']);
 assert.ok(man.body.indisponiveis_nesta_via.includes('sedimento') && man.body.indisponiveis_nesta_via.includes('kernel'));
 assert.ok(!JSON.stringify(man.body.resources).includes('/sedimento') && !JSON.stringify(man.body.resources).includes('/kernel'));
 

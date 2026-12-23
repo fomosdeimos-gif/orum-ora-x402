@@ -17,7 +17,7 @@ const NOW = Date.parse('2026-10-27T12:00:00Z');
 const pad = (hex) => '0x' + hex.replace(/^0x/, '').toLowerCase().padStart(64, '0');
 const PAYER = CARTEIRA.endereco;
 const TX = { oraculo: '0x' + '1'.repeat(64), campo: '0x' + '2'.repeat(64) };
-const VALOR = { oraculo: 161000n, campo: 330000n };
+const VALOR = { oraculo: 10000n, campo: 10000n };
 const rpc = async (method, params) => {
   const tier = params[0] === TX.oraculo ? 'oraculo' : 'campo';
   if (method === 'eth_getTransactionReceipt') return { status: '0x1', blockNumber: '0x64', logs: [{ address: d.USDC_BASE.toLowerCase(), topics: [d.TRANSFER_TOPIC, pad(PAYER), pad(d.WALLET)], data: '0x' + VALOR[tier].toString(16) }] };
@@ -64,7 +64,7 @@ function verificar({ tier, challenge, req, pago, fonteTxt }) {
   if (!/2026-06-26/.test(L.glossario?.epoca || '')) x('o glossário não dá a data da mudança de época');
   // o x402 padrão não mudou
   if (!(challenge.body.x402_v2.accepts[0].payTo === d.WALLET)) x('payTo mudou');
-  if (challenge.body.x402_v2.accepts[0].amount !== (tier === 'oraculo' ? '161000' : '330000')) x('montante mudou');
+  if (challenge.body.x402_v2.accepts[0].amount !== '10000') x('montante mudou');
   if ('legibilidade' in req || 'outputSchema' in challenge.body.x402_v2.accepts[0]) x('a legibilidade entrou no payment-required ou em accepts');
   if (JSON.stringify(challenge.body.x402_v2.accepts) !== JSON.stringify(req.accepts)) x('accepts do corpo difere do cabeçalho');
   // a resposta paga cumpre o esquema anunciado

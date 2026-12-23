@@ -43,7 +43,7 @@ const PRAZO_MS = 7000; // o plano Hobby corta as funções aos 10 s
 const MAX_HORAS = 72;
 const MAX_ROWS = 200;
 const MAX_PAGINAS = 6;
-const PRECOS = { '161000': 'oraculo', '330000': 'campo' };
+const PRECOS = { '161000': 'oraculo', '330000': 'campo', '10000': 'preco_unico' }; // 10000 desde 23/12/2026: todas as portas; os outros são os preços anteriores
 
 const pad = (a) => '0x' + a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
 const curto = (e) => String((e && e.message) || e).slice(0, 160);

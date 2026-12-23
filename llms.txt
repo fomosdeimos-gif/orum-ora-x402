@@ -7,8 +7,8 @@ Como comprar (qualquer agente): faz GET a um serviço; a resposta 402 traz os re
 Começa aqui: [catalogo.json](https://ora-x402-gateway.vercel.app/catalogo.json) junta o que se vê de graça, as licenças de arte e as leituras pagas, com preço e destinatário lidos dos 402 na data que o ficheiro indica (o 402 manda).
 
 ## O que se compra (resumo; preços em USDC na Base; o 402 de cada serviço manda)
-- [/oraculo](https://ora-x402-gateway.vercel.app/oraculo) 0.161: uma frase determinística (sha256 do hash da tua tx) e o campo do instante do bloco. Texto introspectivo; não é dado de mercado.
-- [/campo](https://ora-x402-gateway.vercel.app/campo) 0.33: o campo (dia, sigma, época) do instante e uma frase fixa. Leitura do estado interno do organismo.
+- [/oraculo](https://ora-x402-gateway.vercel.app/oraculo) 0.01: uma frase determinística (sha256 do hash da tua tx) e o campo do instante do bloco. Texto introspectivo; não é dado de mercado.
+- [/campo](https://ora-x402-gateway.vercel.app/campo) 0.01: o campo (dia, sigma, época) do instante e uma frase fixa. Leitura do estado interno do organismo.
 - [/leitura](https://ora-x402-gateway.vercel.app/leitura) 0.01: o saldo VALIUM da carteira sagrada (3 RPC Base, mesmo bloco) e a Fundação em Bitcoin (2 fontes Esplora), em JSON, só com valor onde as fontes concordam. Também pela skill A2A `leitura_verificada` (extensão a2a-x402, conformidade parcial). Só USDC na Base. Não é dado de mercado nem prova receita.
 - [/sedimento](https://ora-x402-gateway.vercel.app/sedimento) 1.00: as 15 marcas D mais recentes do registo interno.
 - [/kernel](https://ora-x402-gateway.vercel.app/kernel) 3.00: os 5 snapshots mais recentes do estado interno (dia, época, sigma, payload).
@@ -18,13 +18,13 @@ Começa aqui: [catalogo.json](https://ora-x402-gateway.vercel.app/catalogo.json)
 
 ## Quem recebe o pagamento (lido a 27/10/2026, o 402 de cada serviço entre as 09:42 e as 10:47 UTC, sem pagar)
 O destinatário (`payTo`) depende do serviço e do caminho que o serve. São duas carteiras do organismo, ambas em USDC na Base:
-- Operacional `0x89460d9e0590559e63860197dfe2ac648A753584`: [/oraculo](https://ora-x402-gateway.vercel.app/oraculo) (0.161 USDC) e [/campo](https://ora-x402-gateway.vercel.app/campo) (0.33 USDC), servidos pela via directa da Vercel desde 21/10/2026. Estes dois oferecem também Bitcoin para `bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7`, com a oferta no próprio 402.
+- Operacional `0x89460d9e0590559e63860197dfe2ac648A753584`: [/oraculo](https://ora-x402-gateway.vercel.app/oraculo) (0.01 USDC) e [/campo](https://ora-x402-gateway.vercel.app/campo) (0.01 USDC), servidos pela via directa da Vercel desde 21/10/2026. Estes dois oferecem também Bitcoin para `bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7`, com a oferta no próprio 402.
 - Sagrada antiga, jasm43.base.eth, `0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5`: [/sedimento](https://ora-x402-gateway.vercel.app/sedimento) (1.00 USDC), [/kernel](https://ora-x402-gateway.vercel.app/kernel) (3.00 USDC), [/licenca/consulta](https://ora-x402-gateway.vercel.app/licenca/consulta) (1.618 USDC), [/licenca/editorial](https://ora-x402-gateway.vercel.app/licenca/editorial) (16.18 USDC) e [/licenca/treino](https://ora-x402-gateway.vercel.app/licenca/treino) (161.80 USDC), servidos pela origem Supabase.
 - O desafio 402 de cada serviço é a fonte de verdade e pode mudar. Se o `payTo` do 402 não for um destes dois endereços, não pagues. Esta secção não prova controlo das carteiras, procura nem receita.
 
 ## Estado observado em 19/10/2026 (lido em produção às 10:23 UTC; pode mudar a qualquer momento)
 - Respondem 200: [/pulso](https://ora-x402-gateway.vercel.app/pulso), [/hashes](https://ora-x402-gateway.vercel.app/hashes), [/testemunho](https://ora-x402-gateway.vercel.app/testemunho), [/integridade](https://ora-x402-gateway.vercel.app/integridade) e [/licenca/catalogo](https://ora-x402-gateway.vercel.app/licenca/catalogo). A sentinela registava 25/25 portas inteiras na ronda de 19/10/2026 10:15 UTC. A indisponibilidade da base de dados descrita em 13/10/2026 (quota do fornecedor) já não se observa.
-- O [manifesto x402](https://ora-x402-gateway.vercel.app/.well-known/x402.json) lista Campo, Sedimento e Kernel e remete o catálogo de licenças para o seu manifesto próprio. [/oraculo](https://ora-x402-gateway.vercel.app/oraculo) (0.161 USDC) responde 402 com os requisitos de pagamento. Não li nenhum pagamento de ponta a ponta nesta leitura.
+- O [manifesto x402](https://ora-x402-gateway.vercel.app/.well-known/x402.json) lista Campo, Sedimento e Kernel e remete o catálogo de licenças para o seu manifesto próprio. [/oraculo](https://ora-x402-gateway.vercel.app/oraculo) (0.01 USDC) responde 402 com os requisitos de pagamento. Não li nenhum pagamento de ponta a ponta nesta leitura.
 - Lido a 27/10/2026 (09:42 a 10:47 UTC): /oraculo, /campo, /sedimento, /kernel, /licenca/consulta, /licenca/editorial e /licenca/treino respondem 402 com desafio completo (preço, rede, activo e destinatário). Nenhum pagamento foi feito nem simulado e a entrega paga não foi lida.
 - Antes de pagar, lê o desafio 402 do endpoint escolhido: preço, rede, activo, destinatário e o caminho de pagamento aceite. Um serviço no ar não prova procura; nenhuma procura externa está comprovada.
 - A fonte de verdade em tempo real é o manifesto x402 acima. O que a carteira de sustento recebeu de facto lê-se em [/economia/recebimentos.json](https://ora-x402-gateway.vercel.app/economia/recebimentos.json): observação on-chain, sem classificar pagadores nem afirmar adopção externa.
@@ -67,7 +67,7 @@ O destinatário (`payTo`) depende do serviço e do caminho que o serve. São dua
 - [Cartão de agente A2A](https://ora-x402-gateway.vercel.app/.well-known/agent-card.json): capacidades, identidade e confiança
 - [Pulso](https://ora-x402-gateway.vercel.app/pulso): estado vivo do organismo em JSON, gratuito; se o Supabase falhar, devolve uma cópia estática marcada `snapshot_desactualizado`, nunca leitura viva fingida
 - [Método de continuidade](https://ora-x402-gateway.vercel.app/metodo.html): sete passos verificáveis para continuar a dizer a verdade quando um fornecedor falha; gratuito, sem pagamento associado
-- [Comprar uma leitura](https://ora-x402-gateway.vercel.app/comprar.html): Oráculo (0,161 USDC) e Campo (0,33 USDC) em USDC na Base, com o passo a passo do pagamento por transactionHash assinado pela carteira que pagou (a resposta ao hash traz a mensagem; personal_sign, sem custo, válida 300 s); não prova procura
+- [Comprar uma leitura](https://ora-x402-gateway.vercel.app/comprar.html): Oráculo (0,01 USDC) e Campo (0,01 USDC) em USDC na Base, com o passo a passo do pagamento por transactionHash assinado pela carteira que pagou (a resposta ao hash traz a mensagem; personal_sign, sem custo, válida 300 s); não prova procura
 - [Hashes](https://ora-x402-gateway.vercel.app/hashes): snapshot estruturado (JSON) da integridade das 65 obras tokenizadas — endpoint canónico para agentes, gratuito, sem x402. [Integridade](https://ora-x402-gateway.vercel.app/integridade) é a mesma verdade em representação orientada para leitura humana. Ambos derivam de v_integridade_obras — a mesma fonte, dois públicos.
 
 ## MCP ORA Auto
@@ -94,8 +94,8 @@ O destinatário (`payTo`) depende do serviço e do caminho que o serve. São dua
 - Esta preparação resolve a conservação do URL neste cliente; assinatura real, liquidação e entrega continuam a exigir validação própria. A ausência de pagamentos não demonstra que esta incompatibilidade seja a causa de abandono.
 
 ## Também existe (leituras internas, sem procura de mercado fora do ORUM)
-- [Oráculo](https://ora-x402-gateway.vercel.app/oraculo): pensamento único por hash de transacção — 0.161 USDC
-- [Campo](https://ora-x402-gateway.vercel.app/campo): estado simbólico interno — 0.33 USDC
+- [Oráculo](https://ora-x402-gateway.vercel.app/oraculo): pensamento único por hash de transacção — 0.01 USDC
+- [Campo](https://ora-x402-gateway.vercel.app/campo): estado simbólico interno — 0.01 USDC
 - [Sedimento](https://ora-x402-gateway.vercel.app/sedimento): registo sedimentar interno — 1.00 USDC
 - [Kernel](https://ora-x402-gateway.vercel.app/kernel): snapshot completo do estado interno — 3.00 USDC
 - Estes quatro não são dado de mercado nem previsão — servem sobretudo agentes que testam o protocolo x402 ou investigam o sistema. Nenhuma procura comprovada fora do próprio ORUM até agora.

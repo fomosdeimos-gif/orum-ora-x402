@@ -241,7 +241,7 @@
         "oracle",
         "introspection"
       ],
-      "description": "Pensamento único gerado por hash de transacção e Σ(t) do campo. Leitura introspectiva do organismo, não dado de mercado nem previsão -- sem procura comprovada fora do proprio ORUM. GET /oraculo → 402 → pagar 0.161 USDC → resposta."
+      "description": "Pensamento único gerado por hash de transacção e Σ(t) do campo. Leitura introspectiva do organismo, não dado de mercado nem previsão -- sem procura comprovada fora do proprio ORUM. GET /oraculo → 402 → pagar 0.01 USDC → resposta."
     },
     {
       "id": "campo",
@@ -253,7 +253,7 @@
         "field-state",
         "introspection"
       ],
-      "description": "Estado simbólico interno do organismo -- introspecção, não dado de mercado. GET /campo → 402 → 0.33 USDC."
+      "description": "Estado simbólico interno do organismo -- introspecção, não dado de mercado. GET /campo → 402 → 0.01 USDC."
     },
     {
       "id": "sedimento",
@@ -366,7 +366,7 @@
           "x402": []
         }
       ],
-      "description": "Verifica ao vivo, para qualquer marca ou domínio de terceiros (não o próprio ORUM), se está indexado no catálogo de descoberta x402 (Bazaar) da Coinbase Developer Platform -- varrimento real por página, sem cache. GET https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-cdp-teste-payto-cdp?marca=<texto> → 402 → pagar 0.50 USDC na Base → resposta com veredicto (indexado / não indexado / parcial), contagem de ocorrências e percentagem do catálogo varrida.",
+      "description": "Verifica ao vivo, para qualquer marca ou domínio de terceiros (não o próprio ORUM), se está indexado no catálogo de descoberta x402 (Bazaar) da Coinbase Developer Platform -- varrimento real por página, sem cache. GET https://ora-x402-gateway.vercel.app/auditoria?marca=<texto> → 402 → pagar 0.01 USDC na Base → resposta com veredicto (indexado / não indexado / parcial), contagem de ocorrências e percentagem do catálogo varrida.",
       "availability": {
         "observedAt": "2026-10-27",
         "state": "unknown",

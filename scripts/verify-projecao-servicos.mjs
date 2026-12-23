@@ -19,8 +19,8 @@ function suite(r) {
   assert.match(j.natureza, /nao previsao nem promessa/);
   assert.equal(j.dados_de_partida.receita_externa_confirmada, 0, 'receita externa so se acrescenta com leitura');
   assert.equal(j.dados_de_partida.procura_externa_confirmada, 0);
-  assert.equal(j.dados_de_partida.preco_sats.oraculo, PRECO_SATS['0.161'], 'preco em sats igual ao codigo');
-  assert.equal(j.dados_de_partida.preco_sats.campo, PRECO_SATS['0.33']);
+  assert.equal(j.dados_de_partida.preco_sats.oraculo, PRECO_SATS.oraculo, 'preco em sats igual ao codigo');
+  assert.equal(j.dados_de_partida.preco_sats.campo, PRECO_SATS.campo);
   assert.deepEqual(j.cenarios.map((c) => c.id), ['A', 'B', 'C']);
   assert.ok(j.indicadores.length >= 4); assert.ok(/nao ha numero de receita/.test(j.nao_prova));
   assert.ok(md.includes('economia/projecao-servicos.json') && md.includes('Não é previsão nem promessa'));
@@ -45,7 +45,7 @@ const estragos = [
   [J, '"campo": 1000', '"campo": 423500', 'preco do json diferente do codigo'],
   [J, '"horizonte_anos": 10', '"horizonte_anos": 904', 'horizonte alterado'],
   [J, 'nao previsao nem promessa', 'previsao firme', 'natureza trocada'],
-  [P, "'0.33': 1000", "'0.33': 1001", 'preco do codigo mudou e o registo nao'],
+  [P, "campo: 1000", "campo: 1001", 'preco do codigo mudou e o registo nao'],
 ];
 let n = 0;
 for (const [f, de, para, nome] of estragos) {
