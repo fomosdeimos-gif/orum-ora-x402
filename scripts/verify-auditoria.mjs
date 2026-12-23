@@ -92,7 +92,7 @@ async function verificar(apiDir) {
     const PAYER = CARTEIRA.endereco;
     const pad = (h) => '0x' + h.replace(/^0x/, '').toLowerCase().padStart(64, '0');
     const tx = (n) => '0x' + String(n).repeat(64).slice(0, 64);
-    const chain = { [tx(1)]: 500000n, [tx(2)]: 161000n, [tx(3)]: 'pendente' };
+    const chain = { [tx(1)]: 10000n, [tx(2)]: 9999n, [tx(3)]: 'pendente' };
     let rpcChamadas = 0;
     const rpc = async (method, params) => {
       rpcChamadas++;
@@ -118,7 +118,7 @@ async function verificar(apiDir) {
     let c = await chamar('', '/auditoria');
     assert.equal(c.handled, true);
     assert.equal(c.status, 402);
-    assert.equal(c.body.x402_v2.accepts[0].amount, '500000');
+    assert.equal(c.body.x402_v2.accepts[0].amount, '10000');
     assert.equal(c.body.x402_v2.accepts[0].payTo.toLowerCase(), d.WALLET.toLowerCase());
     assert.deepEqual(Object.keys(c.body.extensions.bazaar.info.input.queryParams), ['marca']);
     assert.equal(contador.n, 0, 'o desafio não lê o catálogo');
@@ -153,7 +153,7 @@ async function verificar(apiDir) {
     c = await chamar('', '/auditoria?marca=ab', { transactionHash: tx(1) });
     assert.equal(c.status, 400);
 
-    // valor insuficiente (0,161 em vez de 0,50): nada de catálogo
+    // valor insuficiente (9999 atómicos em vez de 10000): nada de catálogo
     c = await chamar('', '/auditoria?marca=orabrand', { transactionHash: tx(2) });
     assert.equal(c.status, 402);
     assert.equal(contador.n, 0, 'sem pagamento válido não se lê o catálogo');
@@ -204,7 +204,7 @@ const estragos = [
   ['_x402-directo.js', 'validar a marca depois de liquidar', 'if (!marcaA) return send(400', 'if (false) return send(400'],
   ['_x402-directo.js', 'aceitar prova Bitcoin neste serviço', "if (prova.btc) return challenge({ erro: 'a via Bitcoin so existe", "if (false) return challenge({ erro: 'a via Bitcoin so existe"],
   ['_x402-directo.js', 'ler o catálogo sem pagamento válido na amostra', "nota: 'Amostra livre da forma da resposta; não lê o catálogo nem prova nada.',", "nota: 'Amostra livre da forma da resposta; não lê o catálogo nem prova nada.', _x: await auditar('abc'),"],
-  ['_x402-directo.js', 'preço errado', "usdc: '0.50', atomic: 500000n", "usdc: '0.50', atomic: 5000n"],
+  ['_x402-directo.js', 'preço errado', "base: 'ora-auditoria', path: '/auditoria', usdc: '0.01', atomic: 10000n", "base: 'ora-auditoria', path: '/auditoria', usdc: '0.01', atomic: 5000n"],
   ['_x402-directo.js', 'manter o serviço como indisponível', "indisponiveis_nesta_via: ['sedimento', 'kernel', 'licencas'],", "indisponiveis_nesta_via: ['sedimento', 'kernel', 'licencas', 'auditoria-descoberta'],"],
   ['_x402-directo.js', 'o eco esconde a medição', "        medicao_de_duracao: MEDICAO_AUDITORIA,\n", ""],
   ['_x402-directo.js', 'o eco diz que a medição é da Vercel', "medicao_de_duracao: MEDICAO_AUDITORIA,", "medicao_de_duracao: { ...MEDICAO_AUDITORIA, medido_na_vercel: true },"],

@@ -123,13 +123,13 @@ const WALLET = d.WALLET, USDC = d.USDC_BASE, TOPIC = d.TRANSFER_TOPIC;
 const pad = (a) => '0x' + a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
 const PAYER = CARTEIRA.endereco;
 const TX = '0xab' + 'ab'.repeat(31);
-const chain = { [TX]: { value: 161000n, to: WALLET } };
+const chain = { [TX]: { value: 10000n, to: WALLET } };
 const rpc = async (m, params) => {
   if (m === 'eth_getTransactionReceipt') { const x = chain[params[0]]; return x ? { status: '0x1', blockNumber: '0x64', logs: [{ address: USDC.toLowerCase(), topics: [TOPIC, pad(PAYER), pad(x.to)], data: '0x' + x.value.toString(16) }] } : null; }
   if (m === 'eth_getBlockByNumber') return { timestamp: '0x' + Math.floor((T0 - 30000) / 1000).toString(16) };
   throw new Error('inesperado ' + m);
 };
-const auth = (o = {}) => ({ from: PAYER, to: WALLET, value: '161000', validAfter: '0', validBefore: String(Math.floor(T0 / 1000) + 300), nonce: '0x' + 'cd'.repeat(32), ...o });
+const auth = (o = {}) => ({ from: PAYER, to: WALLET, value: '10000', validAfter: '0', validBefore: String(Math.floor(T0 / 1000) + 300), nonce: '0x' + 'cd'.repeat(32), ...o });
 const prova = (a) => ({ x402Version: 2, payload: { signature: '0x' + 'ee'.repeat(65), authorization: a } });
 function mkRes() { const h = {}; return { h, setHeader(k, v) { h[k.toLowerCase()] = v; }, end(x) { this.body = x ? JSON.parse(x) : null; } }; }
 async function pedir(rede_, pagamento, cdp = cdpOff) {
@@ -146,7 +146,7 @@ const so = (rn, sufixo) => rn.pedidos.filter((q) => q.url.endsWith(sufixo));
 n = rede(OK); let res = await pedir(n, prova(auth()));
 assert.equal(res.statusCode, 200); assert.equal(res.body.via_pagamento, 'eip3009-publico'); assert.equal(res.body.tx_hash, TX);
 assert.deepEqual(n.pedidos.map((q) => q.url.replace(URL_P, '')), ['/supported', '/verify', '/settle']);
-assert.equal(n.pedidos[1].corpo.paymentRequirements.payTo, WALLET); assert.equal(n.pedidos[1].corpo.paymentRequirements.amount, '161000');
+assert.equal(n.pedidos[1].corpo.paymentRequirements.payTo, WALLET); assert.equal(n.pedidos[1].corpo.paymentRequirements.amount, '10000');
 n = rede(OK); res = await pedir(n, null);
 assert.equal(res.statusCode, 402); assert.equal(res.body.fronteiras.eip3009_facilitador, true); assert.equal(res.body.fronteiras.facilitador, 'publico'); assert.ok(res.body.como_pagar.caminho_x402_padrao);
 assert.match(res.body.fronteiras.prova_aceite, /p[úu]blico/);
@@ -173,9 +173,9 @@ n = rede({ ...OK, '/settle': new Error('tempo') }); res = await pedir(n, prova(a
 assert.equal(res.statusCode, 503); assert.equal(res.body.error, 'liquidacao_incerta');
 chain[TX] = { value: 1n, to: WALLET }; n = rede(OK); res = await pedir(n, prova(auth()));
 assert.equal(res.statusCode, 402); assert.match(res.body.erro, /nao confirmada na cadeia/); assert.equal(res.body.acesso, undefined, 'valor errado na cadeia: nao entrega mesmo com o facilitador a dizer que liquidou');
-chain[TX] = { value: 161000n, to: '0x3333333333333333333333333333333333333333' }; n = rede(OK); res = await pedir(n, prova(auth()));
+chain[TX] = { value: 10000n, to: '0x3333333333333333333333333333333333333333' }; n = rede(OK); res = await pedir(n, prova(auth()));
 assert.equal(res.statusCode, 402); assert.equal(res.body.acesso, undefined, 'destino errado na cadeia: nao entrega');
-chain[TX] = { value: 161000n, to: WALLET };
+chain[TX] = { value: 10000n, to: WALLET };
 n = rede({ ...OK, '/settle': { json: { success: true, transaction: 'nao-e-hash' } } }); res = await pedir(n, prova(auth())); assert.equal(res.statusCode, 402); assert.equal(res.body.acesso, undefined);
 
 // com CDP configurado o publico nunca e usado

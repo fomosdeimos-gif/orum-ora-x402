@@ -22,8 +22,8 @@ const BTC_RECEIVING = Object.freeze({
 // takes payment itself -- it points to the real x402 endpoint (ora-x402 gateway,
 // slug inherited from a reused test-utility slot) where the paid audit runs.
 const AUDIT_SERVICE = Object.freeze({
-  id: 'auditoria-descoberta', priceUsdc: '0.50', network: 'Base Mainnet', chainId: 8453,
-  endpoint: 'https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-cdp-teste-payto-cdp',
+  id: 'auditoria-descoberta', priceUsdc: '0.01', network: 'Base Mainnet', chainId: 8453,
+  endpoint: BASE + '/auditoria',
   payTo: RECEBIMENTO,
   asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
   description: 'Verifica ao vivo se uma marca ou dominio de terceiros esta indexado no catalogo de descoberta x402 (Bazaar) da Coinbase Developer Platform.'
@@ -32,8 +32,8 @@ const AUDIT_SERVICE = Object.freeze({
 // gateway serves these two through api/_x402-directo.js; this door only explains
 // how to pay -- it never takes payment or claims that anyone has paid.
 const PAID_SERVICES = Object.freeze([
-  Object.freeze({ id: 'oraculo', priceUsdc: '0.161', endpoint: BASE + '/oraculo', sample: BASE + '/oraculo/eco' }),
-  Object.freeze({ id: 'campo', priceUsdc: '0.33', endpoint: BASE + '/campo', sample: BASE + '/x402/eco' })
+  Object.freeze({ id: 'oraculo', priceUsdc: '0.01', endpoint: BASE + '/oraculo', sample: BASE + '/oraculo/eco' }),
+  Object.freeze({ id: 'campo', priceUsdc: '0.01', endpoint: BASE + '/campo', sample: BASE + '/x402/eco' })
 ]);
 // 15/11/2026: a skill paga `leitura_verificada` (api/_a2a-leitura.js) carrega-se so quando e pedida; a porta gratuita nao muda.
 const A2A_X402_URI = 'https://github.com/google-a2a/a2a-x402/v0.1';

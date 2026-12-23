@@ -107,7 +107,7 @@ falhaSpec('a versão não subiu', (s) => { s.info.version = '2.16.0'; });
 falhaLlms('a secção desce para depois do contexto', (t) => { const l = t.split('\n'); const i = l.findIndex((x) => x.startsWith('## O que se compra')); const j = l.findIndex((x, k) => k > i && x.startsWith('## ')); const bloco = l.splice(i, j - i); const m = l.findIndex((x) => x.startsWith('## Desambiguação')); l.splice(m, 0, ...bloco); return l.join('\n'); });
 falhaLlms('a secção perde o resumo em inglês', (t) => t.replace('How to buy (English)', 'Como comprar'));
 falhaLlms('o preço do kernel difere', (t) => t.replace('/kernel) 3.00:', '/kernel) 2.00:'));
-falhaLlms('o preço do oráculo difere', (t) => t.replace('/oraculo) 0.161:', '/oraculo) 0.2:'));
+falhaLlms('o preço do oráculo difere', (t) => t.replace('/oraculo) 0.01:', '/oraculo) 0.2:'));
 falhaLlms('falta o sedimento na secção', (t) => t.replace('- [/sedimento](https://ora-x402-gateway.vercel.app/sedimento) 1.00: as 15 marcas D mais recentes do registo interno.\n', ''));
 falhaLlms('a secção deixa de dizer que a procura não está comprovada', (t) => t.replace('procura externa: não comprovada. Glossário', 'procura externa: comprovada. Glossário'));
 falhaLlms('a secção promete', (t) => t.replace('No promise of revenue, refund or demand.', 'Guaranteed revenue.'));

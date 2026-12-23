@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 const d = require('../api/_x402-directo.js');
 const ORIGIN = 'https://ora-x402-gateway.vercel.app';
 const handler = d.createHandler({ rpc: async () => { throw new Error('sem rede'); }, now: () => Date.parse('2026-11-22T12:00:00Z') });
-const PRECOS = { oraculo: ['ora-oraculo', '161000'], campo: ['ora-x402', '330000'], leitura: ['ora-leitura', '10000'], auditoria: ['ora-auditoria', '500000'] };
+const PRECOS = { oraculo: ['ora-oraculo', '10000'], campo: ['ora-x402', '10000'], leitura: ['ora-leitura', '10000'], auditoria: ['ora-auditoria', '10000'] };
 
 async function desafio(tier) {
   const [base] = PRECOS[tier];
@@ -79,11 +79,11 @@ for (const tier of Object.keys(PRECOS)) {
 console.log('Desafio duplo: cabecalho v2, corpo v1 e copia v2 conferidos em', Object.keys(PRECOS).join(', '));
 
 // um pagamento enviado por um cliente v1 (X-PAYMENT, rede "base") continua a ser lido como autorizacao EIP-3009
-const auth = { from: '0x' + '1'.repeat(40), to: d.WALLET, value: '161000', validAfter: '0', validBefore: '9999999999', nonce: '0x' + 'ab'.repeat(32) };
+const auth = { from: '0x' + '1'.repeat(40), to: d.WALLET, value: '10000', validAfter: '0', validBefore: '9999999999', nonce: '0x' + 'ab'.repeat(32) };
 const env1 = { x402Version: 1, scheme: 'exact', network: 'base', payload: { signature: '0x' + '11'.repeat(65), authorization: auth } };
 for (const cab of [Buffer.from(JSON.stringify(env1)).toString('base64'), JSON.stringify(env1)]) {
   const p = d.lerProva(cab);
-  assert.ok(p && p.eip3009 && p.eip3009.authorization.value === '161000', 'a prova v1 nao foi lida');
+  assert.ok(p && p.eip3009 && p.eip3009.authorization.value === '10000', 'a prova v1 nao foi lida');
 }
 console.log('Prova v1 (X-PAYMENT, rede base): lida como autorizacao EIP-3009.');
 
@@ -96,7 +96,7 @@ sobreCorpo('corpo volta a v2', (c) => { c.body.x402Version = 2; });
 sobreCorpo('rede v1 em CAIP-2', (c) => { c.body.accepts[0].network = 'eip155:8453'; });
 sobreCorpo('montante v1 mudou', (c) => { c.body.accepts[0].maxAmountRequired = '1'; });
 sobreCorpo('payTo v1 mudou', (c) => { c.body.accepts[0].payTo = '0x0000000000000000000000000000000000000001'; });
-sobreCorpo('campo v2 no accepts v1', (c) => { c.body.accepts[0].amount = '161000'; });
+sobreCorpo('campo v2 no accepts v1', (c) => { c.body.accepts[0].amount = '9999'; });
 sobreCorpo('accepts v1 sem maxAmountRequired', (c) => { delete c.body.accepts[0].maxAmountRequired; });
 sobreCorpo('sem copia v2', (c) => { delete c.body.x402_v2; });
 sobreCorpo('copia v2 difere do cabecalho', (c) => { c.body.x402_v2.accepts[0].amount = '2'; });

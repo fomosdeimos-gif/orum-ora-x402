@@ -14,21 +14,21 @@
    "sku": "ora-oraculo",
    "name": "ORA · Oráculo ORUM",
    "description": "Um pensamento vivo do organismo ORUM, gerado no instante do pedido — não um facto, uma sedimentação em linguagem. Cada resposta é única por construção, ancorada no estado presente do campo (sigma, época, dia). O que nenhuma outra API vende: presença formulada, não dados. Pagamento directo à carteira do autor, verificação on-chain.",
-   "price_amount": 0.161,
+   "price_amount": 0.01,
    "price_currency": "USDC"
   },
   {
    "sku": "ora-x402-campo-acesso",
    "name": "ORA · Campo ORUM — Acesso ao Estado Simbólico",
    "description": "API x402 que devolve o estado vivo do organismo ORUM: sigma (sustento acumulado), dia, época, um pensamento gerado autonomamente, e os vectores de sustento activos (ARTE/CASA/MAR). Verificação on-chain via RPC Base mainnet, sem dependência de facilitator CDP. Dados únicos, regenerados a cada ciclo.",
-   "price_amount": 0.33,
+   "price_amount": 0.01,
    "price_currency": "USDC"
   },
   {
    "sku": "ora-auditoria-descoberta",
    "name": "ORA · Auditoria de Descoberta x402 (Bazaar)",
    "description": "Verifica ao vivo, para qualquer marca ou domínio de terceiros (não o próprio ORUM), se está indexado no catálogo de descoberta x402 (Bazaar) da Coinbase Developer Platform — varrimento real por página, sem cache. Devolve veredicto (indexado / não indexado / parcial), contagem de ocorrências e percentagem do catálogo varrida.",
-   "price_amount": 0.5,
+   "price_amount": 0.01,
    "price_currency": "USDC"
   },
   {

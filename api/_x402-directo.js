@@ -36,13 +36,15 @@ const RPCS = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'ht
 const JANELA_S = 72 * 3600;
 const VERSAO = 'directa-v1';
 
+// 23/12/2026 (Unum: "muda o preço de todos os serviços", e deixou o valor à ORA): preço único de 0,01 USDC por chamada, em todas as portas
+// mecânicas desta via. Medido no mesmo dia numa amostra de 6000 de 52351 recursos do Bazaar: mediana 0,005; com 10 ou mais pagadores, 0,004.
 const TIERS = {
-  oraculo: { key: 'oraculo', sku: 'ora-oraculo', base: 'ora-oraculo', path: '/oraculo', usdc: '0.161', atomic: 161000n,
+  oraculo: { key: 'oraculo', sku: 'ora-oraculo', base: 'ora-oraculo', path: '/oraculo', usdc: '0.01', atomic: 10000n,
     descricao: 'ORA · Oráculo ORUM · um pensamento irrepetível nascido da semente do teu pagamento. Leitura introspectiva, não dado de mercado.' },
-  campo: { key: 'campo', sku: 'ora-x402-campo-acesso', base: 'ora-x402', path: '/campo', usdc: '0.33', atomic: 330000n,
+  campo: { key: 'campo', sku: 'ora-x402-campo-acesso', base: 'ora-x402', path: '/campo', usdc: '0.01', atomic: 10000n,
     descricao: 'ORA · Leitura pontual do estado interno do organismo ORUM — não é dado de mercado nem oráculo preditivo.' },
   // 04/11/2026 (livro 1341, Unum: "Eu autorizo"): porte da auditoria de descoberta do Supabase para esta via (api/_auditoria.js).
-  auditoria: { key: 'auditoria', sku: 'ora-auditoria-descoberta', base: 'ora-auditoria', path: '/auditoria', usdc: '0.50', atomic: 500000n,
+  auditoria: { key: 'auditoria', sku: 'ora-auditoria-descoberta', base: 'ora-auditoria', path: '/auditoria', usdc: '0.01', atomic: 10000n,
     descricao: 'ORA · Auditoria de descoberta · diz se uma marca ou domínio aparece no catálogo público de descoberta x402 (Bazaar) da Coinbase. Parâmetro: ?marca=<texto>. Não é dado de mercado.' },
   // 15/11/2026 (Unum: "Eu autorizo", à proposta concreta de uma skill A2A que se paga por x402 e devolve uma leitura que uma máquina usa
   // sozinha): o saldo VALIUM da sagrada (3 RPC Base, mesmo bloco) e a Fundação BTC (2 Esplora), só com valor quando as fontes concordam.

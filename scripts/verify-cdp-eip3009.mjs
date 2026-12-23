@@ -49,7 +49,7 @@ const pad = (a) => '0x' + a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
 const PAYER = CARTEIRA.endereco;
 const TX = '0x' + 'ab'.repeat(32);
 const NOW = Date.parse('2026-09-30T15:00:00Z');
-const chain = { [TX]: { value: 161000n, to: WALLET } };
+const chain = { [TX]: { value: 10000n, to: WALLET } };
 let receiptTentativas = 0, receiptAtraso = 0;
 const rpc = async (method, params) => {
   if (method === 'eth_getTransactionReceipt') {
@@ -61,7 +61,7 @@ const rpc = async (method, params) => {
   if (method === 'eth_getBlockByNumber') return { timestamp: '0x' + Math.floor((NOW - 30000) / 1000).toString(16) };
   throw new Error('inesperado ' + method);
 };
-const auth = (o = {}) => ({ from: PAYER, to: WALLET, value: '161000', validAfter: '0', validBefore: String(Math.floor(NOW / 1000) + 300), nonce: '0x' + 'cd'.repeat(32), ...o });
+const auth = (o = {}) => ({ from: PAYER, to: WALLET, value: '10000', validAfter: '0', validBefore: String(Math.floor(NOW / 1000) + 300), nonce: '0x' + 'cd'.repeat(32), ...o });
 const proof = (a) => ({ x402Version: 2, payload: { signature: '0x' + 'ee'.repeat(65), authorization: a } });
 const facilitador = (over = {}) => {
   const f = { chamadas: [], configurado: true,
@@ -83,7 +83,7 @@ assert.equal(res.statusCode, 200);
 assert.equal(res.body.via_pagamento, 'eip3009-cdp'); assert.equal(res.body.tx_hash, TX); assert.equal(res.body.payer, PAYER);
 assert.match(res.body.pensamento, /Dia \d+, sigma/);
 assert.deepEqual(f.chamadas.map((c) => c.kind), ['verify', 'settle']);
-assert.equal(f.chamadas[0].reqs.amount, '161000'); assert.equal(f.chamadas[0].reqs.payTo, WALLET);
+assert.equal(f.chamadas[0].reqs.amount, '10000'); assert.equal(f.chamadas[0].reqs.payTo, WALLET);
 assert.equal(f.chamadas[0].url, 'https://ora-x402-gateway.vercel.app/oraculo');
 assert.equal(JSON.parse(Buffer.from(res.h['payment-response'], 'base64').toString()).transaction, TX);
 assert.equal(res.body.fronteiras.eip3009_facilitador, true);
@@ -100,7 +100,7 @@ assert.equal(res.statusCode, 402); assert.match(res.body.erro, /EIP-3009/); asse
 // pre-verificacoes: nao gastam chamadas ao facilitador
 for (const [nome, a, re] of [
   ['destino errado', auth({ to: '0x2222222222222222222222222222222222222222' }), /destino diferente/],
-  ['valor baixo', auth({ value: '160999' }), /valor insuficiente/],
+  ['valor baixo', auth({ value: '9999' }), /valor insuficiente/],
   ['expirada', auth({ validBefore: String(Math.floor(NOW / 1000) - 1) }), /expirada/],
   ['ainda nao valida', auth({ validAfter: String(Math.floor(NOW / 1000) + 100) }), /ainda nao valida/],
   ['nonce mau', auth({ nonce: '0x12' }), /nonce/],
@@ -110,8 +110,8 @@ for (const [nome, a, re] of [
   assert.equal(res.statusCode, 402, nome); assert.match(res.body.detalhe, re, nome); assert.equal(f.chamadas.length, 0, nome);
 }
 
-// campo custa 0.33: pagamento de 0.161 nao compra campo
-f = facilitador(); res = await call(f, proof(auth()), 'ora-x402');
+// campo custa 0.01: pagamento de 9999 atomicos nao compra campo
+f = facilitador(); res = await call(f, proof(auth({ value: '9999' })), 'ora-x402');
 assert.equal(res.statusCode, 402); assert.match(res.body.detalhe, /valor insuficiente/); assert.equal(f.chamadas.length, 0);
 
 // facilitador recusa no verify: nao liquida
@@ -149,7 +149,7 @@ res = await call(f, proof(auth())); assert.equal(res.statusCode, 200); assert.eq
 chain[TX] = { value: 1n, to: WALLET }; receiptTentativas = 0; receiptAtraso = 0;
 f = facilitador(); res = await call(f, proof(auth()));
 assert.equal(res.statusCode, 402); assert.match(res.body.erro, /nao confirmada na cadeia/); assert.equal(res.body.acesso, undefined);
-chain[TX] = { value: 161000n, to: WALLET };
+chain[TX] = { value: 10000n, to: WALLET };
 
 // hash de liquidacao malformado: nao entrega
 f = facilitador({ settle: () => ({ status: 200, json: { success: true, transaction: 'nao-e-hash' } }) });
