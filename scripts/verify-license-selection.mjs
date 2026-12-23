@@ -244,8 +244,8 @@ for (const row of tables.ora_acessos_log) {
 console.log('PASS: unique same-second/concurrent attempt IDs; redirect/retry correlation; signed legacy compatibility; tamper rejection; malformed proof; direct/CDP settlement distinct from failed delivery; bounded telemetry without proofs or identity.');
 console.log('PASS: sample → signed selection → challenge → simulated direct/CDP payment → stored work/hash → verified bytes → authorized mocked-holder reaccess. Tampering, expiry, duplicate redemption, missing/corrupt bytes and failed delivery/record fail closed. No network or real payment.');
 
-// The gateway must expose the canonical redirect instead of following it on
-// behalf of the client and hiding the signed resource URL.
+// 23/12/2026: the gateway follows the selection once and answers 402 (verify-licenca-porta.mjs).
+// Here the second hop is not a 402, so the canonical redirect must come out untouched.
 const proxyModule={exports:{}};let forwarded;
 vm.runInNewContext(await readFile(new URL('../api/proxy.js',import.meta.url),'utf8'),{
   module:proxyModule,process:{env:{}},URLSearchParams,require:createRequire(new URL('../api/proxy.js',import.meta.url)),URL,Buffer,

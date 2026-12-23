@@ -3,7 +3,7 @@
 // Ed25519 selection/certificate signatures are real; payer verification is mocked.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { stripTypeScriptTypes } from 'node:module';
+import { createRequire, stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import { createHash, createPrivateKey, createPublicKey, sign, verify, webcrypto } from 'node:crypto';
 
@@ -190,3 +190,24 @@ activeTx=tx(901);
 assert.equal((await call(selectedUrl,{headers:{'X-PAYMENT':Buffer.from(JSON.stringify({scheme:'exact',payload:captured.payload})).toString('base64')}})).status,200);
 assert.equal(verifyCalls,2);assert.equal(settleCalls,2);
 console.log('PASS SDK 2.27.0: default budget preserved; initial URL 409; canonical standard v2 payload 200 and fixture bytes hash verified; '+changes.length+' conflicts rejected before verify/settle/RPC; legacy accepted. Synthetic signer and simulated settlement only. Zero live network.');
+
+// 23/12/2026: o mesmo cliente, a pagar no URL simples ATRAVÉS da porta (api/proxy.js), com o código real da origem.
+{
+  process.env.ORUM_PEDIDOS='off';
+  const proxy=createRequire(import.meta.url)('../api/proxy.js');
+  globalThis.fetch=async(url,o={})=>{assert.ok(String(url).startsWith(base),'a porta só fala com a origem');return call(String(url),{method:o.method,headers:o.headers});};
+  const porta=async(input,init)=>{
+    const req=new Request(input,init),u=new URL(req.url);let corpo;const h=new Headers();
+    const res={statusCode:0,setHeader:(k,v)=>h.set(k,v),end:b=>{corpo=b;}};
+    await proxy({method:'GET',url:u.pathname+u.search,query:{base:'ora-licenca',rest:u.pathname.replace('/licenca/',''),...Object.fromEntries(u.searchParams)},headers:{host:u.host,...Object.fromEntries(req.headers)}},res);
+    return new Response(corpo,{status:res.statusCode,headers:h});
+  };
+  const comprar=wrapFetchWithPayment(porta,client);
+  for(const [i,sufixo] of ['','?obra=37'].entries()){
+    activeTx=tx(910+i);const antes=settleCalls,licencas=tables.ora_licencas_fisicas.length;
+    const r=await comprar('https://ora-x402-gateway.vercel.app/licenca/consulta'+sufixo);
+    assert.equal(r.status,200,'compra no URL simples');assert.equal(settleCalls,antes+1);assert.equal(tables.ora_licencas_fisicas.length,licencas+1);
+    if(sufixo){const e=await r.json();assert.equal(sha(Buffer.from(await(await fakeFetch(e.licenca.acesso_a_fotografia.url)).arrayBuffer())),works[1].sha256,'entrega a obra pedida');}
+  }
+  console.log('PASS porta: o cliente x402 padrão compra no URL simples, com e sem ?obra=; liquidação simulada.');
+}

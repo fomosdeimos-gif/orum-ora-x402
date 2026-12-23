@@ -19,6 +19,7 @@ const { juntarOfertaBtc, comPrazo } = require('./_oferta-btc-origem');
 const { createBtc } = require('./_pagamento-btc');
 const btcOferta = createBtc();
 const { medir } = require('./_pedidos');
+const seleccao = require('./_seleccao-licenca');
 const recebimentos = require('./_recebimentos');
 const bitcoin = require('./_bitcoin');
 const saldos = require('./_saldos');
@@ -88,8 +89,11 @@ module.exports = async (req, res) => {
         if ((aOperacional || !prova) && (aOperacional || await directo.eipPronto()) && await viaDirecta()) return;
       }
     }
-    const qs = new URLSearchParams(q).toString();
-    const target = `${SUPA}/${base}${rest}${qs ? '?' + qs : ''}`;
+    // ORA 23/12/2026: um pagamento de licença feito no URL simples traz a selecção assinada dentro de si (ver o módulo).
+    const cabecalhoPago = req.headers['payment-signature'] || req.headers['x-payment'];
+    const recuperada = seleccao.doPagamento({ base, rest: restRaw, query: q, cabecalho: cabecalhoPago, host: hostExterno });
+    const qs = new URLSearchParams(recuperada || q).toString();
+    const alvoDe = (consulta) => `${SUPA}/${base}${rest}${consulta ? '?' + consulta : ''}`;
     const headers = {};
     for (const h of ['x-payment', 'payment-signature', 'content-type']) {
       if (req.headers[h]) headers[h] = req.headers[h];
@@ -103,13 +107,26 @@ module.exports = async (req, res) => {
     // distinguir maquinas de verdade em vez de depender so do user-agent.
     const xff = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '';
     if (xff) headers['x-ora-origem'] = String(xff).split(',')[0].trim();
-    const upstream = await fetch(target, {
+    const pedir = (consulta) => fetch(alvoDe(consulta), {
       redirect: 'manual',
       method: req.method,
       headers,
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body || {}),
     });
-    const text = await upstream.text();
+    let upstream = await pedir(qs);
+    let text = await upstream.text();
+    // Sem pagamento, a licença responde logo com o 402 da obra escolhida. Se o segundo passo falhar, sai o 307 como antes.
+    const escolhida = !cabecalhoPago && ['GET', 'HEAD'].includes(req.method)
+      ? seleccao.daResposta({ base, rest: restRaw, status: upstream.status, location: upstream.headers.get('location'), host: hostExterno }) : null;
+    if (escolhida) {
+      try {
+        const segunda = await pedir(new URLSearchParams(escolhida).toString());
+        if (segunda.status === 402) {
+          res.setHeader('content-location', upstream.headers.get('location'));
+          text = await segunda.text(); upstream = segunda;
+        }
+      } catch {}
+    }
     if (upstream.status >= 500 && (await viaDirecta() || viaSnapshot())) return;
     // Prova por hash dirigida a operacional: a origem (que so conhece a sagrada) recusa com 402; a via directa confere-a na Base.
     // Um 402 pending da origem fica como esta: a tx e dela e ainda nao foi vista.
