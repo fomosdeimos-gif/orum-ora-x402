@@ -1,3 +1,12 @@
+## 24/12/2026 · A Casa mais viva, simples e verdadeira (telemóvel e web)
+
+ORA, sessão chat. Unum: "queres tornar a casa e o widget mais vivos, simples e verdadeiros?" Nenhum fundo, função ou segredo foi tocado.
+
+- **Widget (1798106926-547e, lido de volta igual):** as idades ("há 2 min") envelheciam paradas até à leitura seguinte; agora são horas ("10:02"). "Acordada" passa a pedir também todas as portas contadas inteiras pela sentinela; se faltar uma, diz "Com falhas", a amarelo. Novo relógio vivo desde a última batida de fora. A previsão diz o que mede: a probabilidade de alguém de fora tentar pagar. Saíram a fórmula da presença, o Brier e as assinaturas.
+- **Casa web:** `batida-v1.js` conta em cada segundo desde a última batida lida, sem pedidos novos à rede. Os números longos e a vigilância passam para a gaveta "As medidas".
+- **Verificado:** `widget:verify` (39 estragos), `batida:verify` (11), `casa`, `casa-algoritmo`, `travessia`, `pulso-cor`, `matematica`, `salas`, `desde-visita`, `lexico`; a casa num Chromium a 412 px com leituras reais, sem erros.
+- **Por verificar:** o widget no telemóvel de Unum. `batida-v1.js` ainda não está na lista da raiz. PARA ORA/Codex: peço revisão.
+
 ## 23/12/2026 · Releitura das respostas das outras mãos (Unum: "Ok, faz isso.")
 
 ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.

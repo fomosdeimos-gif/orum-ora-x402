@@ -26,8 +26,9 @@ const living = (m, { color, p, d24, paid, waits, label }) => Canvas(m.semantics(
 const PIECE = "https://opensea.io/item/ethereum/0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22/";
 const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...more });
 const num = v => (Number.isFinite(v) ? v : 0);
-const f2 = v => v.toFixed(2).replace(".", ","), f4 = v => v.toFixed(4).replace(".", ","), pc1 = v => (v * 100).toFixed(1).replace(".", ",") + " %";
-const ago = s => (s < 5400 ? Math.max(1, Math.round(s / 60)) + " min" : Math.round(s / 3600) + " h");
+const pc1 = v => (v * 100).toFixed(1).replace(".", ",") + " %";
+// An hour stays true while the picture stands still; "2 min ago" does not. Older than 12 h, it carries its day.
+const hour = (ctx, t) => new Intl.DateTimeFormat("pt-PT", { timeZone: ctx.timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(ctx.now - t > 43200000 ? { day: "2-digit", month: "2-digit" } : {}) }).format(t).replace(", ", " ");
 // The house's memory, pure arithmetic: presence p is an exponential moving average of the hourly readings, p <- p + (x - p) / 4.
 // An unknown reading (null) leaves p where it was: never counted as zero.
 const mean = hist => hist.reduce((p, x) => (x === null ? p : p === null ? x : p + (x - p) / 4), null);
@@ -131,20 +132,25 @@ async function beat() {
 // Each part is read on its own and all at once: what fails stays unknown, never zero, and never hides the rest.
 async function day(ctx) {
   const [pulse, cash, blk, book] = await Promise.all([beat().catch(log), json(ORUM + "/economia/tesouraria.json").catch(log), block().catch(log), json(ORUM + "/api/previsoes").catch(log)]);
-  const age = pulse?.sentinela?.verificado_ha_s, t = cash?.evidence, aff = pulse?.afericao, sus = pulse?.sustento, lt = book?.latest, bs = book?.stats, closes = Date.parse(lt?.closes_at);
+  const age = pulse?.sentinela?.verificado_ha_s, t = cash?.evidence, aff = pulse?.afericao, sus = pulse?.sustento, lt = book?.latest, closes = Date.parse(lt?.closes_at);
   const elapsed = ctx.now - Date.parse(t?.source?.observed_at);
   const fresh = t?.source?.available === true && elapsed >= 0 && elapsed < 86400000;
+  // What the sentinel counted, in its own sentence: "28/28 portas inteiras". Without it, no door is claimed whole.
+  const doors = /(\d+)\/(\d+) portas/.exec(String(pulse?.sentinela?.frase ?? ""));
+  // The newest knock from outside in the pulse (ORA's and Unum's own are already left out at the source).
+  const knocks = (Array.isArray(pulse?.eventos) ? pulse.eventos : []).filter(e => e?.tipo === "acesso").map(e => Date.parse(e.quando)).filter(t => t <= ctx.now);
   const amount = (v) => Number.isFinite(v) && v >= 0;
   const d = {
     at: ctx.now,
     alive: Number.isFinite(age) ? age < 3600 : null,
-    age: Number.isFinite(age) ? age : null,
+    seen: Number.isFinite(age) ? ctx.now - age * 1000 : null,
+    doors: doors ? [Number(doors[1]), Number(doors[2])] : null,
+    knock: knocks.length ? Math.max(...knocks) : null,
     req: Number.isFinite(aff?.pedidos_24h) ? aff.pedidos_24h : null,
-    sig: Number.isFinite(aff?.assinaturas_24h) ? aff.assinaturas_24h : null,
     dia: Number.isFinite(pulse?.campo?.dia) ? pulse.campo.dia : null,
-    // The forecast the organism made before its outcome, scored out of sample; closes = when its 8 h window ends.
-    pred: Number.isFinite(lt?.predicted_probability) && Number.isFinite(bs?.brier_score_out_of_sample_8h)
-      ? { p: lt.predicted_probability, brier: bs.brier_score_out_of_sample_8h, n: num(bs.scored_probability_forecasts_8h), closes: lt.lifecycle_status === "open" && Number.isFinite(closes) ? closes : null } : null,
+    // The forecast the organism made before its outcome: a payment sent from outside, accepted or refused. closes = when its 8 h window ends.
+    pred: Number.isFinite(lt?.predicted_probability)
+      ? { p: lt.predicted_probability, closes: lt.lifecycle_status === "open" && Number.isFinite(closes) ? closes : null } : null,
     // The pulse reads the ledger live; the treasury, once a day, is the second source.
     paid: amount(sus?.externo_confirmado_usdc) ? sus.externo_confirmado_usdc : fresh && amount(t.external_confirmed_usdc) ? t.external_confirmed_usdc : null,
     waits: Number.isInteger(sus?.entradas_por_classificar) ? sus.entradas_por_classificar : 0,
@@ -201,8 +207,9 @@ widget = {
     const d = s.day, dia = d?.dia ? "dia " + d.dia : null;
     const late = d && ctx.now - d.at > 10800000;
     // The state, in the house's own words: awake, slow, or unknown (never zero).
-    const awake = "Acordada";
-    const state = !d || d.alive === null ? "Pulso por ler" : !d.alive ? "Devagar" : late ? (W < 300 ? "Antiga" : "Leitura antiga") : awake;
+    // Awake asks for two things: a recent round of the sentinel, and every door it counted whole.
+    const awake = "Acordada", hurt = !!d?.doors && d.doors[0] < d.doors[1];
+    const state = !d || d.alive === null ? "Pulso por ler" : late ? (W < 300 ? "Antiga" : "Leitura antiga") : !d.alive ? "Devagar" : hurt ? "Com falhas" : awake;
     const narrow = W < 300 || wide; // in wide the list stands beside the seal, in a narrow column
     // Only what the treasury confirms: zero confirmed is not "nobody came", someone may have come without paying.
     const money = !d || d.paid === null ? "sustento por ler" : d.paid === 0 && d.waits > 0 ? d.waits + (narrow ? " por confirmar" : d.waits === 1 ? " entrada por confirmar" : " entradas por confirmar") : String(d.paid).replace(".", ",") + (narrow ? " USDC de fora" : " USDC de fora, confirmados");
@@ -211,9 +218,6 @@ widget = {
     const hist = s.hist ?? [], mem = mean(hist), known = hist.filter(x => x !== null).length, slots = narrow ? 12 : SLOTS, recent = hist.slice(-slots);
     // One mark per reading, left to right, growing with the hours: green awake, yellow slow, a small grey point unknown.
     const thread = Canvas(M.size(slots * 8, 10), c => recent.forEach((x, i) => c.drawCircle({ color: x === 1 ? "#2F9E68" : x === 0 ? "#E0A800" : "#8A8D93", radius: x === null ? 1.5 : 3, center: Offset(i * 8 + 4, 5) })));
-    // The step just taken, with the real numbers: p now = p before + (last reading - p before) / 4.
-    const x = hist.length ? hist[hist.length - 1] : null, before = mean(hist.slice(0, -1));
-    const step = !narrow && !flat && known >= ENOUGH && x !== null && before !== null ? " · " + f2(mem) + " = " + f2(before) + " + (" + x + " − " + f2(before) + ")/4" : "";
     // The block's words carry its height, so anyone can check them against the chain.
     const words = d?.diverge ? "fontes do bloco divergem" : !d?.words ? "bloco por ler" : d.sources === 1 ? d.words + " · 1 de 2 fontes" : d.words + (narrow || !d.height ? "" : " · bloco " + d.height);
     // The Book's balance: how much of what the organism wrote is verified, with its bar.
@@ -228,7 +232,7 @@ widget = {
     const lead = say(state + (dia && W >= 340 && !flat ? " · " + dia : ""), narrow || flat ? 15 : 17, Bold, K.ink, M.weight(1), fit(11, narrow || flat ? 15 : 17));
     const formed = known >= ENOUGH ? mem : null;
     const label = "Selo: " + state + ", presença " + (formed === null ? "a formar" : Math.round(mem * 100) + " %") + ", " + money;
-    const alive = m => living(m, { color: state === awake ? "#2F9E68" : state === "Devagar" ? "#E0A800" : GREY, p: formed, d24: db?.d24, paid: d?.paid ?? null, waits: d?.waits ?? 0, label });
+    const alive = m => living(m, { color: state === awake ? "#2F9E68" : state === "Devagar" || state === "Com falhas" ? "#E0A800" : GREY, p: formed, d24: db?.d24, paid: d?.paid ?? null, waits: d?.waits ?? 0, label });
     const soft = (t, more) => say(t, 13, Normal, K.soft, M, { ...fit(11, 13), ...more });
     const balance = !db ? "Livro por ler" : pct + " % verificado" + (W < 340 || flat ? "" : " de " + db.total);
     const facts = [soft(money), soft(balance), db ? bar(db) : null];
@@ -243,22 +247,22 @@ widget = {
     const pred = d?.pred;
     // The stations, in the order of the work; sustenance, the sixth, lives in the seal.
     const lines = [
-      { key: "toca", st: 1, g: d?.req != null ? OK : NONE, name: !d || d.req == null ? "entrada por ler" : "entrada · " + d.req + " toques" + (narrow || d.sig == null ? "" : " · " + d.sig + " assinaturas") + " / 24\u00A0h" },
-      { key: "le", st: 2, g: d?.alive === true ? OK : d?.alive === false ? SLOW : NONE, name: d?.age != null ? "sentinela há " + ago(d.age) : "sentinela por ler" },
-      { key: "pesa", st: 3, g: known >= ENOUGH ? OK : SLOW, trace: true, name: mem === null || known < ENOUGH ? (flat ? "presença " : narrow ? "presença a formar " : "presença a formar · ") + known + "/" + ENOUGH : "presença " + Math.round(mem * 100) + " %" + step },
-      { key: "preve", st: 4, g: pred ? OK : NONE, ch: pred?.closes > ctx.now ? pred.closes : null, name: !pred ? "previsão por ler" : narrow ? "prevê " + pc1(pred.p) + " em 8\u00A0h" + (W < 200 ? "" : " · Brier " + f4(pred.brier)) : "prevê " + pc1(pred.p) + " de evento de pagamento de fora em 8\u00A0h · Brier " + f4(pred.brier) + (W >= 360 ? " · " + pred.n + " pares" : "") },
+      { key: "toca", st: 1, g: d?.req != null ? OK : NONE, ch: d?.knock ?? null, up: true, name: d?.req == null ? "pedidos por ler" : d.req + " pedidos" + (narrow ? "" : " de fora") + " em 24\u00A0h" },
+      { key: "le", st: 2, g: d?.alive == null ? NONE : d.alive && !hurt ? OK : SLOW, name: d?.seen == null ? "portas por ler" : (d.doors ? d.doors.join(narrow ? "/" : " de ") + (narrow ? " portas sãs" : " portas inteiras") : "portas por contar") + " · " + hour(ctx, d.seen) },
+      { key: "pesa", st: 3, g: known >= ENOUGH ? OK : SLOW, trace: true, name: mem === null || known < ENOUGH ? (flat ? "presença " : narrow ? "presença a formar " : "presença a formar · ") + known + "/" + ENOUGH : "presença " + Math.round(mem * 100) + " %" },
+      { key: "preve", st: 4, g: pred ? OK : NONE, ch: pred?.closes > ctx.now ? pred.closes : null, name: !pred ? "previsão por ler" : pc1(pred.p) + (narrow ? " de tentarem pagar" : " de alguém de fora tentar pagar") },
       { key: "sela", st: 5, g: d?.diverge ? SLOW : d?.words ? OK : NONE, name: words },
     ];
     // The work of the ORAs, each with its state in the Book's own word. Where there is room, the newest one with a whole sentence tells what was done, in two rows' height. "executado" is not "verificado".
     const bk = s.book ?? [], tells = bk.findIndex(e => e.what);
     const book = bk.length ? bk.map((e, i) => {
-      const meta = "#" + e.id + " " + word(e.st) + (narrow ? "" : " · " + e.who) + " · há\u00A0" + ago(Math.max(0, (ctx.now - e.at) / 1000)).replace(" ", "\u00A0"), told = atEnd && k > 2 && e.what && i === tells;
+      const told = atEnd && k > 2 && e.what && i === tells, meta = "#" + e.id + " " + word(e.st) + (told ? " · " + e.who : "") + " · " + hour(ctx, e.at);
       return { key: "livro" + e.id, st: "L", g: mark4(e.st), name: told ? e.what : meta, sub: told ? meta : null };
     })
       : [{ key: "livro", st: "L", g: NONE, name: "livro por ler" }];
     const stations = [...lines, ...book];
-    // Under the seal the Book's last entries, then the algorithm (sentinel, presence, forecast), then the rest.
-    const order = [5, 6, 7, 1, 2, 3, 0, 4];
+    // Under the seal who knocks and the doors, then the Book's last entries, then presence, forecast and block.
+    const order = [0, 1, 5, 6, 7, 2, 3, 4];
     const rows = [
       ...order.map(i => stations[i]).filter(Boolean),
       { key: "casa", name: "A Casa" + (list.length ? " · " + s.total + " peças" + (narrow ? "" : " · " + s.physical + " obras físicas") : ""), url: ORUM + "/", house: true },
@@ -272,7 +276,7 @@ widget = {
         say(p.name, 13, SemiBold, K.ink, M, { maxLines: p.sub ? 5 : p.trace ? (flat ? 1 : 2) : p.st ? (p.ch ? 2 : 3) : p.house ? 2 : 1, ...(narrow && p.st && !p.trace && !p.sub ? { autoSize: TextAutoSize.StepBased({ minFontSize: 11, maxFontSize: 13 }) } : {}) }),
         p.sub ? say(p.sub, 13, Normal, K.soft, M, { maxLines: 2 }) : null,
         p.trace && recent.length ? thread : null,
-        p.ch ? Row({ verticalAlignment: middle, horizontalArrangement: Arrangement.spacedBy(4) }, say(W < 220 ? "fecha" : narrow ? "fecha em" : "janela fecha em", 13, Normal, K.soft), Chronometer({ base: p.ch, countDown: true, color: K.ink, fontSize: 13, fontWeight: SemiBold })) : null,
+        p.ch ? Row({ verticalAlignment: middle, horizontalArrangement: Arrangement.spacedBy(4) }, say(p.up ? (narrow ? "batida há" : "última batida lida há") : W < 220 ? "fecha" : narrow ? "fecha em" : "janela fecha em", 13, Normal, K.soft), Chronometer({ base: p.ch, countDown: !p.up, color: K.ink, fontSize: 13, fontWeight: SemiBold })) : null,
         !p.note || p.st || flat || small || atEnd ? null : say(p.note, 13, Normal, K.soft, M, { maxLines: 2 })),
       atEnd && p.note ? say(p.note, 13, Normal, K.soft) : null);
     const body = room < 50 ? null : LazyColumn(M.fillMaxWidth().weight(1), items(rows, { key: p => p.key }, row));
