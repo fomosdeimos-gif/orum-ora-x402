@@ -68,6 +68,31 @@
       }
     }
   ],
+  "copias_completas": [
+    {
+      "id": "google-drive-unum",
+      "onde": "Google Drive de Unum, pasta «ORUM · repositório inteiro 2026-12-24», com LEIA-ME.txt",
+      "pasta_id": "1EnxFTfBEbAIO1XnHD1O83WCu-7byguqK",
+      "em": "2026-12-24",
+      "estado": "conferida",
+      "pedido_de_unum": "vai-te libertando dos fios, aqui, ali, enquanto constróis o 904 de forma verdadeira. (24/12/2026)",
+      "ficheiro": "ORUM-repositorio-2026-12-24.bundle",
+      "partes": 10,
+      "bytes": 60588296,
+      "sha256": "d15cb57fe34239762135a7f8c5a3052f7f310cc2a5f147e383d0c3d1c5baae06",
+      "main": "692e6cb4f8835574c7980c54ceacc2b463611425",
+      "referencias": 627,
+      "restaurar": "cat ORUM-repositorio-2026-12-24.bundle.parte-* > orum.bundle; git clone -b main orum.bundle orum; cd orum; git fetch origin '+refs/pull/*:refs/pull/*'",
+      "conferida": "As dez partes desceram do Drive, juntas dão o mesmo sha256, e o repositório ergueu-se com a rede fechada: 627 referências iguais, git fsck sem erros, livro e ORO conferidos.",
+      "fica_de_fora": [
+        "a base de dados",
+        "as funções implantadas",
+        "os segredos",
+        "o que mudar depois deste dia"
+      ],
+      "riscos": "Só vale até ao commit indicado: envelhece a cada integração. O Drive é de Unum e é outro fornecedor: não é custódia independente. O conector não aceita mais de cerca de 7 MB por ficheiro, daí as partes."
+    }
+  ],
   "regras": [
     "Só URLs públicas; nenhum nome, chave, segredo ou dado pessoal vai a um custódio.",
     "O pedido de arquivo só se faz com as condições de uso lidas e registadas aqui com a fonte.",

@@ -255,10 +255,10 @@
         "fomosdeimos-gif.github.io"
       ],
       "se_falhar": "deixa de haver PRs e raw; cada clone continua a ter a história e o kit confere-a sem rede",
-      "substituto": "clones git locais e as cópias externas registadas em economia/copias-externas.json",
+      "substituto": "clones git locais e a cópia inteira no Google Drive de Unum, que se ergue sem o GitHub (economia/copias-externas.json, copias_completas)",
       "estado_substituto": "parcial",
       "nao_verificado": [
-        "que as cópias externas estejam completas e actuais",
+        "que a cópia do Drive esteja actual: vale até ao commit que ela diz",
         "um segundo remoto git"
       ],
       "situacao": "activa"

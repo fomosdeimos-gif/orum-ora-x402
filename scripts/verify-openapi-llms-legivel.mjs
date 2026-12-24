@@ -113,3 +113,5 @@ falhaLlms('a secção deixa de dizer que a procura não está comprovada', (t) =
 falhaLlms('a secção promete', (t) => t.replace('No promise of revenue, refund or demand.', 'Guaranteed revenue.'));
 falhaLlms('o resumo deixa de mandar ler o payTo', (t) => t.replace('Read payTo in the 402 before paying;', 'Pay anyone;'));
 console.log(JSON.stringify({ verified: true, casos_de_mentira: n }));
+
+await import("./verify-openapi-parity.mjs");
