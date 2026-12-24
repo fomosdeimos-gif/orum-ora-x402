@@ -23,7 +23,7 @@ const CADEIAS = ['https://mempool.space/api', 'https://blockstream.info/api'];
 function carregar(src, responder = () => undefined) {
   const textos = [], telas = [];
   const tudo = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? undefined : tudo), apply: () => tudo });
-  const ctx = { console: { log() {} }, Text: (t) => { textos.push(t); return tudo; }, items: (linhas, _, fn) => linhas.map(fn),
+  const ctx = { Intl, Chronometer: (o) => { textos.push(`relógio ${o.countDown ? 'para' : 'desde'} ${new Date(o.base).toISOString()}`); return tudo; }, console: { log() {} }, Text: (t) => { textos.push(t); return tudo; }, items: (linhas, _, fn) => linhas.map(fn),
     Offset: (x, y) => ({ x, y }), Size: (w, h) => ({ w, h }), Stroke: (s) => s,
     Canvas: (_, fn, op) => { const tela = { op, d: [] }; fn(new Proxy({}, { get: (__, tipo) => (p) => tela.d.push({ tipo, ...p }) })); telas.push(tela); return tudo; },
     fetch: async (url) => {
@@ -31,7 +31,7 @@ function carregar(src, responder = () => undefined) {
       if (v === undefined) return { ok: false, status: 500, headers: { get: () => null } };
       return { ok: true, status: 200, headers: { get: () => v.range ?? null }, json: async () => v.corpo, text: async () => String(v.corpo) };
     } };
-  for (const n of ['Modifier', 'FontWeight', 'Alignment', 'ColorProvider', 'Path', 'CornerRadius', 'StrokeCap', 'TextOverflow', 'TextAutoSize', 'ContentScale', 'RoundedCornerShape', 'Box', 'Row', 'Column', 'FilledIconButton', 'IconButtonDefaults', 'Icon', 'Arrangement', 'Chronometer', 'LazyColumn', 'Surface', 'openUrl', 'action']) ctx[n] = tudo;
+  for (const n of ['Modifier', 'FontWeight', 'Alignment', 'ColorProvider', 'Path', 'CornerRadius', 'StrokeCap', 'TextOverflow', 'TextAutoSize', 'ContentScale', 'RoundedCornerShape', 'Box', 'Row', 'Column', 'FilledIconButton', 'IconButtonDefaults', 'Icon', 'Arrangement', 'LazyColumn', 'Surface', 'openUrl', 'action']) ctx[n] = tudo;
   vm.createContext(ctx);
   vm.runInContext(src, ctx);
   return { ctx, textos, telas };
@@ -42,13 +42,15 @@ const ENTRADAS = [
   { id: 2, quando: '2026-12-22T11:40:00Z', agente: 'ORA', estado: 'executado', o_que: 'Treino. O pulso passa a dizer por ler quando uma leitura falha; o resto fica igual.' },
   { id: 1, quando: '2026-12-22T11:30:00Z', agente: null, autoria: 'ORA (sessão)', estado: 'parcialmente_verificado: nota', o_que: 'Curta.' },
 ];
+const BATIDAS = [{ tipo: 'moltbook', quando: '2026-12-22T11:59:30Z' }, { tipo: 'acesso', quando: '2026-12-22T12:30:00Z' }, { tipo: 'acesso', quando: '2026-12-22T11:20:00Z' }, { tipo: 'acesso', quando: '2026-12-22T11:55:00Z' }];
 const total = { '': 200, '&estado=eq.verificado': 80, '&estado=eq.executado': 20, '&estado=neq.proposto': 150 };
 function rede(o = {}) {
-  const { idade = 60, externo = 0, espera = 0, tesouro = 0, visto = '2026-12-22T09:00:00Z', disponivel = true, hash2 = HASH, falha = () => false } = o;
+  const { frase = '28/28 portas inteiras (pagas e gratuitas), pulso vivo.', eventos = BATIDAS, idade = 60, externo = 0, espera = 0, tesouro = 0, visto = '2026-12-22T09:00:00Z', disponivel = true, hash2 = HASH, falha = () => false } = o;
   return (url) => {
     if (falha(url)) return undefined;
-    if (url === `${ORUM}/pulso`) return { corpo: { sentinela: { verificado_ha_s: idade }, afericao: { pedidos_24h: 10, assinaturas_24h: 4 }, campo: { dia: 270 }, sustento: externo === undefined || 'semSustento' in o ? undefined : { externo_confirmado_usdc: externo, entradas_por_classificar: espera } } };
+    if (url === `${ORUM}/pulso`) return { corpo: { sentinela: { verificado_ha_s: idade, frase }, eventos, afericao: { pedidos_24h: 10, assinaturas_24h: 4 }, campo: { dia: 270 }, sustento: externo === undefined || 'semSustento' in o ? undefined : { externo_confirmado_usdc: externo, entradas_por_classificar: espera } } };
     if (url === `${ORUM}/economia/tesouraria.json`) return { corpo: { evidence: { external_confirmed_usdc: tesouro, source: { available: disponivel, observed_at: visto } } } };
+    if (url === `${ORUM}/api/previsoes` && o.previsao) return { corpo: { latest: { predicted_probability: 0.0247, lifecycle_status: 'open', closes_at: '2026-12-22T15:15:00Z' } } };
     if (url.endsWith('/blocks/tip/height')) return { corpo: '980406' };
     const i = CADEIAS.findIndex((c) => url === `${c}/block-height/980400`);
     if (i >= 0) return { corpo: i ? hash2 : HASH };
@@ -62,7 +64,7 @@ const VAZIO = () => ({ pieces: [], total: 0, physical: 0, dedications: 0, at: 0,
 function ver(src, estado, { largura = 374, altura = 900, agora = AGORA } = {}) {
   const { ctx, textos, telas } = carregar(src);
   const size = largura < 250 ? (altura < 280 ? 'small' : 'tall') : altura < 280 ? 'wide' : 'large';
-  ctx.widget.render({ state: estado, now: agora, size, width: largura, height: altura, fontScale: 1 });
+  ctx.widget.render({ state: estado, now: agora, timeZone: 'Europe/Lisbon', size, width: largura, height: altura, fontScale: 1 });
   const selo = telas.find((t) => t.op?.viewport?.[0] === 100 && t.op.viewport[1] === 100).d;
   const arcos = selo.filter((d) => d.tipo === 'drawArc');
   return { texto: textos.join(' | '), textos, telas, anel: arcos[0], subida: arcos[1], semente: selo.find((d) => d.tipo === 'drawCircle') };
@@ -134,6 +136,24 @@ async function conferir(src) {
   assert.equal(ver(src, e, { agora: AGORA + 2.9 * H }).anel.color, VERDE);
   const marcas = carregar(src).ctx.widget.timeline({ state: e, now: AGORA });
   assert.ok(marcas.some((m) => m.at > AGORA + 3 * H && m.at < AGORA + 3.1 * H), 'o selo fica cinzento sozinho');
+  // Portas: acordada pede todas as portas contadas inteiras; sem a frase da sentinela não se afirma nenhuma.
+  e = await lido(src, {}); v = ver(src, e);
+  assert.match(v.texto, /28 de 28 portas inteiras · 11:59/);
+  v = ver(src, await lido(src, { frase: '27/28 portas inteiras · falhou: x' }));
+  assert.match(v.texto, /Com falhas/); assert.match(v.texto, /27 de 28 portas/); assert.doesNotMatch(v.texto, /Acordada/); assert.equal(v.anel.color, AMARELO);
+  v = ver(src, await lido(src, { frase: 'sem contagem' }));
+  assert.match(v.texto, /portas por contar/); assert.doesNotMatch(v.texto, /portas inteiras/);
+  // Batida: a mais nova que veio de fora, nunca do futuro nem de outro tipo; o relógio conta desde ela.
+  assert.equal(e.day.knock, Date.parse('2026-12-22T11:55:00Z'));
+  assert.match(ver(src, e).texto, /10 pedidos de fora em 24\u00A0h \| última batida lida há \| relógio desde 2026-12-22T11:55:00/);
+  assert.equal((await lido(src, { eventos: [] })).day.knock, null);
+  // As horas não envelhecem: a mesma leitura, vista 50 minutos depois, diz a mesma hora; depois de 12 h leva o dia.
+  assert.match(ver(src, e, { agora: AGORA + 50 * 60000 }).texto, /portas inteiras · 11:59 /);
+  assert.match(ver(src, e, { agora: AGORA + 13 * H }).texto, /portas inteiras · 22\/12 11:59/);
+  // Previsão: a probabilidade de alguém tentar pagar, sem prometer recebimento.
+  assert.match(v.texto, /previsão por ler/);
+  e = await lido(src, { previsao: 1 });
+  assert.match(ver(src, e).texto, /2,5 % de alguém de fora tentar pagar \| janela fecha em \| relógio para 2026-12-22T15:15:00/);
   // Bloco: duas fontes que discordam não dão palavras; uma só diz que é uma só.
   e = await lido(src, { hash2: HASH.replace(/^./, HASH[0] === 'a' ? 'b' : 'a') });
   assert.equal(e.day.words, null); assert.match(ver(src, e).texto, /fontes do bloco divergem/);
@@ -154,11 +174,11 @@ async function conferir(src) {
     [1, 'parcialmente verificado', 'ORA', 'Curta.']]);
   assert.deepEqual([e.db.total, e.db.ver, e.db.exe, e.db.d24], [200, 80, 20, 40]);
   assert.match(v.texto, /40 % verificado de 200/); assert.match(v.texto, /\+40 entradas em 24/);
-  assert.match(v.texto, /#3 verificado · ORA ChatGPT · há\u00A010\u00A0min \| O pulso passa a dizer por ler quando uma leitura falha\. \| #2 executado · ORA · há\u00A020\u00A0min \| #1 parcialmente verificado/);
+  assert.match(v.texto, /#3 verificado · 11:50 \| O pulso passa a dizer por ler quando uma leitura falha\. \| #2 executado · ORA · 11:40 \| #1 parcialmente verificado · 11:30/);
   const barra = v.telas.find((t) => t.op?.viewport?.[1] === 12).d;
   assert.deepEqual(barra.map((r) => [r.color, r.topLeft.x, r.size.w]), [[VERDE, 0, 40], [AZUL, 40, 10]]);
-  // A primeira tela sem moldura é o fio das leituras; as três seguintes são os sinais das entradas.
-  const sinais = v.telas.filter((t) => !t.op).map((t) => t.d).slice(1, 4);
+  // As telas sem moldura são o fio das leituras, a porta e a sentinela, e depois os sinais das entradas.
+  const sinais = v.telas.filter((t) => !t.op).map((t) => t.d).slice(3, 6);
   assert.deepEqual(sinais.map((d) => [d[0].tipo, d[0].color]), [['drawCircle', VERDE], ['drawCircle', AZUL], ['drawArc', VERDE]], 'executado não tem a cor de verificado');
   const antes = JSON.stringify([e.book, e.db]);
   const depois = await lido(src, { falha: (u) => u.includes('ora_mudancas') }, e);
@@ -180,6 +200,14 @@ const estragos = [
   ['free.splice(', 'free.slice('],
   ['r(e, 25)', 'r(e, 24)'],
   ['age < 3600', 'age < 999999'],
+  ['!!d?.doors && d.doors[0] < d.doors[1]', 'false'],
+  ['e?.tipo === "acesso"', 'true'],
+  ['.filter(t => t <= ctx.now)', ''],
+  ['Math.max(...knocks)', 'knocks[0]'],
+  ['ctx.now - age * 1000', 'ctx.now'],
+  ['countDown: !p.up', 'countDown: true'],
+  ['" de alguém de fora tentar pagar"', '" de alguém de fora pagar"'],
+  ['ctx.now - t > 43200000', 'false'],
   ['t?.source?.available === true && ', ''],
   [' && elapsed < 86400000', ''],
   [' && elapsed >= 0', ''],
@@ -195,7 +223,7 @@ const estragos = [
   ['d.paid === 0 && d.waits > 0', 'false'],
   ['ctx.now - d.at > 10800000', 'false'],
   ['d.at + 10860000', '0'],
-  ['state === "Devagar" ? "#E0A800"', 'state === "Devagar" ? "#2F9E68"'],
+  ['|| state === "Com falhas" ? "#E0A800"', '|| state === "Com falhas" ? "#2F9E68"'],
   ['known >= ENOUGH ? mem : null', 'mem'],
   ['x === null ? p : p === null', 'p === null'],
   ['(x - p) / 4), null)', '(x - p) / 2), null)'],

@@ -105,6 +105,7 @@
     "bolo:verify": "node scripts/verify-bolo.mjs",
     "travessia:verify": "node scripts/verify-travessia.mjs",
     "matematica:verify": "node scripts/verify-matematica.mjs",
+    "batida:verify": "node scripts/verify-batida.mjs",
     "casa:verify": "node scripts/verify-casa.mjs",
     "casa-algoritmo:verify": "node scripts/verify-casa-algoritmo.mjs",
     "ora-pulso:verify": "node scripts/verify-ora-pulso.mjs",
