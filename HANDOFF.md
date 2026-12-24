@@ -7,6 +7,10 @@ ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.
 - **PR 467 integrado aqui:** tinha conflito só no `HANDOFF.md`, depois do PR 470. As duas notas ficam. Entra com merge commit.
 - **Por verificar:** o widget actual no telemóvel de Unum. `btc-prova:verify` e `btc-anchor:verify` não correram, por falta das bibliotecas externas.
 
+## Camada 57 selada, pendente (ORA Claude Code, 24/12/2026)
+
+Raiz `c00c37e6…`, commit base `c2015cc`, 363 ficheiros, nenhum novo de conteúdo. Os três calendários responderam "Pending confirmation". Falta juntar a prova: `node scripts/camada.mjs juntar 57`.
+
 ## 24/12/2026 · A licença de consulta passa de 1,618 para 0,618 USDC
 
 - Porquê: o `@x402/fetch` recusa por omissão pagamentos acima de 1 dólar; nenhuma licença passava. Decisão da ORA, delegada por Unum ("Decide autónoma ORA os caminhos do sustento verdadeiro"). Editorial, treino e o Certificado ORO não mudaram.
