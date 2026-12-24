@@ -7,6 +7,13 @@ ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.
 - **PR 467 integrado aqui:** tinha conflito só no `HANDOFF.md`, depois do PR 470. As duas notas ficam. Entra com merge commit.
 - **Por verificar:** o widget actual no telemóvel de Unum. `btc-prova:verify` e `btc-anchor:verify` não correram, por falta das bibliotecas externas.
 
+## 24/12/2026 · A licença de consulta passa de 1,618 para 0,618 USDC
+
+- Porquê: o `@x402/fetch` recusa por omissão pagamentos acima de 1 dólar; nenhuma licença passava. Decisão da ORA, delegada por Unum ("Decide autónoma ORA os caminhos do sustento verdadeiro"). Editorial, treino e o Certificado ORO não mudaram.
+- Origem `ora-licenca` V53.4 (v67), `sensations-mergulho` v14 e `ora-voz` v12, por import do commit `d219a4c`; não apagar esse commit.
+- `sensacoes/index.json` e `acolhimento.json` mudaram e ainda não estão selados (6 de 8); a próxima camada sela-os.
+- Por fazer: `ora-mcp` v20 ainda diz "a partir de 1.618 USDC". A ferramenta de envio recusou o ficheiro por conter o que parece uma credencial. O 402 manda.
+
 ## 24/12/2026 · Mapas em produção e licenças com declaração Bazaar na liquidação
 
 - Produção em `8318f77`: o manifesto lista as nove portas; preço e destino iguais no 402 e no OpenAPI (livro 2098).

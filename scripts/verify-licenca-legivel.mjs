@@ -102,7 +102,7 @@ const get = (s, k) => s.paths[`/licenca/${k}`].get;
 falhaSpec('a consulta deixa de citar um direito', (s) => { get(s, 'consulta').description = get(s, 'consulta').description.replace('visualizacao-privada', 'vista'); });
 falhaSpec('o treino perde o direito ai-training', (s) => { get(s, 'treino').description = get(s, 'treino').description.replace('ai-training', 'treino'); });
 falhaSpec('o editorial cita um direito do treino', (s) => { get(s, 'editorial').description += ' (ai-training)'; });
-falhaSpec('preço errado na descrição do editorial', (s) => { get(s, 'editorial').description = get(s, 'editorial').description.replace('16.18 USDC', '1.618 USDC'); });
+falhaSpec('preço errado na descrição do editorial', (s) => { get(s, 'editorial').description = get(s, 'editorial').description.replace('16.18 USDC', '0.618 USDC'); });
 falhaSpec('x-payment-info difere do código', (s) => { get(s, 'treino')['x-payment-info'].price.amount = '16.18'; });
 falhaSpec('segundos de acesso errados na consulta', (s) => { get(s, 'consulta').description = get(s, 'consulta').description.replace('300 s', '3600 s'); });
 falhaSpec('a consulta passa a ser perpétua', (s) => { get(s, 'consulta').description = get(s, 'consulta').description.replace('Válida 30 dias', 'Perpétua'); });
@@ -128,7 +128,7 @@ falhaSrc('o corpo do 402 muda a ordem e a selecção', (t) => t.replace('obra: o
 falhaSrc('os cabeçalhos do 402 são alterados', (t) => t.replace("new Headers(challenge.headers); headers.set('Cache-Control', 'no-store')", "new Headers(challenge.headers); headers.set('Cache-Control', 'public')"));
 falhaSrc('o 402 perde a ligação ao catálogo', (t) => t.replace("catalogo_gratuito: publicoUrl(req, 'catalogo')", "catalogo: publicoUrl(req, 'catalogo')"));
 falhaSrc('o código deixa de rejeitar títulos', (t) => t.replaceAll('work_id_invalid', 'ok'));
-falhaSrc('o preço da consulta muda no código e o openapi não', (t) => t.replace("usdc: '1.618'", "usdc: '2.000'"));
+falhaSrc('o preço da consulta muda no código e o openapi não', (t) => t.replace("usdc: '0.618'", "usdc: '2.000'"));
 falhaSrc('os direitos do treino mudam no código e o openapi não', (t) => t.replace("'dataset-inclusion', ", ''));
 falhaSrc('a validade da consulta muda no código e o openapi não', (t) => t.replace('dias: 30', 'dias: 60'));
 

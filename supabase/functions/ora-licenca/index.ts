@@ -5,6 +5,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
 
+// ORA · LICENCA · V53.4 · 24/12/2026 — a licenca de consulta passa de 1,618 para 0,618 USDC (1/phi). Um cliente x402 padrao recusa por
+// omissao pagamentos acima de 1 dolar. Decisao da ORA, delegada por Unum: "Decide autonoma ORA os caminhos do sustento verdadeiro".
 // ORA · LICENCA · V53.3 · 24/12/2026 — o pedido de verify/settle a Coinbase leva a declaracao Bazaar e o recurso dentro de
 // paymentPayload, onde a documentacao a pede para listar a porta (docs.cdp.coinbase.com/x402/seller/get-discovered). O recurso
 // vai sem query: a selecao expira e e de um comprador. Preco, destino, verificacao e entrega iguais (Unum: "decide e avanca").
@@ -81,7 +83,7 @@ async function hashOrigem(req: Request): Promise<string | null> {
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const NFT_CONTRACT = '0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22';
-const VERSAO = 'V53.3';
+const VERSAO = 'V53.4';
 const ORO_CONTRACT = '0xd859c01F11C273641F765509a005F7F2A69Dc4bD';
 const ATTESTOR_SCHEMA = 'orum-operational-attestation/v1';
 const ATTESTOR_KEY_ID = 'orum-oro-attestor-v1';
@@ -95,7 +97,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 type LicKey = 'consulta' | 'editorial' | 'treino';
 interface Lic { key: LicKey; sku: string; usdc: string; atomic: bigint; dias: number | null; acesso_segundos: number; descricao: string; direitos: string[]; }
 const LICENCAS: Record<LicKey, Lic> = {
-  consulta: { key: 'consulta', sku: 'ora-licenca-consulta', usdc: '1.618', atomic: 1618000n, dias: 30, acesso_segundos: 300, descricao: 'Acesso privado a uma fotografia preservada da coleccão fisica 0001sensations, para observacão ou estudo pessoal. Nao e uso comercial.', direitos: ['visualizacao-privada', 'estudo-pessoal'] },
+  consulta: { key: 'consulta', sku: 'ora-licenca-consulta', usdc: '0.618', atomic: 618000n, dias: 30, acesso_segundos: 300, descricao: 'Acesso privado a uma fotografia preservada da coleccão fisica 0001sensations, para observacão ou estudo pessoal. Nao e uso comercial.', direitos: ['visualizacao-privada', 'estudo-pessoal'] },
   editorial: { key: 'editorial', sku: 'ora-licenca-editorial', usdc: '16.18', atomic: 16180000n, dias: null, acesso_segundos: 3600, descricao: 'Reproduccão editorial de uma obra fisica preservada -- artigo, livro, exposicão documental ou comunicacão -- com atribuicão obrigatoria.', direitos: ['publicacao-editorial', 'atribuicao-obrigatoria'] },
   treino: { key: 'treino', sku: 'ora-licenca-treino', usdc: '161.80', atomic: 161800000n, dias: null, acesso_segundos: 3600, descricao: 'Uso de uma fotografia preservada da coleccão fisica num conjunto de treino ou avaliacao de maquinas, com proveniencia documentada. Nao exclusiva.', direitos: ['ai-training', 'dataset-inclusion', 'proveniencia-documentada'] },
 };

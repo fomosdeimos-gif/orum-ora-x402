@@ -66,7 +66,7 @@ async function fakeFetch(input, init = {}) {
     rpcCalls++;
     assert.equal(JSON.parse(init.body).method, 'eth_getTransactionReceipt');
     return response({ result: { status: '0x1', logs: [{ address: asset,
-      topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0x' + payer.slice(2).padStart(64, '0'), '0x' + payTo.slice(2).padStart(64, '0')], data: '0x' + (1618000).toString(16) }] } });
+      topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0x' + payer.slice(2).padStart(64, '0'), '0x' + payTo.slice(2).padStart(64, '0')], data: '0x' + (618000).toString(16) }] } });
   }
   assert.equal(url.hostname, 'ywabnlhkmhbyewqhbsjm.supabase.co', 'unexpected network attempt');
   const table = url.pathname.split('/').at(-1);
@@ -155,7 +155,7 @@ let signerCalls=0,captured;
 const client=new x402Client();
 client.register('eip155:8453',new ExactEvmScheme({address:payer,signTypedData:async args=>{
   signerCalls++;assert.equal(args.domain.chainId,8453);
-  assert.equal(BigInt(args.message.value),1618000n);
+  assert.equal(BigInt(args.message.value),618000n);
   return '0x'+'ab'.repeat(65); // synthetic stub, no wallet
 }}));
 const transport=async(input,init)=>{
@@ -166,9 +166,9 @@ const transport=async(input,init)=>{
   Object.defineProperty(r,'url',{value:final});return r;
 };
 const sdk=wrapFetchWithPayment(transport,client);
-await assert.rejects(()=>sdk(selectedUrl),/maxAmountPerPayment/);
+// 24/12/2026: a consulta custa 0,618 USDC; o limite por omissão do cliente (1 dólar) fica intacto. A editorial continua acima dele.
+await assert.rejects(()=>sdk('https://ora-x402-gateway.vercel.app/licenca/editorial'),/maxAmountPerPayment/);
 assert.equal(signerCalls,0);
-client.setSpendControls({maxAmountPerPayment:'$1.618'}); // isolated fixture budget only
 assert.equal((await sdk(sample.licenciar[0].endpoint)).status,409);
 assert.equal(verifyCalls,0);
 activeTx=tx(900);
@@ -182,7 +182,7 @@ assert.equal(sha(Buffer.from(await(await fakeFetch(deliveredReceipt.licenca.aces
 const changes=[
  p=>p.accepted.scheme='upto',p=>p.accepted.network='eip155:1',
  p=>p.accepted.asset=payer,p=>p.accepted.payTo=payer,
- p=>p.accepted.amount='1',p=>p.accepted.amount=1618000,
+ p=>p.accepted.amount='1',p=>p.accepted.amount=618000,
  p=>p.accepted.maxTimeoutSeconds=301,p=>p.accepted.extra.name='Fake',
  p=>p.accepted.extra.version='1',p=>p.scheme='upto',p=>p.network='eip155:1',
  p=>p.x402Version=1,p=>p.resource.url+='&other=1',p=>p.accepted=null,

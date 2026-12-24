@@ -28,8 +28,9 @@ signature, real payment or client adoption is established by this test.
 
 ## Remaining client requirements
 
-SDK 2.27.0 defaults to a 1 USD payment limit. The buyer must explicitly authorize
-the advertised price (consultation 1.618 USDC); do not disable spend controls.
+SDK 2.27.0 defaults to a 1 USD payment limit. Since 24/12/2026 the consultation
+licence (0.618 USDC) is below it; the other two still need the buyer to authorize the
+advertised price explicitly. Do not disable spend controls.
 Prepare the signed canonical resource URL with an unpaid ordinary fetch before
 calling the payment wrapper. Initial-URL retries still return selection_required; since
 V53.2 (07/12/2026) that 409 carries `retry_url` (canonical URL without selection) and

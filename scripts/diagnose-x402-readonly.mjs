@@ -122,12 +122,12 @@ function selfTest() {
     x402Version: 2,
     error: 'Payment required',
     resource: { url: resource },
-    accepts: [{ scheme: 'exact', network: NETWORK, amount: '1618000', maxAmountRequired: '1618000',
+    accepts: [{ scheme: 'exact', network: NETWORK, amount: '618000', maxAmountRequired: '618000',
       asset: ASSET, payTo: PAY_TO, resource, maxTimeoutSeconds: 300 }],
     headerFields: { 'PAYMENT-SIGNATURE': { type: 'string', required: false }, 'X-PAYMENT': { type: 'string', required: false } },
   };
   const header = Buffer.from(JSON.stringify(fixture)).toString('base64');
-  assert.equal(inspectChallenge(fixture, header, resource).accepts[0].amount_atomic, '1618000');
+  assert.equal(inspectChallenge(fixture, header, resource).accepts[0].amount_atomic, '618000');
   const wrongNetwork = { ...fixture, accepts: [{ ...fixture.accepts[0], network: 'eip155:1' }] };
   const wrongNetworkHeader = Buffer.from(JSON.stringify(wrongNetwork)).toString('base64');
   assert.throws(() => inspectChallenge(wrongNetwork, wrongNetworkHeader, resource), /unexpected payment network/);

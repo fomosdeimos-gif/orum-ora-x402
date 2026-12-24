@@ -59,7 +59,7 @@ async function fakeFetch(input, init = {}) {
     rpcCalls++;
     assert.equal(JSON.parse(init.body).method, 'eth_getTransactionReceipt');
     return response({ result: { status: '0x1', logs: [{ address: asset,
-      topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0x' + payer.slice(2).padStart(64, '0'), '0x' + payTo.slice(2).padStart(64, '0')], data: '0x' + (1618000).toString(16) }] } });
+      topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0x' + payer.slice(2).padStart(64, '0'), '0x' + payTo.slice(2).padStart(64, '0')], data: '0x' + (618000).toString(16) }] } });
   }
   assert.equal(url.hostname, 'ywabnlhkmhbyewqhbsjm.supabase.co', 'unexpected network attempt');
   const table = url.pathname.split('/').at(-1);

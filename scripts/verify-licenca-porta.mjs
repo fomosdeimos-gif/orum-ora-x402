@@ -23,7 +23,7 @@ async function verificar(apiDir) {
     if (!sel) return pago ? j({ erro: 'selection_required' }, 409) : j({}, 307, { location: destino });
     if (cai && !pago) throw new Error('rede');
     if (pago) return j({ entregue: x.searchParams.get('obra') }, 200);
-    const corpo = { x402Version: 2, resource: { url: destino }, accepts: [{ amount: '1618000', payTo: '0xsagrada' }], obra: { id: 2 } };
+    const corpo = { x402Version: 2, resource: { url: destino }, accepts: [{ amount: '618000', payTo: '0xsagrada' }], obra: { id: 2 } };
     return j(corpo, segundoStatus, { 'payment-required': b64(corpo) });
   };
   const chamar = async (rest, query = {}, headers = {}, method = 'GET') => {
@@ -41,7 +41,7 @@ async function verificar(apiDir) {
       assert.ok(c.pedidos.every((p) => p.redirect === 'manual'));
       assert.equal(c.body.resource.url, destino, 'a selecção continua visível no desafio'); assert.equal(c.h['content-location'], destino);
       assert.equal(c.h.location, undefined); assert.equal(c.h['cache-control'], 'no-store', 'uma selecção não se guarda em cache');
-      assert.equal(JSON.parse(Buffer.from(c.h['payment-required'], 'base64')).accepts[0].amount, '1618000');
+      assert.equal(JSON.parse(Buffer.from(c.h['payment-required'], 'base64')).accepts[0].amount, '618000');
       assert.equal(c.body.accepts[0].payTo, '0xsagrada', 'preço e destino intactos');
       const pago = b64({ x402Version: 2, resource: { url: destino }, payload: {} });
       for (const cab of ['payment-signature', 'x-payment']) {
