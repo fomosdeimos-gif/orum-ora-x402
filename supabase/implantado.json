@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -640,17 +640,17 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 66,
+      "versao": 67,
       "verify_jwt": false,
-      "ezbr_sha256_16": "13bcf63c1186480a",
-      "atualizada_em": "2026-12-24T09:22:05Z",
+      "ezbr_sha256_16": "1cfbdb4fdcb2bb39",
+      "atualizada_em": "2026-12-24T09:33:53Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 66,
-        "fonte_sha256": "ba29ffb9359700ee1d29fbee75cfddbaa63af67efdd1fadee70e4b17708c05a5",
-        "nota": "V53.3, 24/12/2026 (Unum: \"decide e avança de forma autónoma\"). O ficheiro implantado é um só import do index.ts deste repositório no commit 84388efec2c7294fb6ade519eec794482174401c; os quatro ficheiros servidos por esse URL foram comparados por sha256 ou descarregados do mesmo commit. A declaração Bazaar passa a ir em paymentPayload no verify e no settle. Lido ao vivo: 307 e 402 com x-ora-version V53.3; um pagamento assinado por uma carteira vazia dá insufficient_funds, igual antes e depois. Nenhum pagamento liquidado. Para voltar atrás: o mesmo import com o commit f04cd890a064ea006dd102cd0c27ca1555e1ec9c.",
-        "fonte_pasta_sha256": "f6fedce71fd81c955a5502e6f215b6d7db3f6a3278103bb31bb75cff0c4447e4"
+        "versao_conferida": 67,
+        "fonte_sha256": "b7d07611b37e52a42aabde656734ce033061c84eb84642d55db8431e4367564b",
+        "nota": "V53.4: a licença de consulta passa a 0,618 USDC. Voltar atrás: o mesmo import com o commit 84388efec2c7294fb6ade519eec794482174401c (V53.3). 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit.",
+        "fonte_pasta_sha256": "fbe235f8c8de5b427f4f673fb82166d5452c655fbf0e1ed39988b5004327907a"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 11,
+      "versao": 12,
       "verify_jwt": false,
-      "ezbr_sha256_16": "bec40b813be2e636",
-      "atualizada_em": "2026-12-20T12:15:35Z",
+      "ezbr_sha256_16": "6d89db2bd8ee43c9",
+      "atualizada_em": "2026-12-24T09:33:56Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "v11 (20/12/2026) lida por get_edge_function a 22/12/2026: index.ts, parar.mjs e pedido-externo.mjs iguais byte a byte ao repositório; guarda-numeros.mjs difere numa linha, só na escrita dos quatro hífenes Unicode (\\u2010 no implantado, \\\\u2010 no repositório). prepararTextoNumeros das duas deu o mesmo em 393216 textos (todos os caracteres de 16 bits em seis posições). Esta linha dizia v5. Só leitura; nem a função nem a cópia foram tocadas."
+        "estado": "igual",
+        "nota": "Só mudaram os preços que a voz cita. O guarda-numeros.mjs publicado passa a ser o do repositório (a diferença era só o escape da expressão regular). 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit.",
+        "versao_conferida": 12,
+        "fonte_sha256": "2e430c4a030e3c4a124d3d6b7d8fb43121290a65377c1ffc4155a26d606972a1",
+        "fonte_pasta_sha256": "53181bc4025aa8905bf7b799dbf9784ab69d3d80bbf47ad1c8a9da0aab2a2934"
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -1436,17 +1439,17 @@
     },
     {
       "slug": "sensations-mergulho",
-      "versao": 13,
+      "versao": 14,
       "verify_jwt": false,
-      "ezbr_sha256_16": "1e5ebf40800e1544",
-      "atualizada_em": "2026-11-16T20:22:50Z",
+      "ezbr_sha256_16": "a1fe415a559b4fd7",
+      "atualizada_em": "2026-12-24T09:33:54Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 13,
-        "fonte_sha256": "6eea6d5a52e400340817d62f20c98a11cf2520982aca2f3dc08592241a239b6e",
-        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v13 (16/11/2026, VERSION 0.5.2) implantada por mim com deploy_edge_function (Unum: \"Eu autorizo ora\", à proposta concreta de implantar a 0.5.2) a partir do main fundido (PR #369, d826799): index.ts (sha256 6eea6d5a…) e orientacao.mjs (b2864015…), verify_jwt false como antes. Conferido ao vivo a 16/11/2026: GET e tools/list dizem 0.5.2; as 7 ferramentas (nome, descrição, schema, anotações) são iguais, campo a campo, às extraídas do index.ts do repositório (deepEqual); um dry_run de leave_trace respondeu mutation_executed false. A v12 (28/10, 0.5.1) foi substituída. O hash do pacote (ezbr 1e5ebf40…) não se refaz daqui e o corpo do código de callTool não foi relido byte a byte da produção: a igualdade provada é a das ferramentas expostas; o resto vem de ter enviado o ficheiro do repositório.",
-        "fonte_pasta_sha256": "e7abc2b26a22ab3c6eb582b2c77093cde5a3c787140e463a4e6010acb067028b"
+        "versao_conferida": 14,
+        "fonte_sha256": "58a86b561c2fa6e94984cf3b611d38262595659a91d82284f0a5f6a32172f528",
+        "nota": "Só mudou o preço da consulta, 0,618 USDC. 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit.",
+        "fonte_pasta_sha256": "62b451585c50836426d16eb7e67eedcacc0ced0bbc1ae927afbbb98bc5b2cfae"
       },
       "toca_dinheiro": null,
       "uso_24h": {
