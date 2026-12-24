@@ -159,6 +159,27 @@ async function suite(vigiar) {
   assert.deepEqual(r.entradas.filter((e) => e.rede === 'bitcoin').map((e) => e.fontes), [['blockstream']]);
   assert.ok(r.lacunas.some((l) => /mempool\.space/.test(l)));
 
+  // 8b. Uma entrada sem endereço legível ao lado de uma nossa: não se sabe de quem é, não é interna.
+  const t8 = btcTx({ txid: '8'.repeat(64), vin: [BTC_SAGRADA], vout: [[BTC_OPER, 61]] });
+  t8.vin.push({ prevout: { value: 5 } }, { prevout: null });
+  w = mundo({ btc: { 'mempool.space': { [BTC_OPER]: [t8] }, blockstream: { [BTC_OPER]: [t8] } } });
+  r = await correr(w);
+  assert.equal(r.entradas[0].classe, 'por_classificar', 'entrada sem endereço impede a classe interna');
+  assert.equal(r.entradas[0].entradas_sem_endereco, 2);
+
+  // 8c. Primeira página cheia dentro da janela: a leitura não está completa. Se a página já passa o início da janela, está.
+  const pagina = (n) => Array.from({ length: n }, (_, i) => btcTx({ txid: String(i).padStart(64, '7'), vin: [BTC_OPER], vout: [['bc1qoutro', 1]] }));
+  w = mundo({ btc: { 'mempool.space': { [BTC_OPER]: pagina(25) }, blockstream: { [BTC_OPER]: pagina(25) } } });
+  r = await correr(w);
+  assert.equal(r.leitura_completa.bitcoin, false, '25 confirmadas dentro da janela: pode faltar');
+  assert.equal(r.ausencia_provada_na_janela, false);
+  assert.ok(r.lacunas.every((l) => /primeira página cheia/.test(l)));
+  for (const p of [pagina(24), [...pagina(24), btcTx({ txid: '6'.repeat(64), vin: [BTC_OPER], vout: [['bc1qoutro', 1]], idadeS: 3600 * 24 * 30 })]]) {
+    w = mundo({ btc: { 'mempool.space': { [BTC_OPER]: p }, blockstream: { [BTC_OPER]: p } } });
+    r = await correr(w);
+    assert.equal(r.leitura_completa.bitcoin, true, 'página curta, ou que já passa o início da janela: completa');
+  }
+
   // 9. O que ja foi visto nao volta a ser notificado.
   w = mundo({ logs: [log({ tx: '0xbbb2', bloco: blocoRecente, de: DESCONHECIDO, para: OPERACIONAL, valor: 330000 })] });
   r = await correr(w, { jaVistos: ['0xBBB2'] });
@@ -229,6 +250,10 @@ await estraga('janela da Base ignorada', 'Math.ceil(horas * BLOCOS_POR_HORA)', '
 await estraga('falha de leitura conta como completa', 'return { entradas, completa: lacunas.length === 0, lacunas };', 'return { entradas, completa: true, lacunas };');
 await estraga('ausencia provada sem leitura completa', 'ausencia_provada_na_janela: todas.length === 0 && lacunas.length === 0', 'ausencia_provada_na_janela: todas.length === 0');
 await estraga('volta a notificar o que ja foi visto', 'const novas = todas.filter((e) => !vistos.has(minusculas(e.tx)));', 'const novas = todas;');
+await estraga('entrada sem endereço conta como interna', 'return semEndereco === 0 && ', 'return ');
+await estraga('entrada sem endereço não chega ao classificador', 'classificarBtc(pagadores, t.txid, semEndereco)', 'classificarBtc(pagadores, t.txid)');
+await estraga('página cheia passa por completa', 'conf.length >= PAGINA_ESPLORA', 'false');
+await estraga('toda a página cheia é incompleta', '&& conf.every((t) => Number(t.status.block_time) >= desde)', '');
 await estraga('a nota deixa de negar o sustento', 'não é sustento nem receita', 'é sustento');
 await estraga('o Bitcoin perde a segunda fonte', "{ nome: 'blockstream', base: 'https://blockstream.info/api' }", "{ nome: 'mempool.space', base: 'https://mempool.space/api' }");
 

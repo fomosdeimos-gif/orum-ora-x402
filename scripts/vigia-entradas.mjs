@@ -31,6 +31,7 @@ const BLOCOS_POR_HORA = 1800;   // Base: 2 s por bloco
 const FATIA = 2000;             // blocos por pedido: os RPC públicos recusam intervalos largos (403, 429, invalid params)
 const PRAZO_MS = 12000;
 const MAX_BLOCOS_COM_HORA = 25;
+const PAGINA_ESPLORA = 25;      // confirmadas por página em /address/:addr/txs; só se lê a primeira
 
 const minusculas = (s) => String(s || '').toLowerCase();
 const INTERNOS_BASE = new Set(LISTA.base.map((x) => minusculas(x.endereco)));
@@ -60,11 +61,11 @@ async function comRpcs(fetchFn, method, params) {
 }
 
 export function classificarBase(de) { return INTERNOS_BASE.has(minusculas(de)) ? 'interno' : 'por_classificar'; }
-export function classificarBtc(pagadores, txid) {
+export function classificarBtc(pagadores, txid, semEndereco = 0) {
   // interno se Unum classificou esta transferência por txid (o pagador pode não ser dele), ou se TODOS os endereços de entrada são nossos;
-  // com uma entrada desconhecida fica por classificar
+  // com uma entrada desconhecida, ou sem endereço legível, fica por classificar
   if (txid && INTERNOS_TX_BTC.has(minusculas(txid))) return 'interno';
-  return pagadores.length > 0 && pagadores.every((a) => INTERNOS_BTC.has(a)) ? 'interno' : 'por_classificar';
+  return semEndereco === 0 && pagadores.length > 0 && pagadores.every((a) => INTERNOS_BTC.has(a)) ? 'interno' : 'por_classificar';
 }
 
 async function lerBase(fetchFn, horas, agora) {
@@ -119,18 +120,23 @@ async function lerBtc(fetchFn, horas, agora) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const txs = await r.json();
         if (!Array.isArray(txs)) throw new Error('formato inesperado');
+        // página cheia que não chega ao início da janela: pode haver entradas mais antigas por ler
+        const conf = txs.filter((t) => t && t.status && t.status.confirmed);
+        if (conf.length >= PAGINA_ESPLORA && conf.every((t) => Number(t.status.block_time) >= desde)) lacunas.push(`Bitcoin: ${f.nome} para ${addr.slice(0, 10)}…: primeira página cheia dentro da janela, pode haver mais por ler`);
         for (const t of txs) {
           const st = t.status || {};
           if (st.confirmed && Number(st.block_time) < desde) continue;          // fora da janela
           const recebido = (t.vout || []).filter((o) => o && o.scriptpubkey_address === addr).reduce((s, o) => s + Number(o.value || 0), 0);
           if (recebido <= 0) continue;                                           // saída (gasto), não entrada
-          const pagadores = [...new Set((t.vin || []).map((i) => i && i.prevout && i.prevout.scriptpubkey_address).filter(Boolean))];
+          const origens = (t.vin || []).map((i) => (i && i.prevout && i.prevout.scriptpubkey_address) || null);
+          const pagadores = [...new Set(origens.filter(Boolean))];
+          const semEndereco = origens.filter((a) => !a).length;                  // entrada sem endereço legível: não se sabe de quem é
           const chave = t.txid + ':' + addr;
           const ja = porTx.get(chave);
           if (ja) { if (!ja.fontes.includes(f.nome)) ja.fontes.push(f.nome); continue; }
           porTx.set(chave, { rede: 'bitcoin', ativo: 'BTC', tx: t.txid, bloco: st.confirmed ? st.block_height : null,
             hora_utc: st.confirmed ? new Date(Number(st.block_time) * 1000).toISOString() : null, de: pagadores, para: addr, valor_sats: recebido,
-            classe: classificarBtc(pagadores, t.txid), confirmada: Boolean(st.confirmed), fontes: [f.nome] });
+            classe: classificarBtc(pagadores, t.txid, semEndereco), entradas_sem_endereco: semEndereco, confirmada: Boolean(st.confirmed), fontes: [f.nome] });
         }
       } catch (e) { lacunas.push(`Bitcoin: ${f.nome} para ${addr.slice(0, 10)}…: ${curto(e)}`); }
     }

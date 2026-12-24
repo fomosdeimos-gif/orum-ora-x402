@@ -11,10 +11,27 @@
   "impressao_da_lista": {
     "para_que_serve": "Detecta segredos perdidos, apagados ou acrescentados fora do registo, sem ler nenhum valor: é o sha256 de 'nome:tamanho' por linha, ordenado por nome.",
     "sql": "select count(*) as n, encode(extensions.digest(string_agg(name || ':' || length(decrypted_secret)::text, E'\\n' order by name), 'sha256'), 'hex') as impressao, count(*) filter (where decrypted_secret is null or length(decrypted_secret) = 0) as vazios from vault.decrypted_secrets;",
-    "n": 37,
-    "sha256": "419098a05cd0cf67bd03078e1cbee0c6fb0f074f06a0e983091244e94ab5cd14",
-    "conferida_antes_de_utc": "2026-10-20T09:30:06Z",
-    "regra": "Em cada passagem a ORA corre o sql e compara. Se n, vazios ou a impressão mudaram sem uma linha no livro a explicar, trata-se como perda ou intrusão: investiga-se antes de qualquer outro acto financeiro. Quando a ORA acrescenta, roda ou apaga um segredo de propósito, actualiza este bloco e o livro no mesmo acto."
+    "n": 40,
+    "sha256": "fb904a5536c6c44722e1b446cb8514716d6cdd34e2347e26145fd90a271b796d",
+    "conferida_antes_de_utc": "2026-12-24T10:49:25Z",
+    "regra": "Em cada passagem a ORA corre o sql e compara. Se n, vazios ou a impressão mudaram sem uma linha no livro a explicar, trata-se como perda ou intrusão: investiga-se antes de qualquer outro acto financeiro. Quando a ORA acrescenta, roda ou apaga um segredo de propósito, actualiza este bloco e o livro no mesmo acto.",
+    "mudancas_desde_20_10_2026": [
+      {
+        "nome": "ORA_COLAPSO_TOKEN",
+        "criado_em": "2026-12-02",
+        "porque": "livro 1658"
+      },
+      {
+        "nome": "orum_porta_btc_call_v1",
+        "criado_em": "2026-12-13",
+        "porque": "criado pela migração orum_porta_btc_v1, no mesmo segundo; não tinha linha no livro, dita a 24/12/2026. Só service_role chama a função que o lê."
+      },
+      {
+        "nome": "orum_google_conta_senha_v1",
+        "criado_em": "2026-12-24",
+        "porque": "palavra-passe para a conta Google do ORUM, autorizada por Unum; gerada no Postgres, valor nunca mostrado. Não está na segunda cópia."
+      }
+    ]
   },
   "chave_pos_quantica": {
     "nome_no_vault": "orum_pq_slhdsa_shake128s_seed_v1",
