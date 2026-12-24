@@ -203,3 +203,5 @@
 2026-12-24T09:47Z | implantado | iguais_ao_repositorio | 29 | lido | ficheiro:supabase/implantado.json | b9333ee1cfab2de6
 2026-12-24T09:47Z | implantado | dividas_que_tocam_dinheiro | nenhuma | lido | ficheiro:supabase/implantado.json | e90278cc906e4a1d
 2026-12-24T09:47Z | sedimentar | camada.57.estado | pendente | lido | ficheiro:ancora/raiz-registos-57.json | 4e24431807bc4357
+2026-12-24T12:19Z | sedimentar | camada.57.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-57.json | c2639ea995a86c89
+2026-12-24T12:19Z | sedimentar | camada.57.altura_bitcoin | 981424 | verificado | verif:blocos:verify | 1130782f6956f186
