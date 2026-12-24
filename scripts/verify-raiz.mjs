@@ -316,6 +316,10 @@ const casaNova = ["contratos/orum-matematica-v2.json", "contratos/travessia-v1.j
 assert.deepEqual(f56.filter((x) => !f55.includes(x)).sort(), [...casaNova, 'ancora/raiz-registos-55.json', 'ancora/raiz-registos-55.ots'].sort(), 'a camada 56 só acrescenta os 10 ficheiros da casa, o manifesto e o recibo da 55');
 assert.ok(!f56.some((x) => x.startsWith('observacao/')), 'a camada 56 não sela o registo de observações (Unum não o nomeou)');
 assert.equal(new Set(f56).size, f56.length, 'caminho repetido na camada 56');
+// Camada 57 (autorização permanente de Unum, 16/12/2026, "Ancoragem sem perguntar"): sem ficheiros novos; sela o que mudou.
+const f57 = ficheirosDaCamada(57);
+assert.deepEqual(f57.filter((x) => !f56.includes(x)).sort(), ['ancora/raiz-registos-56.json', 'ancora/raiz-registos-56.ots'], 'a camada 57 só acrescenta o manifesto e o recibo da 56');
+for (const x of [...f56, 'sensacoes/index.json', 'sensacoes/acolhimento.json']) assert.ok(f57.includes(x), `a camada 57 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');
