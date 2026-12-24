@@ -2,6 +2,8 @@
 
 O livro vive numa tabela do Supabase. Esta é a cópia no repositório, para que perdê-lo não seja perder o livro. A fonte continua a ser a base.
 
+**Onde está de facto (24/12/2026):** a cópia integral não está no repositório, que é público. Está cifrada no Google Drive de Unum, `ORUM-copia-livro-cifrada-2026-12-24.pgp`. Como se abre, o que inclui e os riscos: `economia/custodia.json`, `copia_do_livro`. O que se segue é o formato previsto em Outubro para uma cópia no repositório, que nunca se fez.
+
 - **Ficheiro:** `livro/ora_mudancas.jsonl`. Uma linha JSON por instantâneo de uma linha do livro: `{n, id, copiado_em, copia: true, linha, prev, sha256}`.
 - **Cadeia:** `sha256 = sha256(prev + "\n" + canónico(corpo))`, com `prev` a zeros na primeira. Alterar, apagar, trocar ou repetir uma linha parte a cadeia.
 - **Só acrescenta:** se uma linha do livro muda (por exemplo de `em_curso` para `concluido`), o exportador acrescenta um novo instantâneo; os antigos ficam. A versão actual de um `id` é o seu último instantâneo.

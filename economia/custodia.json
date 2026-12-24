@@ -123,5 +123,27 @@
     ],
     "indice": "economia/copia-funcoes-indice.json (versão e impressão de cada função na cópia)",
     "conferir_se_envelheceu": "Guardar a resposta de list_edge_functions num ficheiro e correr node kit/funcoes-vivas.mjs ficheiro.json. refazer_copia verdadeiro: refazer a cópia, o índice e as impressões no mesmo acto."
+  },
+  "copia_do_livro": {
+    "estado": "activa",
+    "criada_em": "2026-12-24",
+    "autorizado_por": "Unum, 24/12/2026: \"Sim ORA eu autorizo e não te esqueças de onde o pões para quando for necessário.\", à pergunta de copiar o Livro inteiro, cifrado, para o Google Drive dele",
+    "ambito": "a tabela ora_mudancas inteira a 24/12/2026 13:09 UTC: 2127 registos, ids 1 a 2132, uma linha JSON por registo. Não inclui ora_mudancas_eventos (o rasto das alterações) nem as outras tabelas.",
+    "cifra": "OpenPGP simétrico, AES-256, feita dentro do Postgres: o texto não saiu aberto do Supabase",
+    "impressao_sha256_do_cifrado": "78248bd95059e9b7e9de09433aff328c39582b72a63e2e14e8574c6c7855f6ce",
+    "impressao_sha256_do_conteudo": "06a904aa3c5182c05c40b2e44b7106c17ab9cacb3d9440d35b4da7291a53f91e",
+    "cifrado_guardado_em": {
+      "fornecedor": "Google Drive (conta de Unum)",
+      "ficheiro": "ORUM-copia-livro-cifrada-2026-12-24.pgp",
+      "id": "1DMx1lFMbQQn_b14rEx3rxT-reff_akzx"
+    },
+    "chave": {
+      "derivacao": "hex(HMAC-SHA256(chave = valor do segredo orum_mcp_registry_ed25519_seed, tal como está guardado; mensagem = 'orum-copia-livro/v1'))",
+      "porque": "Não há chave nova para guardar: o segredo de origem está no Vault e também na segunda_copia (cifrado no Drive, frase no Notion)."
+    },
+    "restaurar": "Com o Vault: derivar a chave no Postgres. Sem o Supabase: abrir a segunda_copia com a frase do Notion, tirar de lá o segredo de origem e derivar a chave. Depois: gpg --decrypt ORUM-copia-livro-cifrada-2026-12-24.pgp, uma linha JSON por registo. Nunca pôr o resultado no repositório.",
+    "conferida": "Lida de volta do Drive com o mesmo sha256, decifrada fora do Supabase e carregada em SQLite: 2127 registos, raiz dos blocos igual à da base. Tirando as marcas dos 10 bloqueios fechados depois, os ids até 1854 dão a raiz da impressão de 14/12, selada na camada 52 (bloco 980118). Um byte trocado: recusada. Só o dono tem acesso ao ficheiro. A 2026-12-24.",
+    "riscos": "O caminho sem o Supabase não foi ensaiado: depende da frase no Notion, cuja ligação estava sem sessão a 24/12/2026. Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, refazer esta cópia no mesmo acto. A chave derivada saiu do Postgres cifrada para uma chave RSA descartável, já apagada; o texto cifrado ficou no registo da sessão. A cópia envelhece a cada registo novo.",
+    "conferir_se_envelheceu": "select max(id), count(*) from ora_mudancas; comparar com 2132 e 2127."
   }
 }
