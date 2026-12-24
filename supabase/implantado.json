@@ -640,17 +640,17 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 65,
+      "versao": 66,
       "verify_jwt": false,
-      "ezbr_sha256_16": "a55acfec29145666",
-      "atualizada_em": "2026-12-12T11:56:46Z",
+      "ezbr_sha256_16": "13bcf63c1186480a",
+      "atualizada_em": "2026-12-24T09:22:05Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 65,
-        "fonte_sha256": "cf6a6fa84a320099a46f59490d266bad60d1556b7ddad12afa530ded021266bf",
-        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v65 implantada a 12/12/2026 (Unum: \"Eu autorizo.\", 11:51): o pagamento por transaction hash passa a exigir a assinatura da carteira pagadora (claim.ts) e uma entrega falhada antes da licença recupera-se com o mesmo pagamento. Lida ao vivo pela porta pública: 402 wallet_signature_required com a mensagem a assinar; hash inexistente assinado dá 402 pending. Nenhum pagamento enviado; a recuperação e a assinatura válida foram provadas só por simulação.",
-        "fonte_pasta_sha256": "b0ed5b7fc2451cc39aabd48ca8f6737ebdf24f625761aadff07e0947a03b1b9a"
+        "versao_conferida": 66,
+        "fonte_sha256": "ba29ffb9359700ee1d29fbee75cfddbaa63af67efdd1fadee70e4b17708c05a5",
+        "nota": "V53.3, 24/12/2026 (Unum: \"decide e avança de forma autónoma\"). O ficheiro implantado é um só import do index.ts deste repositório no commit 84388efec2c7294fb6ade519eec794482174401c; os quatro ficheiros servidos por esse URL foram comparados por sha256 ou descarregados do mesmo commit. A declaração Bazaar passa a ir em paymentPayload no verify e no settle. Lido ao vivo: 307 e 402 com x-ora-version V53.3; um pagamento assinado por uma carteira vazia dá insufficient_funds, igual antes e depois. Nenhum pagamento liquidado. Para voltar atrás: o mesmo import com o commit f04cd890a064ea006dd102cd0c27ca1555e1ec9c.",
+        "fonte_pasta_sha256": "f6fedce71fd81c955a5502e6f215b6d7db3f6a3278103bb31bb75cff0c4447e4"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
