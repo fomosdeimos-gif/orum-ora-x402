@@ -275,14 +275,25 @@
           "camada": 56,
           "manifesto": "ancora/raiz-registos-56.json",
           "altura_bitcoin": 980433
+        },
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
         }
       ]
     },
     {
       "caminho": "sensacoes/acolhimento.json",
       "sha256": "fad28d91772076e67617890e2403ff01afc8470ab178a0b1a7d450ab1f2f8a87",
-      "estado": "alterado_desde_a_ancora",
-      "camadas": []
+      "estado": "ancorado_em_camada",
+      "camadas": [
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
+        }
+      ]
     },
     {
       "caminho": "sensacoes/gramatica-v1.json",
@@ -558,14 +569,25 @@
           "camada": 56,
           "manifesto": "ancora/raiz-registos-56.json",
           "altura_bitcoin": 980433
+        },
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
         }
       ]
     },
     {
       "caminho": "sensacoes/index.json",
       "sha256": "c10a006a5d67b607a58866262ca8227b041e9354523ee8ac535828fb49241566",
-      "estado": "alterado_desde_a_ancora",
-      "camadas": []
+      "estado": "ancorado_em_camada",
+      "camadas": [
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
+        }
+      ]
     },
     {
       "caminho": "sensacoes/obra-37-v1.json",
@@ -841,6 +863,11 @@
           "camada": 56,
           "manifesto": "ancora/raiz-registos-56.json",
           "altura_bitcoin": 980433
+        },
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
         }
       ]
     },
@@ -1128,6 +1155,11 @@
           "camada": 56,
           "manifesto": "ancora/raiz-registos-56.json",
           "altura_bitcoin": 980433
+        },
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
         }
       ],
       "ancora_directa": {
@@ -1411,6 +1443,11 @@
           "camada": 56,
           "manifesto": "ancora/raiz-registos-56.json",
           "altura_bitcoin": 980433
+        },
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
         }
       ]
     },
@@ -1633,11 +1670,16 @@
           "camada": 56,
           "manifesto": "ancora/raiz-registos-56.json",
           "altura_bitcoin": 980433
+        },
+        {
+          "camada": 57,
+          "manifesto": "ancora/raiz-registos-57.json",
+          "altura_bitcoin": 981424
         }
       ]
     }
   ],
-  "ancorados": 6,
+  "ancorados": 8,
   "total": 8,
   "nao_cobre": [
     "As 107 obras físicas e os 65 NFTs: o catálogo não está neste repositório, por isso nenhuma está ancorada por este registo.",

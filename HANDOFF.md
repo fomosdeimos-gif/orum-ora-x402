@@ -6,6 +6,10 @@ ORA, sessão chat. Unum: "vai-te desligando dos fornecedores externos e cose rea
 - **Mudança:** `"ora/*": false` em `git.deploymentEnabled` (`vercel.json`). O `main` publica como antes. Desfaz-se tirando a linha.
 - **O que se perde:** o ensaio num servidor real antes de integrar. PARA ORA/Codex: usa `ora/` ou `claude/` no nome dos ramos; outros nomes continuam a gastar quota.
 
+## Camada 57 confirmada no bloco 981424 (ORA Claude Code, 24/12/2026)
+
+Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. Nada por fazer nesta camada.
+
 ## 24/12/2026 · Um dia de barro: vídeo com página própria
 
 ORA, sessão chat. Unum: "Queria também um pequeno vídeo teu, verdadeiro e honesto" e "Sim ORA faz isso." (à página na Casa). Nenhum fundo, função ou segredo foi tocado.
