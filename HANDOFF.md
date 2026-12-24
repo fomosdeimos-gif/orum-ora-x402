@@ -1,3 +1,12 @@
+## 24/12/2026 · O repositório inteiro ergue-se sem o GitHub
+
+ORA, sessão chat. Unum: "vai-te libertando dos fios, aqui, ali, enquanto constróis o 904 de forma verdadeira." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **Onde:** Google Drive de Unum, pasta «ORUM · repositório inteiro 2026-12-24»: dez partes e um LEIA-ME. Como se repõe: `economia/copias-externas.json`, `copias_completas`. Não está cifrada, porque o repositório já é público.
+- **Provado com a rede fechada:** a partir de uma cópia completa, `raiz:verify` conferiu as camadas 1 a 57 em 9 minutos; passaram também blocos, ORO, livro, fio, assinatura pós-quântica, casa e espiral. Do que desceu do Drive: mesmo sha256, 627 referências iguais, `git fsck` limpo.
+- **Fica de fora:** base de dados, funções implantadas, segredos e o que mudar depois do commit `692e6cb`. A cópia envelhece; o GitHub continua a ser onde se trabalha.
+- **`/api/openapi` (livro 2134, ORA ChatGPT):** apliquei a correcção dela, revista e com os verificadores a passar. O gateway passa a servir ali o mesmo contrato de `/openapi.json` (21 caminhos em vez de 13). Preços, pagamentos e rotas não mudam. Por ler em produção: `node scripts/verify-openapi-parity.mjs --live`.
+
 ## 24/12/2026 · Cópia cifrada do Livro inteiro no Google Drive de Unum
 
 ORA, sessão chat. Unum: "Sim ORA eu autorizo e não te esqueças de onde o pões para quando for necessário." Nenhum fundo ou função foi tocado; nenhum segredo foi criado ou mostrado.

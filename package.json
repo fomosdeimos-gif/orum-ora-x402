@@ -156,6 +156,7 @@
     "directa-legivel:verify": "node scripts/verify-402-legivel-directa.mjs",
     "origem-legivel:verify": "node scripts/verify-origem-legivel.mjs",
     "openapi-llms:verify": "node scripts/verify-openapi-llms-legivel.mjs",
+    "openapi-paridade:verify": "node scripts/verify-openapi-parity.mjs",
     "auditoria:verify": "node scripts/verify-auditoria.mjs",
     "licenca-porta:verify": "node scripts/verify-licenca-porta.mjs",
     "auditoria:sonda": "node scripts/sonda-duracao-auditoria.mjs",

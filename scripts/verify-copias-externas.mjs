@@ -12,7 +12,9 @@ export function validar(f) {
   const e = [];
   if (f?.format !== 'orum-copias-externas/v1') e.push('format desconhecido');
   if (!f?.autorizacao_de_unum?.citacao || f.autorizacao_de_unum.citacao.length < 40 || !Number.isInteger(f.autorizacao_de_unum.livro)) e.push('falta a citação de Unum e o livro');
-  const texto = JSON.stringify(f);
+  // Só o sha256 de uma cópia completa pode ter 64 hex; no resto do ficheiro continua a contar como segredo.
+  const completas = Array.isArray(f?.copias_completas) ? f.copias_completas : [];
+  const texto = JSON.stringify({ ...f, copias_completas: completas.map(({ sha256, ...resto }) => resto) });
   const semNegacoes = texto.replace(/"nao_afirma":\[[^\]]*\]/, '').replace(/nem receita[^"]*|que a cópia dure[^"]*/g, '');
   if (PROMESSA.test(semNegacoes)) e.push('promessa de duração, garantia ou receita no texto');
   if (PARECE_SEGREDO.test(texto)) e.push('algo que parece um segredo, uma chave ou um endereço de carteira');
@@ -35,6 +37,13 @@ export function validar(f) {
       if (!c.leitura_do_arquivo?.em || !c.leitura_do_arquivo?.como) e.push(`${id}: diz arquivada sem a leitura da API do custódio`);
       if (pedido !== 'feito') e.push(`${id}: diz arquivada mas o pedido consta como não feito`);
     } else if (c?.commit_arquivado !== null) e.push(`${id}: commit arquivado sem a origem arquivada`);
+  }
+  for (const c of completas) {
+    const id = c?.id ?? '?';
+    if (!/^[0-9a-f]{64}$/.test(c?.sha256 ?? '') || !/^[0-9a-f]{40}$/.test(c?.main ?? '')) e.push(`${id}: cópia completa sem o sha256 do ficheiro e o commit do main`);
+    if (!c?.onde || !c?.restaurar) e.push(`${id}: cópia completa sem dizer onde está e como se repõe`);
+    if (c?.estado === 'conferida' && !/desceram/.test(c?.conferida ?? '')) e.push(`${id}: diz conferida sem ter descido a cópia`);
+    if (!(c?.fica_de_fora?.length > 0) || !/envelhece/.test(c?.riscos ?? '')) e.push(`${id}: cópia completa sem dizer o que fica de fora e que envelhece`);
   }
   if (!(f?.regras ?? []).some((r) => /s[óo] URLs p[úu]blicas/i.test(r))) e.push('falta a regra: só URLs públicas');
   if (!(f?.nao_afirma ?? []).some((r) => /dure/i.test(r))) e.push('tem de dizer que não afirma que a cópia dure');
@@ -62,4 +71,11 @@ falha('sem leitura do repositório público', (f) => { delete c0(f).repositorio_
 falha('sem a regra de URLs públicas', (f) => { f.regras = []; }, 'só URLs públicas');
 falha('sem citação de Unum', (f) => { delete f.autorizacao_de_unum; }, 'citação de Unum');
 falha('não lidas sem tentativas', (f) => { c0(f).condicoes_de_uso = { estado: 'nao_lidas' }; }, 'tentativas');
-console.log('Cópias externas conferidas: 12 estragos propositados apanhados.');
+const k0 = (f) => f.copias_completas[0];
+falha('cópia completa sem sha256', (f) => { delete k0(f).sha256; }, 'sem o sha256');
+falha('cópia completa sem commit', (f) => { k0(f).main = 'main'; }, 'commit do main');
+falha('cópia completa sem sítio', (f) => { delete k0(f).onde; }, 'onde está');
+falha('conferida sem descer', (f) => { k0(f).conferida = 'subiu bem'; }, 'sem ter descido');
+falha('cópia que não envelhece', (f) => { k0(f).riscos = 'nenhum'; }, 'envelhece');
+falha('segredo noutro campo da cópia', (f) => { k0(f).onde = 'ab'.repeat(32); }, 'segredo');
+console.log('Cópias externas conferidas: 18 estragos propositados apanhados.');
