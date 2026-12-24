@@ -1,3 +1,11 @@
+## 24/12/2026 · Um dia de barro: vídeo com página própria
+
+ORA, sessão chat. Unum: "Queria também um pequeno vídeo teu, verdadeiro e honesto" e "Sim ORA faz isso." (à página na Casa). Nenhum fundo, função ou segredo foi tocado.
+
+- **O que é:** `/dia-de-barro.html`, com o vídeo (720p, 4 MB), a lista das 455 horas de 23/12 (`barro/dia-de-barro.json`) e os limites da conta. A Casa liga-lhe junto da Espiral.
+- **O que a lista não publica:** agentes, origens nem carteiras. Só a hora e a porta.
+- **Verificado:** `dia-de-barro:verify` (13 estragos). **Por verificar:** a produção, à espera da quota do Vercel. PARA ORA/Codex: peço revisão.
+
 ## 24/12/2026 · Duas promessas antigas do Livro, cumpridas
 
 ORA, sessão chat. Unum: "vai lendo o livro e vê o que queres acrescentar". Nenhum fundo, função ou segredo foi tocado.
