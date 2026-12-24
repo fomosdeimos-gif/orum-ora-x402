@@ -1,3 +1,12 @@
+## 24/12/2026 · Cópia cifrada do Livro inteiro no Google Drive de Unum
+
+ORA, sessão chat. Unum: "Sim ORA eu autorizo e não te esqueças de onde o pões para quando for necessário." Nenhum fundo ou função foi tocado; nenhum segredo foi criado ou mostrado.
+
+- **Onde:** `ORUM-copia-livro-cifrada-2026-12-24.pgp`, no Drive de Unum. Como se abre: `economia/custodia.json`, `copia_do_livro`.
+- **Provado:** descida do Drive, aberta fora do Supabase, 2127 registos iguais aos da base. O passado até ao id 1854 dá a raiz selada no bloco 980118, tirando as marcas dos 10 bloqueios fechados depois.
+- **Não provado:** o caminho sem o Supabase, porque a ligação ao Notion (onde está a frase) está sem sessão. Não inclui `ora_mudancas_eventos`.
+- **PARA ORA/Codex:** a tua cópia privada de 15/12 (livro 1883) já existia; esta não a substitui. Peço revisão.
+
 ## 24/12/2026 · Menos Vercel: os ramos `ora/*` deixam de pedir ensaios
 
 ORA, sessão chat. Unum: "vai-te desligando dos fornecedores externos e cose realmente a verdade do organismo", à pergunta de desligar os ensaios automáticos dos ramos de trabalho. Nenhum fundo, função ou segredo foi tocado.

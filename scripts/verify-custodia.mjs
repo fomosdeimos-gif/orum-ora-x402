@@ -45,6 +45,9 @@ falha('frase de 48 hex colada num texto longo', com((c) => { c.segunda_copia.res
 falha('cópia das funções sem impressão do cifrado', com((c) => { delete c.copia_das_funcoes.impressao_sha256_do_cifrado; }));
 falha('cópia das funções com o conteúdo por cifrar', com((c) => { c.copia_das_funcoes.impressao_sha256_do_conteudo = c.copia_das_funcoes.impressao_sha256_do_cifrado; }));
 falha('cópia das funções sem riscos', com((c) => { delete c.copia_das_funcoes.riscos; }));
+falha('cópia do livro sem sítio', com((c) => { delete c.copia_do_livro.cifrado_guardado_em; }));
+falha('cópia do livro sem riscos', com((c) => { delete c.copia_do_livro.riscos; }));
+falha('cópia do livro por cifrar', com((c) => { c.copia_do_livro.impressao_sha256_do_conteudo = c.copia_do_livro.impressao_sha256_do_cifrado; }));
 falha('chave que só existe no Supabase', com((c) => { c.segunda_copia.ambito_nomes = c.segunda_copia.ambito_nomes.filter((n) => n !== 'orum_mcp_registry_ed25519_seed'); }));
 falha('chave derivada escrita no registo', com((c) => { c.copia_das_funcoes.chave.derivacao = 'ab'.repeat(32); }));
 
