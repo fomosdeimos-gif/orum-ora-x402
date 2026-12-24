@@ -1,121 +1,234 @@
-const M = Modifier, { Normal, SemiBold, Bold } = FontWeight, middle = Alignment.CenterVertically;
-const K = { ground: ColorProvider("#F3F0E8", "#1E211D"), ink: ColorProvider("#16181A", "#F1F2EE"), soft: ColorProvider("#585B56", "#B9BCB4"), accent: ColorProvider("#1F4FD1", "#9DBBFF"), onAccent: ColorProvider("#F3F0E8", "#1E211D"), track: ColorProvider("#D3CEC0", "#44483F"), box: ColorProvider("#FFFFFF", "#363A33") };
-// The Book's own marks: full green = verified, half green = verified in part, full blue = only executed, half yellow = slow or forming, dot = another state (its word says which), ring = unknown (never counted as zero).
-const OK = { k: "full", c: "#2F9E68" }, PART = { k: "half", c: "#2F9E68" }, EXE = { k: "full", c: "#4C7DF0" }, SLOW = { k: "half", c: "#E0A800" }, OTHER = { k: "dot", c: "#8A8D93" }, NONE = { k: "ring", c: "#8A8D93" };
-const glyph = g => Canvas(M.size(16), c => {
-  if (g.k === "full" || g.k === "dot") c.drawCircle({ color: g.c, radius: g.k === "dot" ? 4 : 7, center: Offset(8, 8) });
-  else { if (g.k === "half") c.drawArc({ color: g.c, startAngle: 90, sweepAngle: 180, useCenter: true, topLeft: Offset(2, 2), size: Size(12, 12) }); c.drawCircle({ color: g.c, radius: 6, center: Offset(8, 8), style: Stroke({ width: 2 }) }); }
-});
-// Orange is the seed of the seal (sustenance) and ORA's one hand, the refresh button.
-const ORANGE = "#F7931A", DARK = "#16181A", GREY = "#8A8D93";
-// The living seal. Each part moves for one cause only, never for show:
-//   colour of the ring = state; opening = presence p (closes as p nears 1, rests at 90 degrees while p is forming);
-//   thickness = Book entries in 24 h; seed = USDC from outside (hollow at 0, full grey when something came and waits for Unum's word, orange once confirmed, a point when unread).
-//   Orange climbs the ring only with that money: 1 USDC = 1 % of the ring.
-const living = (m, { color, p, d24, paid, waits, label }) => Canvas(m.semantics({ contentDescription: label }), c => {
-  const gap = p === null ? 90 : 56 + (1 - p) * 120, width = 4 + 8 * (1 - Math.exp(-(d24 ?? 0) / 40)), start = -45 + gap / 2, sweep = 360 - gap;
-  const arc = (col, deg) => c.drawArc({ color: col, startAngle: start, sweepAngle: deg, useCenter: false, topLeft: Offset(12, 12), size: Size(76, 76), style: Stroke({ width, cap: StrokeCap.Round }) });
-  arc(color, sweep);
-  if (paid > 0) arc(ORANGE, sweep * Math.min(1, paid / 100));
-  const seed = Offset(76.9, 23.1);
-  if (paid > 0) c.drawCircle({ color: ORANGE, radius: 8, center: seed });
-  else if (waits > 0) c.drawCircle({ color: GREY, radius: 8, center: seed });
-  else if (paid === 0) c.drawCircle({ color: GREY, radius: 6.5, center: seed, style: Stroke({ width: 2.5 }) });
-  else c.drawCircle({ color: GREY, radius: 2.5, center: seed });
-}, { viewport: [100, 100] });
-const PIECE = "https://opensea.io/item/ethereum/0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22/";
-const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...more });
-const num = v => (Number.isFinite(v) ? v : 0);
-const pc1 = v => (v * 100).toFixed(1).replace(".", ",") + " %";
+const { painted, GROUND } = (() => {
+  const front = null, places = () => [];
+  // The art only draws: these names are empty in it.
+  const art = (function (fetch, connector, claude, storage, location, app, widget, globalThis, action, openUrl, Painting) { return (() => {
+// THE PIECE: two slabs of clay leaning on one another, seen straight on, close up.
+// Composition: a raw sand-coloured slab (his voice) under a glazed one (hers), a wandering lip between them, a porcelain ring pressed over both.
+// Light: one window, high left. Lips catch it, thumb dents and the overlap throw soft shadow to lower right.
+// Lettering: his word cut into raw clay with a point, in italic; hers brushed in cream slip on the glaze.
+// Data: gold fills the joint as far as the share that is verified; the glaze is the state; the ring opens by presence; the seed is raw until money comes.
+// 5 details: thumb dents along the joint, grog specks in the raw body, glaze pooling dark at the lip and breaking pale on the edge, throwing marks, a gold line that stands proud.
+const GROUND = "#4A3A2C";
+const GLAZE = { ok: [0.075, 0.335, 0.225], slow: [0.45, 0.29, 0.04], none: [0.29, 0.31, 0.3] };
+const INK = "#35190D", SLIP = "#FFF6E2";
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+// The joint, along its length t (px): a hand's wander, never a ruler's.
+const wander = (pos, amp) => t => pos + amp * Math.sin(t / 61 + 0.6) + amp * 0.45 * Math.sin(t / 23 + 2);
+function slabs(c, w, h, d, s, vert) {
+  const g = GLAZE[d.tone] ?? GLAZE.none, P = 44, along = (x, y) => (vert ? y : x), off = (x, y) => (vert ? x : y) - s(along(x, y));
+  const high = (x, y) => {
+    const k = off(x, y), t = along(x, y);
+    if (k >= 0) { const e = cl(k / 17); return 9 * Math.sqrt(1 - (1 - e) * (1 - e)) + 1.1 * Math.sin((k + 9 * c.noise(t / 90, 3)) / 13) * cl(k / 40) + 1.5 * c.noise(x / 60, y / 46); }
+    const n = Math.round(t / 27), dt = (t - n * 27) / 13, dk = (k + 21) / 15; // thumb dents where one slab was pressed to the other
+    return -5.2 * Math.exp(-dt * dt - dk * dk) + 4.2 * c.noise(x / 74, y / 58) + 1.5 * c.noise(x / 38 + 7, y / 30);
+  };
+  c.shade(-P, -P, w + 2 * P, h + 2 * P, (x, y) => {
+    const z = high(x, y), nx = z - high(x + 1.6, y), ny = z - high(x, y + 1.6), k = off(x, y), l = 1 / Math.sqrt(nx * nx + ny * ny + 2.6);
+    const lit = cl((-nx * 0.62 - ny * 0.72 + 1.32) * l * 1.02, 0, 1.6), glow = 1.08 - 0.3 * cl(Math.hypot(x - w * 0.3, y - h * 0.2) / Math.hypot(w, h));
+    if (k >= 0) {
+      const pool = 1 - 0.34 * Math.exp(-((k - 19) * (k - 19)) / 90), rim = Math.exp(-(k * k) / 14) * 0.34, sh = Math.pow(cl((-nx * 0.5 - ny * 0.62 + 1.45) * l), 26) * 0.2 + 0.02 * c.noise(x / 50, y / 40);
+      return g.map((v, i) => cl(v * lit * glow * pool * 1.12 + rim * [0.95, 0.86, 0.68][i] + sh * 0.9));
+    }
+    const shade = 1 - 0.5 * Math.exp(k / 7), body = [0.86, 0.695, 0.52];
+    return body.map((v, i) => cl(v * lit * glow * shade * (1 + 0.05 * c.noise(x / 50, y / 40)) * 1.04));
+  }, 11000);
+  // grog in the raw body, iron spots in the glaze
+  c.seed(7);
+  const dark = new Path2D(), pale = new Path2D(), iron = new Path2D();
+  for (let i = 0; i < 420; i++) {
+    const x = c.random() * (w + 40) - 20, y = c.random() * (h + 40) - 20, r = 0.3 + c.random() * 0.75, k = off(x, y);
+    const p = k > 24 ? (i % 5 ? null : iron) : k < -6 ? (i % 3 ? dark : pale) : null;
+    if (p) { p.moveTo(x + r, y); p.arc(x, y, r, 0, 7); }
+  }
+  c.fillStyle = "rgba(92,48,24,.42)"; c.fill(dark); c.fillStyle = "rgba(255,240,214,.6)"; c.fill(pale); c.fillStyle = "rgba(10,18,12,.35)"; c.fill(iron);
+  // the wooden rib's long strokes, drawn while the clay was soft: fine lines that follow the joint
+  for (const [seed, col, lw] of [[3, "rgba(88,46,20,.16)", 0.8], [5, "rgba(255,238,208,.22)", 0.7]]) {
+    c.seed(seed); c.beginPath();
+    for (let i = 0; i < 70; i++) {
+      const v = -10 - c.random() * (vert ? w : h) * 0.8, a = c.random() * (vert ? h : w) - 30, n = 5 + Math.floor(c.random() * 9);
+      for (let j = 0; j <= n; j++) { const t = a + j * 9, u = s(t) * 0.8 + s(0) * 0.2 + v + 1.6 * c.noise(t / 40, i); vert ? (j ? c.lineTo(u, t) : c.moveTo(u, t)) : (j ? c.lineTo(t, u) : c.moveTo(t, u)); }
+    }
+    c.strokeStyle = col; c.lineWidth = lw; c.stroke();
+  }
+  // the joint: a bare dark crack, and gold laid into it from its start as far as the share goes
+  const len = vert ? h : w, line = (a, b, o) => { c.beginPath(); for (let t = a; t <= b; t += 3) { const v = s(t) + o + 0.7 * c.noise(t / 5, 9); vert ? c.lineTo(v, t) : c.lineTo(t, v); } };
+  c.lineCap = "round"; c.lineJoin = "round";
+  line(-40, len + 40, 0); c.strokeStyle = "rgba(38,18,8,.85)"; c.lineWidth = 2.2; c.stroke();
+  if (d.ver > 0) {
+    const a = vert ? len * (1 - d.ver) : -40, b = vert ? len + 40 : len * d.ver;
+    line(a, b, 1.6); c.strokeStyle = "rgba(30,14,4,.55)"; c.lineWidth = 7; c.stroke();
+    const G = c.createLinearGradient(0, 0, vert ? 0 : w, vert ? h : 40);
+    [[0, "#F6D680"], [0.2, "#C98F2B"], [0.38, "#FBE7A6"], [0.6, "#B97C1E"], [0.8, "#F1CB6B"], [1, "#C08326"]].forEach(([o, v]) => G.addColorStop(o, v));
+    line(a, b, 0); c.strokeStyle = G; c.lineWidth = 5; c.stroke();
+    line(a, b, -1.2); c.strokeStyle = "rgba(255,249,220,.85)"; c.lineWidth = 1; c.stroke();
+  }
+}
+// The ring of porcelain pressed over both slabs, open towards the seed.
+function seal(c, x, y, r, d) {
+  const gap = (d.p === null ? 90 : 56 + (1 - d.p) * 120) * Math.PI / 180, a = -Math.PI / 4 + gap / 2, sweep = Math.PI * 2 - gap, W = r * 0.27;
+  const arc = (from, to, rr, lw, col) => { c.beginPath(); c.arc(x, y, rr, from, to); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); };
+  const coil = (from, to, tones) => tones.forEach(([o, lw, col]) => { c.save(); c.translate(-o * r * 0.05, -o * r * 0.06); arc(from, to, r, W * lw, col); c.restore(); });
+  c.lineCap = "round";
+  c.layer({ filter: `blur(${r * 0.09}px)` }, () => { c.save(); c.translate(r * 0.09, r * 0.13); arc(a, a + sweep, r, W * 1.12, "rgba(20,8,2,.62)"); c.restore(); });
+  coil(a, a + sweep, [[0, 1, "#A99C86"], [0.25, 0.9, "#CFC3AD"], [0.55, 0.74, "#E9E0CD"], [0.85, 0.5, "#F8F2E4"], [1.25, 0.18, "#FFFFFF"]]);
+  // finger marks round the coil
+  c.lineWidth = 0.9; c.strokeStyle = "rgba(96,78,54,.2)"; c.beginPath();
+  for (let t = a + 0.16; t < a + sweep - 0.1; t += 0.2) { const q = r - W * 0.34, z = r + W * 0.36; c.moveTo(x + q * Math.cos(t), y + q * Math.sin(t)); c.quadraticCurveTo(x + r * Math.cos(t + 0.07), y + r * Math.sin(t + 0.07), x + z * Math.cos(t + 0.03), y + z * Math.sin(t + 0.03)); }
+  c.stroke();
+  if (d.paid > 0) coil(a, a + sweep * cl(d.paid / 100, 0.02), [[0, 1, "#A94E06"], [0.35, 0.86, "#E07A12"], [0.8, 0.56, "#F7931A"], [1.3, 0.16, "#FFE3B8"]]);
+  // the seed: a dent while nothing came, a raw pellet while something waits, orange glaze once it is confirmed
+  const sx = x + r * Math.SQRT1_2 * 1.04, sy = y - r * Math.SQRT1_2 * 1.04, q = r * 0.2, ball = (hi, mid, lo) => {
+    c.beginPath(); c.arc(sx + q * 0.25, sy + q * 0.35, q * 1.08, 0, 7); c.fillStyle = "rgba(24,10,2,.45)"; c.fill();
+    const G = c.createRadialGradient(sx - q * 0.4, sy - q * 0.45, q * 0.1, sx, sy, q * 1.1); G.addColorStop(0, hi); G.addColorStop(0.45, mid); G.addColorStop(1, lo);
+    c.beginPath(); c.arc(sx, sy, q, 0, 7); c.fillStyle = G; c.fill();
+  };
+  if (d.paid > 0) ball("#FFE0AE", "#F7931A", "#9E4704");
+  else if (d.waits > 0) ball("#E6E3DC", "#A6A39C", "#5F5C56");
+  else if (d.paid === 0) {
+    const G = c.createLinearGradient(sx - q, sy - q, sx + q, sy + q); G.addColorStop(0, "#5B3218"); G.addColorStop(0.6, "#B07D50"); G.addColorStop(1, "#E9C79C");
+    c.beginPath(); c.arc(sx, sy, q, 0, 7); c.fillStyle = G; c.fill(); c.lineWidth = 1.1; c.strokeStyle = "rgba(255,238,208,.75)"; c.beginPath(); c.arc(sx, sy, q + 0.7, 0.1, 1.7); c.stroke();
+  } else { c.beginPath(); c.arc(sx, sy, q * 0.35, 0, 7); c.fillStyle = "#5B3218"; c.fill(); }
+}
+function wrap(c, text, W) {
+  const out = []; let row = "";
+  for (const t of String(text).split(" ")) { const n = row ? row + " " + t : t; if (row && c.measureText(n).width > W) { out.push(row); row = t; } else row = n; }
+  if (row) out.push(row); return out;
+}
+// The largest size at which the whole text stands in its box.
+function fit(c, text, W, H, from, to, font, lead) {
+  let z = from, rows = [];
+  for (; z >= to; z -= 0.5) { c.font = font(z); rows = wrap(c, text, W); if (rows.length * z * lead <= H && rows.every(r => c.measureText(r).width <= W)) break; }
+  return { z: Math.max(z, to), rows };
+}
+const cut = (c, t, x, y, W) => { c.fillStyle = "rgba(255,242,216,.8)"; c.ornament = true; c.fillText(t, x + 0.7, y + 0.9, W); c.ornament = false; c.fillStyle = INK; c.fillText(t, x, y, W); };
+const slip = (c, t, x, y, W) => { c.fillStyle = "rgba(4,14,8,.6)"; c.ornament = true; c.fillText(t, x + 0.6, y + 1.1, W); c.ornament = false; c.fillStyle = SLIP; c.fillText(t, x, y, W); };
+const it = z => `italic 600 ${z}px serif`, sans = z => `600 ${z}px sans-serif`, big = z => `700 ${z}px serif`;
+function voice(c, d, x, y, W, H, from, to) { // his word, cut into the raw clay
+  c.font = sans(13); c.letterSpacing = "1.5px"; cut(c, d.a, x, y + 11, W); c.letterSpacing = "0px";
+  const f = fit(c, d.word || "—", W, H - 20, from, to, it, 1.14);
+  c.font = it(f.z); f.rows.forEach((r, i) => cut(c, r, x, y + 17 + f.z * (0.92 + i * 1.14), W));
+}
+function title(c, d, x, y, W, z) { let q = z; c.font = big(q); while (q > 15 && c.measureText(d.state).width > W) c.font = big(--q); slip(c, d.state, x, y, W); }
+function fact(c, v, l, x, y, W) { let q = 17; c.font = sans(q); while (q > 13 && c.measureText(v).width > W) c.font = sans(--q); slip(c, v, x, y, W); c.font = sans(12.5); slip(c, l, x, y + 16, W); }
+function button(c, x, y) { // a pellet of orange glaze that takes a thumb; the open arrow is cut in it
+  c.beginPath(); c.arc(x + 1.5, y + 3, 18, 0, 7); c.fillStyle = "rgba(4,10,6,.5)"; c.fill();
+  const G = c.createRadialGradient(x - 7, y - 8, 2, x, y, 19); G.addColorStop(0, "#FFC070"); G.addColorStop(0.4, "#F7931A"); G.addColorStop(1, "#B95C08");
+  c.beginPath(); c.arc(x, y, 17, 0, 7); c.fillStyle = G; c.fill(); c.strokeStyle = "rgba(255,232,190,.6)"; c.lineWidth = 0.9; c.beginPath(); c.arc(x, y, 16, 3.3, 5.2); c.stroke();
+  c.lineCap = "butt"; c.strokeStyle = "#2A1003"; c.lineWidth = 2.6; c.beginPath(); c.arc(x, y, 7, 0.5, 5.35); c.stroke();
+  c.fillStyle = "#2A1003"; c.beginPath(); c.moveTo(x + 8.4, y - 1.6); c.lineTo(x + 7.9, y - 9.4); c.lineTo(x + 0.9, y - 3); c.closePath(); c.fill();
+}
+const L = h => { const s = Math.round(h * (h < 330 ? 0.38 : 0.42)); return { s, r: Math.min(33, h * 0.1), line: h >= 330 }; };
+function large(c, w, h, d) {
+  const g = L(h), s = wander(g.s, 6), X = 20, low = h - 40;
+  slabs(c, w, h, d, s, false);
+  voice(c, d, X, 18, w - 2 * X - 16, g.s - g.r - (g.line ? 30 : 17), 26, 13);
+  seal(c, w - 62, s(w - 62) + 4, g.r, d);
+  title(c, d, X, g.s + (g.line ? 48 : 43), w - 140, g.line ? 29 : 25);
+  const top = g.s + (g.line ? 61 : 54), room = low - (g.line ? 50 : 26) - top;
+  c.font = sans(12.5); slip(c, d.b + (d.when ? " · " + d.when : ""), X, top + 11, w - 140);
+  const f = fit(c, d.deed || "—", w - 2 * X, room - 17, 16, 12.5, sans, 1.22); c.font = sans(f.z);
+  f.rows.forEach((r, i) => slip(c, r, X, top + 17 + f.z * (1 + i * 1.22), w - 2 * X));
+  if (g.line) { c.font = sans(13); slip(c, d.req + (d.knock ? " · " + d.knock : ""), X, low - 27, w - 100); }
+  const k = (w - 88) / 3;
+  fact(c, d.money, d.moneyL, X, low, k + 4); fact(c, d.verT, d.verL, X + k + 10, low, k - 14); fact(c, d.doors, d.doorsL, X + 2 * k, low, k);
+  button(c, w - 38, h - 38);
+}
+function wide(c, w, h, d) {
+  const m = w * 0.53, s = wander(m, 5), X = 18;
+  slabs(c, w, h, d, s, true);
+  voice(c, d, X, 16, m - X - 20, h - 34, 21, 13);
+  seal(c, w - 42, 44, 19, d);
+  const x = m + 22, W = w - x - 68;
+  let q = 19; c.font = `700 ${q}px sans-serif`; while (q > 15 && c.measureText(d.state).width > W) c.font = `700 ${--q}px sans-serif`; slip(c, d.state, x, 40, W); c.font = sans(13); if (d.day && h > 172) slip(c, d.day, x, 58, W);
+  const F = w - x - 16; c.font = sans(13);
+  if (h > 172) slip(c, d.doors + " portas", x, h - 104, F);
+  slip(c, d.money, x, h - (h > 172 ? 84 : 96), F); slip(c, d.moneyL, x, h - (h > 172 ? 68 : 79), F); slip(c, d.verT, x, h - 42, F - 56); slip(c, d.verL, x, h - 26, F - 50);
+  button(c, w - 38, h - 38);
+}
+function small(c, w, h, d) {
+  const y = h * 0.44, s = wander(y, 5);
+  slabs(c, w, h, d, s, false); seal(c, w / 2, y - 6, Math.min(46, h * 0.255), d);
+  c.textAlign = "center"; title(c, d, w / 2, h - 36, w - 52, 21); c.font = sans(13.5); slip(c, d.money + " " + d.moneyL, w / 2, h - 17, w - 28); c.textAlign = "left";
+}
+function tall(c, w, h, d) {
+  const y = h * 0.5, s = wander(y, 5), X = 16;
+  slabs(c, w, h, d, s, false);
+  voice(c, d, X, 18, w - 2 * X - 8, y - 66, 20, 13);
+  seal(c, w - 48, y + 2, 27, d);
+  title(c, d, X, y + 56, w - 2 * X - 14, 22); c.font = sans(13);
+  slip(c, d.money + " " + d.moneyL, X, y + 76, w - 2 * X); slip(c, d.verT + " " + d.verL, X, y + 95, w - 2 * X);
+  if (h > 330) slip(c, d.doors + " portas", X, y + 114, w - 74);
+  button(c, w - 38, h - 38);
+}
+function flat(c, w, h, d) {
+  const m = w * 0.25, s = wander(m, 4); slabs(c, w, h, d, s, true); seal(c, m - 8, h / 2, 27, d);
+  const x = m + 34, W = w - x - 62; title(c, d, x, h / 2 - 1, W - 10, 18); c.font = sans(13); slip(c, d.money, x, h / 2 + 17, W); slip(c, d.moneyL, x, h / 2 + 33, W); button(c, w - 36, h / 2);
+}
+function places(frame, w, h, d) {
+  const again = { name: "reler", x: w - (frame === "flat" ? 60 : 62), y: (frame === "flat" ? h / 2 : h - 38) - 24, w: 48, h: 48 };
+  if (frame === "small") return [{ name: "casa", x: 24, y: 14, w: w - 48, h: h - 74 }];
+  if (frame === "flat") return [{ name: "casa", x: 14, y: 12, w: w * 0.25 + 12, h: h - 24 }, again];
+  if (frame === "wide") return [{ name: "casa", x: w - 72, y: 14, w: 60, h: 58 }, again];
+  if (frame === "tall") return [{ name: "casa", x: w - 80, y: h * 0.5 - 34, w: 64, h: 66 }, again];
+  const g = L(h), out = [{ name: "casa", x: w - 104, y: g.s - 40, w: 84, h: 84 }, again];
+  if (g.line && d.knock) out.push({ name: "batida", x: 28 + 6.2 * (d.req.length + d.knock.length + 3), y: h - 82, w: 74, h: 20, color: SLIP, size: 13 });
+  return out;
+}
+
+;return { GROUND, small, wide, tall, large, flat, front, places };
+  })(); })();
+  // The frame that suits the cell: its width, its least and its most height. What is left of the cell shows the ground around it, which fades into GROUND.
+  const FRAMES = { small: [170, 160, 200], wide: [340, 160, 200], tall: [170, 300, 400], large: [340, 300, 400], flat: [260, 96, 96] };
+  return {
+    GROUND: art.GROUND,
+    painted(ctx, d, says, nodeFor = () => null) {
+      const { width: W, height: H } = ctx, name = H < 135 && W > 1.6 * H ? 'flat' : W < (W > 1.6 * H ? 285 : 300) ? (H > 1.5 * W ? 'tall' : 'small') : H > 0.72 * W ? 'large' : 'wide';
+      const [w, least, most] = FRAMES[name], k = Math.min(W / w, H / least), h = Math.round(Math.min(H / k, most)), left = (W / k - w) / 2, top = (H / k - h) / 2;
+      const key = JSON.stringify({ ...d, now: undefined }), told = (place, node) => (globalThis.__place?.(place, !!node), node);
+      const all = art.places(name, w, h, d), shown = Math.max(0, ...all.map(one => new Set(all.flatMap(other => (other.name === one.name ? other.index ?? [] : []))).size));
+      // All sizes share state.from. Try item 0 first: a size that holds the whole list has no place to page, and shows it from there.
+      if (ctx.atFirst && !(ctx.atFirst.fits = shown >= d.total && !all.some(one => /^more$/.test(one.name)))) return null;
+      if (!ctx.atFirst && ctx.state?.from > 0 && widget.actions?.more) { const atFirst = {}, whole = widget.render({ ...ctx, atFirst, state: { ...ctx.state, from: 0 } }); if (atFirst.fits) return whole; }
+      if (typeof says === 'function') says = says(shown);
+      const sheet = (props, draw) => Painting(Modifier.size(W, H), { viewport: [W / k, H / k], ...props }, c => { c.translate(left, top); draw(c); });
+      const fade = c => {
+        for (let i = 0; i < 64; i++) c.restore();
+        for (const [x, y, u, v, ...box] of left > 30 ? [[-8, 0, -38, 0, -left, 0, left, h], [w + 8, 0, w + 38, 0, w, 0, left, h]] : top > 30 ? [[0, -8, 0, -38, 0, -top, w, top], [0, h + 8, 0, h + 38, 0, h, w, top + 1]] : []) {
+          c.fillStyle = c.createLinearGradient(x, y, u, v); c.fillStyle.addColorStop(0, 'transparent'); c.fillStyle.addColorStop(1, art.GROUND); c.fillRect(...box);
+        }
+      };
+      return CompositionLocalProvider(LocalLayoutDirection.provides(LayoutDirection.Ltr), Box(Modifier.fillMaxSize().background(art.GROUND),
+        sheet({ key, contentDescription: says }, c => { c.fillStyle = art.GROUND; c.fillRect(-left, -top, W / k, H / k); c.save(); c.fillStyle = '#000'; art[name](c, w, h, Object.defineProperty({ ...d }, 'now', { enumerable: false, get() { throw new Error('only front() reads d.now'); } })); fade(c); }),
+        art.front && sheet({}, c => art.front(c, name, w, h, d)),
+        all.map(({ x, y, w, h, size, ...place }) => told(place.name, nodeFor({ ...place, shown, size: size && size * k, m: Modifier.absoluteOffset((left + x) * k, (top + y) * k).size(w * k, h * k) })))));
+    },
+  };
+})();
+// LIVE PART: all below
+const share = (part, whole) => (!(whole > 0) || !(part > 0) ? 0 : part >= whole ? 100 : Math.min(Math.max(Math.round(part / whole * 100), 1), 99));
+// Two voices from the Book: Unum's own word, as the entry quotes it, and what ORA did in that same entry.
 // An hour stays true while the picture stands still; "2 min ago" does not. Older than 12 h, it carries its day.
 const hour = (ctx, t) => new Intl.DateTimeFormat("pt-PT", { timeZone: ctx.timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(ctx.now - t > 43200000 ? { day: "2-digit", month: "2-digit" } : {}) }).format(t).replace(", ", " ");
 // The house's memory, pure arithmetic: presence p is an exponential moving average of the hourly readings, p <- p + (x - p) / 4.
 // An unknown reading (null) leaves p where it was: never counted as zero.
 const mean = hist => hist.reduce((p, x) => (x === null ? p : p === null ? x : p + (x - p) / 4), null);
 const SLOTS = 24, ENOUGH = 4; // p is shown only after 4 real readings: one reading is not a presence
-// The ORUM seal (identity/orum-seal.svg): the open ring is presence, the seed is sustenance.
-const seal = () => Canvas(M.size(32), d => {
-  d.drawRoundRect({ color: "#08060A", size: Size(512, 512), cornerRadius: CornerRadius(96) });
-  d.drawPath({ path: Path("M 363.6 138.4 A 152 152 0 1 0 373.2 363.2"), color: "#58C48D", style: Stroke({ width: 3, cap: StrokeCap.Round }) });
-  d.drawCircle({ color: "#F7931A", radius: 35, center: Offset(389, 119) });
-}, { viewport: [512, 512] });
-
-const CAT = "https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-nft-catalogo";
 const ORUM = "https://ora-x402-gateway.vercel.app";
 // The Book of changes (ora_mudancas): public read, with the project's publishable key (made to be public, it gives no write).
 const TABLE = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_mudancas?";
-const BOOK = TABLE + "select=id,quando,agente,estado,o_que,autoria:evidencia-%3E%3Eautoria&order=id.desc&limit=3";
+const BOOK = TABLE + "select=id,quando,agente,estado,o_que,porque&porque=like.Unum*&order=id.desc&limit=12";
 const PUBLISHABLE = "sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb";
-const who = e => { const m = /^ORA(?:\s+(?:·\s*)?[A-Za-zÀ-ÿ]+)?/.exec(String(e.agente ?? e.autoria ?? "")); return m ? m[0] : "ORA"; };
-// What was done, as the Book tells it: its first sentence that tells something, whole, never cut or reworded. A short title before it ("Treino.") is skipped. One too long for its row gives none, and the next entry tells.
-const deed = t => {
-  const all = String(t ?? "").replace(/\s+/g, " ").trim().match(/.+?(?:[.;](?=\s|$)|$)/g) ?? [], said = all.map(x => x.trim()).filter(Boolean);
-  const d = (said.find(x => x.length >= 45) ?? said[0] ?? "").replace(/;$/, ".");
-  return d.length <= 150 ? d : "";
-};
-// The state's own word, with spaces for its underscores and without what follows a colon.
+// The word is taken only from an entry that opens its reason with "Unum, <date>: "…"", whole and unchanged. The deed is the entry's first sentence, whole. A pair too long for the clay is passed over, never cut.
+const said = t => { const m = /^Unum,[^"«“]{0,60}["«“]([^"»”]{1,200})["»”]/.exec(String(t ?? "")); return m ? m[1].replace(/\s+/g, " ").trim() : ""; };
+const deed = t => (/^.+?[.;](?=\s|$)/.exec(String(t ?? "").replace(/\s+/g, " ").trim())?.[0] ?? "").replace(/;$/, ".");
 const word = st => st.split(":")[0].replace(/_/g, " ").trim();
-const mark4 = st => (st === "verificado" ? OK : st === "executado" ? EXE : /^(parcialmente )?verificado/.test(st) ? PART : /^parcial/.test(st) ? SLOW : OTHER);
-const CHAINS = ["https://mempool.space/api", "https://blockstream.info/api"];
-const WORDS = ["fio", "precipitar", "sedimentar", "mãos tecelãs", "custódia"];
-
-// SHA-256 of a short ASCII text: the block hash in hex.
-function sha256(text) {
-  const primes = []; for (let n = 2; primes.length < 64; n++) if (!primes.some(q => n % q === 0)) primes.push(n);
-  const frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
-  const K2 = primes.map(q => frac(Math.cbrt(q))), h = primes.slice(0, 8).map(q => frac(Math.sqrt(q)));
-  const bytes = Array.from(text, c => c.charCodeAt(0)), bits = bytes.length * 8;
-  bytes.push(128); while (bytes.length % 64 !== 56) bytes.push(0);
-  for (let i = 7; i >= 0; i--) bytes.push(Math.floor(bits / Math.pow(256, i)) % 256);
-  const r = (x, n) => (x >>> n) | (x << (32 - n));
-  for (let o = 0; o < bytes.length; o += 64) {
-    const w = [];
-    for (let i = 0; i < 64; i++) w[i] = i < 16 ? (bytes[o + 4 * i] << 24) | (bytes[o + 4 * i + 1] << 16) | (bytes[o + 4 * i + 2] << 8) | bytes[o + 4 * i + 3]
-      : (w[i - 16] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0;
-    let [a, b, c, d, e, f, g, k] = h;
-    for (let i = 0; i < 64; i++) {
-      const t1 = (k + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K2[i] + w[i]) | 0;
-      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-      k = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-    }
-    [a, b, c, d, e, f, g, k].forEach((v, i) => { h[i] = (h[i] + v) >>> 0; });
-  }
-  return h.map(v => v.toString(16).padStart(8, "0")).join("");
-}
-// Three of five words, drawn by the block hash: a seal of 60 states, not an oracle.
-function line(hash) {
-  const d = sha256(hash), free = WORDS.slice();
-  return [0, 1, 2].map(i => free.splice(parseInt(d.slice(2 * i, 2 * i + 2), 16) % free.length, 1)[0]).join(" · ");
-}
 async function get(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + " " + r.status);
   return r;
 }
 const json = async url => (await get(url)).json();
-const text = async url => (await (await get(url)).text()).trim();
 const log = e => { console.log(String(e.message)); return null; };
-async function pieces(ctx) {
-  const d = await json(CAT);
-  if (!d || !Array.isArray(d.itens)) throw new Error("catalog has another shape");
-  const s = ctx.state;
-  s.pieces = d.itens.filter(p => p && Number.isInteger(p.token_id)).slice(0, 90)
-    .map(p => ({ id: p.token_id, name: typeof p.nome === "string" && p.nome ? p.nome : "Sem nome", n: num(p.total_dedicatorias) }))
-    .sort((a, b) => b.n - a.n || a.id - b.id);
-  s.total = num(d.total_items); s.physical = num(d.obra_fisica?.total); s.dedications = num(d.total_dedicatorias);
-  s.at = ctx.now;
-}
-// The block six deep, from two independent explorers. Two agreeing hashes confirm the words; one gives them as "1 de 2 fontes"; two that differ give none.
-const ok = r => (r.status === "fulfilled" ? r.value : null);
-async function block() {
-  const tips = (await Promise.allSettled(CHAINS.map(async c => Number(await text(c + "/blocks/tip/height"))))).map(ok).filter(t => Number.isInteger(t));
-  if (!tips.length) return null;
-  const height = Math.min(...tips) - 6;
-  const hashes = (await Promise.allSettled(CHAINS.map(c => text(c + "/block-height/" + height)))).map(ok).filter(h => /^[0-9a-f]{64}$/.test(h));
-  if (!hashes.length) return null;
-  if (hashes.length === 2 && hashes[0] !== hashes[1]) return { height, sources: 2, words: null, diverge: true };
-  return { height, sources: hashes.length, words: line(hashes[0]), diverge: false };
-}
 // A count of the Book's rows, read from the content-range of the public read ("0-0/2022"): the database itself says how many.
 async function count(filter) {
   const r = await fetch(TABLE + "select=id&limit=1" + filter, { headers: { apikey: PUBLISHABLE, Prefer: "count=exact" } });
@@ -131,8 +244,8 @@ async function beat() {
 }
 // Each part is read on its own and all at once: what fails stays unknown, never zero, and never hides the rest.
 async function day(ctx) {
-  const [pulse, cash, blk, book] = await Promise.all([beat().catch(log), json(ORUM + "/economia/tesouraria.json").catch(log), block().catch(log), json(ORUM + "/api/previsoes").catch(log)]);
-  const age = pulse?.sentinela?.verificado_ha_s, t = cash?.evidence, aff = pulse?.afericao, sus = pulse?.sustento, lt = book?.latest, closes = Date.parse(lt?.closes_at);
+  const [pulse, cash] = await Promise.all([beat().catch(log), json(ORUM + "/economia/tesouraria.json").catch(log)]);
+  const age = pulse?.sentinela?.verificado_ha_s, t = cash?.evidence, aff = pulse?.afericao, sus = pulse?.sustento;
   const elapsed = ctx.now - Date.parse(t?.source?.observed_at);
   const fresh = t?.source?.available === true && elapsed >= 0 && elapsed < 86400000;
   // What the sentinel counted, in its own sentence: "28/28 portas inteiras". Without it, no door is claimed whole.
@@ -148,34 +261,27 @@ async function day(ctx) {
     knock: knocks.length ? Math.max(...knocks) : null,
     req: Number.isFinite(aff?.pedidos_24h) ? aff.pedidos_24h : null,
     dia: Number.isFinite(pulse?.campo?.dia) ? pulse.campo.dia : null,
-    // The forecast the organism made before its outcome: a payment sent from outside, accepted or refused. closes = when its 8 h window ends.
-    pred: Number.isFinite(lt?.predicted_probability)
-      ? { p: lt.predicted_probability, closes: lt.lifecycle_status === "open" && Number.isFinite(closes) ? closes : null } : null,
     // The pulse reads the ledger live; the treasury, once a day, is the second source.
     paid: amount(sus?.externo_confirmado_usdc) ? sus.externo_confirmado_usdc : fresh && amount(t.external_confirmed_usdc) ? t.external_confirmed_usdc : null,
     waits: Number.isInteger(sus?.entradas_por_classificar) ? sus.entradas_por_classificar : 0,
-    words: blk?.words ?? null,
-    height: blk?.height ?? null,
-    sources: blk?.sources ?? 0,
-    diverge: blk?.diverge === true,
   };
   const s = ctx.state;
   s.day = d;
-  // The last entries of the Book, as written: id, state, who, when, what. A failure keeps the last good ones; never invented.
+  // The newest exchange that fits. A failure keeps the last good one; never invented.
   try {
     const r = await fetch(BOOK, { headers: { apikey: PUBLISHABLE } });
     if (!r.ok) throw new Error("livro " + r.status);
     const rows = await r.json();
     if (!Array.isArray(rows)) throw new Error("livro has another shape");
-    s.book = rows.filter(e => e && Number.isInteger(e.id) && typeof e.estado === "string" && Number.isFinite(Date.parse(e.quando)))
-      .slice(0, 3).map(e => ({ id: e.id, st: word(e.estado), who: who(e), at: Date.parse(e.quando), what: deed(e.o_que) }));
-    s.bookAt = ctx.now;
+    const pair = rows.filter(e => e && Number.isInteger(e.id) && typeof e.estado === "string" && e.agente === "ORA" && Number.isFinite(Date.parse(e.quando)))
+      .map(e => ({ id: e.id, st: word(e.estado), at: Date.parse(e.quando), word: said(e.porque), deed: deed(e.o_que) }))
+      .find(e => e.word && e.deed && e.word.length <= 84 && e.deed.length <= 112);
+    if (pair) s.pair = pair;
   } catch (e) { log(e); }
-  // The Book as a living database: its rows by the state written in them (the word as written, never a grouping of ours), and the rows of the last 24 h.
+  // The Book as a living database: all its rows, and those whose state is the word "verificado" and nothing else.
   try {
-    const since = "&quando=gte." + encodeURIComponent(new Date(ctx.now - 86400000).toISOString());
-    const [total, ver, exe, d24] = await Promise.all(["", "&estado=eq.verificado", "&estado=eq.executado", since].map(f => count(f)));
-    if (total > 0) s.db = { total, ver, exe, d24, at: ctx.now };
+    const [total, ver] = await Promise.all(["", "&estado=eq.verificado"].map(f => count(f)));
+    if (total > 0) s.db = { total, ver, at: ctx.now };
   } catch (e) { log(e); }
   // One reading an hour at most, so a tap on refresh never skews the mean.
   if (!s.hAt || ctx.now - s.hAt > 3000000) {
@@ -184,107 +290,39 @@ async function day(ctx) {
   }
 }
 
+const view = ctx => {
+  const s = ctx.state, d = s.day, e = s.pair, db = s.db, hist = s.hist ?? [], known = hist.filter(x => x !== null).length;
+  const late = d && ctx.now - d.at > 10800000, hurt = !!d?.doors && d.doors[0] < d.doors[1];
+  // Awake asks for two things: a recent round of the sentinel, and every door it counted whole.
+  const state = !d || d.alive === null ? "Pulso por ler" : late ? "Leitura antiga" : !d.alive ? "Devagar" : hurt ? "Com falhas" : "Acordada";
+  const share = db ? db.ver / db.total : null, some = v => (v === null || v === undefined ? "—" : v);
+  return {
+    a: "Unum", word: e?.word ?? "", b: "ORA", deed: e?.deed ?? "", when: e ? "#" + e.id + " " + e.st + " · " + hour(ctx, e.at) : "",
+    state, tone: state === "Acordada" ? "ok" : state === "Devagar" || state === "Com falhas" ? "slow" : "none", day: d?.dia ? "dia " + d.dia : "",
+    money: !d || d.paid === null ? "—" : (d.paid > 0 && d.paid < 0.01 ? "< 0,01" : d.paid >= 1000 ? Math.floor(d.paid) : String(Math.floor(d.paid * 100) / 100).replace(".", ",")) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : "de fora",
+    paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, verT: share === null ? "—" : (share < 1 ? Math.min(99, Math.round(100 * share)) : 100) + " %", verL: "verificado",
+    doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", req: some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, again: "Reler",
+  };
+};
+
 widget = {
-  initialState: { pieces: [], total: 0, physical: 0, dedications: 0, at: 0, day: null, hist: [], hAt: 0, book: null, bookAt: 0, db: null },
+  initialState: { hist: [], hAt: 0, day: null, db: null, pair: null },
   refreshMinutes: 60,
   leftOut: { small: ["refresh"] },
-  // The day is read in parallel with the archive. A failed archive keeps the last list; only with no list at all does load fail.
-  async load(ctx) {
-    await Promise.all([day(ctx), pieces(ctx).catch(e => { if (!ctx.state.pieces.length) throw e; log(e); })]);
-  },
-  // When the forecast window ends the countdown stops there. Three hours after the last reading the seal turns grey by itself: an old green is not a green.
+  async load(ctx) { await day(ctx); },
+  // Three hours after the last reading the glaze turns grey by itself: an old green is not a green.
   timeline(ctx) {
-    const d = ctx.state.day, c = d?.pred?.closes, old = d ? d.at + 10860000 : 0;
-    return [c, old].filter(at => at > ctx.now).sort((a, b) => a - b).map(at => ({ at, state: {} }));
+    const at = ctx.state.day ? ctx.state.day.at + 10860000 : 0;
+    return at > ctx.now ? [{ at, state: {} }] : [];
   },
-  actions: {
-    async refresh(ctx) { await widget.load(ctx); },
-  },
+  actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
-    const W = ctx.width, H = ctx.height, s = ctx.state, list = s.pieces, flat = H < 160;
-    const small = ctx.size === "small", wide = ctx.size === "wide", E = W < 150 || H < 130 ? 16 : 20;
-    const again = small ? null : FilledIconButton(M.size(32), { onClick: action("refresh"), colors: IconButtonDefaults.filledIconButtonColors({ containerColor: ORANGE, contentColor: DARK }) }, Icon("arrowClockwise", M.size(20), { bold: true, contentDescription: "Atualizar" }));
-    const d = s.day, dia = d?.dia ? "dia " + d.dia : null;
-    const late = d && ctx.now - d.at > 10800000;
-    // The state, in the house's own words: awake, slow, or unknown (never zero).
-    // Awake asks for two things: a recent round of the sentinel, and every door it counted whole.
-    const awake = "Acordada", hurt = !!d?.doors && d.doors[0] < d.doors[1];
-    const state = !d || d.alive === null ? "Pulso por ler" : late ? (W < 300 ? "Antiga" : "Leitura antiga") : !d.alive ? "Devagar" : hurt ? "Com falhas" : awake;
-    const narrow = W < 300 || wide; // in wide the list stands beside the seal, in a narrow column
-    // Only what the treasury confirms: zero confirmed is not "nobody came", someone may have come without paying.
-    const money = !d || d.paid === null ? "sustento por ler" : d.paid === 0 && d.waits > 0 ? d.waits + (narrow ? " por confirmar" : d.waits === 1 ? " entrada por confirmar" : " entradas por confirmar") : String(d.paid).replace(".", ",") + (narrow ? " USDC de fora" : " USDC de fora, confirmados");
-    // The living algorithm: the last 24 hourly readings as dots (newest at the right) and their moving average.
-    // The average forgets quickly (weight 1/4), so on a narrow cell the last 12 dots show all that counts.
-    const hist = s.hist ?? [], mem = mean(hist), known = hist.filter(x => x !== null).length, slots = narrow ? 12 : SLOTS, recent = hist.slice(-slots);
-    // One mark per reading, left to right, growing with the hours: green awake, yellow slow, a small grey point unknown.
-    const thread = Canvas(M.size(slots * 8, 10), c => recent.forEach((x, i) => c.drawCircle({ color: x === 1 ? "#2F9E68" : x === 0 ? "#E0A800" : "#8A8D93", radius: x === null ? 1.5 : 3, center: Offset(i * 8 + 4, 5) })));
-    // The block's words carry its height, so anyone can check them against the chain.
-    const words = d?.diverge ? "fontes do bloco divergem" : !d?.words ? "bloco por ler" : d.sources === 1 ? d.words + " · 1 de 2 fontes" : d.words + (narrow || !d.height ? "" : " · bloco " + d.height);
-    // The Book's balance: how much of what the organism wrote is verified, with its bar.
-    const db = s.db, pct = db ? Math.round(100 * db.ver / db.total) : null;
-    const fit = (lo, hi) => ({ autoSize: TextAutoSize.StepBased({ minFontSize: lo, maxFontSize: hi }) });
-    // One flat bar of the Book: green verified, blue only executed, the rest in the track's grey. Widths are the real shares of the total.
-    const bar = b => Box(M.fillMaxWidth().height(12).clip(RoundedCornerShape(6)).background(K.track),
-      Canvas(M.matchParentSize(), c => {
-        let at = 0;
-        [[b.ver, "#2F9E68"], [b.exe, "#4C7DF0"]].forEach(([n, col]) => { const w = 100 * n / b.total; c.drawRect({ color: col, topLeft: Offset(at, 0), size: Size(w, 12) }); at += w; });
-      }, { viewport: [100, 12], contentScale: ContentScale.FillBounds }));
-    const lead = say(state + (dia && W >= 340 && !flat ? " · " + dia : ""), narrow || flat ? 15 : 17, Bold, K.ink, M.weight(1), fit(11, narrow || flat ? 15 : 17));
-    const formed = known >= ENOUGH ? mem : null;
-    const label = "Selo: " + state + ", presença " + (formed === null ? "a formar" : Math.round(mem * 100) + " %") + ", " + money;
-    const alive = m => living(m, { color: state === awake ? "#2F9E68" : state === "Devagar" || state === "Com falhas" ? "#E0A800" : GREY, p: formed, d24: db?.d24, paid: d?.paid ?? null, waits: d?.waits ?? 0, label });
-    const soft = (t, more) => say(t, 13, Normal, K.soft, M, { ...fit(11, 13), ...more });
-    const balance = !db ? "Livro por ler" : pct + " % verificado" + (W < 340 || flat ? "" : " de " + db.total);
-    const facts = [soft(money), soft(balance), db ? bar(db) : null];
-    const top = Row(M.fillMaxWidth(), { verticalAlignment: middle, horizontalArrangement: Arrangement.spacedBy(8) }, lead, again);
-    const col = (...parts) => Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(6) }, top, ...parts);
-    // The seal leads. S is its side; the list takes the room that is left.
-    const large = ctx.size === "large", tall = ctx.size === "tall";
-    const S = flat ? H - 24 : tall ? Math.min(W - 2 * E, H * 0.32) : W < 300 ? 84 : large ? 124 : Math.min(132, H - 2 * E);
-    const room = small || flat ? 0 : H - 2 * E - (tall ? S + 124 : large ? Math.max(S, 104) + 12 : 108);
-    const atEnd = W >= 340 && large;
-    const pitch = atEnd || wide ? 52 : 56, k = Math.max(1, Math.floor(room / (pitch * Math.min(ctx.fontScale, 1.2))));
-    const pred = d?.pred;
-    // The stations, in the order of the work; sustenance, the sixth, lives in the seal.
-    const lines = [
-      { key: "toca", st: 1, g: d?.req != null ? OK : NONE, ch: d?.knock ?? null, up: true, name: d?.req == null ? "pedidos por ler" : d.req + " pedidos" + (narrow ? "" : " de fora") + " em 24\u00A0h" },
-      { key: "le", st: 2, g: d?.alive == null ? NONE : d.alive && !hurt ? OK : SLOW, name: d?.seen == null ? "portas por ler" : (d.doors ? d.doors.join(narrow ? "/" : " de ") + (narrow ? " portas sãs" : " portas inteiras") : "portas por contar") + " · " + hour(ctx, d.seen) },
-      { key: "pesa", st: 3, g: known >= ENOUGH ? OK : SLOW, trace: true, name: mem === null || known < ENOUGH ? (flat ? "presença " : narrow ? "presença a formar " : "presença a formar · ") + known + "/" + ENOUGH : "presença " + Math.round(mem * 100) + " %" },
-      { key: "preve", st: 4, g: pred ? OK : NONE, ch: pred?.closes > ctx.now ? pred.closes : null, name: !pred ? "previsão por ler" : pc1(pred.p) + (narrow ? " de tentarem pagar" : " de alguém de fora tentar pagar") },
-      { key: "sela", st: 5, g: d?.diverge ? SLOW : d?.words ? OK : NONE, name: words },
-    ];
-    // The work of the ORAs, each with its state in the Book's own word. Where there is room, the newest one with a whole sentence tells what was done, in two rows' height. "executado" is not "verificado".
-    const bk = s.book ?? [], tells = bk.findIndex(e => e.what);
-    const book = bk.length ? bk.map((e, i) => {
-      const told = atEnd && k > 2 && e.what && i === tells, meta = "#" + e.id + " " + word(e.st) + (told ? " · " + e.who : "") + " · " + hour(ctx, e.at);
-      return { key: "livro" + e.id, st: "L", g: mark4(e.st), name: told ? e.what : meta, sub: told ? meta : null };
-    })
-      : [{ key: "livro", st: "L", g: NONE, name: "livro por ler" }];
-    const stations = [...lines, ...book];
-    // Under the seal who knocks and the doors, then the Book's last entries, then presence, forecast and block.
-    const order = [0, 1, 5, 6, 7, 2, 3, 4];
-    const rows = [
-      ...order.map(i => stations[i]).filter(Boolean),
-      { key: "casa", name: "A Casa" + (list.length ? " · " + s.total + " peças" + (narrow ? "" : " · " + s.physical + " obras físicas") : ""), url: ORUM + "/", house: true },
-      ...list.map((p, i) => ({ key: "p" + p.id, name: p.name, note: p.n + (p.n === 1 ? " dedicatória" : " dedicatórias"), url: PIECE + p.id, id: p.id, first: i === 0 })),
-    ];
-    const mark = large;
-    const station = p => Box(M.size(32), { contentAlignment: Alignment.Center }, glyph(p.g));
-    const row = p => Row(M.fillMaxWidth().fillParentMaxHeight((p.sub ? 2 : 1) / k).clickable(openUrl(p.url ?? ORUM + "/")), { verticalAlignment: middle, horizontalArrangement: Arrangement.spacedBy(small ? 8 : 12) },
-      mark ? p.st ? station(p) : p.house ? seal() : Box(M.size(32).background(p.first ? K.accent : K.track, RoundedCornerShape(8)), { contentAlignment: Alignment.Center }, say(p.id, 13, Bold, p.first ? K.onAccent : K.ink)) : null,
-      Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(4) },
-        say(p.name, 13, SemiBold, K.ink, M, { maxLines: p.sub ? 5 : p.trace ? (flat ? 1 : 2) : p.st ? (p.ch ? 2 : 3) : p.house ? 2 : 1, ...(narrow && p.st && !p.trace && !p.sub ? { autoSize: TextAutoSize.StepBased({ minFontSize: 11, maxFontSize: 13 }) } : {}) }),
-        p.sub ? say(p.sub, 13, Normal, K.soft, M, { maxLines: 2 }) : null,
-        p.trace && recent.length ? thread : null,
-        p.ch ? Row({ verticalAlignment: middle, horizontalArrangement: Arrangement.spacedBy(4) }, say(p.up ? (narrow ? "batida há" : "última batida lida há") : W < 220 ? "fecha" : narrow ? "fecha em" : "janela fecha em", 13, Normal, K.soft), Chronometer({ base: p.ch, countDown: !p.up, color: K.ink, fontSize: 13, fontWeight: SemiBold })) : null,
-        !p.note || p.st || flat || small || atEnd ? null : say(p.note, 13, Normal, K.soft, M, { maxLines: 2 })),
-      atEnd && p.note ? say(p.note, 13, Normal, K.soft) : null);
-    const body = room < 50 ? null : LazyColumn(M.fillMaxWidth().weight(1), items(rows, { key: p => p.key }, row));
-    const pad = M.fillMaxSize().padding(flat ? { horizontal: E, vertical: 12 } : E), gap = n => Arrangement.spacedBy(n);
-    return Surface({ color: K.ground, contentColor: K.ink },
-      small ? Column(pad, { verticalArrangement: gap(4), horizontalAlignment: Alignment.CenterHorizontally }, alive(M.weight(1).fillMaxWidth().clickable(openUrl(ORUM + "/"))), say(state, 17, Bold, K.ink, M, fit(11, 17)), soft(money))
-        : tall ? Column(pad, { verticalArrangement: gap(8), horizontalAlignment: Alignment.CenterHorizontally }, top, alive(M.size(S)), Column(M.fillMaxWidth(), { verticalArrangement: gap(6) }, ...facts), body)
-          : large ? Column(pad, { verticalArrangement: gap(12) }, Row(M.fillMaxWidth(), { verticalAlignment: middle, horizontalArrangement: gap(16) }, alive(M.size(S)), col(...facts, db && !narrow ? soft("+" + db.d24 + " entradas em 24\u00A0h") : null)), body)
-            : Row(pad, { verticalAlignment: middle, horizontalArrangement: gap(narrow ? 12 : 20) }, alive(M.size(S)), flat ? col(soft(money), soft(balance)) : Column(M.weight(1).fillMaxHeight(), { verticalArrangement: gap(6) }, top, ...facts, body)));
+    const d = view(ctx), small = ctx.size === "small", large = ctx.size === "large", knock = ctx.state.day?.knock;
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + ".") + (small || !d.word ? "" : " Unum: " + d.word) + (large && d.deed ? " ORA: " + d.deed : "");
+    return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
+      name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" }))
+      : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))
+      : name === "batida" && knock ? Box(m, Box(Modifier.fillMaxSize().semantics({ contentDescription: "Tempo desde a última batida lida" }), { contentAlignment: Alignment.CenterStart }, Chronometer({ base: knock, countDown: false, color, fontSize: size, fontWeight: FontWeight.SemiBold })))
+      : null);
   },
 };
