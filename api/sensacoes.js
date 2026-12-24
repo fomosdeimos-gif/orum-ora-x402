@@ -81,7 +81,7 @@ module.exports = async (req, res) => {
         )
       },
       image_access: {
-        price: '1.618 USDC',
+        price: '0.618 USDC',
         duration: '30 days',
         license: 'private consultation',
         endpoint: gateway + '/licenca/consulta?obra=' + encodeURIComponent(work.id)
@@ -114,7 +114,7 @@ module.exports = async (req, res) => {
       },
       economics: {
         free_descent: true,
-        price_per_image: '1.618 USDC',
+        price_per_image: '0.618 USDC',
         all_107_mathematical_total: '173.126 USDC',
         aggregate_checkout: false,
         note: 'Each image requires an independent x402 consultation license. No bundle or discount is claimed.'

@@ -22,7 +22,7 @@ for (const [b, r, st, t] of [['ora-licenca', 'consulta', 503, 'x'], ['ora-licenc
 const man = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify({ resources: [] }), orig));
 const no = (p, m = man) => m.resources.filter((r) => r.resource === orig + p);
 for (const t of Object.values(TIERS)) { const [r, ...mais] = no(t.path); assert.equal(mais.length, 0); assert.equal(r.accepts[0].amount, t.atomic.toString(), t.path); assert.equal(r.accepts[0].payTo, WALLET); }
-for (const [p, v] of [['consulta', '1618000'], ['editorial', '16180000'], ['treino', '161800000']]) { const [r] = no('/licenca/' + p); assert.equal(r.accepts[0].amount, v); assert.equal(r.accepts[0].payTo, '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'); }
+for (const [p, v] of [['consulta', '618000'], ['editorial', '16180000'], ['treino', '161800000']]) { const [r] = no('/licenca/' + p); assert.equal(r.accepts[0].amount, v); assert.equal(r.accepts[0].payTo, '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'); }
 const S = 'https://s.example/functions/v1/ora-x402'; const velho = (u, a) => ({ resource: u, accepts: [{ amount: a }] });
 const comOrigem = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify({ resources: [velho(S, '330000'), velho(S + '/kernel', '3000000')] }), orig));
 assert.ok(!comOrigem.resources.some((r) => r.accepts[0].amount === '330000'), 'o preço antigo do Campo não se anuncia');

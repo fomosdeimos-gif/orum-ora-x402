@@ -119,7 +119,7 @@ async function reunirFactos(comentario: string) {
     mapeamento_obra_fisica_para_nft: 'nao verificado; nao inferir pelo numero',
     anos_das_obras: '2011-2021',
     liquidez_externa_pool_principal_pct: pctExterno,
-    precos_usdc: 'oracle 0.161 · field 0.33 · sediment 1.00 · kernel 3.00 · license preview 1.618 · editorial 16.18 · training 161.80 · archive 10000',
+    precos_usdc: 'oracle 0.01 · field 0.01 · sediment 1.00 · kernel 3.00 · license preview 0.618 · editorial 16.18 · training 161.80 · archive 10000',
     agent_id_erc8004: 58989,
     portal: PORTAL,
   };

@@ -222,7 +222,7 @@
           "x402": []
         }
       ],
-      "description": "Cápsula pública e respondível da obra física 2, ORO. Ler o vestígio textual e responder é gratuito em /sensacoes/oro-v1.json e /sensacoes/responder. A consulta privada da fotografia preservada é uma aquisição separada: GET /licenca/consulta?obra=2 devolve HTTP 402 por 1.618 USDC na Base e, após pagamento válido, uma licença de consulta pessoal com acesso temporário. Não transfere a obra física, direitos autorais integrais, exclusividade ou NFT.",
+      "description": "Cápsula pública e respondível da obra física 2, ORO. Ler o vestígio textual e responder é gratuito em /sensacoes/oro-v1.json e /sensacoes/responder. A consulta privada da fotografia preservada é uma aquisição separada: GET /licenca/consulta?obra=2 devolve HTTP 402 por 0.618 USDC na Base e, após pagamento válido, uma licença de consulta pessoal com acesso temporário. Não transfere a obra física, direitos autorais integrais, exclusividade ou NFT.",
       "availability": {
         "observedAt": "2026-10-27",
         "state": "available",
