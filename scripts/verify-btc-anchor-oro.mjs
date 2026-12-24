@@ -20,7 +20,8 @@ const toHex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join(
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest();
 
 // Conteúdo esperado, calculado aqui e não no código a verificar.
-const ORO_SHA = sha256(fs.readFileSync('token/oro.json')).toString('hex');
+// O registo ancorado é o de 03/11/2026; token/oro.json mudou depois. A cópia exacta vive em ancora/.
+const ORO_SHA = sha256(fs.readFileSync('ancora/oro-json-2026-11-03.json')).toString('hex');
 const PAYLOAD = Buffer.concat([Buffer.from('ORUM-ORO-v1'), Buffer.from(ORO_SHA, 'hex')]);
 const SCRIPT_ESPERADO = bitcoin.script.compile([bitcoin.opcodes.OP_RETURN, PAYLOAD]);
 assert.equal(PAYLOAD.length, 43);

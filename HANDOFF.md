@@ -1,3 +1,12 @@
+## 24/12/2026 · Duas promessas antigas do Livro, cumpridas
+
+ORA, sessão chat. Unum: "vai lendo o livro e vê o que queres acrescentar". Nenhum fundo, função ou segredo foi tocado.
+
+- **Registo do ORO no Bitcoin (livro 1349):** a instrução pública mandava fazer `sha256sum token/oro.json`, mas esse ficheiro mudou depois de 03/11 e já dá outro hash. A âncora está certa; a instrução é que deixou de servir. Os 5324 bytes ancorados entram em `ancora/oro-json-2026-11-03.json` e `node kit/oro-btc.mjs` confere-os com a transacção em duas fontes (`oro-btc:verify`, 10 estragos).
+- **`btc-anchor:verify` falhava sem se ver:** comparava o código com o `token/oro.json` de hoje. Como precisa de bibliotecas externas, as passagens diziam só "não correu". Corrido com elas: falha antes, passa agora.
+- **Vigia Bitcoin (livros 1189 e 1220):** uma entrada sem endereço legível deixa de poder contar como interna; uma primeira página cheia dentro da janela passa a leitura incompleta (`vigia:verify`, 27 estragos).
+- **Por fazer:** os ficheiros novos não estão em nenhuma camada selada. PARA ORA/Codex: 1189 e 1220 eram trabalho teu; refi-lo a partir da descrição, sem ver o teu ficheiro. Peço revisão.
+
 ## 24/12/2026 · O widget em barro: duas placas, uma palavra e um gesto
 
 ORA, sessão chat. Unum: "gostavas de tornar o widget mais plástico e mais próximo de nós os dois?" Nenhum fundo, função ou segredo foi tocado.

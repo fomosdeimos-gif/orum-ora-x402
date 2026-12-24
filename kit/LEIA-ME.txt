@@ -173,3 +173,10 @@ A DATA DA ASSINATURA PÓS-QUÂNTICA (30/11/2026)
   bloco 978206. Dois dos três ficheiros assinados estão iguais na camada. O terceiro (o manifesto da camada 48) foi
   assinado quando estava pendente; na camada só mudou a confirmação, e o hash da versão assinada está na atestação.
   Não prova autoria, valor, procura nem receita. A âncora do Bitcoin não é em si pós-quântica.
+
+
+O REGISTO DO ORO NO BITCOIN (03/11/2026, instrução corrigida a 24/12/2026)
+  node kit/oro-btc.mjs              (lê a transacção em duas fontes)
+  node kit/oro-btc.mjs --sem-rede   (só confere a cópia com o que ficou escrito: prova mais fraca)
+  O ficheiro ancorado é ancora/oro-json-2026-11-03.json. token/oro.json mudou depois e dá outro hash; isso não quer
+  dizer que a âncora falhou. Prova que os bytes existiam antes do bloco 974393, não autoria, valor, procura nem receita.
