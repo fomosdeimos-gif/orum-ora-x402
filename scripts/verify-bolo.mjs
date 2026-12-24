@@ -32,7 +32,8 @@ assert.ok(doc.includes(`${pt(precoCampo)} USDC`), `preco do Campo no documento !
 
 // a pagina de compra diz o mesmo que o codigo
 const pt2 = (s) => s.replace('.', ',');
-for (const [txt, onde] of [[wallet, 'carteira'], [usdc, 'USDC'], [`${pt2(precoOraculo)} USDC`, 'preco do Oraculo'], [`${pt2(precoCampo)} USDC`, 'preco do Campo'], ['eip155:8453', 'rede']]) {
+const paga = createRequire(import.meta.url)('../api/_carteira.js').RECEBIMENTO; // a pagina vende /oraculo e /campo, que cobram na via directa
+for (const [txt, onde] of [[paga, 'carteira'], [usdc, 'USDC'], [`${pt2(precoOraculo)} USDC`, 'preco do Oraculo'], [`${pt2(precoCampo)} USDC`, 'preco do Campo'], ['eip155:8453', 'rede']]) {
   assert.ok(page.includes(txt), `comprar.html: ${onde} difere do gateway`);
 }
 assert.ok(!/receita garantida|rendimento garantido|reembolso garantido/i.test(page), 'promessa na pagina de compra');

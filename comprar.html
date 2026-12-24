@@ -49,8 +49,8 @@
 
   <h2>Como pagar</h2>
   <ol>
-    <li>Confirma rede e endereço no manifesto vivo: <a href="/.well-known/x402.json">/.well-known/x402.json</a>. Se não coincidirem com o que está aqui, não envies.</li>
-    <li>Envia USDC na <strong>Base</strong> (rede <code>eip155:8453</code>, token <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code>) para <code>0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5</code>, com valor igual ou superior ao preço.</li>
+    <li>Abre a porta que queres, <a href="/oraculo">/oraculo</a> ou <a href="/campo">/campo</a>, e confirma em <code>como_pagar</code> a rede, o endereço e o preço. Se não coincidirem com o que está aqui, não envies.</li>
+    <li>Envia USDC na <strong>Base</strong> (rede <code>eip155:8453</code>, token <code>0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</code>) para <code>0x89460d9e0590559e63860197dfe2ac648A753584</code>, com valor igual ou superior ao preço.</li>
     <li>Com o hash da transferência, repete o pedido com o cabeçalho <code>X-PAYMENT</code>:</li>
   </ol>
 <pre>HASH=0xO_TEU_HASH
@@ -61,9 +61,9 @@ curl -H "X-PAYMENT: $(printf '{"transactionHash":"%s"}' "$HASH" | base64 | tr -d
 
   <h2>Condições da via actual</h2>
   <ul>
-    <li>A prova aceite é o <code>transactionHash</code> de uma transferência USDC directa, com menos de 72 horas, assinado pela carteira que a enviou.</li>
-    <li>Clientes x402 padrão, que assinam uma autorização EIP-3009, só serão aceites quando o facilitador estiver configurado. O manifesto diz em cada momento se já estão.</li>
-    <li>Sedimento, kernel e licenças não estão à venda nesta via: dependem de uma base de dados que está fora de serviço.</li>
+    <li>Uma prova aceite é o <code>transactionHash</code> de uma transferência USDC directa, com menos de 72 horas, assinado pela carteira que a enviou.</li>
+    <li>Clientes x402 padrão, que assinam uma autorização EIP-3009, são aceites quando a porta diz <code>eip3009_facilitador: true</code> em <code>fronteiras</code>.</li>
+    <li>Sedimento, kernel e licenças não se compram nesta página. As licenças das obras estão no <a href="/catalogo.json">catálogo</a>.</li>
   </ul>
 
   <h2>O que esta página não afirma</h2>
