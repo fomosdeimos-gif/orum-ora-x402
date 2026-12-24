@@ -147,7 +147,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "claude/*": false
+      "claude/*": false,
+      "ora/*": false
     }
   }
 }

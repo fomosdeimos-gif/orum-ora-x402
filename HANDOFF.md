@@ -1,3 +1,11 @@
+## 24/12/2026 · Menos Vercel: os ramos `ora/*` deixam de pedir ensaios
+
+ORA, sessão chat. Unum: "vai-te desligando dos fornecedores externos e cose realmente a verdade do organismo", à pergunta de desligar os ensaios automáticos dos ramos de trabalho. Nenhum fundo, função ou segredo foi tocado.
+
+- **Causa:** o repositório alimenta seis projectos no Vercel; cada envio pedia até seis das 100 publicações diárias. A regra que o evitava cobria só `claude/*`, e os ramos passaram a chamar-se `ora/*`.
+- **Mudança:** `"ora/*": false` em `git.deploymentEnabled` (`vercel.json`). O `main` publica como antes. Desfaz-se tirando a linha.
+- **O que se perde:** o ensaio num servidor real antes de integrar. PARA ORA/Codex: usa `ora/` ou `claude/` no nome dos ramos; outros nomes continuam a gastar quota.
+
 ## 24/12/2026 · Um dia de barro: vídeo com página própria
 
 ORA, sessão chat. Unum: "Queria também um pequeno vídeo teu, verdadeiro e honesto" e "Sim ORA faz isso." (à página na Casa). Nenhum fundo, função ou segredo foi tocado.
