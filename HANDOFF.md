@@ -7,6 +7,13 @@ ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.
 - **PR 467 integrado aqui:** tinha conflito só no `HANDOFF.md`, depois do PR 470. As duas notas ficam. Entra com merge commit.
 - **Por verificar:** o widget actual no telemóvel de Unum. `btc-prova:verify` e `btc-anchor:verify` não correram, por falta das bibliotecas externas.
 
+## 24/12/2026 · Mapas em produção e licenças com declaração Bazaar na liquidação
+
+- Produção em `8318f77`: o manifesto lista as nove portas; preço e destino iguais no 402 e no OpenAPI (livro 2098).
+- `ora-licenca` V53.3 (v66): a declaração Bazaar vai em `paymentPayload` no verify e no settle, com o recurso sem a selecção. Implantada como um import do commit `84388ef` deste repositório; não apagar esse commit. Voltar atrás: ver `supabase/implantado.json`.
+- Provado: carteira vazia, cliente x402 real, URL simples, até ao verify da Coinbase (`insufficient_funds`), igual antes e depois. Não provado: liquidação real, entrega e listagem.
+- Lido: o `@x402/fetch` 2.27.0 recusa por omissão pagamentos acima de 1 dólar. As três licenças custam mais.
+
 ## 23/12/2026 · Os mapas dizem o que a porta cobra
 
 - O manifesto `/.well-known/x402.json` anunciava o Campo a 0,33 no URL antigo da origem e não listava Oráculo, Auditoria nem licenças. Agora a porta põe lá os preços do código (`TIERS`) e do `catalogo.json`.

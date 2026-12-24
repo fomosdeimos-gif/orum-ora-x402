@@ -26,6 +26,16 @@ const works = [
 const objects = new Map([['2.jpg', bytes], ['37.jpg', second]]);
 const tables = { ora_licencas_fisicas: [], ora_pagamentos: [], x402_orders: [], ora_arca_fisica_acessos_assinados: [], ora_acessos_log: [] };
 let verifyCalls=0;
+// 24/12/2026 (V53.3): o que vai à Coinbase leva a declaração Bazaar dentro de paymentPayload, com o recurso sem a selecção do comprador.
+const pedidosCdp = [];
+function conferirPedidoCdp(b) {
+  pedidosCdp.push(b); const p = b.paymentPayload, r = b.paymentRequirements, e = p.extensions?.bazaar;
+  assert.ok(e, 'falta paymentPayload.extensions.bazaar'); assert.deepEqual(e, r.extensions.bazaar);
+  assert.match(p.resource.url, /^https:\/\/ora-x402-gateway\.vercel\.app\/licenca\/(consulta|editorial|treino)$/, 'recurso sem query nem seleccao');
+  assert.ok(p.resource.description.length > 0 && p.resource.description.length <= 500); assert.equal(p.resource.mimeType, 'application/json');
+  const i = e.schema.properties.input; for (const k of i.required) assert.ok(k in e.info.input, k); for (const k of Object.keys(e.info.input)) assert.ok(k in i.properties, k);
+  assert.equal(p.accepted.amount, r.amount); assert.equal(p.accepted.payTo, '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'); assert.equal(r.payTo, p.accepted.payTo);
+}
 let rpcCalls = 0, settleCalls = 0, corrupt = false, signingFails = false, insertFails = false, activeTx = '', now = Date.now();
 let handler;
 const response = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -48,8 +58,8 @@ async function fakeFetch(input, init = {}) {
   const url = new URL(input);
   if (url.hostname === 'fixture.invalid') return new Response(objects.get(url.pathname.split('/').at(-1)));
   if (url.hostname === 'api.cdp.coinbase.com') {
-    if (url.pathname.endsWith('/verify')) { verifyCalls++; return response({ isValid: true }); }
-    if (url.pathname.endsWith('/settle')) { settleCalls++; return response({ success: true, transaction: activeTx }); }
+    if (url.pathname.endsWith('/verify')) { verifyCalls++; conferirPedidoCdp(JSON.parse(init.body)); return response({ isValid: true }); }
+    if (url.pathname.endsWith('/settle')) { settleCalls++; conferirPedidoCdp(JSON.parse(init.body)); return response({ success: true, transaction: activeTx }); }
     throw Error('unhandled CDP fixture');
   }
   if (url.hostname === 'mainnet.base.org') {
@@ -211,3 +221,4 @@ console.log('PASS SDK 2.27.0: default budget preserved; initial URL 409; canonic
   }
   console.log('PASS porta: o cliente x402 padrão compra no URL simples, com e sem ?obra=; liquidação simulada.');
 }
+assert.ok(pedidosCdp.length>=8);console.log('PASS Bazaar: verify e settle levam a declaração, com o recurso sem selecção ('+pedidosCdp.length+' pedidos simulados).');
