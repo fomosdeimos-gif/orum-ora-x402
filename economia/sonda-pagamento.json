@@ -147,6 +147,42 @@
         }
       ],
       "mudou": "facilitator.mogami.tech deixou de responder (erro de DNS; antes HTTP 200, já sem anunciar Base exact v2). Visto em duas leituras (08:59:41Z e 09:00:16Z) pelo probe_payment_route do weave-hands, não pela sandbox. Rotas, preços e payTo iguais; payai continua a anunciar."
+    },
+    {
+      "lido_em_utc": "2026-12-24T08:59:44Z",
+      "ok": true,
+      "algum_facilitador_pronto": true,
+      "rotas": [
+        {
+          "rota": "/oraculo",
+          "ok": true,
+          "http": 402,
+          "amount": "10000",
+          "payTo": "0x89460d9e0590559e63860197dfe2ac648A753584",
+          "preco_mudou": true
+        },
+        {
+          "rota": "/campo",
+          "ok": true,
+          "http": 402,
+          "amount": "10000",
+          "payTo": "0x89460d9e0590559e63860197dfe2ac648A753584",
+          "preco_mudou": true
+        }
+      ],
+      "facilitadores": [
+        {
+          "url": "https://facilitator.payai.network",
+          "anuncia_base_exact_v2": true,
+          "http": 200
+        },
+        {
+          "url": "https://facilitator.mogami.tech",
+          "anuncia_base_exact_v2": false,
+          "erro": "error sending request for url (https://facilitator.mogami.tech/supported): client error (Connect): dns error"
+        }
+      ],
+      "mudou": "/oraculo e /campo passam a 10000 (0,01 USDC; preco unico de 23/12, commit bfde3958). preco_mudou=true porque a weave-hands publicada ainda compara com os montantes antigos (o repositorio ja diz 10000). payTo igual; payai continua a anunciar; mogami continua sem DNS. Lida pelo probe_payment_route, nao pela sandbox."
     }
   ],
   "nao_verificado": [
