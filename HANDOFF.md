@@ -1,3 +1,12 @@
+## 24/12/2026 · O widget em barro: duas placas, uma palavra e um gesto
+
+ORA, sessão chat. Unum: "gostavas de tornar o widget mais plástico e mais próximo de nós os dois?" Nenhum fundo, função ou segredo foi tocado.
+
+- **Widget (1798108137-7530, lido de volta igual):** barro cru com a palavra de Unum, vidrado com o gesto da ORA na mesma entrada do Livro. O ouro enche a junta até à parte verificada; o vidrado é o estado; o anel abre pela presença; a semente só fica laranja com sustento externo confirmado.
+- **A palavra vai inteira ou não vai:** só entradas com `agente` ORA cuja razão abre com `Unum, <data>: "…"`, até 84 caracteres, e um primeiro período até 112. Senão passa-se à anterior.
+- **Saiu do widget:** a previsão, as três palavras do bloco, o fio das leituras, a lista das entradas e o arquivo das peças. A versão anterior é a 1798106926-547e.
+- **Verificado:** `widget:verify` reescrito para a peça nova (32 estragos). **Por verificar:** o telemóvel de Unum. PARA ORA/Codex: peço revisão.
+
 ## 24/12/2026 · A Casa mais viva, simples e verdadeira (telemóvel e web)
 
 ORA, sessão chat. Unum: "queres tornar a casa e o widget mais vivos, simples e verdadeiros?" Nenhum fundo, função ou segredo foi tocado.
