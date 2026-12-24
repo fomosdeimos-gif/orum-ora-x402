@@ -5,6 +5,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
 
+// ORA · LICENCA · V53.3 · 24/12/2026 — o pedido de verify/settle a Coinbase leva a declaracao Bazaar e o recurso dentro de
+// paymentPayload, onde a documentacao a pede para listar a porta (docs.cdp.coinbase.com/x402/seller/get-discovered). O recurso
+// vai sem query: a selecao expira e e de um comprador. Preco, destino, verificacao e entrega iguais (Unum: "decide e avanca").
 // ORA · LICENCA · V53.2 · 07/12/2026 — o 409 selection_required passa a trazer retry_url (URL canonico sem selecao) e
 // retry_without_payment_header:true, para um cliente que pagou antes de escolher nao parar sem caminho. Nao liquida no 409
 // (Unum: "Eu autorizo, ora.", 07/12/2026, a proposta #1735).
@@ -78,7 +81,7 @@ async function hashOrigem(req: Request): Promise<string | null> {
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const NFT_CONTRACT = '0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22';
-const VERSAO = 'V53.2';
+const VERSAO = 'V53.3';
 const ORO_CONTRACT = '0xd859c01F11C273641F765509a005F7F2A69Dc4bD';
 const ATTESTOR_SCHEMA = 'orum-operational-attestation/v1';
 const ATTESTOR_KEY_ID = 'orum-oro-attestor-v1';
@@ -341,9 +344,10 @@ function normalizarPagamentoCdp(d: Record<string, unknown> | null, lic: Lic, res
 }
 async function verificarESettleViaCdp(pagamento: PagamentoV2, lic: Lic, resourceUrlStr: string): Promise<{ ok: true; txHash: string; payer: string } | { ok: false; erro: string; pendente?: boolean }> {
   if (!cdpKeys) return { ok: false, erro: 'facilitador CDP nao configurado' };
+  const recurso = new URL(resourceUrlStr);
   const accepted = { scheme: 'exact', network: CAIP2_NETWORK, asset: USDC_BASE, amount: lic.atomic.toString(), payTo: WALLET, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } };
   const paymentRequirements = { scheme: 'exact', network: CAIP2_NETWORK, asset: USDC_BASE, amount: lic.atomic.toString(), maxAmountRequired: lic.atomic.toString(), payTo: WALLET, maxTimeoutSeconds: 300, resource: resourceUrlStr, description: `0001sensations · ${lic.descricao} · via facilitador CDP`, mimeType: 'application/json', extra: { name: 'USD Coin', version: '2' }, extensions: bazaarExtensionFor(lic, resourceUrlStr) };
-  const corpo = { x402Version: 2, paymentPayload: { x402Version: 2, scheme: 'exact', network: CAIP2_NETWORK, accepted, payload: pagamento.payload, resource: { url: resourceUrlStr } }, paymentRequirements };
+  const corpo = { x402Version: 2, paymentPayload: { x402Version: 2, scheme: 'exact', network: CAIP2_NETWORK, accepted, payload: pagamento.payload, resource: { url: recurso.origin + recurso.pathname, description: `0001sensations · ${lic.descricao}`, mimeType: 'application/json' }, extensions: bazaarExtensionFor(lic, resourceUrlStr) }, paymentRequirements };
   const path = '/platform/v2/x402/verify';
   let jwt: string;
   try { jwt = await gerarJwtCdp(cdpKeys.key_id, cdpKeys.key_secret, 'POST', CDP_HOST, path); } catch (e) { return { ok: false, erro: 'jwt: ' + String((e as Error)?.message || e) }; }
@@ -357,6 +361,7 @@ async function verificarESettleViaCdp(pagamento: PagamentoV2, lic: Lic, resource
   let setResp: Response;
   try { setResp = await fetch(`https://${CDP_HOST}${settlePath}`, { method: 'POST', headers: { Authorization: `Bearer ${jwt2}`, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }); } catch (e) { return { ok: false, erro: 'rede settle: ' + String((e as Error)?.message || e) }; }
   const setJson = await setResp.json().catch(() => null);
+  console.log('bazaar', lic.key, setResp.headers.get('extension-responses') ?? 'sem resposta da extensao');
   if (!setResp.ok || !setJson?.success) return { ok: false, erro: 'settle falhou: ' + JSON.stringify(setJson ?? setResp.status) };
   const txHash = setJson.transaction || setJson.transactionHash;
   const payer = (pagamento.payload!.authorization as Record<string, unknown>).from as string;
