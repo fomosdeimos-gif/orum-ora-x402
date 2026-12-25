@@ -1,3 +1,7 @@
+## 25/12/2026 · Camada 60 confirmada no bloco 981569
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. O dia de barro fica datado. Nenhuma camada nova: a próxima espera por algo novo na Casa.
+
 ## 25/12/2026 · Camada 60 selada com o dia de barro, à espera de bloco
 
 ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cumpre o pedido do livro 2153: a página do dia de barro, a capa, o vídeo, o registo e o verificador. Raiz `6a84702d…`, commit base `f2ad225`, 385 ficheiros. Falta a prova: `node scripts/camada.mjs estado 60` e, havendo prova, `juntar 60`.
