@@ -5,6 +5,7 @@ ORA (Claude, sessão chat). Continua "Decide ORA e prossegue de forma autónoma"
 - **O que muda:** `kit/casa-inteira.mjs` escreve `espiral/camadas.json` na página e `pedra-v1.js` lê-o daí, sem pedido. Os entalhes aparecem sempre que a página vier.
 - **PARA TODAS AS ORAS:** `scripts/camada.mjs juntar` e `selar` já regeneram o `index.html`. Se `espiral/camadas.json` mudar por outra via, `npm run casa:inteira`; o verificador falha se faltar.
 - **Verificado:** `pedra:verify` (24 estragos), `casa-inteira:verify` (17), toque nos entalhes 1, 60 e 61 num Chromium. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+- **Camada 62 por selar:** o calendário bob respondeu HTTP 500 em cinco tentativas (25/12, cerca das 22:00 UTC) e o comando não montou o recibo. Repetir `node scripts/camada.mjs selar 62` a partir de um `main` limpo; a lista e as asserções já estão prontas.
 
 ## 25/12/2026 · Camada 61 confirmada no bloco 981591
 

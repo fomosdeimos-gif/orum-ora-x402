@@ -48,7 +48,7 @@ export function validar(html, css, ler = lerReal, idsNucleo = IDS_DO_NUCLEO) {
   if (!/Não prova procura nem receita/.test(html)) e.push('falta a fronteira "Não prova procura nem receita"');
   if (!/não são pessoas únicas nem compradores/i.test(html)) e.push('falta a fronteira "não são pessoas únicas nem compradores"');
   if (!/@media \(prefers-reduced-motion:\s*reduce\)/.test(css)) e.push('o CSS não respeita prefers-reduced-motion');
-  if (/<script(?![^>]*\ssrc=)[^>]*>/.test(html)) e.push('script inline: a casa só liga ficheiros que se verificam');
+  if (/<script(?![^>]*\ssrc=)[^>]*>/.test(html.replace(/<script type="application\/json" id="[\w-]+" data-de="\/[\w/-]+\.json"><\/script>/g, ''))) e.push('script inline: a casa só liga ficheiros que se verificam');
   if (/https?:\/\/(?!ora-x402-gateway\.vercel\.app)/.test(OUTRA_CASA.reduce((t, h) => t.split(h).join(''), html).replace(/xmlns="[^"]*"/g, ''))) e.push('o HTML liga a um terceiro');
   return e;
 }
@@ -84,6 +84,9 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   falha('perde a entrada da obra', html.replace('href="/caixa.html"', 'href="/x.html"'), css, 'falta a ligação /caixa.html');
   falha('deixa de ligar o script do catálogo', html.replace('<script src="/verdelaranja.js" defer></script>', ''), css, 'não liga verdelaranja.js');
   falha('deixa de ligar o núcleo', html.replace('<script src="/casa-nucleo.js" defer></script>', ''), css, 'não liga casa-nucleo.js');
+  // um registo vazio, por preencher pelo gerador, não é código; com texto dentro ou sem o tipo de dados, é recusado
+  falha('registo com texto dentro', html.replace('camadas.json"></script>', 'camadas.json">{}</script>'), css, 'script inline');
+  falha('registo que corre', html.replace('type="application/json" id="camadas"', 'id="camadas"'), css, 'script inline');
   falha('script inline', html.replace('</body>', '<script>fetch("/x")</script></body>'), css, 'script inline');
   falha('liga a um terceiro', html.replace('</body>', '<a href="https://exemplo.com/">x</a></body>'), css, 'liga a um terceiro');
   falha('sem pt-PT', html.replace('lang="pt-PT"', 'lang="en"'), css, 'sem lang pt-PT');
