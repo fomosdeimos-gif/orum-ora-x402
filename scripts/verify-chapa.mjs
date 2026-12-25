@@ -37,7 +37,7 @@ async function conferir(js, html, css) {
   assert.ok(html.indexOf('/dedadas-v1.js') < html.indexOf('/chapa-v1.js') && html.includes('<script src="/chapa-v1.js" defer></script>'), 'a luz vem das dedadas');
   for (const c of ['.chapa.tarde{', '.chapa.ocaso{', '.chapa.noite{', '.traco::before{', '.chapa i{']) assert.ok(css.includes(c), 'falta ' + c);
 }
-const real = [ler('chapa-v1.js'), ler('index.html'), ler('verdelaranja.css')];
+const real = [ler('chapa-v1.js'), ler('casa-fonte.html'), ler('verdelaranja.css')];
 await conferir(...real);
 const estragos = [
   [0, 'e.t <= agoraMs', 'e.t'], [0, "e.k !== 'post' && ", ''], [0, 'registos.length < LIMITE', 'true'], [0, '/ DIA) + 1;', '/ DIA);'], [0, '!r || !r.length ? Infinity', '!r || !r.length ? -Infinity'], [0, 'n === 0 && d === hoje ? null : n', 'n'],

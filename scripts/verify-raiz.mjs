@@ -334,6 +334,10 @@ const f60 = ficheirosDaCamada(60);
 assert.deepEqual(f60.filter((x) => !f59.includes(x)).sort(), ['barro/capa.jpg', 'barro/dia-de-barro.json', 'barro/dia-de-barro.mp4', 'dia-de-barro.html', 'scripts/verify-dia-de-barro.mjs', 'ancora/raiz-registos-59.json', 'ancora/raiz-registos-59.ots'].sort(), 'a camada 60 só acrescenta o dia de barro, o manifesto e o recibo da 59');
 for (const x of f59) assert.ok(f60.includes(x), `a camada 60 tem de selar ${x}`);
 assert.equal(new Set(f60).size, f60.length, 'caminho repetido na camada 60');
+// Camada 61 (Unum, 25/12/2026; autorização permanente, livro 1924): a Casa inteira, a fonte, o gerador e o verificador.
+const f61 = ficheirosDaCamada(61);
+assert.deepEqual(f61.filter((x) => !f60.includes(x)).sort(), ['casa-fonte.html', 'kit/casa-inteira.mjs', 'scripts/verify-casa-inteira.mjs', 'ancora/raiz-registos-60.json', 'ancora/raiz-registos-60.ots'].sort(), 'a camada 61 só acrescenta a Casa inteira, o manifesto e o recibo da 60');
+for (const x of [...f60, 'index.html']) assert.ok(f61.includes(x), `a camada 61 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');

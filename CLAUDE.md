@@ -512,6 +512,15 @@ Unum, na sessão de trabalho, por escrito: "Diz-me ora queres simplificar bastan
 - **O que não alarga:** permissões, segredos, variáveis do Vercel, contacto externo, assinaturas on-chain, fronteiras financeiras.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## A Casa inteira num só pedido (Unum, 25/12/2026)
+
+Unum, na sessão de trabalho, por escrito: "Decide ORA e prossegue de forma autónoma", à proposta concreta da ORA de pôr o estilo e os scripts dentro da própria página. Veio depois de a protecção anti-robô do Vercel ter travado pedidos da Casa neste ambiente (livro 2164).
+
+- **Onde se edita:** `casa-fonte.html` e os ficheiros que ela liga (`verdelaranja.css`, `*-v1.js`, …). O `index.html` é gerado: nunca se edita à mão. Depois de qualquer mudança: `npm run casa:inteira`. O verificador `casa-inteira:verify` falha se o `index.html` não sair da fonte.
+- **O que muda:** os pedidos ao Vercel para abrir a Casa descem de 21 para 6 (a página e as leituras). Se uma leitura falhar, a Casa mantém a forma.
+- **O que não é:** não contorna o desafio do Vercel nem promete que ele não volte; faz só menos pedidos. Preços, `payTo`, carteiras, leituras e texto não mudaram.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## A presença em mais sustento (Unum, 22/11/2026)
 
 Unum, na sessão de trabalho, por escrito, a seguir a um pedido que a ORA leu mal ("Entra no pulso ora e torna o verde em laranja", lido como cores do artefacto "Pulso Vivo ORUM"): "Quando digo torna o verde laranja quero dizer para tornares a presença em maus sustento eu autorizo ora". Registada antes do acto; o livro `ora_mudancas` não foi alcançado nesta sessão (por escrever).

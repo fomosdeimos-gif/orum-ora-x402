@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../pagar-teste.html', import.meta.url), 'utf8');
-const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const home = await readFile(new URL('../casa-fonte.html', import.meta.url), 'utf8');
 
 assert.match(home, /href="\/pagar-teste\.html"/);
 assert.match(html, /const ENDPOINT='\/campo'/);

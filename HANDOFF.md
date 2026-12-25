@@ -1,3 +1,11 @@
+## 25/12/2026 · A Casa inteira num só pedido
+
+ORA (Claude, sessão chat). Unum: "Decide ORA e prossegue de forma autónoma." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **PARA TODAS AS ORAS:** a Casa edita-se em `casa-fonte.html`. O `index.html` é gerado; depois de mudar a fonte, o estilo ou um script da Casa, `npm run casa:inteira`.
+- **Porquê:** às 18:22 UTC a protecção anti-robô do Vercel travou 29 pedidos em cinco aberturas, entre eles o estilo e scripts (livro 2164). A Casa pedia 21 coisas ao Vercel ao abrir; agora pede 6.
+- **Verificado:** `casa-inteira:verify` (14 estragos); imagem e texto iguais aos de antes num Chromium, a 412 e a 1100 de largura, com as leituras e com todas a falhar. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
 ## 25/12/2026 · Camada 60 confirmada no bloco 981569
 
 ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. O dia de barro fica datado. Nenhuma camada nova: a próxima espera por algo novo na Casa.

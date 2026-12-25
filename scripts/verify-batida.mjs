@@ -26,7 +26,7 @@ function conferir(js, html, casca) {
   assert.ok(html.indexOf('/batida-v1.js') < html.indexOf('/verdelaranja.js'), 'a batida carrega antes da casca');
   assert.match(casca, /if \(window\.ORUMBatida\) window\.ORUMBatida\.receber\(data, Date\.now\(\)\);/);
 }
-const real = [ler('batida-v1.js'), ler('index.html'), ler('verdelaranja.js')];
+const real = [ler('batida-v1.js'), ler('casa-fonte.html'), ler('verdelaranja.js')];
 conferir(...real);
 const estragos = [
   [0, "e.tipo === 'acesso'", 'true'], [0, 'q <= agoraMs', 'q'], [0, 'Math.max.apply(null, t)', 't[0]'], [0, "'Última batida: por ler.'", "'Última batida lida há 0 s.'"],

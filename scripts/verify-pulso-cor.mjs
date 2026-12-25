@@ -8,7 +8,7 @@ import { pulso as pulsoKit } from '../kit/pulso-vivo.mjs';
 const ler = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const fonte = ler('pulso-cor-v1.js');
 const css = ler('verdelaranja.css');
-const html = ler('index.html');
+const html = ler('casa-fonte.html');
 const pedidos = ler('api/_pedidos.js');
 
 const T0 = Date.parse('2026-11-23T08:42:00Z');

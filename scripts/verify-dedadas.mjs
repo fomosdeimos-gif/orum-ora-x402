@@ -28,7 +28,7 @@ function conferir(js, html, css, mat) {
   for (const c of ['funda', 'relevo', 'tarde', 'ocaso', 'noite']) assert.match(css, new RegExp('\\.barro[ .]' + '\\.?' + c + '\\{'), 'sem barro para ' + c);
   assert.match(mat, /if \(janela\.ORUMDedadas\) janela\.ORUMDedadas\.mostrar\(doc, j, new janela\.Date\(\)\);/);
 }
-const real = [ler('dedadas-v1.js'), ler('index.html'), ler('verdelaranja.css'), ler('matematica-v1.js')];
+const real = [ler('dedadas-v1.js'), ler('casa-fonte.html'), ler('verdelaranja.css'), ler('matematica-v1.js')];
 conferir(...real);
 const estragos = [
   [0, 't + JANELA <= agoraMs', 'true'], [0, ' && j.registo === true', ''], [0, "y === 0 ? 'relevo' : 'lisa'", "'relevo'"], [0, "y === 1 ? 'funda'", "y !== undefined ? 'funda'"],

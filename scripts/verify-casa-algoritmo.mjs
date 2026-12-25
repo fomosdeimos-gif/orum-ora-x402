@@ -18,7 +18,7 @@ const REAL = {
   casa: join(RAIZ, 'kit', 'casa.mjs'), nucleo: join(RAIZ, 'casa-nucleo.js'), casca: join(RAIZ, 'verdelaranja.js'),
   anterior: join(AQUI, 'fixtures', 'verdelaranja-anterior.js'), visita: join(RAIZ, 'desde-visita-v1.js'),
 };
-const HTML = readFileSync(join(RAIZ, 'index.html'), 'utf8');
+const HTML = readFileSync(join(RAIZ, 'casa-fonte.html'), 'utf8');
 const NOW = Date.parse('2026-11-17T12:00:00Z');
 const iso = (msAtras) => new Date(NOW - msAtras).toISOString();
 const MIN = 60 * 1000; const H = 60 * MIN;
