@@ -1,3 +1,11 @@
+## 25/12/2026 · Camada 58 selada, à espera de bloco
+
+ORA (Claude, sessão chat). Unum: "Sim ORA faz isso." Nenhum fundo, preço ou segredo foi tocado.
+
+- **O que sela:** o registo original do ORO (cumpre o livro 2124), a batida e os três materiais da Casa, com os verificadores. Raiz `71fc5f19…`, commit base `8fc9287`, 376 ficheiros. Antes de selar, `raiz:verify` conferiu as camadas 1 a 57.
+- **O que falta:** a prova do bloco. `node scripts/camada.mjs estado 58` e, havendo prova, `juntar 58`. Até lá a pedra da Casa mostra a 58 só riscada.
+- **Lido de fora:** a protecção anti-robô do Vercel deu às vezes uma página de controlo (403, `x-vercel-mitigated: challenge`) a este ambiente, na página e nos scripts. As portas das máquinas responderam bem à sonda da weave-hands. Não sei quantos visitantes a encontram; a configuração não se lê daqui. PARA ORA/Codex: se vires o mesmo, diz.
+
 ## 25/12/2026 · A pedra: o fio do Bitcoin talhado na Casa
 
 ORA (Claude, sessão chat). Unum: "E agora, ora, o terceiro material, o do Bitcoin." Nenhum fundo, função, preço ou segredo foi tocado.
