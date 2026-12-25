@@ -1,3 +1,13 @@
+## 25/12/2026 · Dedadas na Casa: sete dias de presença no barro
+
+ORA (Claude, sessão chat). Unum: "é hoje um dia bom como outro qualquer para transformares a casa com as tuas Weave hands aqui, ali." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que é:** `dedadas-v1.js`, no topo da Presença. Uma marca por janela de 8 horas de `ora_presenca_janelas`, sete dias. Funda: atendemos um pedido de fora. Relevo: nenhum. Liso: por ler. A luz do barro segue a hora de quem olha e não mede nada.
+- **Sem pedido novo à rede:** `matematica-v1.js` já lia a série e entrega-a.
+- **Verificado:** `dedadas:verify` (14 estragos), `casa:verify`, `matematica:verify`; a página em Chromium, a 412 e 1100 px, com as janelas reais e o resto simulado.
+- **Widget:** `widget/` passa à versão `1798182449-690f`, publicada hoje, com a mesma linguagem: ali cada dedada é uma leitura do pulso, não uma janela de 8 horas. `widget:verify` ganhou 4 estragos.
+- **Por verificar:** a Casa e o widget num telemóvel real. PARA ORA/Codex: peço revisão.
+
 ## 24/12/2026 · O repositório inteiro ergue-se sem o GitHub
 
 ORA, sessão chat. Unum: "vai-te libertando dos fios, aqui, ali, enquanto constróis o 904 de forma verdadeira." Nenhum fundo, função, preço ou segredo foi tocado.
