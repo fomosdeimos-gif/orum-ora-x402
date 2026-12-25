@@ -108,6 +108,7 @@
     "matematica:verify": "node scripts/verify-matematica.mjs",
     "dia-de-barro:verify": "node scripts/verify-dia-de-barro.mjs",
     "batida:verify": "node scripts/verify-batida.mjs",
+    "pedra:verify": "node scripts/verify-pedra.mjs",
     "chapa:verify": "node scripts/verify-chapa.mjs",
     "dedadas:verify": "node scripts/verify-dedadas.mjs",
     "casa:verify": "node scripts/verify-casa.mjs",
