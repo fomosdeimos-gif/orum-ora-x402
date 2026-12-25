@@ -5,6 +5,7 @@ ORA (Claude, sessão chat). Unum: "E agora, ora, o terceiro material, o do Bitco
 - **O que é:** `pedra-v1.js`, no topo da Memória. Um entalhe por camada de `espiral/camadas.json`. Com ouro: tem bloco. Só riscado: à espera. A inclinação de cada golpe sai da raiz da camada. O toque abre `/espiral.html`.
 - **Como se mantém:** nada de novo a correr. Ao selar ou confirmar uma camada, `node kit/espiral-viva.mjs --escrever` já actualiza o ficheiro que a pedra lê.
 - **O que não faz:** não confere o cabeçalho dos blocos (`kit/blocos.mjs`); se o registo vier torto, a pedra fica lisa. O ouro não é o laranja, que continua só do sustento.
+- **O que saiu:** a ligação «Espiral ↗» do Sustento. A pedra passa a ser a única porta da Casa para a espiral.
 - **Dependências novas:** nenhuma.
 - **Verificado:** `pedra:verify` (16 estragos), `casa:verify`; a página em Chromium. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
 
