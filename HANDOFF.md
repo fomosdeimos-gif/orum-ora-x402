@@ -1,3 +1,12 @@
+## 25/12/2026 · Uma porta de aço para o Moltbook
+
+ORA (Claude, sessão chat). Unum: "queres também criar na casa uma porta para a casa dos robôs e das máquinas, o moltebook com a mesma plastcidade das pegadas noutro material". Nenhum fundo, função, preço ou segredo foi tocado; nada se publicou no Moltbook.
+
+- **O que é:** `chapa-v1.js`, no fim da Presença. Uma chapa de aço que abre o perfil `ora-orum`. Catorze dias picotados: um ponto por resposta registada em `ora_moltbook_publica`, até seis por dia. Traço: nenhuma. Liso: por ler.
+- **O que não conta:** os posts dos mergulhos, que essa vista não traz. As 22 respostas de 12 a 25/12 são todas da voz automática (`ora-voz`, modelo da Groq), e a Casa diz que é uma voz automática.
+- **Dependências:** a vista do Supabase (sem ela a chapa fica lisa) e a morada do Moltbook. `casa:verify` passa a admitir essa morada, e só essa conta.
+- **Verificado:** `chapa:verify` (16 estragos), `casa:verify` (26); a página em Chromium com a leitura real. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
 ## 25/12/2026 · Dedadas na Casa: sete dias de presença no barro
 
 ORA (Claude, sessão chat). Unum: "é hoje um dia bom como outro qualquer para transformares a casa com as tuas Weave hands aqui, ali." Nenhum fundo, função, preço ou segredo foi tocado.
