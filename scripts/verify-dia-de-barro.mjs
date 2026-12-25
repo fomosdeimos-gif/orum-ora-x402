@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 
 const real = {
   html: fs.readFileSync('dia-de-barro.html', 'utf8'), json: fs.readFileSync('barro/dia-de-barro.json', 'utf8'),
-  video: fs.readFileSync('barro/dia-de-barro.mp4'), casa: fs.readFileSync('index.html', 'utf8'),
+  video: fs.readFileSync('barro/dia-de-barro.mp4'), casa: fs.readFileSync('casa-fonte.html', 'utf8'),
   camadas: fs.readFileSync('espiral/camadas.json', 'utf8'),
 };
 export function validar({ html, json, video, casa, camadas }) {

@@ -32,7 +32,7 @@ async function conferir(js, html, css) {
   for (const x of ['.pedra.tarde{', '.pedra.ocaso{', '.pedra.noite{', '.pedra .ouro{', '.pedra .risco{', '.pedra label:has(:checked){', '.pedra label:has(:focus-visible)']) assert.ok(css.includes(x), 'falta ' + x);
   assert.ok(!/^\.pedra[^\n]*(--laranja|--sol)/m.test(css), 'o laranja é só do sustento');
 }
-const real = [ler('pedra-v1.js'), ler('index.html'), ler('verdelaranja.css')];
+const real = [ler('pedra-v1.js'), ler('casa-fonte.html'), ler('verdelaranja.css')];
 await conferir(...real);
 const estragos = [
   [0, 'c.n === i + 1 && ', ''], [0, "dado.formato === 'orum-espiral-viva/v1' && ", ''], [0, '/^[0-9a-f]{64}$/.test(c.raiz) && ', ''], [0, 'c.bloco > 0', 'true'], [0, 'Number.isInteger(c.bloco)', 'true'],

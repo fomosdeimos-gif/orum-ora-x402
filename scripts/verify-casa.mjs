@@ -54,7 +54,7 @@ export function validar(html, css, ler = lerReal, idsNucleo = IDS_DO_NUCLEO) {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  const html = lerReal('index.html');
+  const html = lerReal('casa-fonte.html');
   const css = lerReal('verdelaranja.css');
   const real = validar(html, css);
   assert.deepEqual(real, [], `a casa real tem de passar: ${JSON.stringify(real)}`);
