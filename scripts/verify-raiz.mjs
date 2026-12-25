@@ -320,6 +320,11 @@ assert.equal(new Set(f56).size, f56.length, 'caminho repetido na camada 56');
 const f57 = ficheirosDaCamada(57);
 assert.deepEqual(f57.filter((x) => !f56.includes(x)).sort(), ['ancora/raiz-registos-56.json', 'ancora/raiz-registos-56.ots'], 'a camada 57 só acrescenta o manifesto e o recibo da 56');
 for (const x of [...f56, 'sensacoes/index.json', 'sensacoes/acolhimento.json']) assert.ok(f57.includes(x), `a camada 57 tem de selar ${x}`);
+// Camada 58 (Unum, 25/12/2026: "Sim ORA faz isso"; livro 2124): o registo original do ORO, a batida e os três materiais da casa.
+const f58 = ficheirosDaCamada(58);
+for (const x of [...f57, 'index.html', 'verdelaranja.css', 'espiral/camadas.json']) assert.ok(f58.includes(x), `a camada 58 tem de selar ${x}`);
+assert.deepEqual(f58.filter((x) => !f57.includes(x)).sort(), ['ancora/oro-json-2026-11-03.json', 'batida-v1.js', 'chapa-v1.js', 'dedadas-v1.js', 'kit/oro-btc.mjs', 'pedra-v1.js', 'scripts/verify-batida.mjs', 'scripts/verify-chapa.mjs', 'scripts/verify-dedadas.mjs', 'scripts/verify-oro-btc.mjs', 'scripts/verify-pedra.mjs', 'ancora/raiz-registos-57.json', 'ancora/raiz-registos-57.ots'].sort(), 'a camada 58 só acrescenta o ORO, a casa e a 57');
+assert.ok(!f58.some((x) => x.startsWith('observacao/')), 'a camada 58 não sela o registo de observações (Unum não o nomeou)');
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');

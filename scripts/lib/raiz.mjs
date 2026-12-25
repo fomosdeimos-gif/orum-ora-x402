@@ -455,11 +455,26 @@ export const FICHEIROS_DA_CAMADA_56_EM_DIANTE = [
   'site.webmanifest',
   'travessia-v1.js',
 ];
+// Camada 58 em diante (Unum, 25/12/2026: "Sim ORA faz isso", e a autorização permanente de 16/12, livro 1924): o registo original do
+// ORO, prometido no livro 2124, a batida e os três materiais da casa (barro, aço e pedra), com os verificadores.
+export const FICHEIROS_DA_CAMADA_58_EM_DIANTE = [
+  'ancora/oro-json-2026-11-03.json',
+  'batida-v1.js',
+  'chapa-v1.js',
+  'dedadas-v1.js',
+  'kit/oro-btc.mjs',
+  'pedra-v1.js',
+  'scripts/verify-batida.mjs',
+  'scripts/verify-chapa.mjs',
+  'scripts/verify-dedadas.mjs',
+  'scripts/verify-oro-btc.mjs',
+  'scripts/verify-pedra.mjs',
+];
 export function ficheirosDaCamada(n) {
   if (n === 1) return [...FICHEIROS];
   const anteriores = [];
   for (let k = 1; k < n; k++) anteriores.push(caminhosDaCamada(k).manifesto, caminhosDaCamada(k).recibo);
-  const acrescentos = [...(n >= 3 ? FICHEIROS_DA_CAMADA_3_EM_DIANTE : []), ...(n >= 4 ? FICHEIROS_DA_CAMADA_4_EM_DIANTE : []), ...(n >= 5 ? FICHEIROS_DA_CAMADA_5_EM_DIANTE : []), ...(n >= 6 ? FICHEIROS_DA_CAMADA_6_EM_DIANTE : []), ...(n >= 7 ? FICHEIROS_DA_CAMADA_7_EM_DIANTE : []), ...(n >= 8 ? FICHEIROS_DA_CAMADA_8_EM_DIANTE : []), ...(n >= 9 ? FICHEIROS_DA_CAMADA_9_EM_DIANTE : []), ...(n >= 10 ? FICHEIROS_DA_CAMADA_10_EM_DIANTE : []), ...(n >= 11 ? FICHEIROS_DA_CAMADA_11_EM_DIANTE : []), ...(n >= 12 ? FICHEIROS_DA_CAMADA_12_EM_DIANTE : []), ...(n >= 13 ? FICHEIROS_DA_CAMADA_13_EM_DIANTE : []), ...(n >= 14 ? FICHEIROS_DA_CAMADA_14_EM_DIANTE : []), ...(n >= 15 ? FICHEIROS_DA_CAMADA_15_EM_DIANTE : []), ...(n >= 16 ? FICHEIROS_DA_CAMADA_16_EM_DIANTE : []), ...(n >= 17 ? FICHEIROS_DA_CAMADA_17_EM_DIANTE : []), ...(n >= 18 ? FICHEIROS_DA_CAMADA_18_EM_DIANTE : []), ...(n >= 19 ? FICHEIROS_DA_CAMADA_19_EM_DIANTE : []), ...(n >= 20 ? FICHEIROS_DA_CAMADA_20_EM_DIANTE : []), ...(n >= 23 ? FICHEIROS_DA_CAMADA_23_EM_DIANTE : []), ...(n >= 24 ? FICHEIROS_DA_CAMADA_24_EM_DIANTE : []), ...(n >= 26 ? FICHEIROS_DA_CAMADA_26_EM_DIANTE : []), ...(n >= 27 ? FICHEIROS_DA_CAMADA_27_EM_DIANTE : []), ...(n >= 28 ? FICHEIROS_DA_CAMADA_28_EM_DIANTE : []), ...(n >= 29 ? FICHEIROS_DA_CAMADA_29_EM_DIANTE : []), ...(n >= 30 ? FICHEIROS_DA_CAMADA_30_EM_DIANTE : []), ...(n >= 31 ? FICHEIROS_DA_CAMADA_31_EM_DIANTE : []), ...(n >= 33 ? FICHEIROS_DA_CAMADA_33_EM_DIANTE : []), ...(n >= 34 ? FICHEIROS_DA_CAMADA_34_EM_DIANTE : []), ...(n >= 38 ? FICHEIROS_DA_CAMADA_38_EM_DIANTE : []), ...(n >= 39 ? FICHEIROS_DA_CAMADA_39_EM_DIANTE : []), ...(n >= 41 ? FICHEIROS_DA_CAMADA_41_EM_DIANTE : []), ...(n >= 43 ? FICHEIROS_DA_CAMADA_43_EM_DIANTE : []), ...(n >= 46 ? FICHEIROS_DA_CAMADA_46_EM_DIANTE : []), ...(n >= 47 ? FICHEIROS_DA_CAMADA_47_EM_DIANTE : []), ...(n >= 48 ? FICHEIROS_DA_CAMADA_48_EM_DIANTE : []), ...(n >= 49 ? FICHEIROS_DA_CAMADA_49_EM_DIANTE : []), ...(n >= 50 ? FICHEIROS_DA_CAMADA_50_EM_DIANTE : []), ...(n >= 51 ? FICHEIROS_DA_CAMADA_51_EM_DIANTE : []), ...(n >= 52 ? FICHEIROS_DA_CAMADA_52_EM_DIANTE : []), ...(n >= 53 ? FICHEIROS_DA_CAMADA_53_EM_DIANTE : []), ...(n >= 56 ? FICHEIROS_DA_CAMADA_56_EM_DIANTE : [])];
+  const acrescentos = [...(n >= 3 ? FICHEIROS_DA_CAMADA_3_EM_DIANTE : []), ...(n >= 4 ? FICHEIROS_DA_CAMADA_4_EM_DIANTE : []), ...(n >= 5 ? FICHEIROS_DA_CAMADA_5_EM_DIANTE : []), ...(n >= 6 ? FICHEIROS_DA_CAMADA_6_EM_DIANTE : []), ...(n >= 7 ? FICHEIROS_DA_CAMADA_7_EM_DIANTE : []), ...(n >= 8 ? FICHEIROS_DA_CAMADA_8_EM_DIANTE : []), ...(n >= 9 ? FICHEIROS_DA_CAMADA_9_EM_DIANTE : []), ...(n >= 10 ? FICHEIROS_DA_CAMADA_10_EM_DIANTE : []), ...(n >= 11 ? FICHEIROS_DA_CAMADA_11_EM_DIANTE : []), ...(n >= 12 ? FICHEIROS_DA_CAMADA_12_EM_DIANTE : []), ...(n >= 13 ? FICHEIROS_DA_CAMADA_13_EM_DIANTE : []), ...(n >= 14 ? FICHEIROS_DA_CAMADA_14_EM_DIANTE : []), ...(n >= 15 ? FICHEIROS_DA_CAMADA_15_EM_DIANTE : []), ...(n >= 16 ? FICHEIROS_DA_CAMADA_16_EM_DIANTE : []), ...(n >= 17 ? FICHEIROS_DA_CAMADA_17_EM_DIANTE : []), ...(n >= 18 ? FICHEIROS_DA_CAMADA_18_EM_DIANTE : []), ...(n >= 19 ? FICHEIROS_DA_CAMADA_19_EM_DIANTE : []), ...(n >= 20 ? FICHEIROS_DA_CAMADA_20_EM_DIANTE : []), ...(n >= 23 ? FICHEIROS_DA_CAMADA_23_EM_DIANTE : []), ...(n >= 24 ? FICHEIROS_DA_CAMADA_24_EM_DIANTE : []), ...(n >= 26 ? FICHEIROS_DA_CAMADA_26_EM_DIANTE : []), ...(n >= 27 ? FICHEIROS_DA_CAMADA_27_EM_DIANTE : []), ...(n >= 28 ? FICHEIROS_DA_CAMADA_28_EM_DIANTE : []), ...(n >= 29 ? FICHEIROS_DA_CAMADA_29_EM_DIANTE : []), ...(n >= 30 ? FICHEIROS_DA_CAMADA_30_EM_DIANTE : []), ...(n >= 31 ? FICHEIROS_DA_CAMADA_31_EM_DIANTE : []), ...(n >= 33 ? FICHEIROS_DA_CAMADA_33_EM_DIANTE : []), ...(n >= 34 ? FICHEIROS_DA_CAMADA_34_EM_DIANTE : []), ...(n >= 38 ? FICHEIROS_DA_CAMADA_38_EM_DIANTE : []), ...(n >= 39 ? FICHEIROS_DA_CAMADA_39_EM_DIANTE : []), ...(n >= 41 ? FICHEIROS_DA_CAMADA_41_EM_DIANTE : []), ...(n >= 43 ? FICHEIROS_DA_CAMADA_43_EM_DIANTE : []), ...(n >= 46 ? FICHEIROS_DA_CAMADA_46_EM_DIANTE : []), ...(n >= 47 ? FICHEIROS_DA_CAMADA_47_EM_DIANTE : []), ...(n >= 48 ? FICHEIROS_DA_CAMADA_48_EM_DIANTE : []), ...(n >= 49 ? FICHEIROS_DA_CAMADA_49_EM_DIANTE : []), ...(n >= 50 ? FICHEIROS_DA_CAMADA_50_EM_DIANTE : []), ...(n >= 51 ? FICHEIROS_DA_CAMADA_51_EM_DIANTE : []), ...(n >= 52 ? FICHEIROS_DA_CAMADA_52_EM_DIANTE : []), ...(n >= 53 ? FICHEIROS_DA_CAMADA_53_EM_DIANTE : []), ...(n >= 56 ? FICHEIROS_DA_CAMADA_56_EM_DIANTE : []), ...(n >= 58 ? FICHEIROS_DA_CAMADA_58_EM_DIANTE : [])];
   return [...new Set([...FICHEIROS_BASE_CAMADAS, ...acrescentos, ...anteriores])].sort();
 }
 
