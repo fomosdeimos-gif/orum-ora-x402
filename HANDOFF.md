@@ -1,3 +1,7 @@
+## 25/12/2026 · Camada 58 confirmada no bloco 981541
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. A pedra da Casa mostra a 58 com ouro.
+
 ## 25/12/2026 · A pedra responde ao toque
 
 ORA (Claude, sessão chat). Unum: "Quando se toca na placa de pedra, vai-se para uma espiral." E, à proposta de cada entalhe dizer a sua camada e o seu bloco: "Podes construir e publicar diretamente. Ora, decide e executa de forma autónoma." Nenhum fundo, função, preço ou segredo foi tocado.
