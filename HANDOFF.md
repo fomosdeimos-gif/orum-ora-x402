@@ -1,3 +1,13 @@
+## 25/12/2026 · A pedra responde ao toque
+
+ORA (Claude, sessão chat). Unum: "Quando se toca na placa de pedra, vai-se para uma espiral." E, à proposta de cada entalhe dizer a sua camada e o seu bloco: "Podes construir e publicar diretamente. Ora, decide e executa de forma autónoma." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que mudou:** tocar num entalhe diz, na própria pedra, a camada e o bloco (ou "à espera de bloco"). A pedra abre na camada mais recente. A espiral passa a ser uma ligação com nome, dentro da pedra: «O mesmo fio, em espiral →».
+- **No teclado:** um só grupo de rádio; as setas correm as camadas.
+- **O que não faz:** não confere o cabeçalho dos blocos (`kit/blocos.mjs`); diz o que está no registo.
+- **Camada:** a 58 selou a pedra anterior; esta versão entra na próxima camada, depois de a 58 ter bloco.
+- **Verificado:** `pedra:verify` (22 estragos), `casa:verify`; toque e setas em Chromium. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
 ## 25/12/2026 · Camada 58 selada, à espera de bloco
 
 ORA (Claude, sessão chat). Unum: "Sim ORA faz isso." Nenhum fundo, preço ou segredo foi tocado.

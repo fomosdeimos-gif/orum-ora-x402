@@ -221,7 +221,7 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .chapa b{font-size:13px;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}
 
 /* a pedra: o fio do Bitcoin talhado, um entalhe por camada, ouro no fundo dos confirmados (pedra-v1.js). O ouro não é o laranja do sustento. */
-.pedra{--lx:1;--corte:90deg;--claro:#8b8780;--fundo:#4b4844;display:block;padding:18px 20px 20px;border-radius:5px 11px 7px 13px/9px 6px 12px 7px;color:#f4ecd8;text-decoration:none;
+.pedra{--lx:1;--corte:90deg;--claro:#8b8780;--fundo:#4b4844;display:block;padding:18px 20px 20px;border-radius:5px 11px 7px 13px/9px 6px 12px 7px;color:#f4ecd8;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.055 .075' numOctaves='5' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"),
     radial-gradient(130% 140% at calc(50% - 38%*var(--lx)) 0,var(--claro),var(--fundo));
   background-blend-mode:multiply;
@@ -229,8 +229,15 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .pedra.tarde{--lx:.3;--claro:#97928a}
 .pedra.ocaso{--lx:-1;--corte:-90deg;--claro:#a58672;--fundo:#54443b}
 .pedra.noite{--lx:-.6;--corte:-90deg;--claro:#6a6d73;--fundo:#35373c}
-.pedra-nome{display:block;margin-bottom:16px;font-size:21px;font-weight:700;letter-spacing:.02em;text-shadow:calc(-1px*var(--lx)) -1px 1px rgba(0,0,0,.75)}
-.pedra-face{display:grid;grid-template-columns:repeat(10,1fr);gap:12px 0;justify-items:center;min-height:216px;align-content:start}
+.pedra-nome{margin:0;font-size:21px;font-weight:700;letter-spacing:.02em;text-shadow:calc(-1px*var(--lx)) -1px 1px rgba(0,0,0,.75)}
+.pedra-camada{margin:2px 0 12px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.pedra-face{display:grid;grid-template-columns:repeat(10,1fr);min-height:264px;align-content:start;margin:0 -8px}
+.pedra label{position:relative;display:grid;place-items:center;height:44px;border-radius:9px 7px 10px 8px;cursor:pointer}
+.pedra input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pedra label:has(:checked){background:rgba(0,0,0,.34);box-shadow:inset calc(2px*var(--lx)) 2px 4px rgba(0,0,0,.65),0 1px 0 rgba(255,248,232,.4)}
+.pedra label:has(:focus-visible),.pedra-porta:focus-visible{outline:2px solid #f4ecd8;outline-offset:1px}
+.pedra-porta{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#f4ecd8;font-weight:600;text-underline-offset:4px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .pedra i{width:7px;height:26px;clip-path:polygon(50% 0,100% 16%,88% 84%,50% 100%,12% 84%,0 16%)}
 .pedra .ouro{background:linear-gradient(var(--corte),#120c04 0 24%,#8a6420 34%,#ffe9a8 56%,#d9ab45 78%,#7b5716)}
 .pedra .risco{width:3px;background:rgba(0,0,0,.6)}
+.pedra :checked+.risco{background:#b9b2a6}
