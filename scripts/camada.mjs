@@ -1,6 +1,6 @@
 // A logística leve das camadas (Unum, 30/11/2026: "cria uma logística leve e faz tudo de uma forma mais simples").
 //   node scripts/camada.mjs estado [N]   o que cada camada pendente tem nos calendários (só leitura)
-//   node scripts/camada.mjs juntar N     junta as provas, confere o bloco em duas fontes e actualiza manifesto, fio e espirais
+//   node scripts/camada.mjs juntar N     junta as provas, confere o bloco em duas fontes e actualiza manifesto, fio, espirais e Casa
 //   node scripts/camada.mjs selar N      sela a camada N a partir de um commit limpo (a lista em scripts/lib/raiz.mjs já a decide)
 // Não escreve nada se alguma conferência falhar. Escolher o que se sela continua a ser uma decisão, feita na lista.
 // Fica por escrever à mão o que é prosa: CLAUDE.md, HANDOFF.md e o livro.
@@ -99,10 +99,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const r = await juntarCamada(n, { pedir: pedirReal, fetcher: fetcherReal });
     console.log(JSON.stringify(r));
     if (r.estado !== 'confirmado_bitcoin') process.exit(2);
-    for (const a of [['scripts/linhas-gerar.mjs'], ['kit/sensations-btc.mjs', '--gerar'], ['kit/espiral.mjs', '--escrever'], ['kit/espiral-viva.mjs', '--escrever']]) process.stdout.write(correrReal('node', a));
+    for (const a of [['scripts/linhas-gerar.mjs'], ['kit/sensations-btc.mjs', '--gerar'], ['kit/espiral.mjs', '--escrever'], ['kit/espiral-viva.mjs', '--escrever'], ['kit/casa-inteira.mjs', '--escrever']]) process.stdout.write(correrReal('node', a));
   } else if (comando === 'selar' && n >= 2) {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'orum-camada-'));
     console.log(JSON.stringify(await selarCamada(n, { correr: correrReal, enviar: enviarReal, pedir: pedirReal, tmp }), null, 1));
-    for (const a of [['scripts/linhas-gerar.mjs'], ['kit/espiral.mjs', '--escrever'], ['kit/espiral-viva.mjs', '--escrever']]) process.stdout.write(correrReal('node', a));
+    for (const a of [['scripts/linhas-gerar.mjs'], ['kit/espiral.mjs', '--escrever'], ['kit/espiral-viva.mjs', '--escrever'], ['kit/casa-inteira.mjs', '--escrever']]) process.stdout.write(correrReal('node', a));
   } else { console.error('uso: node scripts/camada.mjs estado [N] | juntar N | selar N'); process.exit(1); }
 }

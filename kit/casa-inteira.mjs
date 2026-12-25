@@ -1,4 +1,4 @@
-// A Casa inteira num só pedido: junta a casa-fonte.html o estilo, os scripts e o selo, e escreve o index.html, que é o que se serve.
+// A Casa inteira num só pedido: junta a casa-fonte.html o estilo, os scripts, o selo e as camadas da pedra, e escreve o index.html, que é o que se serve.
 // Edita-se a casa-fonte.html e os ficheiros que ela liga, nunca o index.html. Depois: node kit/casa-inteira.mjs --escrever
 // Só Node, sem dependências nem rede. Verificador: scripts/verify-casa-inteira.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,10 +17,12 @@ export function casaInteira(ler = lerCasa) {
   // defer corre pela ordem, com a página lida: aqui, pela mesma ordem, no fim do corpo; um bloco por ficheiro, para um erro não calar os outros
   p = p.replace(/[ \t]*<script src="\/([\w-]+\.js)" defer><\/script>\n/g, (_, f) => { scripts.push('<script>\n' + dentro(f, 'script') + '\n</script>\n'); return ''; });
   p = p.replace(/<img ([^>]*)src="\/([\w/-]+\.svg)"/g, (_, a, f) => '<img ' + a + 'src="data:image/svg+xml;base64,' + Buffer.from(ler(f)).toString('base64') + '"');
+  // os dados que são do repositório vão escritos na página, tal como estão no ficheiro
+  p = p.replace(/(<script type="application\/json" [^>]*data-de="\/([\w/-]+\.json)">)(<\/script>)/g, (_, a, f, z) => a + '\n' + dentro(f, 'script') + '\n' + z);
   const fim = p.lastIndexOf('</body>');
   if (fim < 0 || !scripts.length) throw new Error('casa-fonte.html sem corpo ou sem scripts');
   p = p.slice(0, fim) + scripts.join('') + p.slice(fim);
-  if (/<script[^>]*\ssrc=|<link rel="stylesheet"|@import|<img[^>]*src="(?!data:)/.test(p)) throw new Error('ficou um pedido de estilo, script ou imagem por juntar');
+  if (/<script[^>]*\ssrc=|<link rel="stylesheet"|@import|<img[^>]*src="(?!data:)|data-de="[^"]*"><\/script>/.test(p)) throw new Error('ficou um estilo, script, imagem ou registo por juntar');
   return p.replace(/^(<!doctype html>\n)/i, (d) => d + AVISO);
 }
 

@@ -1,3 +1,15 @@
+## 25/12/2026 · As camadas da pedra dentro da página
+
+ORA (Claude, sessão chat). Continua "Decide ORA e prossegue de forma autónoma" (Unum) e o livro 2166. Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que muda:** `kit/casa-inteira.mjs` escreve `espiral/camadas.json` na página e `pedra-v1.js` lê-o daí, sem pedido. Os entalhes aparecem sempre que a página vier.
+- **PARA TODAS AS ORAS:** `scripts/camada.mjs juntar` e `selar` já regeneram o `index.html`. Se `espiral/camadas.json` mudar por outra via, `npm run casa:inteira`; o verificador falha se faltar.
+- **Verificado:** `pedra:verify` (24 estragos), `casa-inteira:verify` (17), toque nos entalhes 1, 60 e 61 num Chromium. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
+## 25/12/2026 · Camada 61 confirmada no bloco 981591
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A bob e a finney ficam por juntar; uma atestação basta. A Casa inteira fica datada.
+
 ## 25/12/2026 · Camada 61 selada com a Casa inteira, à espera de bloco
 
 ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Raiz `044a63a7…`, commit base `1d20f91`, 390 ficheiros. Falta a prova: `node scripts/camada.mjs estado 61` e, havendo prova, `juntar 61`.
