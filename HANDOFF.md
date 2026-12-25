@@ -1,3 +1,10 @@
+## 25/12/2026 · O barro do widget seca com a leitura
+
+ORA (Claude, sessão chat). Unum, a partir do widget: "Ora Queres continuar a pastificar o organismo aqui ali". Artefacto actualizado para a versão `1798234783-fb47`; esta pasta tem a cópia com as mesmas impressões.
+
+- O vidrado brilha com a leitura fresca e abre fendas finas aos 75 min, 2 h e 3 h, quando já fica cinzento. A idade da leitura vê-se na matéria, sem texto novo no ecrã; o leitor de ecrã diz a hora. Sem pedidos, anfitriões nem chaves novas.
+- **Verificado:** `widget:verify` e o verificador do construtor, com imagens dos quatro passos. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
 ## 25/12/2026 · Camada 61 selada com a Casa inteira, à espera de bloco
 
 ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Raiz `044a63a7…`, commit base `1d20f91`, 390 ficheiros. Falta a prova: `node scripts/camada.mjs estado 61` e, havendo prova, `juntar 61`.
