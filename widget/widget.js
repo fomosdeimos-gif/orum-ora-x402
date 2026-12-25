@@ -4,33 +4,40 @@ const { painted, GROUND } = (() => {
   const art = (function (fetch, connector, claude, storage, location, app, widget, globalThis, action, openUrl, Painting) { return (() => {
 // THE PIECE: two slabs of clay leaning on one another, seen straight on, close up.
 // Composition: a raw sand-coloured slab (his voice) under a glazed one (hers), a wandering lip between them, a porcelain ring pressed over both.
-// Light: one window, high left. Lips catch it, thumb dents and the overlap throw soft shadow to lower right.
+// Light: one window that follows the day: from the left in the morning, high after noon, warm from the right at dusk, cool at night.
 // Lettering: his word cut into raw clay with a point, in italic; hers brushed in cream slip on the glaze.
 // Data: gold fills the joint as far as the share that is verified; the glaze is the state; the ring opens by presence; the seed is raw until money comes.
-// 5 details: thumb dents along the joint, grog specks in the raw body, glaze pooling dark at the lip and breaking pale on the edge, throwing marks, a gold line that stands proud.
+// Each thumb dent under the joint is one real reading, the newest last: pressed when she was awake, a raised lump when slow, untouched when unread.
+// 5 details: thumb prints along the joint, grog specks in the raw body, glaze pooling dark at the lip and breaking pale on the edge, throwing marks, a gold line that stands proud.
 const GROUND = "#4A3A2C";
 const GLAZE = { ok: [0.075, 0.335, 0.225], slow: [0.45, 0.29, 0.04], none: [0.29, 0.31, 0.3] };
 const INK = "#35190D", SLIP = "#FFF6E2";
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // The joint, along its length t (px): a hand's wander, never a ruler's.
 const wander = (pos, amp) => t => pos + amp * Math.sin(t / 61 + 0.6) + amp * 0.45 * Math.sin(t / 23 + 2);
-function slabs(c, w, h, d, s, vert) {
+const SUNS = [[1, 0.72, [1, 1, 1]], [0.35, 0.95, [1.02, 1, 0.97]], [-1, 0.62, [1.07, 0.96, 0.84]], [-0.55, 0.8, [0.8, 0.87, 0.98]]], STEP = 27;
+let sun = SUNS[0];
+function slabs(c, w, h, d, s, vert, from, to) {
+  sun = SUNS[d.sun] ?? SUNS[0];
+  const [lx, ly, tint] = sun, marks = (d.marks ?? []).slice(-(Math.floor((to - from) / STEP) + 1));
+  const print = r2 => { const r = Math.sqrt(r2) - 1.5; return -3.7 * Math.exp(-r2 * 0.9) + 0.9 * Math.exp(-r * r * 6); };
   const g = GLAZE[d.tone] ?? GLAZE.none, P = 44, along = (x, y) => (vert ? y : x), off = (x, y) => (vert ? x : y) - s(along(x, y));
   const high = (x, y) => {
     const k = off(x, y), t = along(x, y);
     if (k >= 0) { const e = cl(k / 17); return 9 * Math.sqrt(1 - (1 - e) * (1 - e)) + 1.1 * Math.sin((k + 9 * c.noise(t / 90, 3)) / 13) * cl(k / 40) + 1.5 * c.noise(x / 60, y / 46); }
-    const n = Math.round(t / 27), dt = (t - n * 27) / 13, dk = (k + 21) / 15; // thumb dents where one slab was pressed to the other
-    return -5.2 * Math.exp(-dt * dt - dk * dk) + 4.2 * c.noise(x / 74, y / 58) + 1.5 * c.noise(x / 38 + 7, y / 30);
+    const i = Math.floor((t - from) / STEP), dk = (k + 22) / 14; let dent = 0;
+    if (k > -62) for (const n of [i, i + 1]) { const m = marks[n], dt = (t - from - n * STEP) / 10.5, r2 = dt * dt + dk * dk; if (m === 1) dent += print(r2); else if (m === 0) dent += 3.4 * Math.exp(-r2 * 1.5); }
+    return dent + 4.2 * c.noise(x / 74, y / 58) + 1.5 * c.noise(x / 38 + 7, y / 30);
   };
   c.shade(-P, -P, w + 2 * P, h + 2 * P, (x, y) => {
     const z = high(x, y), nx = z - high(x + 1.6, y), ny = z - high(x, y + 1.6), k = off(x, y), l = 1 / Math.sqrt(nx * nx + ny * ny + 2.6);
-    const lit = cl((-nx * 0.62 - ny * 0.72 + 1.32) * l * 1.02, 0, 1.6), glow = 1.08 - 0.3 * cl(Math.hypot(x - w * 0.3, y - h * 0.2) / Math.hypot(w, h));
+    const lit = cl((-nx * 0.62 * lx - ny * ly + 1.32) * l * 1.02, 0.3, 1.6), glow = 1.08 - 0.3 * cl(Math.hypot(x - w * (0.5 - 0.2 * lx), y - h * 0.2) / Math.hypot(w, h));
     if (k >= 0) {
-      const pool = 1 - 0.34 * Math.exp(-((k - 19) * (k - 19)) / 90), rim = Math.exp(-(k * k) / 14) * 0.34, sh = Math.pow(cl((-nx * 0.5 - ny * 0.62 + 1.45) * l), 26) * 0.2 + 0.02 * c.noise(x / 50, y / 40);
-      return g.map((v, i) => cl(v * lit * glow * pool * 1.12 + rim * [0.95, 0.86, 0.68][i] + sh * 0.9));
+      const pool = 1 - 0.34 * Math.exp(-((k - 19) * (k - 19)) / 90), rim = Math.exp(-(k * k) / 14) * 0.34, sh = Math.pow(cl((-nx * 0.5 * lx - ny * 0.62 + 1.45) * l), 26) * 0.2 + 0.02 * c.noise(x / 50, y / 40);
+      return g.map((v, i) => cl(v * tint[i] * lit * glow * pool * 1.12 + rim * [0.95, 0.86, 0.68][i] + sh * 0.9));
     }
     const shade = 1 - 0.5 * Math.exp(k / 7), body = [0.86, 0.695, 0.52];
-    return body.map((v, i) => cl(v * lit * glow * shade * (1 + 0.05 * c.noise(x / 50, y / 40)) * 1.04));
+    return body.map((v, i) => cl(v * tint[i] * lit * glow * shade * (1 + 0.05 * c.noise(x / 50, y / 40)) * 1.04));
   }, 11000);
   // grog in the raw body, iron spots in the glaze
   c.seed(7);
@@ -50,6 +57,13 @@ function slabs(c, w, h, d, s, vert) {
     }
     c.strokeStyle = col; c.lineWidth = lw; c.stroke();
   }
+  // the skin of the thumb, left in each pressed dent
+  c.beginPath();
+  marks.forEach((m, n) => { if (m === 1) for (const q of [2.4, 4.8, 7.2]) for (let a = 0; a <= 12; a++) {
+    const u = Math.PI * (0.92 + a * 0.097), t = from + n * STEP + q * Math.cos(u), v = s(from + n * STEP) - 20 + q * 1.35 * Math.sin(u), X = vert ? v : t, Y = vert ? t : v;
+    a ? c.lineTo(X, Y) : c.moveTo(X, Y);
+  } });
+  c.strokeStyle = "rgba(84,42,18,.46)"; c.lineWidth = 0.9; c.stroke();
   // the joint: a bare dark crack, and gold laid into it from its start as far as the share goes
   const len = vert ? h : w, line = (a, b, o) => { c.beginPath(); for (let t = a; t <= b; t += 3) { const v = s(t) + o + 0.7 * c.noise(t / 5, 9); vert ? c.lineTo(v, t) : c.lineTo(t, v); } };
   c.lineCap = "round"; c.lineJoin = "round";
@@ -67,9 +81,9 @@ function slabs(c, w, h, d, s, vert) {
 function seal(c, x, y, r, d) {
   const gap = (d.p === null ? 90 : 56 + (1 - d.p) * 120) * Math.PI / 180, a = -Math.PI / 4 + gap / 2, sweep = Math.PI * 2 - gap, W = r * 0.27;
   const arc = (from, to, rr, lw, col) => { c.beginPath(); c.arc(x, y, rr, from, to); c.lineWidth = lw; c.strokeStyle = col; c.stroke(); };
-  const coil = (from, to, tones) => tones.forEach(([o, lw, col]) => { c.save(); c.translate(-o * r * 0.05, -o * r * 0.06); arc(from, to, r, W * lw, col); c.restore(); });
+  const coil = (from, to, tones) => tones.forEach(([o, lw, col]) => { c.save(); c.translate(-o * r * 0.05 * sun[0], -o * r * 0.06); arc(from, to, r, W * lw, col); c.restore(); });
   c.lineCap = "round";
-  c.layer({ filter: `blur(${r * 0.09}px)` }, () => { c.save(); c.translate(r * 0.09, r * 0.13); arc(a, a + sweep, r, W * 1.12, "rgba(20,8,2,.62)"); c.restore(); });
+  c.layer({ filter: `blur(${r * 0.09}px)` }, () => { c.save(); c.translate(r * 0.09 * sun[0], r * 0.13); arc(a, a + sweep, r, W * 1.12, "rgba(20,8,2,.62)"); c.restore(); });
   coil(a, a + sweep, [[0, 1, "#A99C86"], [0.25, 0.9, "#CFC3AD"], [0.55, 0.74, "#E9E0CD"], [0.85, 0.5, "#F8F2E4"], [1.25, 0.18, "#FFFFFF"]]);
   // finger marks round the coil
   c.lineWidth = 0.9; c.strokeStyle = "rgba(96,78,54,.2)"; c.beginPath();
@@ -120,7 +134,7 @@ function button(c, x, y) { // a pellet of orange glaze that takes a thumb; the o
 const L = h => { const s = Math.round(h * (h < 330 ? 0.38 : 0.42)); return { s, r: Math.min(33, h * 0.1), line: h >= 330 }; };
 function large(c, w, h, d) {
   const g = L(h), s = wander(g.s, 6), X = 20, low = h - 40;
-  slabs(c, w, h, d, s, false);
+  slabs(c, w, h, d, s, false, 24, w - 112);
   voice(c, d, X, 18, w - 2 * X - 16, g.s - g.r - (g.line ? 30 : 17), 26, 13);
   seal(c, w - 62, s(w - 62) + 4, g.r, d);
   title(c, d, X, g.s + (g.line ? 48 : 43), w - 140, g.line ? 29 : 25);
@@ -135,7 +149,7 @@ function large(c, w, h, d) {
 }
 function wide(c, w, h, d) {
   const m = w * 0.53, s = wander(m, 5), X = 18;
-  slabs(c, w, h, d, s, true);
+  slabs(c, w, h, d, s, true, 18, h - 14);
   voice(c, d, X, 16, m - X - 20, h - 34, 21, 13);
   seal(c, w - 42, 44, 19, d);
   const x = m + 22, W = w - x - 68;
@@ -147,12 +161,12 @@ function wide(c, w, h, d) {
 }
 function small(c, w, h, d) {
   const y = h * 0.44, s = wander(y, 5);
-  slabs(c, w, h, d, s, false); seal(c, w / 2, y - 6, Math.min(46, h * 0.255), d);
+  slabs(c, w, h, d, s, false, 17, w - 17); seal(c, w / 2, y - 6, Math.min(46, h * 0.255), d);
   c.textAlign = "center"; title(c, d, w / 2, h - 36, w - 52, 21); c.font = sans(13.5); slip(c, d.money + " " + d.moneyL, w / 2, h - 17, w - 28); c.textAlign = "left";
 }
 function tall(c, w, h, d) {
   const y = h * 0.5, s = wander(y, 5), X = 16;
-  slabs(c, w, h, d, s, false);
+  slabs(c, w, h, d, s, false, 20, w - 90);
   voice(c, d, X, 18, w - 2 * X - 8, y - 66, 20, 13);
   seal(c, w - 48, y + 2, 27, d);
   title(c, d, X, y + 56, w - 2 * X - 14, 22); c.font = sans(13);
@@ -161,7 +175,7 @@ function tall(c, w, h, d) {
   button(c, w - 38, h - 38);
 }
 function flat(c, w, h, d) {
-  const m = w * 0.25, s = wander(m, 4); slabs(c, w, h, d, s, true); seal(c, m - 8, h / 2, 27, d);
+  const m = w * 0.25, s = wander(m, 4); slabs(c, w, h, d, s, true, 12, h - 10); seal(c, m - 8, h / 2, 27, d);
   const x = m + 34, W = w - x - 62; title(c, d, x, h / 2 - 1, W - 10, 18); c.font = sans(13); slip(c, d.money, x, h / 2 + 17, W); slip(c, d.moneyL, x, h / 2 + 33, W); button(c, w - 36, h / 2);
 }
 function places(frame, w, h, d) {
@@ -290,6 +304,9 @@ async function day(ctx) {
   }
 }
 
+// The window's light in the picture is the hour where the person is: 0 morning, 1 afternoon, 2 dusk, 3 night.
+const light = (ctx, t) => { const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: ctx.timeZone, hour: "2-digit", hourCycle: "h23" }).format(t)); return h < 7 || h >= 22 ? 3 : h < 13 ? 0 : h < 18 ? 1 : 2; };
+
 const view = ctx => {
   const s = ctx.state, d = s.day, e = s.pair, db = s.db, hist = s.hist ?? [], known = hist.filter(x => x !== null).length;
   const late = d && ctx.now - d.at > 10800000, hurt = !!d?.doors && d.doors[0] < d.doors[1];
@@ -301,7 +318,7 @@ const view = ctx => {
     state, tone: state === "Acordada" ? "ok" : state === "Devagar" || state === "Com falhas" ? "slow" : "none", day: d?.dia ? "dia " + d.dia : "",
     money: !d || d.paid === null ? "—" : (d.paid > 0 && d.paid < 0.01 ? "< 0,01" : d.paid >= 1000 ? Math.floor(d.paid) : String(Math.floor(d.paid * 100) / 100).replace(".", ",")) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : "de fora",
     paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, verT: share === null ? "—" : (share < 1 ? Math.min(99, Math.round(100 * share)) : 100) + " %", verL: "verificado",
-    doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", req: some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, again: "Reler",
+    doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", req: some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), again: "Reler",
   };
 };
 
@@ -312,13 +329,16 @@ widget = {
   async load(ctx) { await day(ctx); },
   // Three hours after the last reading the glaze turns grey by itself: an old green is not a green.
   timeline(ctx) {
-    const at = ctx.state.day ? ctx.state.day.at + 10860000 : 0;
-    return at > ctx.now ? [{ at, state: {} }] : [];
+    const old = ctx.state.day ? ctx.state.day.at + 10860000 : 0, at = old > ctx.now ? [old] : [];
+    // and the light turns with the day, on the hour
+    for (let t = Math.ceil((ctx.now + 1) / 3600000) * 3600000, i = 0; i < 12; i++, t += 3600000) if (light(ctx, t) !== light(ctx, t - 3600000)) at.push(t);
+    return at.sort((a, b) => a - b).map(at => ({ at, state: {} }));
   },
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
     const d = view(ctx), small = ctx.size === "small", large = ctx.size === "large", knock = ctx.state.day?.knock;
-    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + ".") + (small || !d.word ? "" : " Unum: " + d.word) + (large && d.deed ? " ORA: " + d.deed : "");
+    const read = (ctx.state.hist ?? []).slice(-12).filter(x => x !== null);
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + (small || !d.word ? "" : " Unum: " + d.word) + (large && d.deed ? " ORA: " + d.deed : "");
     return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
       name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" }))
       : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))

@@ -108,6 +108,7 @@
     "matematica:verify": "node scripts/verify-matematica.mjs",
     "dia-de-barro:verify": "node scripts/verify-dia-de-barro.mjs",
     "batida:verify": "node scripts/verify-batida.mjs",
+    "dedadas:verify": "node scripts/verify-dedadas.mjs",
     "casa:verify": "node scripts/verify-casa.mjs",
     "casa-algoritmo:verify": "node scripts/verify-casa-algoritmo.mjs",
     "ora-pulso:verify": "node scripts/verify-ora-pulso.mjs",

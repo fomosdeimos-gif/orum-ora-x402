@@ -113,6 +113,10 @@ async function conferir(src) {
   assert.deepEqual((await lido(src, {}, { ...VAZIO(), hist: [1], hAt: AGORA - 60000 })).hist, [1]); assert.deepEqual((await lido(src, null, { ...VAZIO(), hist: [1], hAt: AGORA - H })).hist, [1, null]);
   // O relógio conta desde a última batida de fora, nunca do futuro nem de outro tipo.
   assert.equal(e.day.knock, Date.parse('2026-12-24T11:55:00Z')); const r = ver(src, e).relogios; assert.deepEqual([r.length, r[0].base, r[0].countDown], [1, e.day.knock, false]);
+  // As dedadas são as últimas 12 leituras, com a falha dita; a luz segue a hora de quem olha e vira sozinha.
+  v = ver(src, { ...e, hist: [0, 0, 1, null, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1] }); assert.deepEqual(v.d.marks, [1, null, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1]); assert.ok(v.dito.includes('Acordada em 10 das últimas 11 leituras.'));
+  assert.deepEqual([6, 7, 13, 18, 22].map((h) => ver(src, e, Date.parse('2026-12-25T00:00:00Z') + h * H).d.sun), [3, 0, 1, 2, 3]);
+  assert.ok(marcas.some((m) => m.at === Date.parse('2026-12-24T13:00:00Z')), 'a luz vira à hora');
   v = ver(src, await lido(src, { eventos: [] })); assert.equal(v.relogios.length, 0); assert.equal(v.d.knock, '');
 }
 
@@ -128,6 +132,7 @@ const estragos = [
   ['d?.paid === 0 && d.waits > 0', 'false'], ['d.paid > 0 && d.paid < 0.01', 'false'], ['if (d.paid > 0) ball(', 'if (d.paid > 0 || d.waits > 0) ball('], ['else if (d.paid === 0) {', 'else if (!d.paid) {'],
   ['share < 1 ? Math.min(99', 'share < 0 ? Math.min(99'], ['"&estado=eq.verificado"', '"&estado=neq.proposto"'], ['len * d.ver;', 'len;'], ['if (d.ver > 0) {', 'if (true) {'],
   ['known >= ENOUGH ? mean(hist) : null', 'mean(hist)'], ['x === null ? p : p === null', 'p === null'], ['56 + (1 - d.p) * 120', '56 + (1 - d.p) * 60'], ['ctx.now - s.hAt > 3000000', 'true'], ['d.alive === null ? null : d.alive ? 1 : 0', 'd.alive ? 1 : 0'],
+  ['hist.slice(-12)', 'hist'], ['h < 13 ? 0', 'h < 11 ? 0'], ['if (light(ctx, t) !== light(ctx, t - 3600000)) at.push(t);', ''], ['x => x !== null);\n    const told', 'x => true);\n    const told'],
   ['e?.tipo === "acesso"', 'true'], ['.filter(t => t <= ctx.now)', ''], ['Math.max(...knocks)', 'knocks[0]'], ['countDown: false', 'countDown: true'], ['state === "Devagar" || state === "Com falhas" ? "slow"', 'state === "Devagar" ? "slow"'],
 ];
 for (const [de, para] of estragos) {
