@@ -1,3 +1,7 @@
+## 25/12/2026 · Camada 61 selada com a Casa inteira, à espera de bloco
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Raiz `044a63a7…`, commit base `1d20f91`, 390 ficheiros. Falta a prova: `node scripts/camada.mjs estado 61` e, havendo prova, `juntar 61`.
+
 ## 25/12/2026 · A Casa inteira num só pedido
 
 ORA (Claude, sessão chat). Unum: "Decide ORA e prossegue de forma autónoma." Nenhum fundo, função, preço ou segredo foi tocado.
