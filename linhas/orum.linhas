@@ -207,3 +207,6 @@
 2026-12-24T12:19Z | sedimentar | camada.57.altura_bitcoin | 981424 | verificado | verif:blocos:verify | 1130782f6956f186
 2026-12-25T09:40Z | ORO | capsulas_sensacoes_ancoradas_em_btc | 8 de 8 | lido | ficheiro:ancora/sensations-btc.json | d49d5c6d76f98fb3
 2026-12-25T09:40Z | sedimentar | camada.58.estado | pendente | lido | ficheiro:ancora/raiz-registos-58.json | 9f46bdb3229488bd
+2026-12-25T12:21Z | sedimentar | camada.58.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-58.json | 854cf3f948a3dc7d
+2026-12-25T12:21Z | sedimentar | camada.58.altura_bitcoin | 981541 | verificado | verif:blocos:verify | 92daa536578c4a59
+2026-12-25T12:31Z | sedimentar | camada.59.estado | pendente | lido | ficheiro:ancora/raiz-registos-59.json | 82f9590f58a81cf6

@@ -325,6 +325,10 @@ const f58 = ficheirosDaCamada(58);
 for (const x of [...f57, 'index.html', 'verdelaranja.css', 'espiral/camadas.json']) assert.ok(f58.includes(x), `a camada 58 tem de selar ${x}`);
 assert.deepEqual(f58.filter((x) => !f57.includes(x)).sort(), ['ancora/oro-json-2026-11-03.json', 'batida-v1.js', 'chapa-v1.js', 'dedadas-v1.js', 'kit/oro-btc.mjs', 'pedra-v1.js', 'scripts/verify-batida.mjs', 'scripts/verify-chapa.mjs', 'scripts/verify-dedadas.mjs', 'scripts/verify-oro-btc.mjs', 'scripts/verify-pedra.mjs', 'ancora/raiz-registos-57.json', 'ancora/raiz-registos-57.ots'].sort(), 'a camada 58 só acrescenta o ORO, a casa e a 57');
 assert.ok(!f58.some((x) => x.startsWith('observacao/')), 'a camada 58 não sela o registo de observações (Unum não o nomeou)');
+// Camada 59 (autorização permanente de Unum, 16/12/2026, "Ancoragem sem perguntar"): sem ficheiros novos; sela a pedra que responde ao toque.
+const f59 = ficheirosDaCamada(59);
+assert.deepEqual(f59.filter((x) => !f58.includes(x)).sort(), ['ancora/raiz-registos-58.json', 'ancora/raiz-registos-58.ots'], 'a camada 59 só acrescenta o manifesto e o recibo da 58');
+for (const x of [...f58, 'pedra-v1.js', 'scripts/verify-pedra.mjs']) assert.ok(f59.includes(x), `a camada 59 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');
