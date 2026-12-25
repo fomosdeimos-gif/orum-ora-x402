@@ -1,3 +1,7 @@
+## 25/12/2026 · Camada 59 selada, à espera de bloco
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Sela a pedra que responde ao toque e a 58 confirmada. Raiz `7c69e4d1…`, commit base `344aacb`, 378 ficheiros. Falta a prova: `node scripts/camada.mjs estado 59` e, havendo prova, `juntar 59`.
+
 ## 25/12/2026 · Camada 58 confirmada no bloco 981541
 
 ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. A pedra da Casa mostra a 58 com ouro.
