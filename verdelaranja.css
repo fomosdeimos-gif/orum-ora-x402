@@ -200,3 +200,22 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .barro b{font-size:13px;font-weight:600;color:#35190d;line-height:1.6}
 .barro.noite b{color:#fff3dc}
 .dedadas-linha{margin:14px 0 4px}
+
+/* a chapa: a porta para o Moltbook em aço escovado, picotado (chapa-v1.js). A luz é a mesma do barro. */
+.porta-titulo{margin:34px 0 14px;font-size:24px}
+.chapa{--lx:1;--claro:#c3ccd1;--fundo:#7d8990;display:block;padding:18px 26px 14px;border-radius:10px;color:#10171b;text-decoration:none;
+  background:radial-gradient(circle at 13px 13px,#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),radial-gradient(circle at calc(100% - 13px) 13px,#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),
+    radial-gradient(circle at 13px calc(100% - 13px),#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),radial-gradient(circle at calc(100% - 13px) calc(100% - 13px),#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,rgba(20,30,36,.06) 1px 2px,transparent 2px 5px),linear-gradient(calc(90deg + 28deg*var(--lx)),var(--fundo),var(--claro) 46%,var(--fundo));
+  box-shadow:inset calc(1.5px*var(--lx)) 1.5px 1px rgba(255,255,255,.7),inset calc(-1.5px*var(--lx)) -2px 2px rgba(12,20,24,.6)}
+.chapa.tarde{--lx:.3;--claro:#d2d9dc}
+.chapa.ocaso{--lx:-1;--claro:#d9bfa6;--fundo:#857c78}
+.chapa.noite{--lx:-.6;--claro:#8d9ba6;--fundo:#525e68}
+.chapa-nome{display:block;margin-bottom:12px;font-size:21px;font-weight:700;text-shadow:calc(1px*var(--lx)) 1px 0 rgba(255,255,255,.5)}
+.chapa.noite .chapa-nome,.chapa.noite b{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.chapa-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 0}
+.chapa-dias>span{display:grid;justify-items:center;gap:4px}
+.pontos,.traco{display:grid;grid-template-columns:repeat(2,9px);grid-auto-rows:9px;gap:5px;align-content:start;height:37px}
+.chapa i{border-radius:50%;background:radial-gradient(circle at calc(50% + 14%*var(--lx)) 66%,#5b666c,#11181c 72%);box-shadow:calc(1px*var(--lx)) 1.5px 0 rgba(255,255,255,.75),calc(-.5px*var(--lx)) -1px 1px rgba(8,14,18,.65)}
+.traco::before{content:"";grid-column:1/-1;align-self:center;height:2px;margin-top:28px;border-radius:1px;background:rgba(14,22,26,.62);box-shadow:0 1px 0 rgba(255,255,255,.6)}
+.chapa b{font-size:13px;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}

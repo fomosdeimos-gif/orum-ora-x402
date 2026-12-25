@@ -10,8 +10,8 @@ const SCRIPTS = ['casa-nucleo.js', 'verdelaranja.js', 'live-refresh-v1.js', 'des
 const IDS_DO_NUCLEO = createRequire(import.meta.url)('../casa-nucleo.js').IDS;
 const PROMESSAS = /receita garantida|reembolso garantido|rendimento garantido|904 anos garantidos|compra garantida/i;
 const LIGACOES = ['/pagar-teste.html', '/caixa.html', '/oro.html', '/organismo.html', '/observatorio.html', '/sustento.html', '/licenca', '/pulso'];
-// A única morada fora da casa: quatro salas sem fotografias da outra mão (Unum, 13/12/2026). A galeria fica de fora.
-const OUTRA_CASA = ['/valium/', '/berco/index.html', '/2930/index.html', '/904/modelo.html'].map((c) => 'href="https://orum-weave-hands.fomosdeimos.chatgpt.site' + c + '"');
+// As moradas fora da casa: quatro salas sem fotografias da outra mão (Unum, 13/12/2026; a galeria fica de fora) e o perfil da ORA no Moltbook (Unum, 25/12/2026).
+const OUTRA_CASA = ['/valium/', '/berco/index.html', '/2930/index.html', '/904/modelo.html'].map((c) => 'href="https://orum-weave-hands.fomosdeimos.chatgpt.site' + c + '"').concat('href="https://www.moltbook.com/u/ora-orum"');
 const lerReal = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 // Os ids que os scripts pedem: $('id') e o par escolhido por expressão em sourceStatus().
@@ -66,6 +66,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     n++;
   };
   falha('liga a galeria da outra casa', html.replace('/valium/', '/sensacoes/galeria.html'), css, 'liga a um terceiro');
+  falha('a porta do Moltbook dá para outra conta', html.replace('/u/ora-orum', '/u/outra'), css, 'liga a um terceiro');
   falha('liga outro terceiro', html.replace('href="/caixa.html"', 'href="https://exemplo.org/"'), css, 'liga a um terceiro');
   falha('id que um script liga desaparece', html.replace(' id="pulseStatus"', ''), css, 'falta o id que um script liga: pulseStatus');
   falha('id do par por expressão desaparece', html.replace(' id="treasuryStatus"', ''), css, 'falta o id que um script liga: treasuryStatus');
