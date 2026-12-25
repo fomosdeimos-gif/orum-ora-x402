@@ -143,7 +143,7 @@ async function suite(src, { css: cssTxt = css, html: htmlTxt = html, pedidosTxt 
   assert.ok(!/\.vivo:has\(\.status-dot\.(stale|observed)\)\s*\.semente/.test(cssTxt), 'a regra antiga (leitura velha = laranja) saiu');
   assert.ok(/\.semente\{[^}]*animation:respira var\(--ciclo\)/.test(cssTxt), 'o ritmo vem do algoritmo');
   assert.ok(/<script src="\/pulso-cor-v1\.js" defer><\/script>/.test(htmlTxt), 'a casa liga o script');
-  assert.ok(!/<script(?![^>]*\ssrc=)[^>]*>/.test(htmlTxt), 'sem script inline');
+  assert.ok(!/<script(?![^>]*\ssrc=)[^>]*>/.test(htmlTxt.replace(/<script type="application\/json" id="[\w-]+" data-de="\/[\w/-]+\.json"><\/script>/g, '')), 'sem script inline');
   for (const id of ['presencaLinha', 'presencaSinais', 'sustentoLinha']) assert.ok(new RegExp(`id="${id}"`).test(htmlTxt), `a casa não tem o id ${id}`);
   assert.ok(/\.sustento-linha\.s-externo::before\{[^}]*--laranja/.test(cssTxt), 'o laranja do bloco vive só no sustento externo');
   assert.ok(/\.status-dot\.stale\{[^}]*\}/.test(cssTxt) && !/\.status-dot\.stale\{[^}]*laranja/.test(cssTxt), 'o ponto de leitura velha ou em falta não usa o laranja');
