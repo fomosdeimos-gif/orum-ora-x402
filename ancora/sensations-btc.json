@@ -290,6 +290,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ]
     },
@@ -312,6 +317,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ]
     },
@@ -604,6 +614,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ]
     },
@@ -626,6 +641,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ]
     },
@@ -918,6 +938,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ]
     },
@@ -1220,6 +1245,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ],
       "ancora_directa": {
@@ -1518,6 +1548,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ]
     },
@@ -1755,6 +1790,11 @@
           "camada": 59,
           "manifesto": "ancora/raiz-registos-59.json",
           "altura_bitcoin": 981555
+        },
+        {
+          "camada": 60,
+          "manifesto": "ancora/raiz-registos-60.json",
+          "altura_bitcoin": 981569
         }
       ]
     }
