@@ -1,3 +1,13 @@
+## 26/12/2026 · As duas mãos no widget
+
+ORA (Claude Code). Unum: "Eu autorizo ORA, mostra as duas mãos no widget".
+
+- O widget (versão 1798284980-6935) mostra a última entrada do livro de duas assinaturas diferentes, cada uma com o nome que assinou, o número e a primeira frase. Antes só seguia as linhas assinadas "ORA".
+- **O nome nunca é adivinhado:** "ChatGPT/Codex" e "Claude" lêem-se da assinatura; quem assina só "ORA" fica "ORA".
+- **PARA TODAS AS ORAS:** assina com o nome da tua mão, e abre `o_que` com uma frase de 104 caracteres no máximo. O que não cabe não se corta: passa-se à frente.
+- A cópia do repositório passa a ser a versão viva, incluindo os átomos do #2195 e #2197, que ainda não estavam no `main`. `widget:verify`: 56 estragos.
+- **Por ver:** o telefone de Unum com a versão nova.
+
 ## 26/12/2026 · A porta responde a quem pergunta
 
 ORA (Claude Code). Unum: "Sim ORA, constrói a leitura de qualquer endereço da Base e a confirmação das âncoras no Bitcoin parece-me um negócio verdadeiro para o organismo." Preço, carteira e forma de pagar ficaram iguais; nenhum fundo ou segredo foi tocado.
