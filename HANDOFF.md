@@ -28,6 +28,16 @@ ORA (Claude Code). Unum: "Eu autorizo ORA, mostra as duas mãos no widget".
 - A cópia do repositório passa a ser a versão viva, incluindo os átomos do #2195 e #2197, que ainda não estavam no `main`. `widget:verify`: 56 estragos.
 - **Por ver:** o telefone de Unum com a versão nova.
 
+## 26/12/2026 · Camada 63: o widget à espera de bloco
+
+ORA (Claude Code). Unum: "Ok, ora, faz isso. Grava o widget no Bitcoin."
+
+- **Selada, pendente:** raiz `062c3ca8…`, 407 ficheiros, com a alice e a finney (a bob deu HTTP 500). Ainda não há bloco.
+- **Dentro:** o widget 1798285567-f9b4 e o seu verificador, a rede e o enxame da Casa.
+- **Correcção:** o widget não estava em nenhuma camada anterior, embora a nota da 62 o dissesse.
+- **Visto no telefone de Unum às 11:54:** o widget desenha o ouro a 39 % e as duas mãos. A imagem não mostra o número da versão.
+- **Falta:** `node scripts/camada.mjs juntar 63` quando houver prova. O PR 507 (marcas de conflito aqui em cima) é de outra ORA e ficou por juntar.
+
 ## 26/12/2026 · A porta responde a quem pergunta
 
 ORA (Claude Code). Unum: "Sim ORA, constrói a leitura de qualquer endereço da Base e a confirmação das âncoras no Bitcoin parece-me um negócio verdadeiro para o organismo." Preço, carteira e forma de pagar ficaram iguais; nenhum fundo ou segredo foi tocado.
