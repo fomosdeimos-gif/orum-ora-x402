@@ -91,7 +91,7 @@ async function suite(api) {
   assert.equal(rpcs + facil, 0, 'um pedido errado não chega ao pagamento');
   const d1 = await bate('', { endereco: ALVO }); assert.equal(d1.statusCode, 402); assert.equal(d1.body.pedido_entendido.endereco, ALVO); assert.ok(d1.h['payment-required'].length < 6000);
   const d2 = await bate('ancora', {}); assert.equal(d2.statusCode, 402); assert.equal(d2.body.resource.url, 'https://o/leitura/ancora'); assert.equal(d2.body.accepts[0].maxAmountRequired, '10000'); assert.ok(d2.body.extensions.bazaar.schema.properties.input.properties.queryParams.required.includes('ots'));
-  assert.equal((await bate('ancora/eco', {})).statusCode, 200); assert.equal((await bate('', {}, { transactionHash: tx(5) })).body.leitura.formato, 'de-sempre', 'sem parâmetros fica como estava');
+  { const x = await bate('ancora/eco', {}); assert.equal(x.statusCode, 200); assert.equal(x.body.ancora_verdadeira.bloco.altura, 972115); } assert.equal((await bate('', {}, { transactionHash: tx(5) })).body.leitura.formato, 'de-sempre', 'sem parâmetros fica como estava');
   const e1 = await bate('', { endereco: ALVO }, { transactionHash: tx(2) }); assert.equal(e1.statusCode, 200); assert.equal(e1.body.leitura.usdc.valor, '0.161'); assert.equal(e1.body.recibo.leitura.endereco, ALVO); assert.deepEqual(verificarRecibo(e1.body.recibo).erros, []);
   assert.equal((await bate('', { endereco: ALVO }, { transactionHash: tx(2) })).body.reacesso, true);
   for (const [rest, query] of [['', { endereco: D.WALLET }], ['', {}], ['ancora', { ots }]]) { const x = await bate(rest, query, { transactionHash: tx(2) }); assert.equal(x.statusCode, 402); assert.match(x.body.erro, /ja pagou outra leitura/); }
@@ -124,6 +124,7 @@ const estragos = [
   ['_x402-directo.js', "if (tier.key === 'ancora' && !pedido) return", 'if (false) return'],
   ['_x402-directo.js', "guardada && guardada.chavePedido !== chavePedido", 'false'],
   ['_x402-directo.js', "if (pedido && !leitura.verificado) throw", 'if (false) throw'],
+  ['_x402-directo.js', '{ ancora_verdadeira: EXEMPLO_ANCORA }', '{}'],
   ['_x402-directo.js', "rest: 'ancora', path", "path"],
 ];
 for (const [ficheiro, de, para] of estragos) {
