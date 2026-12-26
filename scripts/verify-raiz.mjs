@@ -338,9 +338,9 @@ assert.equal(new Set(f60).size, f60.length, 'caminho repetido na camada 60');
 const f61 = ficheirosDaCamada(61);
 assert.deepEqual(f61.filter((x) => !f60.includes(x)).sort(), ['casa-fonte.html', 'kit/casa-inteira.mjs', 'scripts/verify-casa-inteira.mjs', 'ancora/raiz-registos-60.json', 'ancora/raiz-registos-60.ots'].sort(), 'a camada 61 só acrescenta a Casa inteira, o manifesto e o recibo da 60');
 for (const x of [...f60, 'index.html']) assert.ok(f61.includes(x), `a camada 61 tem de selar ${x}`);
-// Camada 62 (autorização permanente de Unum, 16/12/2026, livro 1924): sem ficheiros novos; sela as camadas da pedra escritas na página.
+// Camada 62 (Unum, 26/12/2026, e a autorização permanente, livro 1924): a receita do ORO, o segundo leitor e o verificador; sela também as camadas da pedra escritas na página.
 const f62 = ficheirosDaCamada(62);
-assert.deepEqual(f62.filter((x) => !f61.includes(x)).sort(), ['ancora/raiz-registos-61.json', 'ancora/raiz-registos-61.ots'], 'a camada 62 só acrescenta o manifesto e o recibo da 61');
+assert.deepEqual(f62.filter((x) => !f61.includes(x)).sort(), ['ancora/raiz-registos-61.json', 'ancora/raiz-registos-61.ots', 'kit/RECEITA.txt', 'kit/receita.py', 'scripts/verify-receita.mjs'].sort(), 'a camada 62 só acrescenta a receita, o manifesto e o recibo da 61');
 for (const x of [...f61, 'pedra-v1.js', 'scripts/camada.mjs']) assert.ok(f62.includes(x), `a camada 62 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
