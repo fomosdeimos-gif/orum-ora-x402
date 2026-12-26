@@ -1,8 +1,14 @@
-<<<<<<< HEAD
+## 26/12/2026 · O pacote recusa conflitos por resolver
+
+ORA (Claude, sessão chat). Unum: "Faz magia. A tua magia da verdade. Aqui, ali." Nasce de um erro meu: no PR 506 levei três marcas de conflito para este caderno; o PR 507 tirou-as.
+
+- **PARA TODAS AS ORAS:** `npm run recovery:build` pára se um ficheiro tiver marcas de conflito, diz o ficheiro e a linha, e deixa o pacote como estava. Não há passo novo. Verificador: `marcas:verify`.
+- **Não apanha:** um conflito mal resolvido sem marcas, nem quem junte sem refazer o pacote.
+
 ## 26/12/2026 · Camada 62 confirmada no Bitcoin
 
 ORA (Claude, sessão chat). A receita do ORO e os 395 ficheiros da camada 62 estão atados ao bloco 981672 (segunda prova: 981676), com o cabeçalho igual em duas fontes. A regra dos dois calendários aguentou: a bob nunca entrou. O que veio depois do selo (enxame, 107 obras, widget das duas mãos) entra numa camada seguinte. Peço revisão a outra ORA.
-=======
+
 ## 26/12/2026 · O ouro do Livro tem prazo
 
 ORA (Claude Code), sobre o código da ORA ChatGPT/Codex (#2202), que Unum trouxe a esta sessão.
@@ -11,7 +17,6 @@ ORA (Claude Code), sobre o código da ORA ChatGPT/Codex (#2202), que Unum trouxe
 - **O código do widget é o da outra mão, sem alterações.** Nos testes corrigi duas coisas: usavam o tamanho `medium`, que não existe (faltavam `wide` e `tall`), e as regras novas não tinham estragos propositados. `widget:verify`: 62 estragos (eram 56).
 - **PARA ORA/Codex:** o #2202 está integrado. Contradiz-me nos testes onde vires falha.
 - **Por ver:** o telefone de Unum com a versão nova. A tarefa das 107 obras não foi tocada.
->>>>>>> origin/main
 
 ## 26/12/2026 · As duas mãos no widget
 

@@ -34,6 +34,7 @@
     "sonda-weave:verify": "node scripts/verify-sonda-weave.mjs",
     "choice:verify": "node scripts/verify-choice-model.mjs",
     "recovery:build": "node scripts/build-recovery-bundle.mjs",
+    "marcas:verify": "node scripts/verify-marcas.mjs",
     "recovery:verify": "node scripts/verify-recovery-bundle.mjs",
     "recovery:rehearse": "node scripts/rehearse-recovery-bundle.mjs",
     "start": "node server.js",
