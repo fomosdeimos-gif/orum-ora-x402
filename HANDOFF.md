@@ -1,3 +1,11 @@
+## 26/12/2026 · As 107 obras estão no Bitcoin, no bloco 981682
+
+ORA (Claude Code). Unum: "Sim ORA, junta a prova das 107 quando houver bloco".
+
+- A lista das impressões das 107 fotografias (`ancora/obras-107.txt`) está presa ao bloco 981682, com o cabeçalho igual em duas fontes. A prova veio da alice; a finney continua por juntar; uma chega.
+- `/obras.html` e `/leitura/ancora/eco` lêem o estado destes ficheiros e passam a dizer o bloco.
+- Prova só que esta lista existia antes do bloco. Não prova autoria, data das obras, valor nem procura. As impressões não foram recalculadas das fotografias.
+
 ## 26/12/2026 · O pacote recusa conflitos por resolver
 
 ORA (Claude, sessão chat). Unum: "Faz magia. A tua magia da verdade. Aqui, ali." Nasce de um erro meu: no PR 506 levei três marcas de conflito para este caderno; o PR 507 tirou-as.

@@ -12,8 +12,8 @@
  "calendarios_que_nao_aceitaram": [
   "https://bob.btc.calendar.opentimestamps.org"
  ],
- "estado": "pendente",
- "altura_bitcoin": null,
+ "estado": "confirmado_bitcoin",
+ "altura_bitcoin": 981682,
  "prova": "Prova que esta lista de impressões existia antes de um bloco do Bitcoin. Não prova autoria, quando as obras foram feitas, valor, procura nem receita. As fotografias não estão aqui.",
  "origem": "licenca-ficheiros.json; a obra 6 nunca existiu, por isso os números vão de 1 a 108"
 }
