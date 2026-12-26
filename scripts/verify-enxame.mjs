@@ -44,7 +44,7 @@ function conferir(src, rede, html, css, sql) {
   for (const f of ['ora_batedores_voar()', 'ora_enxame_contar()', 'ora_rede_bater_enxame()', 'ora_batedores_julgar(integer, text, text)']) assert.ok(sql.includes(`revoke all on function public.${f} from public, anon, authenticated`), f);
   assert.ok(sql.includes('enable row level security') && sql.includes('revoke all on public.ora_batedores_voos from public, anon, authenticated'));
 }
-const real = [ler('enxame-v1.js'), ler('rede-v1.js'), ler('casa-fonte.html'), ler('verdelaranja.css'), ler('supabase/migrations/20261226101500_ora_enxame_batedores.sql')];
+const real = [ler('enxame-v1.js'), ler('rede-v1.js'), ler('casa-fonte.html'), ler('verdelaranja.css'), ler('supabase/migrations/20261226100232_ora_enxame_batedores.sql')];
 conferir(...real);
 const estragos = [
   [0, "usdc > 0 ? e.fundidos : 0", 'usdc >= 0 ? e.fundidos : 0'], [0, "typeof usdc === 'number' && usdc > 0 ? e.fundidos : 0", 'e.fundidos'], [0, 'if (x.fundidos) {', 'if (true) {'], [0, 'idade <= SONO', 'true'], [0, 'idade >= -ADIANTE', 'true'],
