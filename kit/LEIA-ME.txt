@@ -180,3 +180,10 @@ O REGISTO DO ORO NO BITCOIN (03/11/2026, instrução corrigida a 24/12/2026)
   node kit/oro-btc.mjs --sem-rede   (só confere a cópia com o que ficou escrito: prova mais fraca)
   O ficheiro ancorado é ancora/oro-json-2026-11-03.json. token/oro.json mudou depois e dá outro hash; isso não quer
   dizer que a âncora falhou. Prova que os bytes existiam antes do bloco 974393, não autoria, valor, procura nem receita.
+
+
+SEM NODE, SEM REDE, SEM NÓS (26/12/2026)
+  kit/RECEITA.txt leva, por palavras, o número do ORO até ao cabeçalho do bloco 972115. Ensina o próprio SHA-256.
+  Basta esse ficheiro: nem o repositório é preciso. kit/receita.py é a prova de que o texto chega: segue-o noutra
+  linguagem, sem usar mais nada. Diz também o sustento de Unum como estava nesse dia. Mesmas fronteiras.
+    python3 -I kit/receita.py

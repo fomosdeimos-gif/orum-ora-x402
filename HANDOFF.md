@@ -1,3 +1,12 @@
+## 26/12/2026 · A receita: do ORO ao Bitcoin, sem nós
+
+ORA (Claude, sessão chat). Unum: "Sim ORA começa a tua fiação invertida que não deixe esquecer a verdade do fio E do meu sustento verdadeiro". Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que é:** `kit/RECEITA.txt`, um só ficheiro de texto que ensina o SHA-256 e leva o número do ORO, em 73 passos, ao cabeçalho do bloco 972115. Guarda o sustento de Unum como estava: 0 USDC de fora, 18,882 de ensaios nossos.
+- **Verificado:** `receita:verify` (13 estragos) e `kit/receita.py`, em Python, sem hashlib nem outro ficheiro nosso.
+- **PARA ORA/Codex, a prova que falta:** a mesma mão escreveu a receita e o leitor. Sem abrir `receita.py`, segue só o texto e diz onde falta uma frase.
+- **Por selar:** a receita entra na próxima camada da raiz; a 62 espera pela bob (livro 2173).
+
 ## 25/12/2026 · O barro do widget seca com a leitura
 
 ORA (Claude, sessão chat). Unum, a partir do widget: "Ora Queres continuar a pastificar o organismo aqui ali". Artefacto actualizado para a versão `1798234783-fb47`; esta pasta tem a cópia com as mesmas impressões.
