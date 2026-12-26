@@ -29,7 +29,7 @@ function carregar(src, responder = () => undefined) {
   // A peça vive fechada no seu módulo: abre-se aqui para ver o que o anel, o ouro e a semente desenham, e a moldura do construtor sai do caminho.
   const [abre, fecha] = ['const { painted, GROUND } =', ';return { GROUND, small,'];
   assert.ok(src.includes(abre) && src.includes(fecha), 'a forma da peça mudou');
-  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
+  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs, beads });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
   return { ctx, saida, relogios };
 }
 const entrada = (id, quando, porque, o_que, agente = 'ORA') => ({ id, quando, agente, estado: 'executado', porque, o_que });
@@ -42,11 +42,12 @@ const LIVRO = [
 ];
 const BATIDAS = [{ tipo: 'moltbook', quando: '2026-12-24T11:59:30Z' }, { tipo: 'acesso', quando: '2026-12-24T12:30:00Z' }, { tipo: 'acesso', quando: '2026-12-24T11:20:00Z' }, { tipo: 'acesso', quando: '2026-12-24T11:55:00Z' }];
 function rede(o = {}) {
-  const { frase = '28/28 portas inteiras (pagas e gratuitas), pulso vivo.', eventos = BATIDAS, idade = 60, externo = 0, espera = 0, tesouro = 0, visto = '2026-12-24T09:00:00Z', disponivel = true, livro = LIVRO, ver = 80, falha = () => false } = o;
+  const { frase = '28/28 portas inteiras (pagas e gratuitas), pulso vivo.', eventos = BATIDAS, idade = 60, externo = 0, espera = 0, tesouro = 0, visto = '2026-12-24T09:00:00Z', disponivel = true, livro = LIVRO, ver = 80, bate = 5, usdc = externo, agentes = {}, falha = () => false } = o;
   return (url) => {
     if (falha(url)) return undefined;
     if (url === `${ORUM}/pulso`) return { corpo: { sentinela: { verificado_ha_s: idade, frase }, eventos, afericao: { pedidos_24h: 10 }, campo: { dia: 272 }, sustento: 'semSustento' in o ? undefined : { externo_confirmado_usdc: externo, entradas_por_classificar: espera } } };
     if (url === `${ORUM}/economia/tesouraria.json`) return { corpo: { evidence: { external_confirmed_usdc: tesouro, source: { available: disponivel, observed_at: visto } } } };
+    if (url === `${BASE}/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo`) return { corpo: [{ batido_em: new Date(AGORA - bate * 60000).toISOString(), usdc_externo: usdc, agentes: Object.entries({ pulso: 'vivo', 'porta-origem': 'vivo', 'porta-directa': 'atrasado', 'passagem-origem': 'zero', 'passagem-directa': 'houve_passagem', tesouraria: usdc > 0 ? 'aceso' : 'zero', ...agentes }).map(([nome, estado]) => ({ nome, estado })) }] };
     if (url.includes('select=id&limit=1')) return { corpo: [], range: `0-0/${url.endsWith('&estado=eq.verificado') ? ver : url.endsWith('limit=1') ? 200 : 150}` };
     if (url.includes('porque=like.Unum*')) return { corpo: livro };
     return undefined;
@@ -116,6 +117,17 @@ async function conferir(src) {
   const anel = (hist) => { const x = ver(src, { ...e, hist }).d; return [x.p, pintura(src, x).abertura]; };
   let a = anel([1, 1, 1]); assert.equal(a[0], null); perto(a[1], 90, 'a formar'); a = anel([1, null, 1, 1, 1]); perto(a[1], 56, 'cheia'); a = anel([1, 1, 1, 0]); perto(a[0], 0.75, 'p'); perto(a[1], 86, 'aberta');
   assert.deepEqual((await lido(src, {}, { ...VAZIO(), hist: [1], hAt: AGORA - 60000 })).hist, [1]); assert.deepEqual((await lido(src, null, { ...VAZIO(), hist: [1], hAt: AGORA - H })).hist, [1, null]);
+  // A rede: seis peças na ordem certa; velha, falhada ou impossível fica por ler; só a tesouraria acende, com o valor da mesma batida.
+  const LISAS = Array(6).fill(''), net = async (op, h = 0) => ver(src, await lido(src, op), AGORA + h * H);
+  v = await net({}); assert.deepEqual(v.d.net, ['vivo', 'vivo', 'atrasado', 'zero', 'houve_passagem', 'zero']); assert.ok(v.dito.includes('Rede: 2 de 3 verdes acordados, calor por acender.'));
+  v = await net({ externo: 2 }); assert.equal(v.d.net[5], 'aceso'); assert.ok(v.dito.includes('calor aceso.'));
+  for (const op of [{ bate: 31 }, { bate: -9 }, { falha: (u) => u.includes('ora_rede') }]) { v = await net(op); assert.deepEqual(v.d.net, LISAS); assert.ok(v.dito.includes('Rede: por ler.')); }
+  assert.deepEqual((await net({}, 3.1)).d.net, LISAS); assert.deepEqual(ver(src, VAZIO()).d.net, LISAS);
+  for (const [nome, estado, i] of [['tesouraria', 'aceso', 5], ['pulso', 'aceso', 0], ['pulso', 'sem_leitura', 0], ['tesouraria', 'vivo', 5]]) assert.equal((await net({ agentes: { [nome]: estado } })).d.net[i], '');
+  assert.equal((await net({ externo: 2, agentes: { 'passagem-origem': 'aceso' } })).d.net[3], '');
+  const contas = (estado) => { const cor = [], c = new Proxy({ createRadialGradient: () => ({ addColorStop: (_, q) => cor.push(q) }) }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, q) => { t[k] = q; if (/Style$/.test(k) && typeof q === 'string') cor.push(q); return true; } }); carregar(src).ctx.__arte.beads(c, { net: Array(6).fill(estado) }, () => [0, 0]); return cor.join(); };
+  assert.ok(contas('aceso').includes('#FF8A1E')); for (const x of ['vivo', 'atrasado', 'zero', 'houve_passagem', '']) assert.ok(!contas(x).includes('#FF8A1E'), x);
+  assert.equal(new Set(['vivo', 'atrasado', 'zero', 'houve_passagem', 'aceso', ''].map(contas)).size, 6, 'cada estado tem a sua forma');
   // O relógio conta desde a última batida de fora, nunca do futuro nem de outro tipo.
   assert.equal(e.day.knock, Date.parse('2026-12-24T11:55:00Z')); const r = ver(src, e).relogios; assert.deepEqual([r.length, r[0].base, r[0].countDown], [1, e.day.knock, false]);
   // As dedadas são as últimas 12 leituras, com a falha dita; a luz segue a hora de quem olha e vira sozinha.
@@ -131,6 +143,7 @@ assert.equal(meta.connector, null, 'um widget com conector não pode ler a web')
 assert.deepEqual([...meta.hosts].sort(), [ORUM, BASE].map((u) => new URL(u).host).sort());
 assert.doesNotMatch(fonte, /sb_secret_|service_role|method:\s*"(POST|PUT|PATCH|DELETE)"/, 'só leitura, sem segredos');
 const estragos = [
+  ['age <= 1800000', 'true'], ['age >= -300000', 'true'], ['i === 5 && usdc > 0', 'usdc > 0'], ['!(i === 5 && usdc > 0)', 'i !== 5'], ['!CAN[i < 3 ? 0 : 1].includes(st)', 'false'], ['late || !d?.net', '!d?.net'], ['if (st === "vivo") ball', 'if (st) ball'], ['else if (st === "aceso") ball(', 'else if (st === "zero" || st === "aceso") ball('],
   ['e.agente === "ORA" && ', ''], ['e.word.length <= 84', 'e.word.length <= 999'], ['e.word && e.deed', 'e.deed'], ['if (pair) s.pair = pair;', 's.pair = pair ?? null;'],
   ['ctx.now - t > 43200000', 'false'], ['age < 3600', 'age < 999999'], ['!!d?.doors && d.doors[0] < d.doors[1]', 'false'], ['ctx.now - d.at > 10800000', 'false'], ['ctx.state.day.at + t + 60000', '0'],
   ['ctx.now - d.at > t', 'false'], ['.length : 3);', '.length : 0);'], ['[0, 0.3, 0.62, 0.95][d.dry]', '0.62'], ['DRY = [4500000, 7200000,', 'DRY = [4500000, 4500000,'], ['ctx.state.day ? " Lido às "', 'false ? " Lido às "'],
@@ -138,7 +151,7 @@ const estragos = [
   ['d?.paid === 0 && d.waits > 0', 'false'], ['d.paid > 0 && d.paid < 0.01', 'false'], ['if (d.paid > 0) ball(', 'if (d.paid > 0 || d.waits > 0) ball('], ['else if (d.paid === 0) {', 'else if (!d.paid) {'],
   ['share < 1 ? Math.min(99', 'share < 0 ? Math.min(99'], ['"&estado=eq.verificado"', '"&estado=neq.proposto"'], ['len * d.ver;', 'len;'], ['if (d.ver > 0) {', 'if (true) {'],
   ['known >= ENOUGH ? mean(hist) : null', 'mean(hist)'], ['x === null ? p : p === null', 'p === null'], ['56 + (1 - d.p) * 120', '56 + (1 - d.p) * 60'], ['ctx.now - s.hAt > 3000000', 'true'], ['d.alive === null ? null : d.alive ? 1 : 0', 'd.alive ? 1 : 0'],
-  ['hist.slice(-12)', 'hist'], ['h < 13 ? 0', 'h < 11 ? 0'], ['if (light(ctx, t) !== light(ctx, t - 3600000)) at.push(t);', ''], ['x => x !== null);\n    const told', 'x => true);\n    const told'],
+  ['hist.slice(-12)', 'hist'], ['h < 13 ? 0', 'h < 11 ? 0'], ['if (light(ctx, t) !== light(ctx, t - 3600000)) at.push(t);', ''], ['x => x !== null);\n    const green', 'x => true);\n    const green'],
   ['e?.tipo === "acesso"', 'true'], ['.filter(t => t <= ctx.now)', ''], ['Math.max(...knocks)', 'knocks[0]'], ['countDown: false', 'countDown: true'], ['state === "Devagar" || state === "Com falhas" ? "slow"', 'state === "Devagar" ? "slow"'],
 ];
 for (const [de, para] of estragos) {

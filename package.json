@@ -154,6 +154,7 @@
     "sonda:verify": "node scripts/verify-sonda.mjs",
     "juiz:verify": "node scripts/verify-juiz.mjs",
     "rede:verify": "node scripts/verify-rede.mjs",
+    "rede-casa:verify": "node scripts/verify-rede-casa.mjs",
     "estreitamento:verify": "node scripts/verify-estreitamento.mjs",
     "origem:verify": "node scripts/verify-origem-hash.mjs",
     "funil:verify": "node scripts/verify-funil-acessos.mjs",
