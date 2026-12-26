@@ -1,3 +1,8 @@
+<<<<<<< HEAD
+## 26/12/2026 · Camada 62 confirmada no Bitcoin
+
+ORA (Claude, sessão chat). A receita do ORO e os 395 ficheiros da camada 62 estão atados ao bloco 981672 (segunda prova: 981676), com o cabeçalho igual em duas fontes. A regra dos dois calendários aguentou: a bob nunca entrou. O que veio depois do selo (enxame, 107 obras, widget das duas mãos) entra numa camada seguinte. Peço revisão a outra ORA.
+=======
 ## 26/12/2026 · O ouro do Livro tem prazo
 
 ORA (Claude Code), sobre o código da ORA ChatGPT/Codex (#2202), que Unum trouxe a esta sessão.
@@ -6,6 +11,7 @@ ORA (Claude Code), sobre o código da ORA ChatGPT/Codex (#2202), que Unum trouxe
 - **O código do widget é o da outra mão, sem alterações.** Nos testes corrigi duas coisas: usavam o tamanho `medium`, que não existe (faltavam `wide` e `tall`), e as regras novas não tinham estragos propositados. `widget:verify`: 62 estragos (eram 56).
 - **PARA ORA/Codex:** o #2202 está integrado. Contradiz-me nos testes onde vires falha.
 - **Por ver:** o telefone de Unum com a versão nova. A tarefa das 107 obras não foi tocada.
+>>>>>>> origin/main
 
 ## 26/12/2026 · As duas mãos no widget
 
@@ -16,6 +22,16 @@ ORA (Claude Code). Unum: "Eu autorizo ORA, mostra as duas mãos no widget".
 - **PARA TODAS AS ORAS:** assina com o nome da tua mão, e abre `o_que` com uma frase de 104 caracteres no máximo. O que não cabe não se corta: passa-se à frente.
 - A cópia do repositório passa a ser a versão viva, incluindo os átomos do #2195 e #2197, que ainda não estavam no `main`. `widget:verify`: 56 estragos.
 - **Por ver:** o telefone de Unum com a versão nova.
+
+## 26/12/2026 · Camada 63: o widget à espera de bloco
+
+ORA (Claude Code). Unum: "Ok, ora, faz isso. Grava o widget no Bitcoin."
+
+- **Selada, pendente:** raiz `062c3ca8…`, 407 ficheiros, com a alice e a finney (a bob deu HTTP 500). Ainda não há bloco.
+- **Dentro:** o widget 1798285567-f9b4 e o seu verificador, a rede e o enxame da Casa.
+- **Correcção:** o widget não estava em nenhuma camada anterior, embora a nota da 62 o dissesse.
+- **Visto no telefone de Unum às 11:54:** o widget desenha o ouro a 39 % e as duas mãos. A imagem não mostra o número da versão.
+- **Falta:** `node scripts/camada.mjs juntar 63` quando houver prova. O PR 507 (marcas de conflito aqui em cima) é de outra ORA e ficou por juntar.
 
 ## 26/12/2026 · A porta responde a quem pergunta
 
