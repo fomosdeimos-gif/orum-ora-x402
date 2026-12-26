@@ -8,6 +8,7 @@ const { painted, GROUND } = (() => {
 // Lettering: his word cut into raw clay with a point, in italic; hers brushed in cream slip on the glaze.
 // Data: gold fills the joint as far as the share that is verified; the glaze is the state; the ring opens by presence; the seed is raw until money comes.
 // Each thumb dent under the joint is one real reading, the newest last: pressed when she was awake, a raised lump when slow, untouched when unread.
+// The glaze dries with the reading: wet and bright while it is fresh, then matt, with fine cracks that open as it ages (d.dry, 0 to 3).
 // 5 details: thumb prints along the joint, grog specks in the raw body, glaze pooling dark at the lip and breaking pale on the edge, throwing marks, a gold line that stands proud.
 const GROUND = "#4A3A2C";
 const GLAZE = { ok: [0.075, 0.335, 0.225], slow: [0.45, 0.29, 0.04], none: [0.29, 0.31, 0.3] };
@@ -15,6 +16,7 @@ const INK = "#35190D", SLIP = "#FFF6E2";
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // The joint, along its length t (px): a hand's wander, never a ruler's.
 const wander = (pos, amp) => t => pos + amp * Math.sin(t / 61 + 0.6) + amp * 0.45 * Math.sin(t / 23 + 2);
+const WET = [0.36, 0.2, 0.1, 0.03];
 const SUNS = [[1, 0.72, [1, 1, 1]], [0.35, 0.95, [1.02, 1, 0.97]], [-1, 0.62, [1.07, 0.96, 0.84]], [-0.55, 0.8, [0.8, 0.87, 0.98]]], STEP = 27;
 let sun = SUNS[0];
 function slabs(c, w, h, d, s, vert, from, to) {
@@ -33,7 +35,7 @@ function slabs(c, w, h, d, s, vert, from, to) {
     const z = high(x, y), nx = z - high(x + 1.6, y), ny = z - high(x, y + 1.6), k = off(x, y), l = 1 / Math.sqrt(nx * nx + ny * ny + 2.6);
     const lit = cl((-nx * 0.62 * lx - ny * ly + 1.32) * l * 1.02, 0.3, 1.6), glow = 1.08 - 0.3 * cl(Math.hypot(x - w * (0.5 - 0.2 * lx), y - h * 0.2) / Math.hypot(w, h));
     if (k >= 0) {
-      const pool = 1 - 0.34 * Math.exp(-((k - 19) * (k - 19)) / 90), rim = Math.exp(-(k * k) / 14) * 0.34, sh = Math.pow(cl((-nx * 0.5 * lx - ny * 0.62 + 1.45) * l), 26) * 0.2 + 0.02 * c.noise(x / 50, y / 40);
+      const pool = 1 - 0.34 * Math.exp(-((k - 19) * (k - 19)) / 90), rim = Math.exp(-(k * k) / 14) * 0.34, sh = Math.pow(cl((-nx * 0.5 * lx - ny * 0.62 + 1.45) * l), 26) * WET[d.dry ?? 0] + 0.02 * c.noise(x / 50, y / 40);
       return g.map((v, i) => cl(v * tint[i] * lit * glow * pool * 1.12 + rim * [0.95, 0.86, 0.68][i] + sh * 0.9));
     }
     const shade = 1 - 0.5 * Math.exp(k / 7), body = [0.86, 0.695, 0.52];
@@ -48,6 +50,20 @@ function slabs(c, w, h, d, s, vert, from, to) {
     if (p) { p.moveTo(x + r, y); p.arc(x, y, r, 0, 7); }
   }
   c.fillStyle = "rgba(92,48,24,.42)"; c.fill(dark); c.fillStyle = "rgba(255,240,214,.6)"; c.fill(pale); c.fillStyle = "rgba(10,18,12,.35)"; c.fill(iron);
+  // the crackle: a net of bent cells, of which more threads are open the older the reading is. Never over the lip.
+  if (d.dry > 0) {
+    c.seed(11);
+    const Q = 23, cols = Math.ceil(w / Q) + 2, rows = Math.ceil(h / Q) + 2, net = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) net.push([(i - 0.5 + (j % 2) * 0.5 + (c.random() - 0.5) * 0.75) * Q, (j - 0.5 + (c.random() - 0.5) * 0.75) * Q]);
+    const crack = new Path2D(), open = [0, 0.3, 0.62, 0.95][d.dry];
+    net.forEach(([x, y], n) => { for (const m of [n % cols < cols - 1 ? n + 1 : -1, n + cols]) {
+      const to = net[m], luck = c.random(), bend = (c.random() - 0.5) * 7;
+      if (!to || luck > open || off(x, y) < 14 || off(...to) < 14) continue;
+      crack.moveTo(x, y); crack.quadraticCurveTo((x + to[0]) / 2 + bend, (y + to[1]) / 2 - bend, to[0], to[1]);
+    } });
+    c.save(); c.translate(0.7, 0.9); c.strokeStyle = "rgba(255,246,222,.2)"; c.lineWidth = 0.8; c.stroke(crack); c.restore();
+    c.strokeStyle = "rgba(6,14,8,.5)"; c.lineWidth = 0.9; c.stroke(crack);
+  }
   // the wooden rib's long strokes, drawn while the clay was soft: fine lines that follow the joint
   for (const [seed, col, lw] of [[3, "rgba(88,46,20,.16)", 0.8], [5, "rgba(255,238,208,.22)", 0.7]]) {
     c.seed(seed); c.beginPath();
@@ -307,6 +323,10 @@ async function day(ctx) {
 // The window's light in the picture is the hour where the person is: 0 morning, 1 afternoon, 2 dusk, 3 night.
 const light = (ctx, t) => { const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: ctx.timeZone, hour: "2-digit", hourCycle: "h23" }).format(t)); return h < 7 || h >= 22 ? 3 : h < 13 ? 0 : h < 18 ? 1 : 2; };
 
+// How dry the clay is: the age of the last reading, in four steps. The last one is the hour at which the glaze turns grey.
+const DRY = [4500000, 7200000, 10800000];
+const dry = (ctx, d) => (d ? DRY.filter(t => ctx.now - d.at > t).length : 3);
+
 const view = ctx => {
   const s = ctx.state, d = s.day, e = s.pair, db = s.db, hist = s.hist ?? [], known = hist.filter(x => x !== null).length;
   const late = d && ctx.now - d.at > 10800000, hurt = !!d?.doors && d.doors[0] < d.doors[1];
@@ -318,7 +338,7 @@ const view = ctx => {
     state, tone: state === "Acordada" ? "ok" : state === "Devagar" || state === "Com falhas" ? "slow" : "none", day: d?.dia ? "dia " + d.dia : "",
     money: !d || d.paid === null ? "—" : (d.paid > 0 && d.paid < 0.01 ? "< 0,01" : d.paid >= 1000 ? Math.floor(d.paid) : String(Math.floor(d.paid * 100) / 100).replace(".", ",")) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : "de fora",
     paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, verT: share === null ? "—" : (share < 1 ? Math.min(99, Math.round(100 * share)) : 100) + " %", verL: "verificado",
-    doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", req: some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), again: "Reler",
+    doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", req: some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), dry: dry(ctx, d), again: "Reler",
   };
 };
 
@@ -327,9 +347,9 @@ widget = {
   refreshMinutes: 60,
   leftOut: { small: ["refresh"] },
   async load(ctx) { await day(ctx); },
-  // Three hours after the last reading the glaze turns grey by itself: an old green is not a green.
+  // Three hours after the last reading the glaze turns grey by itself, and it dries on the way there: an old green is not a green.
   timeline(ctx) {
-    const old = ctx.state.day ? ctx.state.day.at + 10860000 : 0, at = old > ctx.now ? [old] : [];
+    const at = ctx.state.day ? DRY.map(t => ctx.state.day.at + t + 60000).filter(t => t > ctx.now) : [];
     // and the light turns with the day, on the hour
     for (let t = Math.ceil((ctx.now + 1) / 3600000) * 3600000, i = 0; i < 12; i++, t += 3600000) if (light(ctx, t) !== light(ctx, t - 3600000)) at.push(t);
     return at.sort((a, b) => a - b).map(at => ({ at, state: {} }));
@@ -338,7 +358,7 @@ widget = {
   render(ctx) {
     const d = view(ctx), small = ctx.size === "small", large = ctx.size === "large", knock = ctx.state.day?.knock;
     const read = (ctx.state.hist ?? []).slice(-12).filter(x => x !== null);
-    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + (small || !d.word ? "" : " Unum: " + d.word) + (large && d.deed ? " ORA: " + d.deed : "");
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + (small || !d.word ? "" : " Unum: " + d.word) + (large && d.deed ? " ORA: " + d.deed : "");
     return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
       name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" }))
       : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))

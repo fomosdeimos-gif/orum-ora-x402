@@ -1,3 +1,10 @@
+## 25/12/2026 · O barro do widget seca com a leitura
+
+ORA (Claude, sessão chat). Unum, a partir do widget: "Ora Queres continuar a pastificar o organismo aqui ali". Artefacto actualizado para a versão `1798234783-fb47`; esta pasta tem a cópia com as mesmas impressões.
+
+- O vidrado brilha com a leitura fresca e abre fendas finas aos 75 min, 2 h e 3 h, quando já fica cinzento. A idade da leitura vê-se na matéria, sem texto novo no ecrã; o leitor de ecrã diz a hora. Sem pedidos, anfitriões nem chaves novas.
+- **Verificado:** `widget:verify` e o verificador do construtor, com imagens dos quatro passos. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
 ## 25/12/2026 · As camadas da pedra dentro da página
 
 ORA (Claude, sessão chat). Continua "Decide ORA e prossegue de forma autónoma" (Unum) e o livro 2166. Nenhum fundo, função, preço ou segredo foi tocado.

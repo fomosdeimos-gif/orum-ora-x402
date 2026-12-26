@@ -65,14 +65,14 @@ function ver(src, estado, agora = AGORA, size = 'large') {
 }
 // O que a mão da pintura faz: guarda os arcos e as cores do anel e da semente, e o comprimento do ouro.
 function pintura(src, d) {
-  const { ctx } = carregar(src), arcos = [], cores = [], linhas = []; let caminho = [];
-  const c = new Proxy({ noise: () => 0, random: () => 0.5, layer: (_, f) => f(), createLinearGradient: () => ({ addColorStop: (_, v) => cores.push(v) }), createRadialGradient: () => ({ addColorStop: (_, v) => cores.push(v) }), beginPath() { caminho = []; }, lineTo(x) { caminho.push(x); }, stroke() { linhas.push([this.lineWidth, caminho]); }, arc: (x, y, r, a, b) => arcos.push([r, a, b]) }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; if (/Style$/.test(k) && typeof v === 'string') cores.push(v); return true; } });
-  ctx.Path2D = class { moveTo() {} arc() {} };
+  const { ctx } = carregar(src), arcos = [], cores = [], linhas = []; let caminho = [], sorte = 7, fendas = 0;
+  const c = new Proxy({ noise: () => 0, random: () => (sorte = (sorte * 16807) % 2147483647) / 2147483647, layer: (_, f) => f(), createLinearGradient: () => ({ addColorStop: (_, v) => cores.push(v) }), createRadialGradient: () => ({ addColorStop: (_, v) => cores.push(v) }), beginPath() { caminho = []; }, lineTo(x) { caminho.push(x); }, stroke() { linhas.push([this.lineWidth, caminho]); }, arc: (x, y, r, a, b) => arcos.push([r, a, b]) }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; if (/Style$/.test(k) && typeof v === 'string') cores.push(v); return true; } });
+  ctx.Path2D = class { moveTo() {} arc() {} quadraticCurveTo() { fendas += 1; } };
   ctx.__arte.seal(c, 100, 100, 40, d);
   const anel = arcos.find(([r]) => r === 40), selo = [...cores];
   ctx.__arte.slabs(c, 300, 300, d, () => 150, false);
   const ouro = linhas.filter(([w]) => w === 5).map(([, p]) => Math.max(...p));
-  return { abertura: 360 - ((anel[2] - anel[1]) * 180) / Math.PI, laranja: selo.includes('#F7931A'), selo: selo.join(), ouro: ouro[0] ?? null };
+  return { abertura: 360 - ((anel[2] - anel[1]) * 180) / Math.PI, laranja: selo.includes('#F7931A'), selo: selo.join(), ouro: ouro[0] ?? null, fendas };
 }
 const perto = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-6, `${m}: ${a} ≠ ${b}`);
 
@@ -103,6 +103,11 @@ async function conferir(src) {
   assert.deepEqual(await estado({ frase: '27/28 portas inteiras' }), ['Com falhas', 'slow']); assert.deepEqual(await estado({}, 3.1), ['Leitura antiga', 'none']); assert.deepEqual(await estado({}, 2.9), ['Acordada', 'ok']);
   assert.equal(ver(src, await lido(src, { frase: 'sem contagem' })).d.doors, '—');
   const marcas = carregar(src).ctx.widget.timeline({ state: e, now: AGORA }); assert.ok(marcas.some((m) => m.at > AGORA + 3 * H && m.at < AGORA + 3.1 * H), 'o vidrado fica cinzento sozinho');
+  // O barro seca com a idade da leitura: húmido e sem fendas quando é fresca, e cada passo abre mais; sem leitura está seco.
+  const seca = [0, 1.3, 2.1, 3.1].map((h) => { const x = ver(src, e, AGORA + h * H); return [x.d.dry, pintura(src, x.d).fendas]; });
+  assert.deepEqual(seca.map(([n]) => n), [0, 1, 2, 3]); assert.equal(seca[0][1], 0, 'fresca não tem fendas'); assert.ok(seca.every(([, f], i) => !i || f > seca[i - 1][1]), 'cada passo abre mais fendas');
+  assert.equal(ver(src, VAZIO()).d.dry, 3); assert.ok(ver(src, e, AGORA + 2 * H).dito.includes('Lido às 12:00.'), 'a voz diz a hora da leitura');
+  for (const h of [1.25, 2, 3]) assert.ok(marcas.some((m) => m.at > AGORA + h * H && m.at < AGORA + (h + 0.1) * H), 'seca sozinho');
   // O ouro é a parte verificada do Livro, e só diz 100 % quando é tudo.
   v = ver(src, e); perto(v.d.ver, 0.4, 'parte'); assert.equal(v.d.verT, '40 %'); assert.ok(Math.abs(pintura(src, v.d).ouro - 120) < 4, 'o ouro pára na parte verificada');
   assert.equal(ver(src, await lido(src, { ver: 199 })).d.verT, '99 %'); assert.equal(ver(src, await lido(src, { ver: 200 })).d.verT, '100 %');
@@ -127,7 +132,8 @@ assert.deepEqual([...meta.hosts].sort(), [ORUM, BASE].map((u) => new URL(u).host
 assert.doesNotMatch(fonte, /sb_secret_|service_role|method:\s*"(POST|PUT|PATCH|DELETE)"/, 'só leitura, sem segredos');
 const estragos = [
   ['e.agente === "ORA" && ', ''], ['e.word.length <= 84', 'e.word.length <= 999'], ['e.word && e.deed', 'e.deed'], ['if (pair) s.pair = pair;', 's.pair = pair ?? null;'],
-  ['ctx.now - t > 43200000', 'false'], ['age < 3600', 'age < 999999'], ['!!d?.doors && d.doors[0] < d.doors[1]', 'false'], ['ctx.now - d.at > 10800000', 'false'], ['ctx.state.day.at + 10860000', '0'],
+  ['ctx.now - t > 43200000', 'false'], ['age < 3600', 'age < 999999'], ['!!d?.doors && d.doors[0] < d.doors[1]', 'false'], ['ctx.now - d.at > 10800000', 'false'], ['ctx.state.day.at + t + 60000', '0'],
+  ['ctx.now - d.at > t', 'false'], ['.length : 3);', '.length : 0);'], ['[0, 0.3, 0.62, 0.95][d.dry]', '0.62'], ['DRY = [4500000, 7200000,', 'DRY = [4500000, 4500000,'], ['ctx.state.day ? " Lido às "', 'false ? " Lido às "'],
   ['t?.source?.available === true && ', ''], [' && elapsed < 86400000', ''], [' && elapsed >= 0', ''], ['Number.isFinite(v) && v >= 0', 'Number.isFinite(v)'], ['t.external_confirmed_usdc : null', 't.external_confirmed_usdc : 0'],
   ['d?.paid === 0 && d.waits > 0', 'false'], ['d.paid > 0 && d.paid < 0.01', 'false'], ['if (d.paid > 0) ball(', 'if (d.paid > 0 || d.waits > 0) ball('], ['else if (d.paid === 0) {', 'else if (!d.paid) {'],
   ['share < 1 ? Math.min(99', 'share < 0 ? Math.min(99'], ['"&estado=eq.verificado"', '"&estado=neq.proposto"'], ['len * d.ver;', 'len;'], ['if (d.ver > 0) {', 'if (true) {'],
