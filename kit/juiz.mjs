@@ -15,7 +15,7 @@ export function wilson(k, n) {
   const t = k / n, d = 1 + (Z * Z) / n;
   const c = (t + (Z * Z) / (2 * n)) / d;
   const m = (Z / d) * Math.sqrt((t * (1 - t)) / n + (Z * Z) / (4 * n * n));
-  return [Math.max(0, c - m), Math.min(1, c + m)];
+  return [k === 0 ? 0 : c - m, k === n ? 1 : c + m];
 }
 
 // Zero sucessos em n: a taxa pode ainda ser até este valor (95 %, unilateral).

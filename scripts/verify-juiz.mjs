@@ -8,7 +8,7 @@ const carregar = (s) => import(`data:text/javascript;base64,${Buffer.from(s).toS
 
 function conferir(m) {
   const [lo, hi] = m.wilson(5, 10); perto(lo, 0.23659); perto(hi, 0.76341);
-  perto(m.wilson(0, 10)[1], 0.27753);
+  perto(m.wilson(0, 10)[1], 0.27753); assert.equal(m.wilson(0, 162)[0], 0); assert.equal(m.wilson(9, 9)[1], 1);
   perto(m.tectoSemEventos(100), 0.029513);
   assert.equal(m.conta(0, 100).leitura, 'zero_observado_nao_e_taxa_zero');
   assert.equal(m.conta(2, 10).leitura, 'amostra_insuficiente');
