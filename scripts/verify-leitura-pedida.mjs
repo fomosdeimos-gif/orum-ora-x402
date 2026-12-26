@@ -32,20 +32,21 @@ async function suite(api) {
   for (const [o, e] of [[{ endereco: '0x12' }, 'endereco_invalido'], [{ endereco: ALVO.replace('FEd', 'fEd') }, 'endereco_invalido'], [{ endereco: '' }, 'endereco_invalido'], [{ contrato: TOKEN }, 'contrato_sem_endereco'], [{ endereco: ALVO, contrato: 'x' }, 'contrato_invalido']]) assert.equal(S.lerPedido(sp(o)).erro, e);
   assert.equal(S.formatar('2976352211822864886784', 18), '2976.352211822864886784'); assert.equal(S.formatar('5', 0), '5'); assert.equal(S.formatar('10', 6), '0.00001');
   // --- saldos
-  const base = (cfg = {}) => { const vistos = []; return { vistos, leitor: S.createLeitorSaldos({ now: () => NOW, rpcs: ['a', 'b', 'c'], fetchFn: async (u, i) => {
+  const base = (cfg = {}) => { const vistos = []; return { vistos, leitor: S.createLeitorSaldos({ now: () => NOW, rpcs: ['a', 'b', 'c'], pausaMs: 0, fetchFn: async (u, i) => {
     const c = { altura: 1000, wei: 5n * 10n ** 17n, usdc: 161000n, token: { result: w(7n) }, casas: { result: w(2) }, hash: w(99), ...(cfg.todos || {}), ...(cfg[u] || {}) };
     if (c.baixo) throw new Error('baixo');
-    const l = JSON.parse(i.body); vistos.push(...l.map((x) => [u, x]));
+    const l = JSON.parse(i.body); assert.ok(l.length <= 3, 'há RPC públicos que recusam lotes maiores'); if (c.soluco && !vistos.some(([x]) => x === u + '!')) { vistos.push([u + '!', { method: 'eth_blockNumber' }]); throw new Error('soluço'); } vistos.push(...l.map((x) => [u, x]));
     return { json: async () => l.map((x) => ({ id: x.id, ...(x.method === 'eth_blockNumber' ? { result: q(c.altura) } : x.method === 'eth_getBlockByNumber' ? { result: { hash: c.hash, timestamp: q(1798286400) } }
       : x.method === 'eth_getBalance' ? { result: q(c.wei) } : x.params[0].to === S.USDC ? { result: w(c.usdc) } : x.params[0].data === '0x313ce567' ? c.casas : c.token) })).reverse() };
   } }) }; };
   const pede = (cfg, contrato = TOKEN) => base(cfg).leitor.ler(S.lerPedido(sp({ endereco: ALVO, contrato })).pedido);
   const m = base({ b: { altura: 990 } }); const l = await m.leitor.ler({ endereco: ALVO, contrato: TOKEN });
-  assert.equal(l.verificado, true); assert.equal(l.bloco.numero, 988); assert.equal(l.eth.valor, '0.5'); assert.equal(l.usdc.valor, '0.161'); assert.equal(l.token.valor, '0.07'); assert.equal(l.fontes_ok.length, 3);
-  for (const [, x] of m.vistos) if (x.method !== 'eth_blockNumber') assert.ok(x.params.includes(q(988)), 'tudo no mesmo bloco');
+  assert.equal(l.verificado, true); assert.equal(l.bloco.numero, 986); assert.equal(l.eth.valor, '0.5'); assert.equal(l.usdc.valor, '0.161'); assert.equal(l.token.valor, '0.07'); assert.equal(l.fontes_ok.length, 3);
+  for (const [, x] of m.vistos) if (x.method !== 'eth_blockNumber') assert.ok(x.params.includes(q(986)), 'tudo no mesmo bloco');
   assert.ok(m.vistos.filter(([, x]) => x.params[0]?.data?.startsWith('0x70a08231')).every(([, x]) => x.params[0].data.endsWith(ALVO.slice(2).toLowerCase())), 'lê o endereço pedido');
   for (const c of [{ b: { wei: 1n } }, { b: { usdc: 1n } }, { b: { token: { result: w(1) } } }, { b: { hash: w(98) } }]) { const x = await pede(c); assert.equal(x.estado, 'discordam'); assert.ok(!x.verificado && !x.eth && !x.usdc && !x.token && !x.bloco); }
   const so = await pede({ b: { baixo: true }, c: { baixo: true } }); assert.equal(so.estado, 'fonte_unica'); assert.equal(so.eth, null); assert.equal(so.fontes_falhadas.length, 2);
+  assert.equal((await pede({ b: { baixo: true }, c: { soluco: true } })).estado, 'concordam', 'uma falha passageira repete-se uma vez');
   assert.equal((await pede({ todos: { baixo: true } })).estado, 'sem_fontes');
   for (const t of [{ result: '0x' }, { error: { code: 3, message: 'execution reverted' } }]) { const x = await pede({ todos: { token: t } }); assert.equal(x.verificado, true); assert.equal(x.token.responde_como_erc20, false); assert.equal(x.token.atomico, null); }
   assert.equal((await pede({ todos: { token: { error: { code: -32005, message: 'rate limit' } } } })).estado, 'sem_fontes', 'um limite de uso não vira "não é ERC-20"');
@@ -108,6 +109,8 @@ const estragos = [
   ['_leitura-saldos.js', 'wei: BigInt(wei).toString(), usdc', "wei: '0', usdc"],
   ['_leitura-saldos.js', "throw new Error('erro RPC'); }\n    return palavra", "return null; }\n    return palavra"],
   ['_leitura-saldos.js', "alvo.slice(2).toLowerCase().padStart", "USDC.slice(2).toLowerCase().padStart"],
+  ['_leitura-saldos.js', 'const POR_LOTE = 3;', 'const POR_LOTE = 9;'],
+  ['_leitura-saldos.js', 'try { return await f(); } catch {', 'return f(); try { } catch {'],
   ['_leitura-ancora.js', "=== raiz : null", "!== '' : null"],
   ['_leitura-ancora.js', " || inverter(sha256d(Buffer.from(cab, 'hex')).toString('hex')) !== hash", ''],
   ['_leitura-ancora.js', "hash !== null && hash.toLowerCase() !== recibo.digest", 'false'],

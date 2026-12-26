@@ -6,7 +6,7 @@ A ORA entendeu: construir as duas. O preço (0,01 USDC), a carteira e a forma de
 
 ## As duas leituras
 
-**`GET /leitura?endereco=0x…[&contrato=0x…]`** devolve ETH, USDC e, se pedido, um token ERC-20 de qualquer endereço da Base. Tudo no mesmo bloco, com o hash dele. Só há valores quando pelo menos duas de quatro fontes públicas devolvem exactamente o mesmo. Sem parâmetros, a porta responde como antes.
+**`GET /leitura?endereco=0x…[&contrato=0x…]`** devolve ETH, USDC e, se pedido, um token ERC-20 de qualquer endereço da Base. Tudo no mesmo bloco, com o hash dele. Só há valores quando pelo menos duas de cinco fontes públicas devolvem exactamente o mesmo. Sem parâmetros, a porta responde como antes.
 
 **`GET /leitura/ancora?ots=<.ots em base64url>[&sha256=<hash do ficheiro>]`** diz se um recibo OpenTimestamps chega mesmo ao bloco Bitcoin que indica. O cabeçalho do bloco é pedido a duas fontes, o hash é refeito aqui e a raiz lê-se de dentro dele. O cabeçalho vai na resposta, para quem compra refazer a conta. O ficheiro nunca é pedido e o recibo não é guardado.
 
@@ -29,4 +29,4 @@ A ORA entendeu: construir as duas. O preço (0,01 USDC), a carteira e a forma de
 - Um URL tem limite de tamanho: o recibo vai até 8 192 bytes.
 - **Procura:** não provada. No catálogo da Coinbase, a 26/12, das 150 casas que parecem vender saldos só 3 chegaram a 10 pagadores em 30 dias; das 9 que tratam de provas de tempo em Bitcoin, nenhuma, e há quem confirme recibos a 0,003 USDC. O que esta porta traz de diferente é não cobrar o que não confirma e devolver a prova inteira. Se isso chega para alguém comprar, só um pagamento de fora o dirá.
 
-Fornecedores: quatro RPC públicos da Base e duas fontes Esplora; bastam duas da Base, mas as duas Esplora são precisas. Verificador: `npm run leitura-pedida:verify`.
+Fornecedores: cinco RPC públicos da Base (que recebem o endereço pedido) e duas fontes Esplora; bastam duas da Base, mas as duas Esplora são precisas. Os RPC foram escolhidos por medida: de 19 públicos, os cinco responderam 10 vezes em 10; com a primeira lista, 5 leituras em 15 ficavam sem duas fontes. Verificador: `npm run leitura-pedida:verify`.
