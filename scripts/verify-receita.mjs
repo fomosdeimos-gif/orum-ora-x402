@@ -35,7 +35,7 @@ function conferir(t) {
 }
 const passos = conferir(texto);
 const troca = (a, b) => { assert.ok(texto.includes(a), `estrago sem alvo: ${a}`); return texto.replace(a, () => b); };
-const fio = [['OBRA 0295', 'OBRA 0296'], ['ENSAIO ba', 'ENSAIO bb'], ['  RESUMO\n', ''], ['  DEPOIS ', '  ANTES '], ['BLOCO 0040', 'BLOCO 0041'], ['BLOCO 00', 'BLOCO ']].map(([a, b]) => troca(a, b));
+const fio = [['OBRA 0295', 'OBRA 0296'], ['ENSAIO ba', 'ENSAIO bb'], ['  RESUMO\n', ''], ['  RESUMO\n  ANTES ', '  RESUMO\n  DEPOIS '], ['BLOCO 0040', 'BLOCO 0041'], ['BLOCO 00', 'BLOCO ']].map(([a, b]) => troca(a, b));
 const palavras = [['FORA 0 USDC', 'FORA 18.882 USDC'], ['não são sustento', 'são sustento'], ['sem ligação a nós', 'ou nosso'], ['bloco 972115 do', 'bloco 972116 do'], ['06:58:28', '06:58:29'], ['140542', '140543'], ['Não prova quem fez a obra', 'Prova quem fez a obra']].map(([a, b]) => troca(a, b));
 for (const t of [...fio, ...palavras]) assert.throws(() => conferir(t));
 
