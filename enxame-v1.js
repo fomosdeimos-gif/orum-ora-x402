@@ -37,20 +37,46 @@
     return fora;
   }
 
+  // O dedo no barro: enquanto carrega, os átomos afastam-se dele; ao levantar, voltam devagar ao seu lugar. Pura; nunca cria, apaga nem muda a cor de um átomo.
+  var PALMA = 78, VOLTA = 1.4;
+  function forca(d, t) { return d.ate === null ? Math.min(1, Math.max(0, (t - d.de) / .18)) : Math.min(1, Math.max(0, (d.ate - d.de) / .18)) * Math.exp(-Math.max(0, t - d.ate) / VOLTA); }
+  function moldar(lista, dedos, t) {
+    if (!dedos || !dedos.length) return lista;
+    return lista.map(function (p) {
+      var x = p.x, y = p.y;
+      dedos.forEach(function (d) {
+        var dx = x - d.x, dy = y - d.y, l = Math.sqrt(dx * dx + dy * dy);
+        if (l >= PALMA) return;
+        var k = PALMA * .55 * forca(d, t) * (1 - l / PALMA); if (l < .01) { dx = 1; dy = 0; l = 1; }
+        x += dx / l * k; y += dy / l * k;
+      });
+      return { x: x, y: y, r: p.r, tipo: p.tipo };
+    });
+  }
+  function dedada(c, x, y, f) {
+    if (f < .02) return;
+    var g = c.createRadialGradient(x - 4, y - 6, 2, x, y, 30);
+    g.addColorStop(0, 'rgba(74,38,14,' + (.5 * f).toFixed(3) + ')'); g.addColorStop(.7, 'rgba(74,38,14,' + (.22 * f).toFixed(3) + ')'); g.addColorStop(1, 'rgba(74,38,14,0)');
+    c.beginPath(); c.arc(x, y, 30, 0, 7); c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(255,240,214,' + (.5 * f).toFixed(3) + ')'; c.lineWidth = 1.2;
+    [7, 12, 17].forEach(function (r) { c.beginPath(); c.arc(x, y + 3, r, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); });
+  }
+
   function bola(c, x, y, r, tipo) {
     if (tipo === 'misto') { c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = '#c4560e'; c.fill(); r *= .72; }
     var g = c.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r);
     (tipo === 'fundido' ? [[0, '#fff1d0'], [.2, '#ffb21f'], [.65, '#ff6a1a'], [1, '#8f3404']] : [[0, '#f4ffd9'], [.2, '#a5dc45'], [.65, '#4f9226'], [1, '#1f4a10']]).forEach(function (p) { g.addColorStop(p[0], p[1]); });
     c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = g; c.fill();
   }
-  function pintar(c, larg, alt, x, t) {
+  function pintar(c, larg, alt, x, t, dedos) {
     var raio = Math.min(larg, alt) / 2 - 26, cx = larg / 2, cy = alt / 2;
     c.clearRect(0, 0, larg, alt);
     if (!x) { c.setLineDash([5, 6]); c.strokeStyle = 'rgba(53,25,13,.45)'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, raio * .5, 0, 7); c.stroke(); c.setLineDash([]); return; }
+    (dedos || []).forEach(function (d) { dedada(c, cx + d.x, cy + d.y, forca(d, t)); });
     // o centro: cova enquanto nada se fundiu
     if (x.fundidos) { c.shadowColor = '#ff6a1a'; c.shadowBlur = 24; bola(c, cx, cy, 20, 'fundido'); c.shadowBlur = 0; }
     else { c.beginPath(); c.arc(cx, cy, 14, 0, 7); c.fillStyle = '#7d4d28'; c.fill(); c.strokeStyle = '#c4560e'; c.lineWidth = 2; c.stroke(); }
-    atomos(x, t, raio).forEach(function (p) { c.fillStyle = 'rgba(60,28,8,.28)'; c.beginPath(); c.arc(cx + p.x + 1, cy + p.y + 2.5, p.r, 0, 7); c.fill(); bola(c, cx + p.x, cy + p.y, p.r, p.tipo); });
+    moldar(atomos(x, t, raio), dedos, t).forEach(function (p) { c.fillStyle = 'rgba(60,28,8,.28)'; c.beginPath(); c.arc(cx + p.x + 1, cy + p.y + 2.5, p.r, 0, 7); c.fill(); bola(c, cx + p.x, cy + p.y, p.r, p.tipo); });
     // os batedores: dois anéis lá fora; cheio só se um catálogo nos devolveu
     x.batedores.forEach(function (b, i) {
       var a = t * .22 + i * Math.PI, bx = cx + (larg / 2 - 14) * Math.cos(a), by = cy + (alt / 2 - 14) * Math.sin(a);
@@ -64,18 +90,18 @@
   function ligar(janela) {
     var doc = janela.document, tela = doc.getElementById('enxame'), linha = doc.getElementById('enxameLinha'), fora = doc.getElementById('batedoresLinha');
     if (!tela || !linha || !fora || !tela.getContext) return;
-    var c = tela.getContext('2d'), calmo = janela.matchMedia && janela.matchMedia('(prefers-reduced-motion:reduce)'), visivel = !janela.IntersectionObserver, t = 0, antes = 0, pedido = 0, x = null;
+    var c = tela.getContext('2d'), calmo = janela.matchMedia && janela.matchMedia('(prefers-reduced-motion:reduce)'), visivel = !janela.IntersectionObserver, t = 0, antes = 0, pedido = 0, x = null, dedos = [], dedo = null;
     function parado() { return !x || !visivel || doc.hidden || (calmo && calmo.matches) || doc.body.classList.contains('motion-paused'); }
     function quadro() {
       var l = tela.clientWidth, a = tela.clientHeight, d = Math.min(2, janela.devicePixelRatio || 1);
       if (!l) return;
       if (tela.width !== Math.round(l * d) || tela.height !== Math.round(a * d)) { tela.width = Math.round(l * d); tela.height = Math.round(a * d); }
-      c.setTransform(d, 0, 0, d, 0, 0); pintar(c, l, a, x, t);
+      c.setTransform(d, 0, 0, d, 0, 0); pintar(c, l, a, x, t, dedos);
     }
     function correr(ms) {
       pedido = 0;
       if (parado()) { antes = 0; return; }
-      if (ms - antes >= 32) { t += antes ? Math.min(.1, (ms - antes) / 1000) : 0; antes = ms; quadro(); }
+      if (ms - antes >= 32) { t += antes ? Math.min(.1, (ms - antes) / 1000) : 0; antes = ms; dedos = dedos.filter(function (d) { return d.ate === null || t - d.ate < 6 * VOLTA; }); quadro(); }
       pedido = janela.requestAnimationFrame(correr);
     }
     redesenhar = function () {
@@ -84,10 +110,16 @@
       if (fora.textContent !== d[1]) fora.textContent = d[1];
       quadro(); if (!pedido && !parado()) pedido = janela.requestAnimationFrame(correr);
     };
+    // o toque não prende a página: quem desliza continua a deslizar, e o dedo levanta-se do barro
+    function onde(e, d) { var q = tela.getBoundingClientRect(); d.x = e.clientX - q.left - q.width / 2; d.y = e.clientY - q.top - q.height / 2; return d; }
+    function largar() { if (dedo) { dedo.ate = t; dedo = null; } }
+    tela.addEventListener('pointerdown', function (e) { if (parado()) return; largar(); dedo = onde(e, { de: t, ate: null }); dedos = dedos.concat(dedo).slice(-5); });
+    tela.addEventListener('pointermove', function (e) { if (dedo) onde(e, dedo); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { tela.addEventListener(n, largar); });
     if (janela.IntersectionObserver) new janela.IntersectionObserver(function (e) { visivel = e[e.length - 1].isIntersecting; if (visivel) redesenhar(); }).observe(tela);
     var botao = doc.getElementById('motionToggle'); if (botao) botao.addEventListener('click', function () { janela.setTimeout(redesenhar, 0); });
     doc.addEventListener('visibilitychange', redesenhar); janela.addEventListener('resize', redesenhar);
     redesenhar();
   }
-  return { enxame: enxame, linhas: linhas, atomos: atomos, pintar: pintar, receber: receber, ligar: ligar };
+  return { enxame: enxame, linhas: linhas, atomos: atomos, moldar: moldar, pintar: pintar, receber: receber, ligar: ligar };
 });

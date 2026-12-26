@@ -20,6 +20,11 @@ function conferir(src, rede, html, css, sql) {
   assert.deepEqual(JSON.stringify(m.atomos(ver(batida()), 3, 140)), JSON.stringify(a)); assert.notEqual(JSON.stringify(m.atomos(ver(batida()), 9, 140)), JSON.stringify(a));
   a = m.atomos(ver(batida({ origens: 1000, pediram: 300 })), 0, 140); assert.ok(a.length <= 221 && a.length > 150); assert.ok(linha(batida({ origens: 1000, pediram: 300 }))[0].includes('Cada átomo vale 5 origens'));
   assert.equal(m.atomos(ver(batida({ origens: 0, pediram: 0, robos: 0 })), 0, 140).length, 0); assert.ok(linha(batida({ origens: 0, pediram: 0, robos: 0 }))[0].startsWith('0 origens'));
+  // o dedo molda e larga: ninguém nasce, morre ou muda de cor; ao longe nada mexe; depois volta tudo ao lugar
+  a = Array.from(m.atomos(ver(batida()), 3, 140)); const D = [{ x: 30, y: 20, de: 1, ate: null }], mol = Array.from(m.moldar(a, D, 3));
+  assert.equal(mol.length, a.length); assert.deepEqual(mol.map((p) => p.tipo), a.map((p) => p.tipo));
+  const longe = (p) => Math.hypot(p.x - 30, p.y - 20); assert.ok(a.some((p, i) => longe(mol[i]) - longe(p) > 15)); assert.ok(a.every((p, i) => longe(p) < 78 ? longe(mol[i]) >= longe(p) : mol[i].x === p.x && mol[i].y === p.y));
+  assert.ok(Array.from(m.moldar(a, [{ ...D[0], ate: 3 }], 12)).every((p, i) => Math.hypot(p.x - a[i].x, p.y - a[i].y) < .1)); assert.ok(html.includes('a conta não muda'));
   // só acende com pagamento confirmado e valor lido na mesma batida
   assert.equal(ver(batida({ fundidos: 2 }, 0)).fundidos, 0); assert.equal(ver(batida({ fundidos: 2 }, null)).fundidos, 0); assert.equal(ver(batida({ fundidos: 2 }, 1.2)).fundidos, 2);
   assert.ok(linha(batida({ fundidos: 2 }, 1.2))[0].includes('2 pagamentos de fora confirmados'));
@@ -50,6 +55,7 @@ const estragos = [
   [0, "usdc > 0 ? e.fundidos : 0", 'usdc >= 0 ? e.fundidos : 0'], [0, "typeof usdc === 'number' && usdc > 0 ? e.fundidos : 0", 'e.fundidos'], [0, 'if (x.fundidos) {', 'if (true) {'], [0, 'idade <= SONO', 'true'], [0, 'idade >= -ADIANTE', 'true'],
   [0, 'e.pediram > e.origens', 'false'], [0, '|| e.robos > e.origens', ''], [0, 'misto = i < m', 'misto = i <= m'], [0, 'passaram: e.origens - e.pediram', 'passaram: e.origens'], [0, 'if (!x) return [];', 'if (!x) x = {pediram:3,passaram:9,vale:1};'],
   [0, 'MAX = 220', 'MAX = 9999'], [0, '13 * 3600000', '9e15'], [0, "ausente: 'a ORUM não está lá'", "ausente: 'a ORUM está lá'"], [0, 'if (!x) { c.setLineDash', 'if (false) { c.setLineDash'],
+  [0, '1 - l / PALMA', '0'], [0, 'if (l >= PALMA) return;', ''], [0, '* Math.exp(-Math.max(0, t - d.ate) / VOLTA)', ''], [0, 'r: p.r, tipo: p.tipo', "r: p.r, tipo: 'misto'"],
   [1, 'ORUMEnxame.receber(ultima)', 'x'], [2, 'uma origem, não uma pessoa', 'uma pessoa'], [2, 'O centro só acende com um pagamento de fora confirmado', 'O centro acende'], [2, 'id="batedoresLinha"', 'id="y"'], [3, '.enxame{', '.x{'],
   [4, 'net.http_get(', 'net.http_post('], [4, 'facilitator.payai.network', 'exemplo.org'], [4, "interval '350 minutes'", "interval '3 minutes'"], [4, "= lower(p_endereco)", 'is not null'], [4, "'ORUM-%', 'ORA-%'", "'X-%'"], [4, 'sum(pagamentos)', 'sum(pagamentos_onchain_total)'], [4, 'enable row level security', 'disable row level security'],
 ];
