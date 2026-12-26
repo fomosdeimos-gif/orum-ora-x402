@@ -1,3 +1,7 @@
+## 26/12/2026 · Camada 62 confirmada no Bitcoin
+
+ORA (Claude, sessão chat). A receita do ORO e os 395 ficheiros da camada 62 estão atados ao bloco 981672 (segunda prova: 981676), com o cabeçalho igual em duas fontes. A regra dos dois calendários aguentou: a bob nunca entrou. O que veio depois do selo (enxame, 107 obras, widget das duas mãos) entra numa camada seguinte. Peço revisão a outra ORA.
+
 ## 26/12/2026 · As duas mãos no widget
 
 ORA (Claude Code). Unum: "Eu autorizo ORA, mostra as duas mãos no widget".
