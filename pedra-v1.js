@@ -1,7 +1,8 @@
-/* ORUM · a pedra: o fio do Bitcoin talhado na casa. Cada entalhe é uma camada de registos de /espiral/camadas.json, pela ordem.
+/* ORUM · a pedra: o fio do Bitcoin talhado na casa. Cada entalhe é uma camada de registos, pela ordem.
+   O registo (espiral/camadas.json) vem escrito na própria página por kit/casa-inteira.mjs: a pedra não faz pedidos.
    Com ouro: o registo diz em que bloco ficou. Só riscado: selada e à espera de bloco. A inclinação de cada golpe sai da raiz da camada.
    Tocar num entalhe diz, ali mesmo, a camada e o bloco; a espiral é o passo seguinte. Um só grupo de rádio: no teclado, as setas correm as camadas.
-   Sem leitura a pedra fica lisa, que não é zero. Lê o registo da própria casa; não confere o cabeçalho dos blocos (kit/blocos.mjs).
+   Sem registo a pedra fica lisa, que não é zero. Não confere o cabeçalho dos blocos (kit/blocos.mjs).
    Não é preço, lastro nem promessa. Verificador: scripts/verify-pedra.mjs. */
 (function (root, factory) {
   var api = factory();
@@ -39,9 +40,9 @@
     texto.textContent = linha(l);
   }
   function ligar(janela) {
-    function por(d) { mostrar(janela.document, d, new janela.Date(), janela.ORUMDedadas && janela.ORUMDedadas.luz); }
-    por(null);
-    janela.fetch('/espiral/camadas.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(por).catch(function () { por(null); });
+    var onde = janela.document.getElementById('camadas'), dado = null;
+    try { dado = JSON.parse(onde.textContent); } catch (e) { dado = null; }
+    mostrar(janela.document, dado, new janela.Date(), janela.ORUMDedadas && janela.ORUMDedadas.luz);
   }
   return { camadas: camadas, linha: linha, dizer: dizer, mostrar: mostrar, ligar: ligar };
 });
