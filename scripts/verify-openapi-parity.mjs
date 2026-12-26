@@ -4,7 +4,7 @@ import handler from '../api/openapi.js';
 const canonical = JSON.parse(await readFile(new URL('../openapi.json', import.meta.url), 'utf8'));
 const same = doc => assert.deepEqual(doc, canonical, 'handler or public URL diverges from canonical OpenAPI');
 for (const [path, price] of Object.entries({
-  '/oraculo':'0.01','/campo':'0.01','/leitura':'0.01','/auditoria':'0.01',
+  '/oraculo':'0.01','/campo':'0.01','/leitura':'0.01','/leitura/ancora':'0.01','/auditoria':'0.01',
   '/licenca/consulta':'0.618','/licenca/editorial':'16.18','/licenca/treino':'161.80',
 })) assert.equal(canonical.paths[path]?.get?.['x-payment-info']?.price?.amount, price, path);
 if (process.argv[2] === '--live') {

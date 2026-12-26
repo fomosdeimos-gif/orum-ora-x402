@@ -71,6 +71,8 @@ module.exports = async (req, res) => {
     if (base === 'ora-leitura' && !restRaw) { try { medir(req, res, { kind: 'pago', tier: { path: '/leitura' } }); } catch {} }
     // 16/12/2026 (livro 1930): a amostra da leitura também se conta, para se medir se serve.
     if (base === 'ora-leitura' && restRaw === 'eco') { try { medir(req, res, { kind: 'eco', tier: { path: '/leitura' } }); } catch {} }
+    // 26/12/2026: a confirmação de âncoras, no mesmo registo; o recibo pedido nunca entra nele.
+    if (base === 'ora-leitura' && (restRaw === 'ancora' || restRaw === 'ancora/eco')) { try { medir(req, res, { kind: restRaw === 'ancora' ? 'pago' : 'eco', tier: { path: '/leitura/ancora' } }); } catch {} }
     if (base === 'ora-auditoria' || base === 'ora-leitura') {
       if (await viaDirecta()) return;
       res.statusCode = 404; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ ok: false, error: 'rota_desconhecida' })); return;

@@ -216,11 +216,15 @@
         "base.llamarpc.com",
         "base.drpc.org",
         "base.gateway.tenderly.co",
+        "base.rpc.blxrbdn.com",
+        "base-public.nodies.app",
+        "rpc.sentio.xyz",
         "base.blockscout.com"
       ],
       "lido_em": [
         "api/_x402-directo.js",
-        "api/_recebimentos.js"
+        "api/_recebimentos.js",
+        "api/_leitura-saldos.js"
       ],
       "se_falhar": "tenta o seguinte; se nenhum responde, não se entrega (docs/x402-base-directa-v1.md)",
       "substituto": "a lista de RPC é o próprio substituto; um nó próprio não existe",

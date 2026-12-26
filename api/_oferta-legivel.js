@@ -20,7 +20,7 @@ function recurso(url, atomic, payTo, description) {
       description, mimeType: 'application/json', payTo, maxTimeoutSeconds: 300, asset: USDC, extra: { name: 'USD Coin', version: '2' } }] };
 }
 function recursosDaPorta(origin) {
-  const directas = ['ora-leitura', 'ora-oraculo', 'ora-x402', 'ora-auditoria'].map((base) => tierFor(base, '').tier)
+  const directas = [['ora-leitura', ''], ['ora-leitura', 'ancora'], ['ora-oraculo', ''], ['ora-x402', ''], ['ora-auditoria', '']].map(([base, rest]) => tierFor(base, rest).tier)
     .map((t) => recurso(`${origin}${t.path}`, t.atomic.toString(), WALLET, t.descricao));
   const licencas = catalogo.usar_arte.map((l) => recurso(origin + new URL(l.url).pathname, String(Math.round(l.usdc * 1e6)), l.payTo,
     `0001sensations · licença de uma fotografia de obra física: ${l.uso}. ?obra=<ID> escolhe a obra (ver /licenca/catalogo); o 402 diz qual é.`));

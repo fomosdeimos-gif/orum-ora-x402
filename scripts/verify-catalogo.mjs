@@ -31,7 +31,7 @@ for (const p of lista) {
   }
   assert.ok(comparar(p, []).length); mentiras++;
 }
-assert.equal(lista.length, 9, 'portas pagas no catálogo');
+assert.equal(lista.length, 10, 'portas pagas no catálogo');
 
 if (!process.argv.includes('--vivo')) {
   console.log(JSON.stringify({ verified: true, casos_de_mentira: mentiras, producao: 'nao lida (usar --vivo)' }));

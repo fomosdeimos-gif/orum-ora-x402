@@ -27,10 +27,11 @@ const S = 'https://s.example/functions/v1/ora-x402'; const velho = (u, a) => ({ 
 const comOrigem = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify({ resources: [velho(S, '330000'), velho(S + '/kernel', '3000000')] }), orig));
 assert.ok(!comOrigem.resources.some((r) => r.accepts[0].amount === '330000'), 'o preço antigo do Campo não se anuncia');
 assert.ok(comOrigem.resources.some((r) => r.resource === S + '/kernel'), 'o que só a origem serve fica');
-assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 7, 'nao duplica');
+assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 8, 'nao duplica');
 assert.equal(man.catalogo_unico, orig + '/catalogo.json');
 assert.ok(JSON.parse((await import('node:fs')).readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites.some(r => r.source === '/campo/eco' && r.destination === '/api/proxy?base=ora-x402&rest=eco'), 'a amostra /campo/eco anunciada precisa de rota');
 assert.ok(TIERS.leitura.descricao.length <= 200, 'a descricao da /leitura cabe inteira no 402 v1');
+assert.ok(TIERS.ancora.descricao.length <= 200, 'a descricao da /leitura/ancora cabe inteira no 402 v1');
 const api = JSON.parse(readFileSync(new URL('../openapi.json', import.meta.url)));
 assert.equal(api.paths['/leitura'].get['x-payment-info'].price.amount, TIERS.leitura.usdc);
 assert.match(readFileSync(new URL('../api/proxy.js', import.meta.url), 'utf8'), /bazaar\.text = acrescentar\(base, restRaw, upstream\.status[^\n]*\n\s*res\.end\(bazaar\.text\)/);
