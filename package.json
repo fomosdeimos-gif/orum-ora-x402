@@ -3,6 +3,7 @@
   "version": "2.8.0",
   "private": true,
   "scripts": {
+    "vendedores:ler": "node scripts/ler-vendedores.mjs",
     "widget:verify": "node scripts/verify-widget.mjs",
     "prova-pagador:verify": "node scripts/verify-prova-pagador.mjs",
     "postinstall": "npm run weave:verify",

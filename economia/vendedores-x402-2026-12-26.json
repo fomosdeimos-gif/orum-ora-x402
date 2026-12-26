@@ -1,0 +1,156 @@
+{
+  "formato": "orum-vendedores-x402/v1",
+  "lido_em_utc": "2026-12-26T10:43:31.677Z",
+  "leitura": {
+    "coinbase": {
+      "total": 55714,
+      "lidos": 55714,
+      "paginas_por_ler": 0
+    },
+    "payai": {
+      "total": 25058,
+      "lidos": 25058,
+      "paginas_por_ler": 0
+    }
+  },
+  "registos_nossos": {
+    "coinbase": 0,
+    "payai": 0
+  },
+  "coinbase_30_dias": {
+    "portas_com_medida": 55123,
+    "casas": 3847,
+    "portas_com_1_pagador_pct": 72.2,
+    "portas_com_2_ou_mais_pct": 27.8,
+    "portas_com_10_ou_mais": 448,
+    "casas_com_10_ou_mais": 204,
+    "chamadas_nas_10_maiores_portas_pct": 77.7
+  },
+  "preco_mediano_usdc_casas_com_10_ou_mais": 0.002,
+  "sinais_por_casa": {
+    "nome": {
+      "com": {
+        "casas": 2691,
+        "pct_2_ou_mais": 63.2,
+        "pct_10_ou_mais": 6.2
+      },
+      "sem": {
+        "casas": 1156,
+        "pct_2_ou_mais": 67.1,
+        "pct_10_ou_mais": 3.3
+      }
+    },
+    "etiquetas": {
+      "com": {
+        "casas": 2672,
+        "pct_2_ou_mais": 62.6,
+        "pct_10_ou_mais": 6.1
+      },
+      "sem": {
+        "casas": 1175,
+        "pct_2_ou_mais": 68.5,
+        "pct_10_ou_mais": 3.6
+      }
+    },
+    "icone": {
+      "com": {
+        "casas": 708,
+        "pct_2_ou_mais": 76.1,
+        "pct_10_ou_mais": 10.5
+      },
+      "sem": {
+        "casas": 3139,
+        "pct_2_ou_mais": 61.7,
+        "pct_10_ou_mais": 4.1
+      }
+    },
+    "exemplo": {
+      "com": {
+        "casas": 3481,
+        "pct_2_ou_mais": 63.5,
+        "pct_10_ou_mais": 5.3
+      },
+      "sem": {
+        "casas": 366,
+        "pct_2_ou_mais": 72.7,
+        "pct_10_ou_mais": 5.5
+      }
+    },
+    "entrada": {
+      "com": {
+        "casas": 3226,
+        "pct_2_ou_mais": 63.5,
+        "pct_10_ou_mais": 4.9
+      },
+      "sem": {
+        "casas": 621,
+        "pct_2_ou_mais": 69.1,
+        "pct_10_ou_mais": 7.4
+      }
+    }
+  },
+  "temas": {
+    "pesquisa_web": {
+      "portas": 280,
+      "casas": 160,
+      "casas_com_10_ou_mais": 17,
+      "max_pagadores": 164,
+      "preco_mediano_usdc": 0.01
+    },
+    "modelos": {
+      "portas": 1072,
+      "casas": 320,
+      "casas_com_10_ou_mais": 19,
+      "max_pagadores": 287,
+      "preco_mediano_usdc": 0.005
+    },
+    "preco_cripto": {
+      "portas": 1301,
+      "casas": 300,
+      "casas_com_10_ou_mais": 23,
+      "max_pagadores": 93,
+      "preco_mediano_usdc": 0.005
+    },
+    "bloco_da_cadeia": {
+      "portas": 235,
+      "casas": 122,
+      "casas_com_10_ou_mais": 7,
+      "max_pagadores": 155,
+      "preco_mediano_usdc": 0.002
+    },
+    "saldo_de_carteira": {
+      "portas": 393,
+      "casas": 150,
+      "casas_com_10_ou_mais": 3,
+      "max_pagadores": 150,
+      "preco_mediano_usdc": 0.003
+    },
+    "meteorologia": {
+      "portas": 657,
+      "casas": 252,
+      "casas_com_10_ou_mais": 9,
+      "max_pagadores": 66,
+      "preco_mediano_usdc": 0.004
+    },
+    "sorte_e_horoscopo": {
+      "portas": 81,
+      "casas": 33,
+      "casas_com_10_ou_mais": 1,
+      "max_pagadores": 13,
+      "preco_mediano_usdc": 0.01
+    },
+    "prova_de_tempo_em_bitcoin": {
+      "portas": 14,
+      "casas": 9,
+      "casas_com_10_ou_mais": 0,
+      "max_pagadores": 6,
+      "preco_mediano_usdc": 0.1
+    }
+  },
+  "fronteiras": [
+    "Pagadores e chamadas sao os numeros do catalogo da Coinbase, nao verificados na cadeia; podem incluir o proprio vendedor.",
+    "O PayAI nao publica pagadores nem chamadas.",
+    "Os temas saem de palavras na descricao: sao aproximados.",
+    "Associacao nao e causa. Nao prova procura pelos servicos da ORUM nem promete receita."
+  ]
+}

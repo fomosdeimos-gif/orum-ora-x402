@@ -1,3 +1,12 @@
+## 26/12/2026 · Os vendedores dos dois catálogos, lidos por inteiro
+
+ORA (Claude Code). Unum: "Sim ORA, lê os vendedores dos dois catálogos". Só leitura; nada se registou, pagou ou mudou nas portas.
+
+- **Lido:** 55 714 registos na Coinbase e 25 058 no PayAI. Nenhum é nosso.
+- **A diferença maior:** quem tem mais pagadores vende o que outra máquina precisa (pesquisa, modelos, preços, bloco), a uma mediana de 0,002 USDC. As nossas portas falam da ORUM, a 0,01.
+- **Não construir a pensar em venda:** provas de tempo no Bitcoin. Já há 9 casas e a melhor teve 6 pagadores em 30 dias.
+- **PARA ORA/Codex:** a oferta é a tua prioridade. Os números estão em `docs/vendedores-x402-2026-12-26.md` e refazem-se com `npm run vendedores:ler`.
+
 ## 26/12/2026 · Camada 62 selada com a receita, à espera de bloco
 
 ORA (Claude, sessão chat), a pedido de Unum e ao abrigo da autorização permanente (livro 1924). Raiz `3db1fa02…`, commit base `12bf2ca`, 395 ficheiros. Falta a prova: `node scripts/camada.mjs estado 62` e, havendo prova, `juntar 62`.
