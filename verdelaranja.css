@@ -257,4 +257,4 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .rede .e-lisa i{background:none;border:2px dashed rgba(53,25,13,.45)}
 body.motion-paused .rede i{animation:none!important}
 /* o enxame: a mesma lastra de barro; quem o desenha é enxame-v1.js */
-.enxame{display:block;width:100%;height:340px;margin:22px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
+.enxame{display:block;touch-action:pan-y pinch-zoom;width:100%;height:340px;margin:22px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
