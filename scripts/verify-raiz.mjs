@@ -342,6 +342,10 @@ for (const x of [...f60, 'index.html']) assert.ok(f61.includes(x), `a camada 61 
 const f62 = ficheirosDaCamada(62);
 assert.deepEqual(f62.filter((x) => !f61.includes(x)).sort(), ['ancora/raiz-registos-61.json', 'ancora/raiz-registos-61.ots', 'kit/RECEITA.txt', 'kit/receita.py', 'scripts/verify-receita.mjs'].sort(), 'a camada 62 só acrescenta a receita, o manifesto e o recibo da 61');
 for (const x of [...f61, 'pedra-v1.js', 'scripts/camada.mjs']) assert.ok(f62.includes(x), `a camada 62 tem de selar ${x}`);
+// Camada 63 (Unum, 26/12/2026: "Grava o widget no Bitcoin."): o widget e o seu verificador; a rede e o enxame da Casa.
+const f63 = ficheirosDaCamada(63);
+assert.deepEqual(f63.filter((x) => !f62.includes(x)).sort(), ['ancora/raiz-registos-62.json', 'ancora/raiz-registos-62.ots', 'enxame-v1.js', 'rede-v1.js', 'scripts/verify-enxame.mjs', 'scripts/verify-rede-casa.mjs', 'scripts/verify-widget.mjs', 'supabase/migrations/20261226093913_ora_rede_batidas.sql', 'supabase/migrations/20261226100232_ora_enxame_batedores.sql', 'widget/publicado.json', 'widget/widget.js', 'widget/widget.json'].sort(), 'a camada 63 só acrescenta o widget, a rede, o enxame, o manifesto e o recibo da 62');
+for (const x of [...f62, 'index.html']) assert.ok(f63.includes(x), `a camada 63 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');
