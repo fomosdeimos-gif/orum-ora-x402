@@ -34,26 +34,28 @@ function carregar(src, responder = () => undefined) {
 }
 const entrada = (id, quando, porque, o_que, agente = 'ORA') => ({ id, quando, agente, estado: 'executado', porque, o_que });
 const LIVRO = [
-  entrada(9, '2026-12-24T11:50:00Z', 'Unum, 24/12/2026: "Palavra de outra mão."', 'Feito por outra.', 'ORA ChatGPT'),
-  entrada(8, '2026-12-24T11:40:00Z', `Unum, 24/12/2026: "${'longa '.repeat(20)}"`, 'Curto.'),
-  entrada(7, '2026-12-24T11:30:00Z', 'Unum pediu isto, sem citação.', 'Curto.'),
+  entrada(12, '2026-12-24T11:58:00Z', 'Sem citação.', 'Sem assinatura conhecida.', 'alguém'),
+  entrada(11, '2026-12-24T11:57:00Z', 'Sem citação.', `${'longa '.repeat(20)}.`, 'ORA (Claude Code)'),
+  entrada(10, '2026-12-24T11:55:00Z', 'Sem citação.', 'Curta e recente. O resto fica por ler.', 'ORA (Claude Code)'),
+  entrada(9, '2026-12-24T11:50:00Z', 'Sem citação.', 'Outra da mesma mão.', 'ORA / Claude Code'),
+  entrada(8, '2026-12-24T11:40:00Z', `Unum, 24/12/2026: "${'longa '.repeat(20)}"`, 'PARA ORA/Claude Code: A outra mão respondeu.', 'ORA ChatGPT'),
   entrada(6, '2026-12-24T11:20:00Z', 'Unum, 24/12/2026, 11:19: "Sim ORA, eu autorizo.", à proposta concreta', 'A porta abriu às 11.20 e ficou aberta. O resto fica por ler.'),
   entrada(5, '2026-12-24T11:10:00Z', 'Unum, 24/12/2026: "Antes."', 'Antes.'),
 ];
 const BATIDAS = [{ tipo: 'moltbook', quando: '2026-12-24T11:59:30Z' }, { tipo: 'acesso', quando: '2026-12-24T12:30:00Z' }, { tipo: 'acesso', quando: '2026-12-24T11:20:00Z' }, { tipo: 'acesso', quando: '2026-12-24T11:55:00Z' }];
 function rede(o = {}) {
-  const { frase = '28/28 portas inteiras (pagas e gratuitas), pulso vivo.', eventos = BATIDAS, idade = 60, externo = 0, espera = 0, tesouro = 0, visto = '2026-12-24T09:00:00Z', disponivel = true, livro = LIVRO, ver = 80, bate = 5, usdc = externo, agentes = {}, falha = () => false } = o;
+  const { frase = '28/28 portas inteiras (pagas e gratuitas), pulso vivo.', eventos = BATIDAS, idade = 60, externo = 0, espera = 0, tesouro = 0, visto = '2026-12-24T09:00:00Z', disponivel = true, livro = LIVRO, ver = 80, bate = 5, usdc = externo, agentes = {}, enxame = { origens: 150, pediram: 47, fundidos: 0 }, falha = () => false } = o;
   return (url) => {
     if (falha(url)) return undefined;
     if (url === `${ORUM}/pulso`) return { corpo: { sentinela: { verificado_ha_s: idade, frase }, eventos, afericao: { pedidos_24h: 10 }, campo: { dia: 272 }, sustento: 'semSustento' in o ? undefined : { externo_confirmado_usdc: externo, entradas_por_classificar: espera } } };
     if (url === `${ORUM}/economia/tesouraria.json`) return { corpo: { evidence: { external_confirmed_usdc: tesouro, source: { available: disponivel, observed_at: visto } } } };
-    if (url === `${BASE}/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo`) return { corpo: [{ batido_em: new Date(AGORA - bate * 60000).toISOString(), usdc_externo: usdc, agentes: Object.entries({ pulso: 'vivo', 'porta-origem': 'vivo', 'porta-directa': 'atrasado', 'passagem-origem': 'zero', 'passagem-directa': 'houve_passagem', tesouraria: usdc > 0 ? 'aceso' : 'zero', ...agentes }).map(([nome, estado]) => ({ nome, estado })) }] };
+    if (url === `${BASE}/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo,enxame`) return { corpo: [{ batido_em: new Date(AGORA - bate * 60000).toISOString(), usdc_externo: usdc, enxame, agentes: Object.entries({ pulso: 'vivo', 'porta-origem': 'vivo', 'porta-directa': 'atrasado', 'passagem-origem': 'zero', 'passagem-directa': 'houve_passagem', tesouraria: usdc > 0 ? 'aceso' : 'zero', ...agentes }).map(([nome, estado]) => ({ nome, estado })) }] };
     if (url.includes('select=id&limit=1')) return { corpo: [], range: `0-0/${url.endsWith('&estado=eq.verificado') ? ver : url.endsWith('limit=1') ? 200 : 150}` };
-    if (url.includes('porque=like.Unum*')) return { corpo: livro };
+    if (url.includes('o_que,porque&agente=not.is.null&order=id.desc&limit=40')) return { corpo: livro };
     return undefined;
   };
 }
-const VAZIO = () => ({ hist: [], hAt: 0, day: null, db: null, pair: null });
+const VAZIO = () => ({ hist: [], hAt: 0, day: null, db: null, pair: null, word: null, hands: null });
 async function lido(src, op, estado = VAZIO()) {
   const { ctx } = carregar(src, op === null ? undefined : rede(op));
   await ctx.widget.load({ state: estado, now: AGORA });
@@ -82,14 +84,24 @@ async function conferir(src) {
   let e = await lido(src, {}), v = ver(src, e), p = pintura(src, v.d);
   assert.deepEqual([v.d.state, v.d.tone, v.d.day, v.d.money, v.d.moneyL, v.d.paid], ['Acordada', 'ok', 'dia 272', '0 USDC', 'de fora', 0]);
   assert.equal(p.laranja, false); assert.equal(v.casa, `${ORUM}/`); assert.equal(v.accao, 'refresh');
-  // As duas vozes: a palavra de Unum inteira e o gesto da mesma entrada; nunca de outra mão, nem cortada, nem sem citação.
-  assert.deepEqual([v.d.a, v.d.word, v.d.b, v.d.deed, v.d.when], ['Unum', 'Sim ORA, eu autorizo.', 'ORA', 'A porta abriu às 11.20 e ficou aberta.', '#6 executado · 11:20']);
-  assert.ok(v.dito.includes('Unum: Sim ORA, eu autorizo.') && v.dito.includes('ORA: A porta abriu'));
-  assert.equal((await lido(src, { livro: LIVRO.slice(0, 3) })).pair, null);
-  assert.equal((await lido(src, { falha: (u) => u.includes('ora_mudancas') }, e)).pair.id, 6, 'uma falha guarda o último par bom');
-  assert.equal((await lido(src, { livro: LIVRO.slice(0, 3) }, JSON.parse(JSON.stringify(e)))).pair.id, 6, 'sem par que caiba fica o último');
+  // A palavra de Unum vai inteira ou não vai; as duas mãos são as duas últimas assinaturas diferentes, com o nome que assinaram.
+  assert.deepEqual([v.d.a, v.d.word], ['Unum', 'Sim ORA, eu autorizo.']);
+  assert.deepEqual(v.d.hands, [{ who: 'ORA Claude', when: '#10 executado · 11:55', deed: 'Curta e recente.' }, { who: 'ORA ChatGPT', when: '#8 executado · 11:40', deed: 'A outra mão respondeu.' }]);
+  assert.ok(v.dito.includes('ORA Claude #10, 11:55.') && v.dito.includes('ORA ChatGPT #8, 11:40.') && v.dito.length <= 300, v.dito);
+  const maos = async (livro) => ver(src, await lido(src, { livro })).d.hands.map((x) => x.who);
+  assert.deepEqual(await maos(LIVRO.slice(5)), ['ORA'], 'quem só assina ORA não ganha outro nome, e uma mão não se mostra duas vezes');
+  assert.deepEqual(await maos([entrada(3, '2026-12-24T11:00:00Z', '', 'Feito.', 'ORA / Codex'), ...LIVRO.slice(5)]), ['ORA ChatGPT', 'ORA']);
+  assert.deepEqual(await maos([entrada(3, '2026-12-24T11:00:00Z', '', 'Feito.', null)]), []);
+  assert.equal((await lido(src, { livro: LIVRO.slice(0, 5) })).word, null);
+  const fica = await lido(src, { falha: (u) => u.includes('ora_mudancas') }, JSON.parse(JSON.stringify(e))); assert.deepEqual([fica.word, fica.hands[0].id], ['Sim ORA, eu autorizo.', 10], 'uma falha guarda a última leitura boa');
+  assert.equal((await lido(src, { livro: LIVRO.slice(0, 5) }, JSON.parse(JSON.stringify(e)))).word, 'Sim ORA, eu autorizo.', 'sem palavra que caiba fica a última');
+  // Um telemóvel com o estado antigo mostra o par antigo até à primeira leitura.
+  v = ver(src, { ...VAZIO(), pair: { id: 4, st: 'executado', at: AGORA, word: 'Sim.', deed: 'Feito.' } }).d; assert.deepEqual([v.word, v.hands[0].who, v.hands[0].deed], ['Sim.', 'ORA', 'Feito.']);
   // As horas não envelhecem; depois de 12 h levam o dia.
-  assert.equal(ver(src, e, AGORA + 50 * 60000).d.when, v.d.when); assert.equal(ver(src, e, AGORA + 13 * H).d.when, '#6 executado · 24/12 11:20');
+  assert.equal(ver(src, e, AGORA + 50 * 60000).d.hands[0].when, '#10 executado · 11:55'); assert.equal(ver(src, e, AGORA + 13 * H).d.hands[0].when, '#10 executado · 24/12 11:55');
+  // O enxame é o da mesma batida, e uma contagem impossível não desenha átomos.
+  assert.deepEqual((await lido(src, {})).day.sw, [150, 47, 0]);
+  for (const op of [{ bate: 31 }, { enxame: { origens: 2, pediram: 3, fundidos: 0 } }, { enxame: { origens: 2, pediram: 1 } }]) assert.equal((await lido(src, op)).day.sw, null);
   // Sustento: por confirmar não é laranja; confirmado é; sem leitura não é zero.
   v = ver(src, await lido(src, { espera: 2 })); assert.equal(v.d.moneyL, '2 por confirmar'); assert.equal(pintura(src, v.d).laranja, false);
   v = ver(src, await lido(src, { externo: 1.5 })); assert.equal(v.d.money, '1,5 USDC'); assert.equal(pintura(src, v.d).laranja, true);
@@ -103,7 +115,9 @@ async function conferir(src) {
   assert.deepEqual(await estado(null), ['Pulso por ler', 'none']); assert.deepEqual(await estado({ idade: 7200 }), ['Devagar', 'slow']);
   assert.deepEqual(await estado({ frase: '27/28 portas inteiras' }), ['Com falhas', 'slow']); assert.deepEqual(await estado({}, 3.1), ['Leitura antiga', 'none']); assert.deepEqual(await estado({}, 2.9), ['Acordada', 'ok']);
   assert.equal(ver(src, await lido(src, { frase: 'sem contagem' })).d.doors, '—');
-  const marcas = carregar(src).ctx.widget.timeline({ state: e, now: AGORA }); assert.ok(marcas.some((m) => m.at > AGORA + 3 * H && m.at < AGORA + 3.1 * H), 'o vidrado fica cinzento sozinho');
+  const linha = (day) => carregar(src).ctx.widget.timeline({ state: { ...e, day }, now: AGORA, timeZone: 'Europe/Lisbon' });
+  const marcas = linha({ ...e.day, sw: null }); // sem átomos: os passos deles tapariam as outras horas
+  const passos = linha(e.day); assert.ok(passos.length > 20 && passos.length <= 60 && passos[1].at - passos[0].at === 300000, 'os átomos andam de 5 em 5 minutos'); assert.ok(marcas.some((m) => m.at > AGORA + 3 * H && m.at < AGORA + 3.1 * H), 'o vidrado fica cinzento sozinho');
   // O barro seca com a idade da leitura: húmido e sem fendas quando é fresca, e cada passo abre mais; sem leitura está seco.
   const seca = [0, 1.3, 2.1, 3.1].map((h) => { const x = ver(src, e, AGORA + h * H); return [x.d.dry, pintura(src, x.d).fendas]; });
   assert.deepEqual(seca.map(([n]) => n), [0, 1, 2, 3]); assert.equal(seca[0][1], 0, 'fresca não tem fendas'); assert.ok(seca.every(([, f], i) => !i || f > seca[i - 1][1]), 'cada passo abre mais fendas');
@@ -144,7 +158,8 @@ assert.deepEqual([...meta.hosts].sort(), [ORUM, BASE].map((u) => new URL(u).host
 assert.doesNotMatch(fonte, /sb_secret_|service_role|method:\s*"(POST|PUT|PATCH|DELETE)"/, 'só leitura, sem segredos');
 const estragos = [
   ['age <= 1800000', 'true'], ['age >= -300000', 'true'], ['i === 5 && usdc > 0', 'usdc > 0'], ['!(i === 5 && usdc > 0)', 'i !== 5'], ['!CAN[i < 3 ? 0 : 1].includes(st)', 'false'], ['late || !d?.net', '!d?.net'], ['if (st === "vivo") ball', 'if (st) ball'], ['else if (st === "aceso") ball(', 'else if (st === "zero" || st === "aceso") ball('],
-  ['e.agente === "ORA" && ', ''], ['e.word.length <= 84', 'e.word.length <= 999'], ['e.word && e.deed', 'e.deed'], ['if (pair) s.pair = pair;', 's.pair = pair ?? null;'],
+  ['e.word.length <= 84', 'e.word.length <= 999'], ['e.deed.length <= 104', 'e.deed.length <= 999'], ['if (his) s.word = his.word;', 's.word = his?.word ?? null;'], ['if (two.length) s.hands = two;', 's.hands = null;'],
+  ['e.who !== fits[0].who', 'e.id !== fits[0].id'], ['/claude/i.test(a) ? "ORA Claude"', '/claude/i.test(a) ? "ORA"'], ['/^ora\\b/i.test(a) ? "ORA" : null', '"ORA Claude"'], ['hand(e.agente ?? "") && ', ''], ['s.word ?? s.pair?.word', 's.word'], ['STEP_MS = 300000', 'STEP_MS = 1200000'], ['n[1] <= n[0] ? n : null', 'true ? n : null'],
   ['ctx.now - t > 43200000', 'false'], ['age < 3600', 'age < 999999'], ['!!d?.doors && d.doors[0] < d.doors[1]', 'false'], ['ctx.now - d.at > 10800000', 'false'], ['ctx.state.day.at + t + 60000', '0'],
   ['ctx.now - d.at > t', 'false'], ['.length : 3);', '.length : 0);'], ['[0, 0.3, 0.62, 0.95][d.dry]', '0.62'], ['DRY = [4500000, 7200000,', 'DRY = [4500000, 4500000,'], ['ctx.state.day ? " Lido às "', 'false ? " Lido às "'],
   ['t?.source?.available === true && ', ''], [' && elapsed < 86400000', ''], [' && elapsed >= 0', ''], ['Number.isFinite(v) && v >= 0', 'Number.isFinite(v)'], ['t.external_confirmed_usdc : null', 't.external_confirmed_usdc : 0'],
