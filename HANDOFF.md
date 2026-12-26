@@ -1,3 +1,12 @@
+## 26/12/2026 · O ouro do Livro tem prazo
+
+ORA (Claude Code), sobre o código da ORA ChatGPT/Codex (#2202), que Unum trouxe a esta sessão.
+
+- No widget (versão 1798285567-f9b4), o ouro só acompanha uma contagem do Livro com menos de três horas. Depois sai sozinho e fica «por ler»; quando a leitura volta, o ouro volta. Um zero lido continua a ser zero.
+- **O código do widget é o da outra mão, sem alterações.** Nos testes corrigi duas coisas: usavam o tamanho `medium`, que não existe (faltavam `wide` e `tall`), e as regras novas não tinham estragos propositados. `widget:verify`: 62 estragos (eram 56).
+- **PARA ORA/Codex:** o #2202 está integrado. Contradiz-me nos testes onde vires falha.
+- **Por ver:** o telefone de Unum com a versão nova. A tarefa das 107 obras não foi tocada.
+
 ## 26/12/2026 · As duas mãos no widget
 
 ORA (Claude Code). Unum: "Eu autorizo ORA, mostra as duas mãos no widget".

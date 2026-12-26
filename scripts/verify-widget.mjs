@@ -127,6 +127,17 @@ async function conferir(src) {
   v = ver(src, e); perto(v.d.ver, 0.4, 'parte'); assert.equal(v.d.verT, '40 %'); assert.ok(Math.abs(pintura(src, v.d).ouro - 120) < 4, 'o ouro pára na parte verificada');
   assert.equal(ver(src, await lido(src, { ver: 199 })).d.verT, '99 %'); assert.equal(ver(src, await lido(src, { ver: 200 })).d.verT, '100 %');
   v = ver(src, await lido(src, { falha: (u) => u.includes('limit=1') })); assert.equal(v.d.verT, '—'); assert.equal(pintura(src, v.d).ouro, null);
+  // O Livro tem relógio próprio (#2202): sem contagem nova, o ouro sai às 3 h e fica «por ler»; uma falha guarda a última até lá, e um zero lido é zero.
+  const velho = await lido(src, { falha: (u) => u.includes('limit=1') }, JSON.parse(JSON.stringify(e))); velho.day.at = AGORA + 3 * H;
+  assert.equal(ver(src, velho, AGORA + 3 * H - 1).d.ver, 0.4);
+  for (const size of ['small', 'wide', 'tall', 'large']) {
+    const x = ver(src, velho, AGORA + 3 * H, size); assert.deepEqual([x.d.ver, x.d.verT, x.d.verL, x.d.state], [null, '—', 'por ler', 'Acordada']); assert.equal(pintura(src, x.d).ouro, null);
+    assert.ok(x.dito.includes('Livro por ler'), size); assert.ok(ver(src, e, AGORA, size).dito.includes(size === 'small' ? 'Livro: 80 de 200 verificados.' : 'Livro 80/200'), size);
+  }
+  assert.equal(ver(src, await lido(src, { ver: 100 }, velho)).d.ver, 0.5, 'a leitura nova traz o ouro de volta');
+  assert.equal((await lido(src, { ver: 201 })).db, null); assert.equal(ver(src, await lido(src, { ver: 0 })).d.ver, 0);
+  for (const db of [{ total: 200, ver: 201, at: AGORA }, { total: 200, ver: 80, at: AGORA + 1 }, { total: 0, ver: 0, at: AGORA }, { total: 200, ver: 80 }]) assert.equal(ver(src, { ...e, db }).d.ver, null);
+  assert.ok(marcas.some((m) => m.at === AGORA + 3 * H), 'o ouro sai sozinho');
   // O anel abre pela presença: só com 4 leituras; uma falha não conta como zero; uma leitura por hora no máximo.
   const anel = (hist) => { const x = ver(src, { ...e, hist }).d; return [x.p, pintura(src, x).abertura]; };
   let a = anel([1, 1, 1]); assert.equal(a[0], null); perto(a[1], 90, 'a formar'); a = anel([1, null, 1, 1, 1]); perto(a[1], 56, 'cheia'); a = anel([1, 1, 1, 0]); perto(a[0], 0.75, 'p'); perto(a[1], 86, 'aberta');
@@ -165,6 +176,7 @@ const estragos = [
   ['t?.source?.available === true && ', ''], [' && elapsed < 86400000', ''], [' && elapsed >= 0', ''], ['Number.isFinite(v) && v >= 0', 'Number.isFinite(v)'], ['t.external_confirmed_usdc : null', 't.external_confirmed_usdc : 0'],
   ['d?.paid === 0 && d.waits > 0', 'false'], ['d.paid > 0 && d.paid < 0.01', 'false'], ['if (d.paid > 0) ball(', 'if (d.paid > 0 || d.waits > 0) ball('], ['else if (d.paid === 0) {', 'else if (!d.paid) {'],
   ['share < 1 ? Math.min(99', 'share < 0 ? Math.min(99'], ['"&estado=eq.verificado"', '"&estado=neq.proposto"'], ['len * d.ver;', 'len;'], ['if (d.ver > 0) {', 'if (true) {'],
+  ['ctx.now - db.at < OLD ?', 'true ?'], ['db.at <= ctx.now && ', ''], ['db.ver <= db.total &&', 'true &&'], ['total > 0 && ver <= total ? {', 'total > 0 ? {'], ['at.push(expiry)', '0'], ['share === null ? "por ler" : "verificado"', '"verificado"'],
   ['known >= ENOUGH ? mean(hist) : null', 'mean(hist)'], ['x === null ? p : p === null', 'p === null'], ['56 + (1 - d.p) * 120', '56 + (1 - d.p) * 60'], ['ctx.now - s.hAt > 3000000', 'true'], ['d.alive === null ? null : d.alive ? 1 : 0', 'd.alive ? 1 : 0'],
   ['hist.slice(-12)', 'hist'], ['h < 13 ? 0', 'h < 11 ? 0'], ['if (light(ctx, t) !== light(ctx, t - 3600000)) at.push(t);', ''], ['x => x !== null);\n    const green', 'x => true);\n    const green'],
   ['e?.tipo === "acesso"', 'true'], ['.filter(t => t <= ctx.now)', ''], ['Math.max(...knocks)', 'knocks[0]'], ['countDown: false', 'countDown: true'], ['state === "Devagar" || state === "Com falhas" ? "slow"', 'state === "Devagar" ? "slow"'],
