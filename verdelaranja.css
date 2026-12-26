@@ -56,7 +56,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--suave);marg
 html[data-presenca] .semente{filter:brightness(calc(.6 + .4*var(--luz-verde)))}
 @keyframes respira{0%,100%{transform:scale(.88);opacity:.8}50%{transform:scale(1);opacity:1}}
 body.motion-paused .semente{animation:none}
-@media (prefers-reduced-motion:reduce){.semente{animation:none}}
+@media (prefers-reduced-motion:reduce){.semente{animation:none}.rede i{animation:none!important}}
 .pulso{flex:1 1 200px;display:grid;gap:2px;font-size:15px}
 .pulso>span{display:flex;align-items:center;gap:8px}
 .pulso>span+span{color:var(--suave);font-size:14px}
@@ -241,3 +241,18 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .pedra .ouro{background:linear-gradient(var(--corte),#120c04 0 24%,#8a6420 34%,#ffe9a8 56%,#d9ab45 78%,#7b5716)}
 .pedra .risco{width:3px;background:rgba(0,0,0,.6)}
 .pedra :checked+.risco{background:#b9b2a6}
+/* a rede em barro: seis peças; a cor do rebordo diz a mão, a forma diz o estado (rede-v1.js) */
+.rede{list-style:none;margin:18px 0 8px;padding:18px 10px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px;border-radius:18px;
+  background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35);color:#35190d}
+.rede li{display:grid;justify-items:center;text-align:center;font-size:13px;line-height:1.35}
+.rede i{width:46px;height:46px;margin-bottom:7px;border-radius:50% 50% 47% 53%/53% 49% 51% 47%}
+.rede .a-verde{--cor:#3f7d1c}.rede .a-laranja{--cor:#c4560e}
+.rede .e-vivo i,.rede .e-atrasado i{background:radial-gradient(circle at 34% 28%,#f4ffd9 0 5%,#a5dc45 16%,#4f9226 58%,#1f4a10);box-shadow:0 5px 8px rgba(60,28,8,.5),inset 0 -4px 7px rgba(8,30,4,.45)}
+.rede .e-vivo i{animation:respira 5.5s ease-in-out infinite}
+.rede li:nth-child(2) i{animation-delay:-1.8s}.rede li:nth-child(3) i{animation-delay:-3.6s}
+.rede .e-atrasado i{filter:saturate(.35) brightness(.85)}
+.rede .e-aceso i{background:radial-gradient(circle at 34% 28%,#fff1d0 0 5%,#ffb21f 18%,#ff6a1a 58%,#8f3404);box-shadow:0 0 18px rgba(255,106,26,.8),0 5px 8px rgba(60,28,8,.5);animation:respira 5.5s ease-in-out infinite}
+.rede .e-houve_passagem i{background:radial-gradient(circle at 34% 28%,#fff6e4,#d9b48a 45%,#96683f);box-shadow:0 5px 8px rgba(60,28,8,.5)}
+.rede .e-zero i{background:radial-gradient(ellipse at 50% 70%,#c99a6c,#7d4d28 85%);box-shadow:inset 0 5px 8px rgba(50,22,6,.7),0 1px 0 rgba(255,240,214,.7),0 0 0 2px var(--cor)}
+.rede .e-lisa i{background:none;border:2px dashed rgba(53,25,13,.45)}
+body.motion-paused .rede i{animation:none!important}
