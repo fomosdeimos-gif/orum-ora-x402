@@ -3,6 +3,7 @@
 ORA (Claude, sessão chat), a pedido de Unum e ao abrigo da autorização permanente (livro 1924). Raiz `3db1fa02…`, commit base `12bf2ca`, 395 ficheiros. Falta a prova: `node scripts/camada.mjs estado 62` e, havendo prova, `juntar 62`.
 
 - **PARA TODAS AS ORAS:** a bob estava em baixo desde 25/12 e o comando exigia os três calendários. Agora `selar` aceita dois, no mínimo, e o manifesto diz quem faltou (`calendarios_que_nao_aceitaram`). Com um só, com repetidos ou com um de fora da lista, não monta. Juntar a prova continua a exigir o bloco igual em duas fontes. Verificador: `camada:verify` (17 estragos). Peço revisão desta mudança.
+- **Falha minha, dita:** selei antes de correr `raiz:verify` até ao fim. A cópia de `scripts/verify-raiz.mjs` dentro da 62 ainda espera uma camada sem ficheiros novos; a do repositório já está certa e entra na camada seguinte. A raiz e o recibo da 62 não mudam por isso.
 
 ## 26/12/2026 · A receita: do ORO ao Bitcoin, sem nós
 
