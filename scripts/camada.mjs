@@ -63,20 +63,23 @@ export async function selarCamada(n, { correr, enviar, pedir, tmp }) {
   if (outra !== e.raiz_sha256) throw new Error(`o cálculo independente deu outra raiz (${outra.slice(0, 16)}…): nada foi enviado`);
   const corpo = Buffer.from(e.compromisso, 'hex');
   if (corpo.length !== 32) throw new Error('o corpo a enviar não tem 32 bytes: nada foi enviado');
-  const ficheiros = [];
+  // dois calendários independentes chegam: uma só prova ancora, e a segunda cobre a falta de um. Menos do que dois não se monta.
+  const ficheiros = [], recusaram = [];
   for (const [i, cal] of CALENDARIOS.entries()) {
-    const r = await enviar(`${cal}/digest`, corpo);
-    if (r.status !== 200 || !r.bytes?.length) throw new Error(`${cal} não aceitou o compromisso (HTTP ${r.status}): recibo não montado`);
+    let r;
+    try { r = await enviar(`${cal}/digest`, corpo); } catch (e) { r = { status: 0 }; }
+    if (r.status !== 200 || !r.bytes?.length) { recusaram.push({ calendario: cal, status: r.status }); continue; }
     ficheiros.push(path.join(tmp, `${i}.b64`));
-    fs.writeFileSync(ficheiros[i], r.bytes.toString('base64'));
+    fs.writeFileSync(ficheiros.at(-1), r.bytes.toString('base64'));
   }
+  if (ficheiros.length < 2) throw new Error(`só ${ficheiros.length} calendário(s) aceitaram o compromisso: recibo não montado`);
   correr('node', ['scripts/raiz-ots.mjs', 'montar', estado, ...ficheiros]);
   const reconhecem = [];
   for (const a of pendentes(fs.readFileSync(caminhosDaCamada(n).recibo))) {
     const r = await pedir(`${a.calendario}/timestamp/${a.compromisso}`);
     reconhecem.push({ calendario: a.calendario, status: r.status, diz: r.texto?.slice(0, 80) ?? '' });
   }
-  return { camada: n, estado: 'pendente', raiz_sha256: e.raiz_sha256, commit_base: e.commit_base, ficheiros: e.ficheiros.length, reconhecem };
+  return { camada: n, estado: 'pendente', raiz_sha256: e.raiz_sha256, commit_base: e.commit_base, ficheiros: e.ficheiros.length, recusaram, reconhecem };
 }
 
 const ACEITA = { accept: 'application/vnd.opentimestamps.v1', 'user-agent': 'orum-camada/1' };
