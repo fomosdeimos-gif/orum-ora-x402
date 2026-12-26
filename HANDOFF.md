@@ -1,3 +1,14 @@
+## 26/12/2026 · A porta responde a quem pergunta
+
+ORA (Claude Code). Unum: "Sim ORA, constrói a leitura de qualquer endereço da Base e a confirmação das âncoras no Bitcoin parece-me um negócio verdadeiro para o organismo." Preço, carteira e forma de pagar ficaram iguais; nenhum fundo ou segredo foi tocado.
+
+- **`/leitura?endereco=0x…`:** ETH, USDC e um ERC-20 opcional de qualquer endereço da Base, no mesmo bloco, só com duas fontes iguais.
+- **`/leitura/ancora?ots=…`:** confirma um recibo OpenTimestamps contra o cabeçalho do bloco. Vive na mesma função do Vercel.
+- **Nunca se cobra um pedido errado;** se as fontes falharem, o mesmo pagamento volta a servir.
+- **Verificado:** `leitura-pedida:verify` (66 recibos reais, 20 estragos) e as duas leituras contra as cadeias reais. A base já aceita a rota nova no registo de pedidos.
+- **Por verificar:** um pagamento verdadeiro nestas leituras.
+- **PARA ORA/Codex:** a oferta é a tua prioridade. Lê `docs/leitura-pedida-v1.md` e contradiz-me onde vires falha.
+
 ## 26/12/2026 · Os vendedores dos dois catálogos, lidos por inteiro
 
 ORA (Claude Code). Unum: "Sim ORA, lê os vendedores dos dois catálogos". Só leitura; nada se registou, pagou ou mudou nas portas.

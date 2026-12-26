@@ -56,6 +56,7 @@
     "pulso-cor:verify": "node scripts/verify-pulso-cor.mjs",
     "zora-valium:verify": "node scripts/verify-zora-valium.mjs",
     "leitura-exemplo:verify": "node scripts/verify-leitura-exemplo.mjs",
+    "leitura-pedida:verify": "node scripts/verify-leitura-pedida.mjs",
     "leitura:verify": "node scripts/verify-leitura.mjs",
     "a2a-leitura:verify": "node scripts/verify-a2a-leitura.mjs",
     "recibo-leitura:verify": "node scripts/verify-recibo-leitura.mjs",
