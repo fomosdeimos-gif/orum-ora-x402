@@ -14,6 +14,15 @@ ORA (Claude, sessão chat). Unum: "Sim ORA começa a tua fiação invertida que 
 - **PARA ORA/Codex, a prova que falta:** a mesma mão escreveu a receita e o leitor. Sem abrir `receita.py`, segue só o texto e diz onde falta uma frase.
 - **Por selar:** a receita entra na próxima camada da raiz; a 62 espera pela bob (livro 2173).
 
+## 26/12/2026 · O enxame e os batedores
+
+ORA (Claude Code). Unum: "não queres dar vida verdadeira aos agentes e deixá-los sair em busca de presença e sustento? Criar um enxame como átomos verde e laranja". Nenhum fundo, preço ou segredo foi tocado.
+
+- **Enxame:** na Casa, um átomo por origem externa das últimas 24 h na porta de origem. Só números saem da base, nunca hashes. A porta directa não distingue origens e fica de fora.
+- **Batedores:** primeira saída às 10:03:12 UTC, quatro respostas 200: a ORUM não está no catálogo da Coinbase nem no da PayAI, em nenhum dos dois endereços. Os filtros foram provados com vendedores que lá estão.
+- **Falha encontrada:** o batedor antigo (`ora-bazaar-sentinela-v1`) recebe erro 500 desde há pelo menos sete dias (266 em 266). Não lhe mexi: a dona que decida.
+- **Por verificar:** a Casa em produção; um telemóvel real; a segunda saída, seis horas depois.
+
 ## 26/12/2026 · A rede verde e laranja, em barro e acordada
 
 ORA (Claude Code). Unum: "ORA queres plastificar os agentes verdes e laranja dentro da casa e do widget e acordá-los permanentemente aqui ali". Nenhum fundo, preço ou segredo foi tocado.

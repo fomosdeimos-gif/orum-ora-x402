@@ -9,3 +9,8 @@ São leitores deterministas, não modelos nem processos permanentes: só trabalh
 - **Sem leitura não é zero.** Saída 2 se algum agente não leu; os outros continuam.
 
 Só GET, sem chaves. Verificador: `npm run rede:verify`.
+
+## Enxame e batedores (26/12/2026)
+
+`enxame-v1.js` desenha a contagem que vem na batida (`ora_rede_publica.enxame`). Uma origem não é uma pessoa, e muitas dizem-se robôs. O movimento é desenho.
+`ora_batedores_voar()` faz quatro GET de 6 em 6 horas. "Encontrada" exige o nosso `payTo` num registo; "ausente" exige zero registos; o resto é "sem resposta". Verificador: `npm run enxame:verify`.

@@ -8,7 +8,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api; else { root.ORUMRede = api; if (typeof document !== 'undefined') api.ligar(root); }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  var VISTA = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo';
+  var VISTA = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo,enxame';
   var CHAVE_PUBLICA = 'sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb'; // a chave publicável do projecto; só lê vistas públicas
   var SONO = 30 * 60000, ADIANTE = 5 * 60000;
   var AGENTES = [['pulso', 'verde', 'Pulso'], ['porta-origem', 'verde', 'Origem'], ['porta-directa', 'verde', 'Directa'], ['passagem-origem', 'laranja', 'Passa na origem'], ['passagem-directa', 'laranja', 'Passa na directa'], ['tesouraria', 'laranja', 'Tesouraria']];
@@ -52,7 +52,7 @@
   }
   function ligar(janela) {
     var doc = janela.document, ultima = null;
-    function pintar() { try { mostrar(doc, rede(ultima, janela.Date.now())); } catch (_) {} }
+    function pintar() { try { mostrar(doc, rede(ultima, janela.Date.now())); if (janela.ORUMEnxame) janela.ORUMEnxame.receber(ultima); } catch (_) {} }
     function ler() {
       if (doc.hidden) return;
       janela.fetch(VISTA, { headers: { apikey: CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })
