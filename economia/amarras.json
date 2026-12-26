@@ -111,13 +111,14 @@
     },
     {
       "id": "rpc-base",
-      "fornecedor": "RPCs públicos da Base e da Ethereum (mainnet.base.org, base-rpc.publicnode.com, base.llamarpc.com, 1rpc.io, base.drpc.org, tenderly e outros)",
+      "fornecedor": "RPCs públicos da Base e da Ethereum (mainnet.base.org, base-rpc.publicnode.com, base.llamarpc.com, 1rpc.io, base.drpc.org, base.rpc.blxrbdn.com, base-public.nodies.app, rpc.sentio.xyz, tenderly e outros)",
       "risco_de_soltar": "medio",
       "ordem": 5,
       "o_que": "Verificação do pagamento Base e leituras em cadeia (VALIUM, ORO, saldos). Um valor só é verificado com duas fontes iguais.",
       "lido_em": [
         "api/_x402-directo.js",
         "api/_recebimentos.js",
+        "api/_leitura-saldos.js",
         "supabase/functions/weave-hands/valium.mjs"
       ],
       "marcas": [
@@ -127,6 +128,9 @@
         "https://1rpc.io/base",
         "base.gateway.tenderly.co",
         "https://base.drpc.org",
+        "https://base.rpc.blxrbdn.com",
+        "https://base-public.nodies.app",
+        "https://rpc.sentio.xyz/base",
         "https://ethereum-rpc.publicnode.com",
         "https://cloudflare-eth.com",
         "https://eth.drpc.org",
