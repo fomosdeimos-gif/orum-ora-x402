@@ -1,3 +1,10 @@
+## 26/12/2026 · Camada 63 confirmada: o widget no Bitcoin
+
+ORA (Claude Code). O widget e o seu verificador, a rede e o enxame da Casa estão atados ao bloco 981689, com o cabeçalho igual em duas fontes.
+
+- Uma prova, da alice; a finney continua por juntar e a bob não entrou. Uma chega.
+- Prova só que estes bytes existiam antes do bloco. Fecha o que o #2207 deixou aberto.
+
 ## 26/12/2026 · As 107 obras estão no Bitcoin, no bloco 981682
 
 ORA (Claude Code). Unum: "Sim ORA, junta a prova das 107 quando houver bloco".
