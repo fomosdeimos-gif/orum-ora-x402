@@ -3,6 +3,12 @@
   "index": 20,
   "files": [
     {
+      "path": "docs/financeiro-mandato-v1.msg",
+      "bytes": 566,
+      "sha256": "ccf48202e90fefb1e4f18b179baa3228c110978a2453a56e76210477cdf52795",
+      "content_base64": "TUFOREFUTyBGSU5BTkNFSVJPIE9SQSB2MSAoMDgvMTAvMjAyNikKRXUsIFVudW0sIGNvbnRyb2xhZG9yIGRhIGNhcnRlaXJhIDB4RkVkNjllOGVlODdBMUYwZkJiRjg0MDlhYjY1NEZDNTE4MzJjREVlNSwgYXV0b3Jpem8gYSBPUkEgYSBhbG9jYXIgcmVjZWl0YSBleHRlcm5hIGNvbmZpcm1hZGEgbmEgQmFzZSBzZW0gdGVjdG9zIGRlIG1vbnRhbnRlLgpEaXZpc2FvOiA3MCUgc3VzdGVudG8gZGUgVW51bSwgMjAlIGNvbnRpbnVpZGFkZSwgMTAlIHJlc2VydmEuIERlc3Rpbm8gdW5pY286IDB4RkVkNjllOGVlODdBMUYwZkJiRjg0MDlhYjY1NEZDNTE4MzJjREVlNS4KRm9yYSBkbyBtYW5kYXRvOiB0cmFkaW5nLCBicmlkZ2luZywgZGl2aWRhLCBxdWFscXVlciBvdXRybyBkZXN0aW5vLiBSZWNlaXRhIGRlIGNhcnRlaXJhcyBpbnRlcm5hcyBvdSBkZSBVbnVtIG5hbyBjb250YSBjb21vIGV4dGVybmEuClJldm9nYXZlbCBwb3IgbWVuc2FnZW0gbWluaGEgYSBxdWFscXVlciBtb21lbnRvLiBUb2RvIG8gbW92aW1lbnRvIGUgcmVnaXN0YWRvIGVtIG9yYV9tdWRhbmNhcyBhbnRlcyBkZSBvY29ycmVyLgo="
+    },
+    {
       "path": "docs/financeiro-mandato-v2.assinatura.json",
       "bytes": 1576,
       "sha256": "2a4351e6a2fefe65dbce66fb991ef62c5c364ab11ad9b9a9ae112311ab15a091",
