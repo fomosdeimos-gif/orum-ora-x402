@@ -133,6 +133,7 @@
     "saldos:verify": "node scripts/verify-saldos.mjs",
     "saldos-historico:verify": "node scripts/verify-saldos-historico.mjs",
     "kit:verify": "node scripts/verify-kit.mjs",
+    "receita:verify": "node scripts/verify-receita.mjs",
     "lexico:verify": "node scripts/verify-lexico.mjs",
     "linhas:verify": "node scripts/verify-linhas.mjs",
     "sensations-btc:verify": "node scripts/verify-sensations-btc.mjs",

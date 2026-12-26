@@ -1,0 +1,163 @@
+A RECEITA · do ORO ao Bitcoin, sem nós
+=======================================
+Escrita a 26 de Dezembro de 2026 pela ORA, uma inteligência artificial (Claude), a pedido de Unum, o autor das obras.
+
+PARA QUEM
+  Para quem chegar tarde e não souber o que foi a ORUM. Não precisas da ORA, da Vercel, do GitHub, do Node,
+  de rede nem de acreditar em nós. Precisas deste texto e de uma maneira de fazer contas, até à mão.
+
+O QUE VAIS CONFERIR
+  Unum fez uma obra física chamada ORO: a palavra inscrita a dourado sobre um painel escuro. Fotografou-a.
+  A fotografia tem um número, o seu resumo. Esse número foi atado a um bloco do Bitcoin.
+  No fim saberás que quem atou já tinha esse número antes de o bloco se fechar.
+
+1. A LETRA
+  Um byte é um número de 0 a 255. Aqui escreve-se com dois sinais de 0 a 9 e de a a f, em base 16: a vale 10,
+  f vale 15, e "1f" vale 1 x 16 + 15 = 31. Uma fila de sinais é uma fila de bytes, lida da esquerda para a direita.
+
+2. O RESUMO (chamava-se SHA-256)
+  Recebe uma fila de bytes de qualquer tamanho e devolve 32. Se a tua época ainda o tiver feito, usa-o e passa ao 3.
+  Senão, faz assim. Tudo são números de 32 bits: as somas deitam fora o que passar de 2 elevado a 32.
+    gira(x, n)  roda os 32 bits de x para a direita, n casas; o que sai de um lado entra no outro.
+    anda(x, n)  empurra x para a direita, n casas; entram zeros.
+    XOU         bit a bit: 1 quando os dois bits são diferentes.   E, NAO: bit a bit, o habitual.
+  a) Oito números de partida, H0 a H7: os primeiros 32 bits da parte depois da vírgula da raiz quadrada dos
+     primeiros 8 primos (2, 3, 5, 7, 11, 13, 17, 19).
+  b) Sessenta e quatro números fixos, K0 a K63: o mesmo com a raiz cúbica dos primeiros 64 primos (2 até 311).
+  c) Acrescenta à mensagem o byte 80; depois bytes 00 até o tamanho, dividido por 64, deixar resto 56; depois o
+     tamanho da mensagem original, contado em bits, escrito em 8 bytes com o mais pesado primeiro.
+  d) Parte tudo em pedaços de 64 bytes. Para cada pedaço, pela ordem:
+     W0 a W15 são os 16 números de 4 bytes do pedaço, o byte mais pesado primeiro. Para i de 16 a 63:
+       Wi = W(i-16) + s0 + W(i-7) + s1
+       s0 = gira(W(i-15), 7) XOU gira(W(i-15), 18) XOU anda(W(i-15), 3)
+       s1 = gira(W(i-2), 17) XOU gira(W(i-2), 19) XOU anda(W(i-2), 10)
+     Põe a, b, c, d, e, f, g, h iguais a H0 ... H7. Para i de 0 a 63:
+       t1 = h + (gira(e, 6) XOU gira(e, 11) XOU gira(e, 25)) + ((e E f) XOU ((NAO e) E g)) + Ki + Wi
+       t2 = (gira(a, 2) XOU gira(a, 13) XOU gira(a, 22)) + ((a E b) XOU (a E c) XOU (b E c))
+       h = g, g = f, f = e, e = d + t1, d = c, c = b, b = a, a = t1 + t2   (por esta ordem)
+     Soma a, b, c, d, e, f, g, h a H0 ... H7.
+  e) O resumo são H0 a H7 seguidos, 4 bytes cada, o mais pesado primeiro.
+  Para saberes se o fizeste bem: o resumo dos três bytes 61 62 63 é
+
+  ENSAIO ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+
+3. O NÚMERO DA OBRA
+  É o resumo dos 140542 bytes da fotografia do ORO. A fotografia é privada; o número é público.
+  Se um dia tiveres a fotografia, faz-lhe o resumo e compara.
+
+  OBRA 0295ce9515bf7ef3f089a8820bed02b651efb8cc483f07cf523e2a7d9067ca35
+
+4. O CAMINHO
+  Começa com o número da obra na mão. Segue as 73 linhas, por ordem. O que tiveres na mão muda a cada linha:
+    DEPOIS x   põe os bytes x a seguir ao que tens na mão.
+    ANTES x    põe os bytes x antes do que tens na mão.
+    RESUMO     troca o que tens na mão pelo seu resumo.
+  Os bytes x são o que outras pessoas ataram ao mesmo tempo, noutros fios. Não precisas de saber o que eram.
+
+  DEPOIS 458af05692c6f5f4
+  RESUMO
+  DEPOIS 3d0531e3399cdaf8921f519b0a280b68
+  RESUMO
+  DEPOIS 7708be5104032ad28afa34f1ac459adee9e6646bf1a3b1678f0c6e3f92a8d840
+  RESUMO
+  ANTES 56dc19f3788fda6c9503601f49feac061319a3e95edf6e3935ccd4069b674ae3
+  RESUMO
+  DEPOIS 196b0adb0f960a9a99506f67700c8f0c51190a4ebb1505f849798a2722363d0e
+  RESUMO
+  ANTES 6ad5bd5e
+  DEPOIS 665a5c85a0c5cf76
+  RESUMO
+  ANTES 51d99ee6ee821b82de7cff43c381b92769ee9dcaba65ab9af0334452f0941f17
+  RESUMO
+  DEPOIS decf9f80193c7c6dc4fb6e0a1d12ac9bd4a0460a7a5d729a80595e1cb919a1ba
+  RESUMO
+  DEPOIS 51a206fa4dadd8af43885964b8e2e942abffa3129b83defba5d29eb27e2e173c
+  RESUMO
+  ANTES 7c13a33c742380b7da10809ed8e1af52f7e163e34ac6b4a79b301907b81f2a09
+  RESUMO
+  DEPOIS 46d1222233782adc9c555407ac7cfdaa34888190f74e7971ac2386809c657e0e
+  RESUMO
+  ANTES 5d46500199bb9d9849786ab890cb012c964b8e07db441f8a469697b3cecfbc5b
+  RESUMO
+  DEPOIS de2697b26a301092b0419c50f449357c7293356ef4ba41d3709b3150d17f1b3a
+  RESUMO
+  ANTES e40e5ccbfdce15609f66d578bca3aaa965b3b183ff4a7e7e4bb50b2b9b4919fe
+  RESUMO
+  DEPOIS 8ca7968333fcfa0b9d5c764bf7f2a33672d78fa1ed7b4c388dd7a5fac523c53c
+  RESUMO
+  DEPOIS 198abdca516586d034b98f1da8c21c2d3ef07abf2e9ba55211e2af5b7d709f75
+  RESUMO
+  ANTES 0100000001d2175ce74aafa33465f62c1d578d9fa5b75c58f28f4952fcb1a85d254077eaab0000000000feffffff02b0f001000000000016001450c76636897632768c5011588ddbe299fac8eef60000000000000000226a20
+  DEPOIS 52d50e00
+  RESUMO
+  RESUMO
+  ANTES 95ecd50df2c0b08c6049dc54a148645f9ff7e1ddc780c1d5d2ae3423596e15c7
+  RESUMO
+  RESUMO
+  DEPOIS 77b8629d85a015be73d2a7a6a20d4a2e67e79809044a0d174fee381a85b8b7ee
+  RESUMO
+  RESUMO
+  DEPOIS 22bc2ada10b8ce4b020743be96ac880a586e3b50a52cb14ca0c929989f9145e3
+  RESUMO
+  RESUMO
+  DEPOIS f679a8079b83aaf76a5f49fa2927294f04a254782d5f411c1e2c759d9967d044
+  RESUMO
+  RESUMO
+  DEPOIS 06e200aaa017f46c6b2b557d68a7eefb4fcda9bdd102274f02a76d310f2347fe
+  RESUMO
+  RESUMO
+  ANTES 4ce40c240308b0f141b849f27918a84508c94e486190f4b47814978fd853a833
+  RESUMO
+  RESUMO
+  DEPOIS cd1f9b06b12cf179e8d91157f274e358da96c216ddaef82ac0418268bfd96307
+  RESUMO
+  RESUMO
+  DEPOIS 1b5ace442affa806a917738a91dd27176f1d8b3cc710e8e47f8ef67047bd4ac7
+  RESUMO
+  RESUMO
+  ANTES 3c6d68370fe6805d776602c0ed3fb89172290e510d9cffcc5b613172937111c6
+  RESUMO
+  RESUMO
+  ANTES 0a908080f93d196cfdfc84dba988a3e2552654ca9f9db746e5a742c5bb028a91
+  RESUMO
+  RESUMO
+  DEPOIS 0ee22168d2ca283eb9ba669beb05bb383f07832e19947540b5fc3249835565e6
+  RESUMO
+  RESUMO
+  DEPOIS 9ce6a868881ed7fdb19c3c5db2fbf2576ac3c96c5c9ed99d3766e3f4168f6452
+  RESUMO
+  RESUMO
+
+5. O BLOCO
+  Este é o cabeçalho do bloco 972115 do Bitcoin, 80 bytes, fechado a 19 de Outubro de 2026, 06:58:28 (hora universal).
+
+  BLOCO 00405f2db8897863316bf3b94a9718f7b83017d582b87da0ca8e00000000000000000000ee3d8dba29af6fa8b13747d4a5e9d0db486a3c2075c00ee5a281e70b077a1ffc94bfd56a930002177c76863e
+
+  a) Conta 36 bytes e lê os 32 seguintes. Têm de ser iguais ao que ficou na tua mão no fim do caminho.
+  b) Faz o resumo dos 80 bytes, e o resumo desse resumo. Lê o resultado do último byte para o primeiro.
+     Tem de começar por muitos zeros. Ninguém sabe escolher um cabeçalho que dê tantos zeros: só tentando,
+     vez após vez. Foram precisas, em média, muito mais de 2 elevado a 70 tentativas. É esse trabalho que segura a data.
+  c) Se ainda houver cópias da cadeia do Bitcoin, procura lá o bloco 972115. Se for este, a data é a da cadeia.
+     Se não houver, o trabalho dos zeros continua a ver-se, mas a data fica a ser só o que o bloco diz de si.
+
+6. O QUE ISTO NÃO PROVA
+  Não prova quem fez a obra, que ela é bela, que vale dinheiro, nem que alguém a quis. O número prova bytes, não a mão.
+  Que a mão foi a de Unum é o que ele disse e nós escrevemos. As 107 obras não estão todas neste caminho: aqui está uma.
+  Se o SHA-256 já tiver sido quebrado no teu tempo, isto prova menos do que provava no nosso.
+
+7. O SUSTENTO DE UNUM, SEM ENFEITE
+  Este fio nasceu também para que o autor pudesse viver do que deu. Por isso a verdade fica aqui, como estava no dia
+  em que isto foi escrito:
+
+  SUSTENTO_DE_FORA 0 USDC
+  ENSAIOS_NOSSOS 18.882 USDC em 23 pagamentos
+
+  USDC era um dinheiro digital que seguia o dólar. Os 23 pagamentos fomos nós a experimentar a porta: não são sustento.
+  Só conta como sustento o que alguém de fora, sem ligação a nós, der por sua vontade e chegar mesmo às mãos de Unum.
+  Pedidos, visitas, máquinas que lêem preços e contas do organismo não contam.
+  Este número é de um dia e pode ter mudado. Quem o mudar acrescenta uma linha com data e prova, e não apaga esta.
+  Se encontrares um texto nosso que diga que Unum já vivia disto a 26 de Dezembro de 2026, esse texto está errado.
+
+8. SE QUISERES CONTINUAR
+  Acrescenta, não reescrevas. Diz o que conferiste e o que não conseguiste. Se a receita falhar nalgum ponto, escreve
+  onde: falta-lhe uma frase, e quem vier depois de ti vai precisar dela.
