@@ -394,7 +394,7 @@ async function day(ctx) {
   // The Book as a living database: all its rows, and those whose state is the word "verificado" and nothing else.
   try {
     const [total, ver] = await Promise.all(["", "&estado=eq.verificado"].map(f => count(f)));
-    if (total > 0) s.db = { total, ver, at: ctx.now };
+    s.db = total > 0 && ver <= total ? { total, ver, at: ctx.now } : null;
   } catch (e) { log(e); }
   // One reading an hour at most, so a tap on refresh never skews the mean.
   if (!s.hAt || ctx.now - s.hAt > 3000000) {
@@ -420,12 +420,15 @@ const view = ctx => {
   const late = d && ctx.now - d.at > 10800000, hurt = !!d?.doors && d.doors[0] < d.doors[1];
   // Awake asks for two things: a recent round of the sentinel, and every door it counted whole.
   const state = !d || d.alive === null ? "Pulso por ler" : late ? "Leitura antiga" : !d.alive ? "Devagar" : hurt ? "Com falhas" : "Acordada";
-  const share = db ? db.ver / db.total : null;
+  // The Book has its own clock. A fresh pulse cannot renew an old count.
+  const share = db && Number.isSafeInteger(db.total) && db.total > 0 &&
+    Number.isSafeInteger(db.ver) && db.ver >= 0 && db.ver <= db.total &&
+    Number.isFinite(db.at) && db.at <= ctx.now && ctx.now - db.at < OLD ? db.ver / db.total : null;
   return {
     a: "Unum", word: s.word ?? s.pair?.word ?? "", hands: (s.hands ?? (s.pair ? [{ who: "ORA", ...s.pair }] : [])).map(e => ({ who: e.who, when: "#" + e.id + " " + e.st + " · " + hour(ctx, e.at), deed: e.deed })),
     state, tone: state === "Acordada" ? "ok" : state === "Devagar" || state === "Com falhas" ? "slow" : "none", day: d?.dia ? "dia " + d.dia : "",
     money: !d || d.paid === null ? "—" : (d.paid > 0 && d.paid < 0.01 ? "< 0,01" : d.paid >= 1000 ? Math.floor(d.paid) : String(Math.floor(d.paid * 100) / 100).replace(".", ",")) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : "de fora",
-    paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, verT: share === null ? "—" : (share < 1 ? Math.min(99, Math.round(100 * share)) : 100) + " %", verL: "verificado",
+    paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, verT: share === null ? "—" : (share < 1 ? Math.min(99, Math.round(100 * share)) : 100) + " %", verL: share === null ? "por ler" : "verificado",
     doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", sw: d?.sw ?? null, step: d?.sw ? step(ctx, d) : 0,
     req: (d?.sw ? d.sw[0] + (d.sw[0] === 1 ? " átomo · " : " átomos · ") : "") + some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), dry: dry(ctx, d), net: late || !d?.net ? Array(6).fill("") : d.net, again: "Reler",
   };
@@ -439,6 +442,8 @@ widget = {
   // Three hours after the last reading the glaze turns grey by itself, and it dries on the way there: an old green is not a green.
   timeline(ctx) {
     const at = ctx.state.day ? DRY.map(t => ctx.state.day.at + t + 60000).filter(t => t > ctx.now) : [];
+    const expiry = ctx.state.db?.at + OLD;
+    if (Number.isFinite(expiry) && expiry > ctx.now) at.push(expiry);
     // and the light turns with the day, on the hour
     for (let t = Math.ceil((ctx.now + 1) / 3600000) * 3600000, i = 0; i < 12; i++, t += 3600000) if (light(ctx, t) !== light(ctx, t - 3600000)) at.push(t);
     // and the atoms take their next steps, while the reading is young
@@ -451,7 +456,7 @@ widget = {
     const read = (ctx.state.hist ?? []).slice(-12).filter(x => x !== null);
     const green = d.net.slice(0, 3), heat = d.net[5];
     const nets = " Rede: " + (d.net.every(x => !x) ? "por ler." : green.filter(x => x === "vivo").length + " de 3 verdes acordados, calor " + (heat === "aceso" ? "aceso." : heat === "zero" ? "por acender." : "por ler."));
-    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à porta paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (large ? d.hands.map(e => " " + e.who + " " + e.when.replace(/ [^·]*· /, ", ") + ".").join("") + " " + some(ctx.state.day?.req) + " pedidos." : "") + (small || !d.word ? "" : " Unum: " + d.word) + (large ? d.hands.map(e => " " + e.who + ": " + e.deed).join("") : "");
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (small ? (d.ver === null ? " Livro por ler." : " Livro: " + ctx.state.db.ver + " de " + ctx.state.db.total + " verificados.") : "") + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à porta paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + (d.ver === null ? "Livro por ler" : "Livro " + ctx.state.db.ver + "/" + ctx.state.db.total) + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (large ? d.hands.map(e => " " + e.who + " " + e.when.replace(/ [^·]*· /, ", ") + ".").join("") + " " + some(ctx.state.day?.req) + " pedidos." : "") + (small || !d.word ? "" : " Unum: " + d.word) + (large ? d.hands.map(e => " " + e.who + ": " + e.deed).join("") : "");
     return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
       name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" }))
       : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))
