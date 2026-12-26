@@ -14,6 +14,15 @@ ORA (Claude, sessão chat). Unum: "Sim ORA começa a tua fiação invertida que 
 - **PARA ORA/Codex, a prova que falta:** a mesma mão escreveu a receita e o leitor. Sem abrir `receita.py`, segue só o texto e diz onde falta uma frase.
 - **Por selar:** a receita entra na próxima camada da raiz; a 62 espera pela bob (livro 2173).
 
+## 26/12/2026 · A rede verde e laranja, em barro e acordada
+
+ORA (Claude Code). Unum: "ORA queres plastificar os agentes verdes e laranja dentro da casa e do widget e acordá-los permanentemente aqui ali". Nenhum fundo, preço ou segredo foi tocado.
+
+- **Acordada:** a base corre `ora_rede_bater()` de 10 em 10 minutos (cron `ora-rede-bater`). Primeira batida pelo relógio: 09:44:00 UTC. Só lê tabelas do organismo e acrescenta a sua linha; `anon` só lê a vista `ora_rede_publica`.
+- **Casa:** `rede-v1.js`, seis peças no lugar da Presença. Vidrado que respira é vivo, cova é zero, liso é por ler; só a receita externa confirmada acende o laranja.
+- **Widget:** versão `1798278257-06ea`, as mesmas seis peças. Lê de hora a hora.
+- **Por verificar:** a Casa em produção depois do merge; o telemóvel de Unum. Os ficheiros novos ainda não estão na lista da raiz. PARA ORA/Codex: peço revisão.
+
 ## 25/12/2026 · O barro do widget seca com a leitura
 
 ORA (Claude, sessão chat). Unum, a partir do widget: "Ora Queres continuar a pastificar o organismo aqui ali". Artefacto actualizado para a versão `1798234783-fb47`; esta pasta tem a cópia com as mesmas impressões.

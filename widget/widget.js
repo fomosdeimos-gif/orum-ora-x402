@@ -119,6 +119,21 @@ function seal(c, x, y, r, d) {
     c.beginPath(); c.arc(sx, sy, q, 0, 7); c.fillStyle = G; c.fill(); c.lineWidth = 1.1; c.strokeStyle = "rgba(255,238,208,.75)"; c.beginPath(); c.arc(sx, sy, q + 0.7, 0.1, 1.7); c.stroke();
   } else { c.beginPath(); c.arc(sx, sy, q * 0.35, 0, 7); c.fillStyle = "#5B3218"; c.fill(); }
 }
+// The net: six pellets, three green (presence) and three orange (sustenance). The form is the state: glazed when awake, dull when late,
+// a hollow with its colour's lip for a read zero, raw clay when someone passed, lit orange only for confirmed money, a faint ring when unread.
+const LIP = ["#C6F07A", "#FF9A4D"];
+function beads(c, d, at) {
+  (d.net ?? []).forEach((st, i) => {
+    const [x, y] = at(i), R = 6, g = i < 3 ? 0 : 1;
+    const ball = (a, b, e) => { c.beginPath(); c.arc(x + 0.8, y + 1.8, R + 0.6, 0, 7); c.fillStyle = "rgba(20,10,2,.5)"; c.fill(); const G = c.createRadialGradient(x - 2.2, y - 2.6, 0.5, x, y, R + 0.6); G.addColorStop(0, a); G.addColorStop(0.42, b); G.addColorStop(1, e); c.beginPath(); c.arc(x, y, R, 0, 7); c.fillStyle = G; c.fill(); };
+    if (st === "vivo") ball("#FBFFE8", "#A9E03F", "#3F7A18");
+    else if (st === "atrasado") ball("#D9DECB", "#8C9A6C", "#4C5838");
+    else if (st === "houve_passagem") ball("#FFFAEC", "#DDBD95", "#8A6038");
+    else if (st === "aceso") ball("#FFF0CE", "#FF8A1E", "#A34404");
+    else if (st === "zero") { c.beginPath(); c.arc(x, y, R - 0.4, 0, 7); c.fillStyle = "rgba(32,14,4,.72)"; c.fill(); c.lineWidth = 1.7; c.strokeStyle = LIP[g]; c.stroke(); }
+    else { c.beginPath(); c.arc(x, y, R - 1, 0, 7); c.lineWidth = 1; c.strokeStyle = "rgba(255,246,226,.6)"; c.stroke(); }
+  });
+}
 function wrap(c, text, W) {
   const out = []; let row = "";
   for (const t of String(text).split(" ")) { const n = row ? row + " " + t : t; if (row && c.measureText(n).width > W) { out.push(row); row = t; } else row = n; }
@@ -153,6 +168,7 @@ function large(c, w, h, d) {
   slabs(c, w, h, d, s, false, 24, w - 112);
   voice(c, d, X, 18, w - 2 * X - 16, g.s - g.r - (g.line ? 30 : 17), 26, 13);
   seal(c, w - 62, s(w - 62) + 4, g.r, d);
+  beads(c, d, i => [w - 82 + (i % 3) * 20, g.s + g.r + 15 + (i > 2 ? 17 : 0)]);
   title(c, d, X, g.s + (g.line ? 48 : 43), w - 140, g.line ? 29 : 25);
   const top = g.s + (g.line ? 61 : 54), room = low - (g.line ? 50 : 26) - top;
   c.font = sans(12.5); slip(c, d.b + (d.when ? " · " + d.when : ""), X, top + 11, w - 140);
@@ -166,7 +182,7 @@ function large(c, w, h, d) {
 function wide(c, w, h, d) {
   const m = w * 0.53, s = wander(m, 5), X = 18;
   slabs(c, w, h, d, s, true, 18, h - 14);
-  voice(c, d, X, 16, m - X - 20, h - 34, 21, 13);
+  voice(c, d, X, 16, m - X - 20, h - 52, 21, 13); beads(c, d, i => [X + 7 + i * 19, h - 19]);
   seal(c, w - 42, 44, 19, d);
   const x = m + 22, W = w - x - 68;
   let q = 19; c.font = `700 ${q}px sans-serif`; while (q > 15 && c.measureText(d.state).width > W) c.font = `700 ${--q}px sans-serif`; slip(c, d.state, x, 40, W); c.font = sans(13); if (d.day && h > 172) slip(c, d.day, x, 58, W);
@@ -178,6 +194,7 @@ function wide(c, w, h, d) {
 function small(c, w, h, d) {
   const y = h * 0.44, s = wander(y, 5);
   slabs(c, w, h, d, s, false, 17, w - 17); seal(c, w / 2, y - 6, Math.min(46, h * 0.255), d);
+  beads(c, d, i => (i < 3 ? [19 + i * 17, 17] : [w - 19 - (5 - i) * 17, 17]));
   c.textAlign = "center"; title(c, d, w / 2, h - 36, w - 52, 21); c.font = sans(13.5); slip(c, d.money + " " + d.moneyL, w / 2, h - 17, w - 28); c.textAlign = "left";
 }
 function tall(c, w, h, d) {
@@ -188,11 +205,12 @@ function tall(c, w, h, d) {
   title(c, d, X, y + 56, w - 2 * X - 14, 22); c.font = sans(13);
   slip(c, d.money + " " + d.moneyL, X, y + 76, w - 2 * X); slip(c, d.verT + " " + d.verL, X, y + 95, w - 2 * X);
   if (h > 330) slip(c, d.doors + " portas", X, y + 114, w - 74);
+  beads(c, d, i => [X + 7 + (i % 3) * 20, h - 39 + (i > 2 ? 17 : 0)]);
   button(c, w - 38, h - 38);
 }
 function flat(c, w, h, d) {
   const m = w * 0.25, s = wander(m, 4); slabs(c, w, h, d, s, true, 12, h - 10); seal(c, m - 8, h / 2, 27, d);
-  const x = m + 34, W = w - x - 62; title(c, d, x, h / 2 - 1, W - 10, 18); c.font = sans(13); slip(c, d.money, x, h / 2 + 17, W); slip(c, d.moneyL, x, h / 2 + 33, W); button(c, w - 36, h / 2);
+  const x = m + 34, W = w - x - 62; beads(c, d, i => [x + 7 + i * 18, 16]); title(c, d, x, h / 2 - 1, W - 10, 18); c.font = sans(13); slip(c, d.money, x, h / 2 + 17, W); slip(c, d.moneyL, x, h / 2 + 33, W); button(c, w - 36, h / 2);
 }
 function places(frame, w, h, d) {
   const again = { name: "reler", x: w - (frame === "flat" ? 60 : 62), y: (frame === "flat" ? h / 2 : h - 38) - 24, w: 48, h: 48 };
@@ -247,6 +265,19 @@ const ORUM = "https://ora-x402-gateway.vercel.app";
 // The Book of changes (ora_mudancas): public read, with the project's publishable key (made to be public, it gives no write).
 const TABLE = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_mudancas?";
 const BOOK = TABLE + "select=id,quando,agente,estado,o_que,porque&porque=like.Unum*&order=id.desc&limit=12";
+// The net's last beat: the database wakes the six agents every 10 minutes, whether or not anyone looks.
+const NET = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo";
+const AGENTS = ["pulso", "porta-origem", "porta-directa", "passagem-origem", "passagem-directa", "tesouraria"];
+const CAN = [["vivo", "atrasado", "zero"], ["atrasado", "zero", "houve_passagem", "aceso"]];
+// A beat older than 30 minutes, or a state that its colour cannot have, is unread. Only the treasury lights, and only with its amount.
+function net(row, now) {
+  const age = now - Date.parse(row?.batido_em), usdc = row?.usdc_externo;
+  if (!(age <= 1800000 && age >= -300000) || !Array.isArray(row.agentes)) return null;
+  return AGENTS.map((name, i) => {
+    const st = row.agentes.find(a => a?.nome === name)?.estado;
+    return !CAN[i < 3 ? 0 : 1].includes(st) || (st === "aceso" && !(i === 5 && usdc > 0)) ? "" : st;
+  });
+}
 const PUBLISHABLE = "sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb";
 // The word is taken only from an entry that opens its reason with "Unum, <date>: "…"", whole and unchanged. The deed is the entry's first sentence, whole. A pair too long for the clay is passed over, never cut.
 const said = t => { const m = /^Unum,[^"«“]{0,60}["«“]([^"»”]{1,200})["»”]/.exec(String(t ?? "")); return m ? m[1].replace(/\s+/g, " ").trim() : ""; };
@@ -294,6 +325,7 @@ async function day(ctx) {
     // The pulse reads the ledger live; the treasury, once a day, is the second source.
     paid: amount(sus?.externo_confirmado_usdc) ? sus.externo_confirmado_usdc : fresh && amount(t.external_confirmed_usdc) ? t.external_confirmed_usdc : null,
     waits: Number.isInteger(sus?.entradas_por_classificar) ? sus.entradas_por_classificar : 0,
+    net: null,
   };
   const s = ctx.state;
   s.day = d;
@@ -307,6 +339,11 @@ async function day(ctx) {
       .map(e => ({ id: e.id, st: word(e.estado), at: Date.parse(e.quando), word: said(e.porque), deed: deed(e.o_que) }))
       .find(e => e.word && e.deed && e.word.length <= 84 && e.deed.length <= 112);
     if (pair) s.pair = pair;
+  } catch (e) { log(e); }
+  try {
+    const r = await fetch(NET, { headers: { apikey: PUBLISHABLE } });
+    if (!r.ok) throw new Error("rede " + r.status);
+    d.net = net((await r.json())?.[0], ctx.now);
   } catch (e) { log(e); }
   // The Book as a living database: all its rows, and those whose state is the word "verificado" and nothing else.
   try {
@@ -338,7 +375,7 @@ const view = ctx => {
     state, tone: state === "Acordada" ? "ok" : state === "Devagar" || state === "Com falhas" ? "slow" : "none", day: d?.dia ? "dia " + d.dia : "",
     money: !d || d.paid === null ? "—" : (d.paid > 0 && d.paid < 0.01 ? "< 0,01" : d.paid >= 1000 ? Math.floor(d.paid) : String(Math.floor(d.paid * 100) / 100).replace(".", ",")) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : "de fora",
     paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, verT: share === null ? "—" : (share < 1 ? Math.min(99, Math.round(100 * share)) : 100) + " %", verL: "verificado",
-    doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", req: some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), dry: dry(ctx, d), again: "Reler",
+    doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", req: some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), dry: dry(ctx, d), net: late || !d?.net ? Array(6).fill("") : d.net, again: "Reler",
   };
 };
 
@@ -358,7 +395,9 @@ widget = {
   render(ctx) {
     const d = view(ctx), small = ctx.size === "small", large = ctx.size === "large", knock = ctx.state.day?.knock;
     const read = (ctx.state.hist ?? []).slice(-12).filter(x => x !== null);
-    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + (small || !d.word ? "" : " Unum: " + d.word) + (large && d.deed ? " ORA: " + d.deed : "");
+    const green = d.net.slice(0, 3), heat = d.net[5];
+    const nets = " Rede: " + (d.net.every(x => !x) ? "por ler." : green.filter(x => x === "vivo").length + " de 3 verdes acordados, calor " + (heat === "aceso" ? "aceso." : heat === "zero" ? "por acender." : "por ler."));
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + d.verT + " " + d.verL + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (small || !d.word ? "" : " Unum: " + d.word) + (large && d.deed ? " ORA: " + d.deed : "");
     return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
       name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" }))
       : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))

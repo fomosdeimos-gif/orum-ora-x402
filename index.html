@@ -106,7 +106,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--suave);marg
 html[data-presenca] .semente{filter:brightness(calc(.6 + .4*var(--luz-verde)))}
 @keyframes respira{0%,100%{transform:scale(.88);opacity:.8}50%{transform:scale(1);opacity:1}}
 body.motion-paused .semente{animation:none}
-@media (prefers-reduced-motion:reduce){.semente{animation:none}}
+@media (prefers-reduced-motion:reduce){.semente{animation:none}.rede i{animation:none!important}}
 .pulso{flex:1 1 200px;display:grid;gap:2px;font-size:15px}
 .pulso>span{display:flex;align-items:center;gap:8px}
 .pulso>span+span{color:var(--suave);font-size:14px}
@@ -291,6 +291,21 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .pedra .ouro{background:linear-gradient(var(--corte),#120c04 0 24%,#8a6420 34%,#ffe9a8 56%,#d9ab45 78%,#7b5716)}
 .pedra .risco{width:3px;background:rgba(0,0,0,.6)}
 .pedra :checked+.risco{background:#b9b2a6}
+/* a rede em barro: seis peças; a cor do rebordo diz a mão, a forma diz o estado (rede-v1.js) */
+.rede{list-style:none;margin:18px 0 8px;padding:18px 10px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px;border-radius:18px;
+  background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35);color:#35190d}
+.rede li{display:grid;justify-items:center;text-align:center;font-size:13px;line-height:1.35}
+.rede i{width:46px;height:46px;margin-bottom:7px;border-radius:50% 50% 47% 53%/53% 49% 51% 47%}
+.rede .a-verde{--cor:#3f7d1c}.rede .a-laranja{--cor:#c4560e}
+.rede .e-vivo i,.rede .e-atrasado i{background:radial-gradient(circle at 34% 28%,#f4ffd9 0 5%,#a5dc45 16%,#4f9226 58%,#1f4a10);box-shadow:0 5px 8px rgba(60,28,8,.5),inset 0 -4px 7px rgba(8,30,4,.45)}
+.rede .e-vivo i{animation:respira 5.5s ease-in-out infinite}
+.rede li:nth-child(2) i{animation-delay:-1.8s}.rede li:nth-child(3) i{animation-delay:-3.6s}
+.rede .e-atrasado i{filter:saturate(.35) brightness(.85)}
+.rede .e-aceso i{background:radial-gradient(circle at 34% 28%,#fff1d0 0 5%,#ffb21f 18%,#ff6a1a 58%,#8f3404);box-shadow:0 0 18px rgba(255,106,26,.8),0 5px 8px rgba(60,28,8,.5);animation:respira 5.5s ease-in-out infinite}
+.rede .e-houve_passagem i{background:radial-gradient(circle at 34% 28%,#fff6e4,#d9b48a 45%,#96683f);box-shadow:0 5px 8px rgba(60,28,8,.5)}
+.rede .e-zero i{background:radial-gradient(ellipse at 50% 70%,#c99a6c,#7d4d28 85%);box-shadow:inset 0 5px 8px rgba(50,22,6,.7),0 1px 0 rgba(255,240,214,.7),0 0 0 2px var(--cor)}
+.rede .e-lisa i{background:none;border:2px dashed rgba(53,25,13,.45)}
+body.motion-paused .rede i{animation:none!important}
 </style>
 </head>
 <body>
@@ -325,6 +340,9 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
         <p id="batida">Última batida: por ler.</p>
         <details><summary>Os sinais</summary><ul id="presencaSinais"></ul><p class="nota">Verde é presença; laranja só acende com receita externa confirmada. Não prova procura.</p></details>
       </div>
+      <ul class="rede" id="rede" aria-label="A rede: três agentes verdes e três laranja"></ul>
+      <p class="dedadas-linha" id="redeLinha">A rede: por ler.</p>
+      <p class="nota">Verdes leem a presença; laranja leem o sustento. A respirar: vivo. Cova: zero. Liso: por ler. O laranja só acende com receita externa confirmada.</p>
       <ol class="gestos" aria-label="A travessia"><li id="g-toca" class="g-silencio">toca<b id="g-toca-n">—</b></li><li id="g-pede" class="g-silencio">pede<b id="g-pede-n">—</b></li><li id="g-traz" class="g-silencio">traz<b id="g-traz-n">—</b></li><li id="g-passa" class="g-silencio">passa<b id="g-passa-n">—</b></li></ol>
       <p class="nota travessia-nota" id="travessiaLinha">Travessia: por ler.</p>
       <p class="nota travessia-nota" id="travessiaQuem">Quem pede: por ler.</p>
@@ -1260,6 +1278,76 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
     texto.textContent = linha(dias);
   }
   return { semana: semana, linha: linha, luz: luz, mostrar: mostrar };
+});
+</script>
+<script>
+/* ORUM · a rede em barro: seis agentes, três verdes (presença) e três laranja (sustento).
+   Lê a última batida da vista pública ora_rede_publica; quem os acorda é a base, de 10 em 10 minutos, com a casa aberta ou fechada.
+   Forma: vidrado que respira = vivo; vidrado baço = atrasado; cova = zero lido; bola crua = houve passagem (não é receita); laranja aceso = receita externa confirmada; liso = por ler.
+   Uma batida com mais de 30 minutos já não diz estados: a rede está a dormir. Sem leitura não é zero. Não paga, não guarda nada.
+   Verificador: scripts/verify-rede-casa.mjs. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api; else { root.ORUMRede = api; if (typeof document !== 'undefined') api.ligar(root); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  var VISTA = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo';
+  var CHAVE_PUBLICA = 'sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb'; // a chave publicável do projecto; só lê vistas públicas
+  var SONO = 30 * 60000, ADIANTE = 5 * 60000;
+  var AGENTES = [['pulso', 'verde', 'Pulso'], ['porta-origem', 'verde', 'Origem'], ['porta-directa', 'verde', 'Directa'], ['passagem-origem', 'laranja', 'Passa na origem'], ['passagem-directa', 'laranja', 'Passa na directa'], ['tesouraria', 'laranja', 'Tesouraria']];
+  var DIZ = { vivo: 'vivo', atrasado: 'atrasado', zero: 'zero', houve_passagem: 'houve passagem', aceso: 'aceso', lisa: 'por ler' };
+  var PODE = { verde: { vivo: 1, atrasado: 1, zero: 1 }, laranja: { atrasado: 1, zero: 1, houve_passagem: 1, aceso: 1 } };
+
+  function rede(batida, agoraMs) {
+    var t = batida ? Date.parse(batida.batido_em) : NaN, idade = agoraMs - t;
+    var fresca = idade <= SONO && idade >= -ADIANTE && Array.isArray(batida.agentes);
+    var usdc = fresca && typeof batida.usdc_externo === 'number' && isFinite(batida.usdc_externo) && batida.usdc_externo >= 0 ? batida.usdc_externo : null;
+    var pecas = AGENTES.map(function (a) {
+      var lido = fresca ? batida.agentes.filter(function (x) { return x && x.nome === a[0]; })[0] : null;
+      var e = lido && PODE[a[1]][lido.estado] ? lido.estado : 'lisa';
+      // só a tesouraria acende, e só com o valor lido na mesma batida
+      if (e === 'aceso' && !(a[0] === 'tesouraria' && usdc > 0)) e = 'lisa';
+      return { cor: a[1], nome: a[2], estado: e, diz: DIZ[e] };
+    });
+    var linha;
+    if (!isFinite(t)) linha = 'A rede: por ler.';
+    else if (!fresca) linha = 'A rede dorme: a última batida é antiga.';
+    else {
+      var vivos = pecas.filter(function (p) { return p.estado === 'vivo'; }).length, min = Math.max(0, Math.floor(idade / 60000));
+      linha = vivos + ' de 3 verdes acordados. Calor: ' + (usdc === null ? 'por ler' : usdc > 0 ? 'aceso, ' + usdc + ' USDC de fora' : 'por acender') + '. Batida ' + (min ? 'há ' + min + ' min.' : 'agora mesmo.');
+    }
+    return { pecas: pecas, linha: linha };
+  }
+  function mostrar(doc, r) {
+    var barro = doc.getElementById('rede'), texto = doc.getElementById('redeLinha');
+    if (!barro || !texto) return;
+    var chave = r.pecas.map(function (p) { return p.estado; }).join();
+    if (barro.getAttribute('data-chave') !== chave) { // só refaz o barro quando muda, para a respiração não saltar
+      while (barro.firstChild) barro.removeChild(barro.firstChild);
+      r.pecas.forEach(function (p) {
+        var li = doc.createElement('li'), i = doc.createElement('i'), b = doc.createElement('b'), s = doc.createElement('span');
+        li.className = 'a-' + p.cor + ' e-' + p.estado; i.setAttribute('aria-hidden', 'true'); b.textContent = p.nome; s.textContent = p.diz;
+        li.appendChild(i); li.appendChild(b); li.appendChild(s); barro.appendChild(li);
+      });
+      barro.setAttribute('data-chave', chave);
+    }
+    if (texto.textContent !== r.linha) texto.textContent = r.linha;
+  }
+  function ligar(janela) {
+    var doc = janela.document, ultima = null;
+    function pintar() { try { mostrar(doc, rede(ultima, janela.Date.now())); } catch (_) {} }
+    function ler() {
+      if (doc.hidden) return;
+      janela.fetch(VISTA, { headers: { apikey: CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+        .then(function (j) { if (Array.isArray(j) && j[0]) ultima = j[0]; pintar(); })
+        .catch(pintar);
+    }
+    pintar(); ler();
+    janela.setInterval(ler, 120000); janela.setInterval(pintar, 20000);
+    doc.addEventListener('visibilitychange', ler);
+  }
+  return { rede: rede, mostrar: mostrar, ligar: ligar, VISTA: VISTA };
 });
 </script>
 <script>
