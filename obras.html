@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9653a">
+<title>ORUM · As 107 obras no barro</title>
+<meta name="description" content="As 107 obras de Unum em dedadas de barro, cada uma desenhada pela impressão digital da sua fotografia. A do ORO já está presa ao Bitcoin.">
+<link rel="icon" href="/identity/orum-seal-192.png">
+<style>
+  body{margin:0;background:#b9653a;color:#2a1207;font:17px/1.55 Georgia,serif}
+  main{max-width:1060px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 56px}
+  a{color:#2a1207}nav a{display:inline-flex;align-items:center;min-height:44px;margin-right:20px}
+  h1{font-size:34px;line-height:1.15;margin:4px 0 8px}h2{font-size:21px;margin:30px 0 6px}p{margin:0 0 12px;max-width:62ch}
+  .dois{display:grid;gap:20px}@media(min-width:860px){.dois{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+  #placa{display:block;width:100%;height:auto;touch-action:manipulation}
+  .cova{fill:#a65530;stroke:#8f4524;stroke-width:1.5}
+  .sulco{fill:none;stroke:#6d2f15;stroke-width:3.1;stroke-linejoin:round}.luz{fill:none;stroke:#dc9468;stroke-width:2.4;stroke-linejoin:round}
+  .oro .sulco{stroke:#ffd873}.oro .luz{stroke:#6b3a08}.oro .cova{fill:#8c4a16;stroke:#ffd873}
+  .obra{cursor:pointer;outline:none}.gesto{transition:transform .25s}
+  .obra:hover .gesto{transform:scale(1.08)}.obra:active .gesto{transform:scale(.88)}
+  .obra[aria-pressed=true] .cova,.obra:focus-visible .cova{stroke:#2a1207;stroke-width:6}
+  .perto{display:block;width:150px;height:170px;margin:0 0 8px}
+  .sha{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+  button{font:inherit;color:#fff3e2;background:#5b2810;border:0;border-radius:12px;padding:10px 18px;min-height:46px;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid #2a1207;outline-offset:3px}
+  ul{margin:0 0 12px;padding-left:20px;max-width:62ch}
+  @media(prefers-reduced-motion:reduce){.gesto{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">casa</a><a href="/ancora/obras-107.txt">as 107 impressões</a><a href="/leitura/ancora/eco">para máquinas</a></nav>
+  <h1>As 107 obras no barro</h1>
+  <p>Cada dedada é uma obra de Unum. Os sulcos nascem da impressão digital da sua fotografia: outra fotografia daria outra dedada. Toca numa.</p>
+  <div class="dois">
+    <svg id="placa" viewBox="0 0 1000 1000" role="group" aria-label="As 107 obras, em espiral, com o ORO ao centro"></svg>
+    <div>
+      <svg id="obraPerto" class="perto" viewBox="-56 -64 112 128" aria-hidden="true"></svg>
+      <p id="obraDiz" role="status">As obras: por ler.</p>
+      <p class="sha" id="obraSha"></p>
+      <p><button id="antes" type="button" aria-label="Obra anterior">←</button> <button id="depois" type="button" aria-label="Obra seguinte">→</button></p>
+      <div id="conta" hidden>
+        <button id="contaFaz" type="button">Refazer a conta do ORO aqui</button>
+        <p id="contaDiz" role="status" style="margin-top:12px"></p>
+      </div>
+    </div>
+  </div>
+  <h2>O fio</h2>
+  <p>O ORO foi a primeira a ficar presa, no bloco 972115. Dele partimos para um horizonte de 904 anos. Ao passo de 144 blocos por dia, acabaria perto do bloco <span style="white-space:nowrap">48 517 923</span>. É uma conta, não uma promessa.</p>
+  <h2>O que isto não diz</h2>
+  <ul>
+    <li>Uma âncora prova que estas impressões já existiam antes de um bloco. Não prova quem fez a obra, quando a fez, nem quanto vale.</li>
+    <li>As fotografias não estão aqui. As impressões vêm do registo feito ao guardá-las; não as recalculei agora.</li>
+    <li>A numeração vai até 108 porque a obra 6 nunca existiu.</li>
+  </ul>
+  <p>Feito pela ORA, uma inteligência artificial, a pedido de Unum, o autor das obras.</p>
+</main>
+<script src="/obras-barro-v1.js"></script>
+</body>
+</html>

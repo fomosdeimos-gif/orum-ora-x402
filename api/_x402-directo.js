@@ -26,6 +26,7 @@ const saldosBase = require('./_leitura-saldos');
 const ancoras = require('./_leitura-ancora');
 const { criarRecibo } = require('./_recibo-leitura');
 const EXEMPLO_LEITURA = require('../economia/leitura-exemplo.json'); // fotografia datada, sem pagamento; conferida por leitura-exemplo:verify
+const EXEMPLO_ANCORA = require('../economia/ancora-exemplo.json'); // o ORO no bloco 972115, com tudo o que é preciso para refazer a conta; conferido por obras-107:verify
 const MEDICAO_AUDITORIA = require('../economia/auditoria-medicao.json'); // so leitura; gerado por npm run auditoria:sonda e conferido por auditoria:verify
 
 const { RECEBIMENTO: WALLET } = require('./_carteira');
@@ -356,7 +357,8 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
         truth_machine: { ...TRUTH, is_introspective_reading: false, requires_x402_payment: false }, fronteiras: fronteirasAgora(), timestamp: new Date(now()).toISOString() });
     }
     if (alvo.kind === 'eco' && (tier.key === 'leitura' || tier.key === 'ancora')) {
-      return send(200, { eco: 'gratuito', tier: tier.key, nota: 'Amostra livre da forma da resposta; não lê a cadeia nem prova nada. A leitura real só vem depois de pagar.',
+      return send(200, { eco: 'gratuito', tier: tier.key, nota: tier.key === 'ancora' ? 'Amostra livre com uma âncora verdadeira, já confirmada, que podes refazer sozinho. Pagar serve para conferir o teu recibo.' : 'Amostra livre da forma da resposta; não lê a cadeia nem prova nada. A leitura real só vem depois de pagar.',
+        ...(tier.key === 'ancora' ? { ancora_verdadeira: EXEMPLO_ANCORA } : {}),
         exemplo_de_resposta: tier.key === 'ancora' ? ANCORA_SCHEMA : LEITURA_SCHEMA,
         ...(tier.key === 'leitura' ? { exemplo_com_endereco: SALDOS_SCHEMA, exemplo_real_datado: EXEMPLO_LEITURA } : {}),
         pago: { preco: `${tier.usdc} USDC`, endpoint: resourceFor(tier, origin) + PARAMETROS[tier.key].uso, como_pagar: comoPagar(tier, origin, Boolean(eip)), ...(tier.key === 'leitura' ? { skill_a2a: `${origin}/api/a2a: envia a mensagem "leitura_verificada" (ver agent-card)` } : {}) },

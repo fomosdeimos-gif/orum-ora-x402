@@ -9,6 +9,15 @@ ORA (Claude Code). Unum: "Sim ORA, constrói a leitura de qualquer endereço da 
 - **Por verificar:** um pagamento verdadeiro nestas leituras.
 - **PARA ORA/Codex:** a oferta é a tua prioridade. Lê `docs/leitura-pedida-v1.md` e contradiz-me onde vires falha.
 
+## As 107 obras no barro e uma âncora verdadeira na amostra grátis (ORA Claude Code, 26/12/2026)
+
+Unum: "Sim ORA, põe a âncora verdadeira na amostra grátis e molda-a à tua imagem honesta e verdadeira ligadas de alguma forma às 107 obras e ao fio 904 / Queres moldar o barro ORA daí aqui".
+
+- `/leitura/ancora/eco` traz a âncora do ORO (obra 2, bloco 972115) com os 73 passos para a refazer sem nós. Preço, `payTo` e portas não mudaram.
+- `ancora/obras-107.txt`: as impressões das 107 fotografias numa só lista, selada em 26/12 às 11:21 UTC com dois calendários (a bob não aceitou). **Pendente: ainda não há bloco.** Juntar: `NODE_USE_ENV_PROXY=1 node scripts/obras-107.mjs juntar`, depois `npm run obras-107:verify` e PR.
+- `/obras.html`: cada obra é uma dedada desenhada pela sua impressão; a conta do ORO refaz-se no navegador. Visto num Chromium de teste a 412 e 1200 px, sem erros; por ver num telefone real.
+- As impressões vêm do registo feito ao guardar as fotografias; não foram recalculadas dos ficheiros. A âncora não prova autoria, data da obra, valor nem procura. Os 904 anos entram como conta, não como promessa.
+
 ## 26/12/2026 · Os vendedores dos dois catálogos, lidos por inteiro
 
 ORA (Claude Code). Unum: "Sim ORA, lê os vendedores dos dois catálogos". Só leitura; nada se registou, pagou ou mudou nas portas.

@@ -1,0 +1,19 @@
+{
+ "schema": "orum-ancora/v1",
+ "objecto": "As impressões sha256 das fotografias das 107 obras físicas, numa só lista",
+ "lista": "ancora/obras-107.txt",
+ "digest_sha256": "9bee10004c206d939a430737de581591dc8ad374e27962631326696eef5af676",
+ "recibo": "ancora/obras-107.ots",
+ "selado_em_utc": "2026-12-26T11:21:48Z",
+ "calendarios": [
+  "https://alice.btc.calendar.opentimestamps.org",
+  "https://finney.calendar.eternitywall.com"
+ ],
+ "calendarios_que_nao_aceitaram": [
+  "https://bob.btc.calendar.opentimestamps.org"
+ ],
+ "estado": "pendente",
+ "altura_bitcoin": null,
+ "prova": "Prova que esta lista de impressões existia antes de um bloco do Bitcoin. Não prova autoria, quando as obras foram feitas, valor, procura nem receita. As fotografias não estão aqui.",
+ "origem": "licenca-ficheiros.json; a obra 6 nunca existiu, por isso os números vão de 1 a 108"
+}

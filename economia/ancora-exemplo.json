@@ -1,0 +1,222 @@
+{
+ "formato": "orum-ancora-exemplo/v1",
+ "o_que_e": "Uma âncora verdadeira e já confirmada: a fotografia da obra ORO, a número 2 das 107. Refaz a conta sozinho; não precisas de nós nem de rede.",
+ "in_english": "A real, confirmed Bitcoin anchor: the photograph of the artwork ORO, number 2 of 107. Start from obra.sha256, apply passos in order, and compare with bytes 36 to 68 of cabecalho. No library, network or trust in us needed.",
+ "obra": {
+  "numero": 2,
+  "nome": "ORO",
+  "sha256_da_fotografia": "0295ce9515bf7ef3f089a8820bed02b651efb8cc483f07cf523e2a7d9067ca35"
+ },
+ "passos": [
+  {
+   "junta_depois": "458af05692c6f5f4"
+  },
+  "sha256",
+  {
+   "junta_depois": "3d0531e3399cdaf8921f519b0a280b68"
+  },
+  "sha256",
+  {
+   "junta_depois": "7708be5104032ad28afa34f1ac459adee9e6646bf1a3b1678f0c6e3f92a8d840"
+  },
+  "sha256",
+  {
+   "junta_antes": "56dc19f3788fda6c9503601f49feac061319a3e95edf6e3935ccd4069b674ae3"
+  },
+  "sha256",
+  {
+   "junta_depois": "196b0adb0f960a9a99506f67700c8f0c51190a4ebb1505f849798a2722363d0e"
+  },
+  "sha256",
+  {
+   "junta_antes": "6ad5bd5e"
+  },
+  {
+   "junta_depois": "665a5c85a0c5cf76"
+  },
+  "sha256",
+  {
+   "junta_antes": "51d99ee6ee821b82de7cff43c381b92769ee9dcaba65ab9af0334452f0941f17"
+  },
+  "sha256",
+  {
+   "junta_depois": "decf9f80193c7c6dc4fb6e0a1d12ac9bd4a0460a7a5d729a80595e1cb919a1ba"
+  },
+  "sha256",
+  {
+   "junta_depois": "51a206fa4dadd8af43885964b8e2e942abffa3129b83defba5d29eb27e2e173c"
+  },
+  "sha256",
+  {
+   "junta_antes": "7c13a33c742380b7da10809ed8e1af52f7e163e34ac6b4a79b301907b81f2a09"
+  },
+  "sha256",
+  {
+   "junta_depois": "46d1222233782adc9c555407ac7cfdaa34888190f74e7971ac2386809c657e0e"
+  },
+  "sha256",
+  {
+   "junta_antes": "5d46500199bb9d9849786ab890cb012c964b8e07db441f8a469697b3cecfbc5b"
+  },
+  "sha256",
+  {
+   "junta_depois": "de2697b26a301092b0419c50f449357c7293356ef4ba41d3709b3150d17f1b3a"
+  },
+  "sha256",
+  {
+   "junta_antes": "e40e5ccbfdce15609f66d578bca3aaa965b3b183ff4a7e7e4bb50b2b9b4919fe"
+  },
+  "sha256",
+  {
+   "junta_depois": "8ca7968333fcfa0b9d5c764bf7f2a33672d78fa1ed7b4c388dd7a5fac523c53c"
+  },
+  "sha256",
+  {
+   "junta_depois": "198abdca516586d034b98f1da8c21c2d3ef07abf2e9ba55211e2af5b7d709f75"
+  },
+  "sha256",
+  {
+   "junta_antes": "0100000001d2175ce74aafa33465f62c1d578d9fa5b75c58f28f4952fcb1a85d254077eaab0000000000feffffff02b0f001000000000016001450c76636897632768c5011588ddbe299fac8eef60000000000000000226a20"
+  },
+  {
+   "junta_depois": "52d50e00"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_antes": "95ecd50df2c0b08c6049dc54a148645f9ff7e1ddc780c1d5d2ae3423596e15c7"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "77b8629d85a015be73d2a7a6a20d4a2e67e79809044a0d174fee381a85b8b7ee"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "22bc2ada10b8ce4b020743be96ac880a586e3b50a52cb14ca0c929989f9145e3"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "f679a8079b83aaf76a5f49fa2927294f04a254782d5f411c1e2c759d9967d044"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "06e200aaa017f46c6b2b557d68a7eefb4fcda9bdd102274f02a76d310f2347fe"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_antes": "4ce40c240308b0f141b849f27918a84508c94e486190f4b47814978fd853a833"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "cd1f9b06b12cf179e8d91157f274e358da96c216ddaef82ac0418268bfd96307"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "1b5ace442affa806a917738a91dd27176f1d8b3cc710e8e47f8ef67047bd4ac7"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_antes": "3c6d68370fe6805d776602c0ed3fb89172290e510d9cffcc5b613172937111c6"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_antes": "0a908080f93d196cfdfc84dba988a3e2552654ca9f9db746e5a742c5bb028a91"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "0ee22168d2ca283eb9ba669beb05bb383f07832e19947540b5fc3249835565e6"
+  },
+  "sha256",
+  "sha256",
+  {
+   "junta_depois": "9ce6a868881ed7fdb19c3c5db2fbf2576ac3c96c5c9ed99d3766e3f4168f6452"
+  },
+  "sha256",
+  "sha256"
+ ],
+ "bloco": {
+  "altura": 972115,
+  "cabecalho": "00405f2db8897863316bf3b94a9718f7b83017d582b87da0ca8e00000000000000000000ee3d8dba29af6fa8b13747d4a5e9d0db486a3c2075c00ee5a281e70b077a1ffc94bfd56a930002177c76863e"
+ },
+ "como_refazer": [
+  "Começa nos 32 bytes de obra.sha256_da_fotografia.",
+  "Aplica os passos por ordem: junta_depois acrescenta esses bytes no fim, junta_antes no princípio, sha256 faz o resumo.",
+  "O resultado tem de ser igual aos bytes 36 a 68 do cabeçalho.",
+  "O sha256 do sha256 do cabeçalho, lido ao contrário, é o hash do bloco. Procura-o em qualquer cópia do Bitcoin: a altura e a data vêm de lá."
+ ],
+ "recibo_ots": "AE9wZW5UaW1lc3RhbXBzAABQcm9vZgC_ieLohOiSlAEIApXOlRW_fvPwiaiCC-0CtlHvuMxIPwfPUj4qfZBnyjX_8AhFivBWksb19AjwED0FMeM5nNr4kh9RmwooC2gI8CB3CL5RBAMq0or6NPGsRZre6eZka_GjsWePDG4_kqjYQAjxIFbcGfN4j9pslQNgH0n-rAYTGaPpXt9uOTXM1AabZ0rjCPAgGWsK2w-WCpqZUG9ncAyPDFEZCk67FQX4SXmKJyI2PQ4I8QRq1b1e8AhmWlyFoMXPdgjxIFHZnubughuC3nz_Q8OBuSdp7p3KumWrmvAzRFLwlB8XCPAg3s-fgBk8fG3E-24KHRKsm9SgRgp6XXKagFleHLkZoboI8CBRogb6Ta3Yr0OIWWS44ulCq_-jEpuD3vul0p6yfi4XPAjxIHwTozx0I4C32hCAntjhr1L34WPjSsa0p5swGQe4HyoJCPAgRtEiIjN4KtycVVQHrHz9qjSIgZD3TnlxrCOGgJxlfg4I8SBdRlABmbudmEl4ariQywEslkuOB9tEH4pGlpezzs-8WwjwIN4ml7JqMBCSsEGcUPRJNXxykzVu9LpB03CbMVDRfxs6CPEg5A5cy_3OFWCfZtV4vKOqqWWzsYP_Sn5-S7ULK5tJGf4I8CCMp5aDM_z6C51cdkv38qM2ctePoe17TDiN16X6xSPFPAjwIBmKvcpRZYbQNLmPHajCHC0-8Hq_LpulUhHir1t9cJ91CPFZAQAAAAHSF1znSq-jNGX2LB1XjZ-lt1xY8o9JUvyxqF0lQHfqqwAAAAAA_v___wKw8AEAAAAAABYAFFDHZjaJdjJ2jFARWI3b4pn6yO72AAAAAAAAAAAiaiDwBFLVDgAICPEglezVDfLAsIxgSdxUoUhkX5_34d3HgMHV0q40I1luFccICPAgd7hinYWgFb5z0qemog1KLmfnmAkESg0XT-44GoW4t-4ICPAgIrwq2hC4zksCB0O-lqyIClhuO1ClLLFMoMkpmJ-RReMICPAg9nmoB5uDqvdqX0n6KScpTwSiVHgtX0EcHix1nZln0EQICPAgBuIAqqAX9GxrK1V9aKfu-0_Nqb3RAidPAqdtMQ8jR_4ICPEgTOQMJAMIsPFBuEnyeRioRQjJTkhhkPS0eBSXj9hTqDMICPAgzR-bBrEs8Xno2RFX8nTjWNqWwhbdrvgqwEGCaL_ZYwcICPAgG1rORCr_qAapF3OKkd0nF28dizzHEOjkf472cEe9SscICPEgPG1oNw_mgF13ZgLA7T-4kXIpDlENnP_MW2ExcpNxEcYICPEgCpCAgPk9GWz9_ITbqYij4lUmVMqfnbdG5adCxbsCipEICPAgDuIhaNLKKD65umab6wW7OD8Hgy4ZlHVAtfwySYNVZeYICPAgnOaoaIge1_2xnDxdsvvyV2rDyWxcntmdN2bj9BaPZFIICAAFiJYNc9cZAQPTqjv_8AieihfeVSo4zAjwIFl6tF1uEoBUo4Y21lMEk2ZPOhHyeFhb0YWt2azHI-HsCPAQabD-7WFLYMMe44yv4vM_dAjxICfBu5GZ4f4Z40u4C4a9wUI6h_8gah9J4TGUSrLnoamUCPEEatW9XvAI7zO7f9sHHDII8CBDprJnsbyyyb_b7lcuUb52D2UR7a2L-aymITf2flyapQjwIHAJLLKcLsdv5gkoGRfmffRYLE0EOAxuwoyLMxhJ4GpFCPEgpvUe1GAN0AcMqst-YCqnmHQ2PmEM6G_K32AtoRe7MMkI8SDJR1lXvSW4rLx2UfJ-KPK8MZCju13vti3ZobahvGwmbgjxIHIJmBVVbQOXsOGiSqut4qi5Iu0iTkXUYliSJfHpqRNVCPEgT1I_26A1o2t97oNJU-4h-rkzeu3oBTSJdphajqehg9oI8SA5qmzXlggr2hueUK18ZlwXfI1Fss6L81_fhc2QeMNYkgjwII9p-PPsSzsoRuKwD5OQh2hAL8kiYof_dOygItZnHgi7CPEg1RVRClVt3xWesQA0UqNt7VvXRyYmUXQVL04nax9i92wI8CCI6rppNpfdQjJajLeuork6fC_iHFu98RNinlsGFsVALAjxIMtPTCR8gcjNdBG6TgK2bHYg8VPV8fhKCboQObWuxPS_CPEg5y3jIi0dlpe2fEgls1PSSwW1Q1i6UwVIwizbpbb46nUI8VkBAAAAAVuby3hgYlsZSkaXdj7em3E_bdZz0zFP1tx8bltLx9ZkAAAAAAD-____AvQ6AQAAAAAAFgAUYfamWddZGzxLpSPP5Deg1YXaofsAAAAAAAAAACJqIPAEUtUOAAgI8CBqZqcWFadY99uzoSDYCY_BhT3ngqcaGPd-cXWiSWBZ3QgI8CDFuVdQT_Zo1vVh1CKjakfZ34fCN5jxJlbvZLmwKT_bgggI8SA-O9vXWRfVhHiKFxB9P8EIRxnzgY4bmh1cc6VPWzzUiAgI8CCLfwQEsfE3CMl0hgxvXPInH0qoSyOWkB0o07gJ1Tk5oggI8CDLLPwE7Su2yfdJSDk2xEtuYl3xJ0eBYWqxROwVMlJviQgI8CAxVqukbDekHmJBfjhH8tgl4wix6GrLM3j6dwIllwTaiQgI8SAyce6ZoMhpV0T6ZXf7ZmNUvRXYVw-uIHdA4IB8tBtfbQgI8CCRzo9E1wuvpeJ8xjx0lAf-98WGATVj8zQEf2-MOobscAgI8SCXENeKenGIAHuJrNW5bQC9ScqYsILawKV9kYkj3LUuawgI8CArEhXw5foPpFyUIVRuRZEnBqX1zCWU60fefe0ovyfM7AgI8CAO4iFo0sooPrm6ZpvrBbs4PweDLhmUdUC1_DJJg1Vl5ggI8CCc5qhoiB7X_bGcPF2y-_JXasPJbFye2Z03ZuP0Fo9kUggIAAWIlg1z1xkBA9OqO_AQb69qBUj6ulWdXGf_mjGEXQjxIAG7h2ZvdTgtWoWituiG3b6vxG0MZmwyNzAYKLk-jUr1CPEg58u96sI2uXUcgncZaKKNzKnHqem0I9zr0MEs_yplqVYI8CAJghG7tlvQmXXSwQNiyghinQQips6vT2qhZfAx9JLU0QjxBGrVvV_wCNI1XCuFCqZxCPEg8yLJ6ta-OLrPyLlH3RKaoyJfqU_AVZT1HAm5Yw8mnesI8CBFpxwuyK92NzP8m7yfCY_UA2TgaUYbSlxcbgSTQ7HijAjxIFvMqoU7Ym5ErqAq_ku3W8S72SN2cIDr-lz8Wn4vweW6CPEgF7OnHuls_oSaotpZT00UKdAst_dNyv5EV1Dd_MEtv_oI8CClb54qFFq9Rr0NHe-2PHjtS2r9A-2n0n6wXeFKqFTO6AjwIEVXkJHjkl37IitgVTpaQ94XuxVj91ZiUJGyTBVyBOfFCPAgYyNvTtlR1OQnYA7T1rI5D3r33kgaPkV7I3u5qjHTA2YI8SCevUv9Nhafsb2otbdBu62ElPLU_eLlmgSQKTUB52BSSAjxIHjh6gDMs-8lDU5hx464_2ZgPmxw9Ok6HG3IxygzKAq4CPAgt488YaKDgXbr5T50Kpn6A5hGYf1Ydn-P3yvhm1lEBGYI8SAHubwksrKdhAn8HYtPgbMR-T0Ob0Krdw9Rx59h3zTP2QjxILRNGczg-frDfHdJ75URhqADWrAEFrZe5qRy_Dcw4CxYCPFZAQAAAAGFOLwmydxLPbV_mGTwQMaw4uDP7YUEsxeH9K9zdqVYSwAAAAAA_v___wLpDAIAAAAAABYAFJy0IYHCLQ_N6YE8D-K4nztTAZpLAAAAAAAAAAAiaiDwBFLVDgAICPEgw7Q9732H9FeTfirG1Jh43W08JpyaVB74bH40iZZkfx0ICPAgliqOMSQJ2su3Dle17EdB9RX-diSBvltpB97Cg2WUfbEICPAgCalbyLf0XQNhS4d9wKH9lM1aHe9fRqWUtRvEg-RvwZwICPEgO2lPsGdJxMF7JCHyswP_phzvQ9pIg2ApkNgXYEjnGmEICPEga-Nx4YGitAeZR6lpPYXExJglNovH3NZaO_JFDh68MAoICPEgdW3qni2QIaiT1mqWjKssWECEelsXj-44Azq9V5S3lskICPAgi3VkkCkCaQYRBkeeD2Sx1VQOD4C5wrnZ85V_YlSAff4ICPEgvf5KAvuEqC16qmNepLwqXTcNZaeR96bj6HVZSC_8gmQICPAg2sMslGnZRQbON_yGVdZX1AFzZiNKw2J79TbwoXwOTYEICPEgCpCAgPk9GWz9_ITbqYij4lUmVMqfnbdG5adCxbsCipEICPAgDuIhaNLKKD65umab6wW7OD8Hgy4ZlHVAtfwySYNVZeYICPAgnOaoaIge1_2xnDxdsvvyV2rDyWxcntmdN2bj9BaPZFIICAAFiJYNc9cZAQPTqjs",
+ "resposta_que_a_porta_paga_daria": {
+  "formato": "orum-ancora-conferida/v1",
+  "lido_em": "2026-12-26T11:21:49.004Z",
+  "rede": "bitcoin-mainnet",
+  "sha256_do_ficheiro": "0295ce9515bf7ef3f089a8820bed02b651efb8cc483f07cf523e2a7d9067ca35",
+  "recibo_ots_sha256": "648782560584262a30b29479a879333c0ea6db7e18b95812e3fc63e37a815123",
+  "veredicto": "confirmada",
+  "verificado": true,
+  "existia_antes_de": {
+   "altura": 972115,
+   "hora_utc": "2026-10-19T06:58:28.000Z"
+  },
+  "blocos": [
+   {
+    "altura": 972115,
+    "estado": "concordam",
+    "verificado": true,
+    "existe": true,
+    "confere": true,
+    "hash": "0000000000000000000046931113f06e323bb12cfb74ade544cac844df0523c5",
+    "hora_utc": "2026-10-19T06:58:28.000Z",
+    "cabecalho": "00405f2db8897863316bf3b94a9718f7b83017d582b87da0ca8e00000000000000000000ee3d8dba29af6fa8b13747d4a5e9d0db486a3c2075c00ee5a281e70b077a1ffc94bfd56a930002177c76863e",
+    "raiz_do_recibo": "ee3d8dba29af6fa8b13747d4a5e9d0db486a3c2075c00ee5a281e70b077a1ffc",
+    "fontes_ok": [
+     "https://blockstream.info/api",
+     "https://mempool.space/api"
+    ],
+    "fontes_falhadas": []
+   }
+  ],
+  "atestacoes_por_completar": 0,
+  "regra": "cada cabeçalho tem de ser igual em duas fontes, ter o hash do bloco e conter a raiz de Merkle a que o recibo chega; a hora é a que o mineiro escreveu e pode desviar-se até cerca de duas horas",
+  "nao_afirma": [
+   "receita",
+   "procura",
+   "autoria",
+   "que o conteúdo do ficheiro seja verdadeiro",
+   "quando o ficheiro foi criado",
+   "valor"
+  ]
+ },
+ "as_107_obras": {
+  "lista": "/ancora/obras-107.txt",
+  "sha256_da_lista": "9bee10004c206d939a430737de581591dc8ad374e27962631326696eef5af676",
+  "recibo": "/ancora/obras-107.ots",
+  "estado": "pendente",
+  "altura_bitcoin": null,
+  "ver": "/obras.html"
+ },
+ "fio": {
+  "anos": 904,
+  "partida": 972115,
+  "ao_passo_de": "144 blocos por dia",
+  "acabaria_perto_do_bloco": 48517923,
+  "nota": "É um horizonte de trabalho e uma conta, não uma promessa de duração."
+ },
+ "nao_afirma": [
+  "autoria",
+  "valor",
+  "procura",
+  "receita",
+  "quando a obra foi feita",
+  "que o Bitcoin ou a ORUM durem 904 anos"
+ ]
+}
