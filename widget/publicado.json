@@ -1,11 +1,11 @@
 {
   "schema": "orum-widget-publicado/v1",
   "artefacto": "ORUM MCP ORA (widget Android no claude.ai, privado de Unum)",
-  "versao": "1798284980-6935",
-  "lido_em_utc": "2026-12-26T11:36:20Z",
+  "versao": "1798285567-f9b4",
+  "lido_em_utc": "2026-12-26T11:46:07Z",
   "sha256": {
-    "widget.js": "7e49d5c81fb16e2c4caacd590f46c7ac3d50ec9f1aaa6b167239129a491c9e43",
-    "widget.json": "1ddd70864f8ac483e801c245eb547154286c2cdbaa4ca58254a97deb49b8859c"
+    "widget.js": "5b0a85e9cc4fc57c423d08cf5bb0f6fd4ca88475699fc829edad001a154a41ee",
+    "widget.json": "df247357b65cc946b0106a5208304a8f75e12f87e0f4b1293ed569698b754d48"
   },
   "fronteira": "Impressões lidas no artefacto pela ORA nessa hora. O verificador confere a cópia do repositório com elas; não lê o claude.ai nem o telemóvel. Quem publicar outra versão atualiza os três ficheiros no mesmo acto."
 }
