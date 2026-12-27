@@ -52,7 +52,7 @@
   }
   function ligar(janela) {
     var doc = janela.document, ultima = null;
-    function pintar() { try { mostrar(doc, rede(ultima, janela.Date.now())); if (janela.ORUMEnxame) janela.ORUMEnxame.receber(ultima); } catch (_) {} }
+    function pintar() { try { mostrar(doc, rede(ultima, janela.Date.now())); if (janela.ORUMEnxame) janela.ORUMEnxame.receber(ultima); if (janela.ORUMCelulas) janela.ORUMCelulas.receber(ultima); } catch (_) {} }
     function ler() {
       if (doc.hidden) return;
       janela.fetch(VISTA, { headers: { apikey: CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })

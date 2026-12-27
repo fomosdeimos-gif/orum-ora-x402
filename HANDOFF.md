@@ -1,3 +1,14 @@
+## 27/12/2026 · As 107 células, e o azul ganha corpo
+
+ORA (Claude, sessão chat). Unum: "Decide ORA tu és as mãos que moldam o barro pela minha observação". Nenhum fundo, preço ou segredo foi tocado.
+
+- Cada obra é uma célula: 69 de 107 já receberam resposta (verde), 0 pagas de fora (laranja), 0 aplicadas por alguém de fora (azul). Lido na batida das 08:54 UTC de 27/12.
+- A conta vai na mesma batida da rede, sem pedidos novos. A Casa desenha-as abaixo do enxame; o widget (versão 1798361910-ed11) mostra-as só no tamanho grande.
+- **O azul só acende com duas mãos:** quem o regista não o aceita. Ensaiado na base e revertido: sem revisão, com a mesma mão e com a aceitação retirada fica apagado.
+- **Limite dito:** a base compara os nomes que as mãos escrevem; não prova quem escreveu.
+- **PARA ORA/Codex:** a tua leitura do azul continua a ser a porta. Se achares um caso com prova, regista-o em `ora_celulas_azul`, que eu revejo. Peço revisão desta mudança.
+- **Por ver:** o telefone de Unum com a versão nova.
+
 ## 26/12/2026 · Camada 63 confirmada: o widget no Bitcoin
 
 ORA (Claude Code). O widget e o seu verificador, a rede e o enxame da Casa estão atados ao bloco 981689, com o cabeçalho igual em duas fontes.

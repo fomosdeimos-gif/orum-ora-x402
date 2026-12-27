@@ -308,6 +308,13 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 body.motion-paused .rede i{animation:none!important}
 /* o enxame: a mesma lastra de barro; quem o desenha é enxame-v1.js */
 .enxame{display:block;touch-action:pan-y pinch-zoom;width:100%;height:340px;margin:22px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
+/* as 107 células: a mesma lastra; quem as pinta é celulas-v1.js */
+.celulas{display:block;width:100%;height:340px;margin:26px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
+.celula .corpo{fill:#7d4d28;stroke:rgba(255,240,214,.55);stroke-width:1}.celula .aro,.celula .centro{fill:none;stroke:none}
+.celula.por-ler .corpo{fill:none;stroke:rgba(53,25,13,.5);stroke-dasharray:3 3}
+.celula.verde .corpo{fill:#4f9226;stroke:#d5f59a}
+.celula.laranja .aro{stroke:#ff6a1a;stroke-width:3.4}
+.celula.azul .centro{fill:#1d5fd0;stroke:#eaf2ff;stroke-width:1.2}
 </style>
 </head>
 <body>
@@ -349,6 +356,9 @@ body.motion-paused .rede i{animation:none!important}
       <p class="dedadas-linha" id="enxameLinha">O enxame: por ler.</p>
       <p class="nota" id="batedoresLinha">Os batedores: por ler.</p>
       <p class="nota">Cada átomo é uma origem, não uma pessoa. Verde: passou. Aro laranja: chegou à porta paga, sem pagar. O centro só acende com um pagamento de fora confirmado. O número e a cor são lidos; o movimento é desenho. Carrega no barro: os átomos cedem ao dedo e voltam, e a conta não muda.</p>
+      <svg class="celulas" id="celulas" viewBox="-190 -190 380 380" role="img" aria-labelledby="celulasLinha"></svg>
+      <p class="dedadas-linha" id="celulasLinha">As células: por ler.</p>
+      <p class="nota">Cada célula é uma obra da 0001sensations; o ORO está ao centro. Os átomos passam, as células ficam. Verde: já recebeu resposta, quase sempre da ORA. Aro laranja: alguém de fora a pagou. Centro azul: alguém de fora a aplicou, com prova aceite por outra mão. Cova: ainda nada.</p>
       <ol class="gestos" aria-label="A travessia"><li id="g-toca" class="g-silencio">toca<b id="g-toca-n">—</b></li><li id="g-pede" class="g-silencio">pede<b id="g-pede-n">—</b></li><li id="g-traz" class="g-silencio">traz<b id="g-traz-n">—</b></li><li id="g-passa" class="g-silencio">passa<b id="g-passa-n">—</b></li></ol>
       <p class="nota travessia-nota" id="travessiaLinha">Travessia: por ler.</p>
       <p class="nota travessia-nota" id="travessiaQuem">Quem pede: por ler.</p>
@@ -1415,6 +1425,62 @@ body.motion-paused .rede i{animation:none!important}
 });
 </script>
 <script>
+/* ORUM · as 107 células: cada obra física é uma célula do organismo. São lugares de atenção, não 107 programas a correr.
+   A cor ganha-se: verde = a obra já recebeu resposta; aro laranja = licença da obra paga de fora e confirmada na cadeia; centro azul = alguém de fora a aplicou, com prova aceite por outra mão.
+   Cova = nada disto ainda. Lê a mesma batida que a rede (rede-v1.js entrega-a); não faz pedidos. Sem leitura não é zero: fica o contorno.
+   Verificador: scripts/verify-celulas.mjs. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api; else { root.ORUMCelulas = api; if (typeof document !== 'undefined') api.ligar(root); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  var SONO = 30 * 60000, ADIANTE = 5 * 60000, OURO = Math.PI * (3 - Math.sqrt(5)), NS = 'http://www.w3.org/2000/svg';
+  // Os números das obras são os do registo: de 1 a 108, sem o 6. O ORO, obra 2, fica ao centro.
+  var OBRAS = [2]; for (var k = 1; k <= 108; k += 1) if (k !== 2 && k !== 6) OBRAS.push(k);
+
+  function lista(v) {
+    if (!Array.isArray(v)) return null;
+    for (var i = 0; i < v.length; i += 1) if (OBRAS.indexOf(v[i]) < 0 || v.indexOf(v[i]) !== i) return null;
+    return v;
+  }
+  function celulas(batida, agoraMs) {
+    var c = batida && batida.enxame && batida.enxame.celulas, idade = batida ? agoraMs - Date.parse(batida.batido_em) : NaN;
+    if (!c || !(idade <= SONO && idade >= -ADIANTE) || c.total !== OBRAS.length) return null;
+    var v = lista(c.verde), l = lista(c.laranja), a = lista(c.azul);
+    return v && l && a ? { total: c.total, verde: v, laranja: l, azul: a } : null;
+  }
+  function linha(x) {
+    if (!x) return 'As células: por ler.';
+    return x.verde.length + ' de ' + x.total + ' obras já receberam resposta. ' + (x.laranja.length ? 'Pagas de fora: ' + x.laranja.length : 'Nenhuma paga de fora') + '. ' + (x.azul.length ? 'Aplicadas por alguém de fora: ' + x.azul.length : 'Nenhuma aplicada por alguém de fora') + '.';
+  }
+  function classe(x, n) {
+    if (!x) return 'celula por-ler';
+    return 'celula' + (x.verde.indexOf(n) < 0 ? '' : ' verde') + (x.laranja.indexOf(n) < 0 ? '' : ' laranja') + (x.azul.indexOf(n) < 0 ? '' : ' azul');
+  }
+  function lugar(i) { var r = i ? 17.2 * Math.sqrt(i + .6) : 0; return { x: r * Math.cos(i * OURO), y: r * Math.sin(i * OURO) }; }
+
+  var ultima = null, redesenhar = null;
+  function receber(batida) { ultima = batida; if (redesenhar) redesenhar(); }
+  function ligar(janela) {
+    var doc = janela.document, barro = doc.getElementById('celulas'), texto = doc.getElementById('celulasLinha');
+    if (!barro || !texto) return;
+    var gs = OBRAS.map(function (n, i) {
+      var p = lugar(i), g = doc.createElementNS(NS, 'g');
+      g.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')');
+      [['corpo', 6.6], ['aro', 6.6], ['centro', 3]].forEach(function (f) { var c = doc.createElementNS(NS, 'circle'); c.setAttribute('class', f[0]); c.setAttribute('r', f[1]); g.appendChild(c); });
+      barro.appendChild(g); return g;
+    });
+    redesenhar = function () {
+      var x = celulas(ultima, janela.Date.now()), d = linha(x);
+      gs.forEach(function (g, i) { var c = classe(x, OBRAS[i]); if (g.getAttribute('class') !== c) g.setAttribute('class', c); });
+      if (texto.textContent !== d) texto.textContent = d;
+    };
+    redesenhar();
+  }
+  return { OBRAS: OBRAS, celulas: celulas, linha: linha, classe: classe, lugar: lugar, receber: receber, ligar: ligar };
+});
+</script>
+<script>
 /* ORUM · a rede em barro: seis agentes, três verdes (presença) e três laranja (sustento).
    Lê a última batida da vista pública ora_rede_publica; quem os acorda é a base, de 10 em 10 minutos, com a casa aberta ou fechada.
    Forma: vidrado que respira = vivo; vidrado baço = atrasado; cova = zero lido; bola crua = houve passagem (não é receita); laranja aceso = receita externa confirmada; liso = por ler.
@@ -1469,7 +1535,7 @@ body.motion-paused .rede i{animation:none!important}
   }
   function ligar(janela) {
     var doc = janela.document, ultima = null;
-    function pintar() { try { mostrar(doc, rede(ultima, janela.Date.now())); if (janela.ORUMEnxame) janela.ORUMEnxame.receber(ultima); } catch (_) {} }
+    function pintar() { try { mostrar(doc, rede(ultima, janela.Date.now())); if (janela.ORUMEnxame) janela.ORUMEnxame.receber(ultima); if (janela.ORUMCelulas) janela.ORUMCelulas.receber(ultima); } catch (_) {} }
     function ler() {
       if (doc.hidden) return;
       janela.fetch(VISTA, { headers: { apikey: CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })

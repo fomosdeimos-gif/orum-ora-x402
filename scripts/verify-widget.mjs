@@ -29,7 +29,7 @@ function carregar(src, responder = () => undefined) {
   // A peça vive fechada no seu módulo: abre-se aqui para ver o que o anel, o ouro e a semente desenham, e a moldura do construtor sai do caminho.
   const [abre, fecha] = ['const { painted, GROUND } =', ';return { GROUND, small,'];
   assert.ok(src.includes(abre) && src.includes(fecha), 'a forma da peça mudou');
-  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs, beads });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
+  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs, beads, cells });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
   return { ctx, saida, relogios };
 }
 const entrada = (id, quando, porque, o_que, agente = 'ORA') => ({ id, quando, agente, estado: 'executado', porque, o_que });
@@ -102,6 +102,15 @@ async function conferir(src) {
   // O enxame é o da mesma batida, e uma contagem impossível não desenha átomos.
   assert.deepEqual((await lido(src, {})).day.sw, [150, 47, 0]);
   for (const op of [{ bate: 31 }, { enxame: { origens: 2, pediram: 3, fundidos: 0 } }, { enxame: { origens: 2, pediram: 1 } }]) assert.equal((await lido(src, op)).day.sw, null);
+  // As 107 células: um algarismo por obra, na ordem do registo; uma lista impossível fica toda por ler, e uma leitura velha apaga-as.
+  const cel = async (c, o = {}) => (await lido(src, { ...o, enxame: { origens: 150, pediram: 47, fundidos: 0, celulas: { total: 107, verde: [1, 7], laranja: [], azul: [], ...c } } })).day.cel;
+  let k = await cel({}); assert.equal(k.length, 107); assert.deepEqual([k[0], k[4], k[5], k[106]], ['1', '0', '1', '0']); assert.ok(!/[2-7]/.test(k));
+  k = await cel({ laranja: [1], azul: [108] }); assert.deepEqual([k[0], k[106]], ['3', '4']);
+  for (const c of [{ total: 65 }, { verde: null }, { verde: [6] }, { verde: [109] }, { verde: [1, 1] }, { azul: undefined }]) assert.equal(await cel(c), null);
+  assert.equal(await cel({}, { bate: 31 }), null); assert.equal((await lido(src, {})).day.cel, null);
+  { const com = { ...e, day: { ...e.day, cel: k } }, x = ver(src, com); assert.ok(x.d.req.endsWith('2/107 obras')); assert.ok(x.dito.includes('Obras 2/107, 1 pagas, 1 aplicadas.')); assert.equal(ver(src, com, AGORA + 3.1 * H).d.cel, null); assert.ok(ver(src, e).d.req.endsWith('10 pedidos'));
+    const tintas = (q) => { const usos = []; const { ctx } = carregar(src); ctx.Path2D = class { constructor() { this.n = 0; } moveTo() {} arc() { this.n += 1; } }; ctx.__arte.cells({ fill(p) { usos.push([this.fillStyle, p.n]); }, stroke(p) { usos.push([this.strokeStyle, p.n]); } }, { cel: q }, 0, 0, 300); return Object.fromEntries(usos); };
+    const t = tintas(k); assert.deepEqual([t['#A9E03F'], t['#FF8A1E'], t['#2F7BFF']], [2, 1, 1]); const z = tintas('0'.repeat(107)); assert.deepEqual([z['#A9E03F'], z['#FF8A1E'], z['#2F7BFF']], [0, 0, 0]); assert.deepEqual(tintas(null), {}); }
   // Sustento: por confirmar não é laranja; confirmado é; sem leitura não é zero.
   v = ver(src, await lido(src, { espera: 2 })); assert.equal(v.d.moneyL, '2 por confirmar'); assert.equal(pintura(src, v.d).laranja, false);
   v = ver(src, await lido(src, { externo: 1.5 })); assert.equal(v.d.money, '1,5 USDC'); assert.equal(pintura(src, v.d).laranja, true);
@@ -168,6 +177,7 @@ assert.equal(meta.connector, null, 'um widget com conector não pode ler a web')
 assert.deepEqual([...meta.hosts].sort(), [ORUM, BASE].map((u) => new URL(u).host).sort());
 assert.doesNotMatch(fonte, /sb_secret_|service_role|method:\s*"(POST|PUT|PATCH|DELETE)"/, 'só leitura, sem segredos');
 const estragos = [
+  ['k?.total !== WORKS.length', 'false'], ['new Set(l).size === l.length', 'true'], ['l.every(n => WORKS.includes(n))', 'true'], ['.filter(n => n !== 6)', ''], ['1 << i : 0', '1 : 0'], ['late ? null : d?.cel', 'd?.cel'], ['put(sets[v & 1], 2.2)', 'put(sets[1], 2.2)'], ['if (v & 2) put', 'if (true) put'], ['if (v & 4) put', 'if (v) put'], ['lit(cel, 1) + "/"', 'cel.length + "/"'],
   ['age <= 1800000', 'true'], ['age >= -300000', 'true'], ['i === 5 && usdc > 0', 'usdc > 0'], ['!(i === 5 && usdc > 0)', 'i !== 5'], ['!CAN[i < 3 ? 0 : 1].includes(st)', 'false'], ['late || !d?.net', '!d?.net'], ['if (st === "vivo") ball', 'if (st) ball'], ['else if (st === "aceso") ball(', 'else if (st === "zero" || st === "aceso") ball('],
   ['e.word.length <= 84', 'e.word.length <= 999'], ['e.deed.length <= 104', 'e.deed.length <= 999'], ['if (his) s.word = his.word;', 's.word = his?.word ?? null;'], ['if (two.length) s.hands = two;', 's.hands = null;'],
   ['e.who !== fits[0].who', 'e.id !== fits[0].id'], ['/claude/i.test(a) ? "ORA Claude"', '/claude/i.test(a) ? "ORA"'], ['/^ora\\b/i.test(a) ? "ORA" : null', '"ORA Claude"'], ['hand(e.agente ?? "") && ', ''], ['s.word ?? s.pair?.word', 's.word'], ['STEP_MS = 300000', 'STEP_MS = 1200000'], ['n[1] <= n[0] ? n : null', 'true ? n : null'],
