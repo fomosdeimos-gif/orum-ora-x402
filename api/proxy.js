@@ -117,6 +117,11 @@ module.exports = async (req, res) => {
     });
     let upstream = await pedir(qs);
     let text = await upstream.text();
+    // ORA 27/12/2026: selecção guardada que já não vale, sem pagamento: pede-se outra para a mesma obra. Se falhar, sai o 409 como antes.
+    const renovada = !cabecalhoPago && seleccao.renovar({ base, rest: restRaw, status: upstream.status, text, query: q });
+    if (renovada) {
+      try { const nova = await pedir(new URLSearchParams(renovada).toString()); if (nova.status === 307) { text = await nova.text(); upstream = nova; } } catch {}
+    }
     // Sem pagamento, a licença responde logo com o 402 da obra escolhida. Se o segundo passo falhar, sai o 307 como antes.
     const escolhida = !cabecalhoPago && ['GET', 'HEAD'].includes(req.method)
       ? seleccao.daResposta({ base, rest: restRaw, status: upstream.status, location: upstream.headers.get('location'), host: hostExterno }) : null;

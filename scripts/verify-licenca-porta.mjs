@@ -16,12 +16,15 @@ async function verificar(apiDir) {
   const proxy = createRequire(join(apiDir, 'x'))(join(apiDir, 'proxy.js'));
   const nativo = globalThis.fetch;
   let pedidos, destino, segundoStatus, cai;
+  let pagoVelho = false;
+  const velhas = { velha: 'selection_expired', partida: 'selection_invalid', outra: 'selection_mismatch' };
   globalThis.fetch = async (u, o = {}) => {
     const x = new URL(u); pedidos.push({ rest: x.pathname.split('/ora-licenca/')[1], q: Object.fromEntries(x.searchParams), headers: o.headers, redirect: o.redirect });
     const pago = o.headers['payment-signature'] || o.headers['x-payment']; const sel = x.searchParams.get('selection');
     const j = (b, status, h = {}) => new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
     if (!sel) return pago ? j({ erro: 'selection_required' }, 409) : j({}, 307, { location: destino });
     if (cai && !pago) throw new Error('rede');
+    if (velhas[sel] && (!pago || pagoVelho)) return j({ erro: velhas[sel] }, 409);
     if (pago) return j({ entregue: x.searchParams.get('obra') }, 200);
     const corpo = { x402Version: 2, resource: { url: destino }, accepts: [{ amount: '618000', payTo: '0xsagrada' }], obra: { id: 2 } };
     return j(corpo, segundoStatus, { 'payment-required': b64(corpo) });
@@ -66,6 +69,19 @@ async function verificar(apiDir) {
     }
     assert.equal((await chamar('consulta', {}, { 'x-payment': '{lixo' })).status, 409);
     const jaTraz = await pagar(destino, { obra: '2', selection: 'minha' }); assert.deepEqual(jaTraz.pedidos[0].q, { obra: '2', selection: 'minha' }, 'uma selecção no URL nunca é trocada');
+    // Selecção guardada que já não vale: sem pagamento sai o 402 da mesma obra; com pagamento, ou por outro motivo, fica o 409.
+    for (const selection of ['velha', 'partida']) {
+      const c = await chamar('treino', { obra: '2', sha256: 'h', selection }).catch((e) => e);
+      assert.equal(c.pedidos.length, 2 + (c.status === 402)); assert.deepEqual(c.pedidos[1].q, { obra: '2', sha256: 'h' }, 'a obra e o hash mantêm-se');
+    }
+    destino = url('treino', { obra: '2', selection: 't' });
+    { const c = await chamar('treino', { obra: '2', selection: 'velha' }); assert.equal(c.status, 402); assert.equal(c.pedidos.length, 3); assert.equal(c.h['content-location'], destino); }
+    { const c = await chamar('treino', { obra: '2', selection: 'velha' }, {}, 'POST'); assert.equal(c.status, 307); assert.equal(c.h.location, destino); }
+    for (const [q, h] of [[{ obra: '2', selection: 'outra' }, {}], [{ selection: 'velha' }, {}], [{ obra: '2', selection: 'velha', admin: '1' }, {}]]) {
+      const c = await chamar('treino', q, h); assert.equal(c.status, 409); assert.equal(c.pedidos.length, 1);
+    }
+    pagoVelho = true; { const c = await chamar('treino', { obra: '2', selection: 'velha' }, { 'x-payment': 'e30=' }); assert.equal(c.status, 409); assert.equal(c.pedidos.length, 1, 'com pagamento nunca se troca'); } pagoVelho = false;
+    destino = url('consulta', { obra: '2', selection: 't' });
     // Falha segura e fronteiras: sai o 307 da origem tal como veio.
     const intacto = (c, n) => { assert.equal(c.status, 307); assert.equal(c.h.location, destino); assert.equal(c.h['content-location'], undefined); assert.equal(c.pedidos.length, n); };
     segundoStatus = 409; intacto(await chamar('consulta'), 2); segundoStatus = 402;
@@ -88,6 +104,10 @@ const estragos = [
   ['_seleccao-licenca.js', 'deixar passar parâmetros a mais', '|| [...u.searchParams.keys()].some((k) => !CHAVES.includes(k))', ''],
   ['_seleccao-licenca.js', 'aceitar parâmetros repetidos', 'CHAVES.some((k) => u.searchParams.getAll(k).length > 1) ||', ''],
   ['_seleccao-licenca.js', 'esquecer a licença de treino', "'consulta', 'editorial', 'treino'", "'consulta', 'editorial'"],
+  ['_seleccao-licenca.js', 'renovar por qualquer motivo', "!['selection_expired', 'selection_invalid'].includes(JSON.parse(text).erro)", 'false'],
+  ['_seleccao-licenca.js', 'esquecer o hash ao renovar', ', ...(query.sha256 !== undefined && { sha256: query.sha256 })', ''],
+  ['proxy.js', 'renovar com pagamento', '!cabecalhoPago && seleccao.renovar', 'seleccao.renovar'],
+  ['proxy.js', 'não renovar', 'if (renovada) {', 'if (false) {'],
   ['proxy.js', 'esconder o 307 mesmo sem desafio', 'if (segunda.status === 402)', 'if (true)'],
   ['proxy.js', 'não seguir a selecção', 'if (escolhida) {', 'if (false) {'],
   ['proxy.js', 'ignorar a selecção do pagamento', 'recuperada || q', 'q'],
