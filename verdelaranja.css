@@ -258,3 +258,10 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 body.motion-paused .rede i{animation:none!important}
 /* o enxame: a mesma lastra de barro; quem o desenha é enxame-v1.js */
 .enxame{display:block;touch-action:pan-y pinch-zoom;width:100%;height:340px;margin:22px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
+/* as 107 células: a mesma lastra; quem as pinta é celulas-v1.js */
+.celulas{display:block;width:100%;height:340px;margin:26px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
+.celula .corpo{fill:#7d4d28;stroke:rgba(255,240,214,.55);stroke-width:1}.celula .aro,.celula .centro{fill:none;stroke:none}
+.celula.por-ler .corpo{fill:none;stroke:rgba(53,25,13,.5);stroke-dasharray:3 3}
+.celula.verde .corpo{fill:#4f9226;stroke:#d5f59a}
+.celula.laranja .aro{stroke:#ff6a1a;stroke-width:3.4}
+.celula.azul .centro{fill:#1d5fd0;stroke:#eaf2ff;stroke-width:1.2}

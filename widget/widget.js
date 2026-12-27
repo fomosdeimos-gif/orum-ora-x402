@@ -160,6 +160,15 @@ function swarm(c, w, h, s, vert, raw, glaze, d) {
     for (const [z, col] of [[4.4, "rgba(30,14,4,.7)"], [3.6, "#E9B53C"], [1.3, "#FFF6D0"]]) { c.beginPath(); c.arc(x, y, z, 0, 7); c.fillStyle = col; c.fill(); }
   }
 }
+// The body: 107 cells, one for each work, in the order of the register. A cell is a hollow until its work was answered (green);
+// an orange ring only for a confirmed outside payment of that work, a blue heart only for a proven use by someone else.
+function cells(c, d, x, y, W) {
+  if (!d.cel) return;
+  const n = Math.ceil(d.cel.length / 2), q = W / n, sets = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+  [...d.cel].forEach((v, i) => { const X = x + q * (i % n + 0.5), Y = y + (i < n ? 0 : 6.6), put = (p, z) => { p.moveTo(X + z, Y); p.arc(X, Y, z, 0, 7); }; put(sets[v & 1], 2.2); if (v & 2) put(sets[2], 2.6); if (v & 4) put(sets[3], 1.5); });
+  c.fillStyle = "rgba(3,12,7,.62)"; c.fill(sets[0]); c.strokeStyle = "rgba(255,246,226,.5)"; c.lineWidth = 0.6; c.stroke(sets[0]);
+  c.fillStyle = "#A9E03F"; c.fill(sets[1]); c.strokeStyle = "#FF8A1E"; c.lineWidth = 1.4; c.stroke(sets[2]); c.fillStyle = "#2F7BFF"; c.fill(sets[3]);
+}
 function wrap(c, text, W) {
   const out = []; let row = "";
   for (const t of String(text).split(" ")) { const n = row ? row + " " + t : t; if (row && c.measureText(n).width > W) { out.push(row); row = t; } else row = n; }
@@ -206,9 +215,9 @@ function large(c, w, h, d) {
   seal(c, w - 62, s(w - 62) + 4, g.r, d);
   beads(c, d, i => [w - 82 + (i % 3) * 20, g.s + g.r + 15 + (i > 2 ? 17 : 0)]);
   title(c, d, X, g.s + (g.line ? 48 : 43), w - 140, g.line ? 29 : 25);
-  const top = g.s + (g.line ? 61 : 54), room = low - (g.line ? 50 : 26) - top;
+  const top = g.s + (g.line ? 61 : 54), room = low - (g.line ? (d.cel ? 66 : 50) : 26) - top;
   hands(c, d.hands ?? [], X, top, w - 2 * X, room);
-  if (g.line) { c.font = sans(13); slip(c, d.req + (d.knock ? " · " + d.knock : ""), X, low - 27, w - 100); }
+  if (g.line) { cells(c, d, X, low - 53, w - 2 * X); c.font = sans(13); slip(c, d.req + (d.knock ? " · " + d.knock : ""), X, low - 27, w - 100); }
   const k = (w - 88) / 3;
   fact(c, d.money, d.moneyL, X, low, k + 4); fact(c, d.verT, d.verL, X + k + 10, low, k - 14); fact(c, d.doors, d.doorsL, X + 2 * k, low, k);
   button(c, w - 38, h - 38);
@@ -320,6 +329,14 @@ function flock(row, now) {
   const age = now - Date.parse(row?.batido_em), e = row?.enxame, n = [e?.origens, e?.pediram, e?.fundidos];
   return age <= 1800000 && age >= -300000 && n.every(v => Number.isInteger(v) && v >= 0) && n[1] <= n[0] ? n : null;
 }
+// The 107 cells of the same beat, one digit for each work in the order of the register: 1 answered, 2 paid from outside, 4 used by someone else.
+// A list that names no such work, or twice the same, is unread as a whole.
+const WORKS = Array.from({ length: 108 }, (_, i) => i + 1).filter(n => n !== 6);
+function body(row, now) {
+  const age = now - Date.parse(row?.batido_em), k = row?.enxame?.celulas, lists = [k?.verde, k?.laranja, k?.azul];
+  if (!(age <= 1800000 && age >= -300000) || k?.total !== WORKS.length || !lists.every(l => Array.isArray(l) && new Set(l).size === l.length && l.every(n => WORKS.includes(n)))) return null;
+  return WORKS.map(n => lists.reduce((sum, l, i) => sum + (l.includes(n) ? 1 << i : 0), 0)).join("");
+}
 const PUBLISHABLE = "sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb";
 // The word is taken only from an entry that opens its reason with "Unum, <date>: "…"", whole and unchanged. The deed is the entry's first sentence, whole. What is too long for the clay is passed over, never cut.
 const said = t => { const m = /^Unum,[^"«“]{0,60}["«“]([^"»”]{1,200})["»”]/.exec(String(t ?? "")); return m ? m[1].replace(/\s+/g, " ").trim() : ""; };
@@ -389,7 +406,7 @@ async function day(ctx) {
     const r = await fetch(NET, { headers: { apikey: PUBLISHABLE } });
     if (!r.ok) throw new Error("rede " + r.status);
     const row = (await r.json())?.[0];
-    d.net = net(row, ctx.now); d.sw = flock(row, ctx.now);
+    d.net = net(row, ctx.now); d.sw = flock(row, ctx.now); d.cel = body(row, ctx.now);
   } catch (e) { log(e); }
   // The Book as a living database: all its rows, and those whose state is the word "verificado" and nothing else.
   try {
@@ -414,12 +431,14 @@ const dry = (ctx, d) => (d ? DRY.filter(t => ctx.now - d.at > t).length : 3);
 const STEP_MS = 300000, OLD = 10800000;
 const step = (ctx, d) => (d ? Math.floor(Math.min(ctx.now, d.at + OLD) / STEP_MS) % 100000 : 0);
 
+const lit = (cel, bit) => [...cel].filter(v => v & bit).length;
 const some = v => (v === null || v === undefined ? "—" : v);
 const view = ctx => {
   const s = ctx.state, d = s.day, db = s.db, hist = s.hist ?? [], known = hist.filter(x => x !== null).length;
   const late = d && ctx.now - d.at > 10800000, hurt = !!d?.doors && d.doors[0] < d.doors[1];
   // Awake asks for two things: a recent round of the sentinel, and every door it counted whole.
   const state = !d || d.alive === null ? "Pulso por ler" : late ? "Leitura antiga" : !d.alive ? "Devagar" : hurt ? "Com falhas" : "Acordada";
+  const cel = late ? null : d?.cel ?? null;
   // The Book has its own clock. A fresh pulse cannot renew an old count.
   const share = db && Number.isSafeInteger(db.total) && db.total > 0 &&
     Number.isSafeInteger(db.ver) && db.ver >= 0 && db.ver <= db.total &&
@@ -430,7 +449,7 @@ const view = ctx => {
     money: !d || d.paid === null ? "—" : (d.paid > 0 && d.paid < 0.01 ? "< 0,01" : d.paid >= 1000 ? Math.floor(d.paid) : String(Math.floor(d.paid * 100) / 100).replace(".", ",")) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : "de fora",
     paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, verT: share === null ? "—" : (share < 1 ? Math.min(99, Math.round(100 * share)) : 100) + " %", verL: share === null ? "por ler" : "verificado",
     doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", sw: d?.sw ?? null, step: d?.sw ? step(ctx, d) : 0,
-    req: (d?.sw ? d.sw[0] + (d.sw[0] === 1 ? " átomo · " : " átomos · ") : "") + some(d?.req) + " pedidos", knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), dry: dry(ctx, d), net: late || !d?.net ? Array(6).fill("") : d.net, again: "Reler",
+    cel, req: (d?.sw ? d.sw[0] + (d.sw[0] === 1 ? " átomo · " : " átomos · ") : "") + (cel ? lit(cel, 1) + "/" + cel.length + " obras" : some(d?.req) + " pedidos"), knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), dry: dry(ctx, d), net: late || !d?.net ? Array(6).fill("") : d.net, again: "Reler",
   };
 };
 
@@ -456,9 +475,9 @@ widget = {
     const read = (ctx.state.hist ?? []).slice(-12).filter(x => x !== null);
     const green = d.net.slice(0, 3), heat = d.net[5];
     const nets = " Rede: " + (d.net.every(x => !x) ? "por ler." : green.filter(x => x === "vivo").length + " de 3 verdes acordados, calor " + (heat === "aceso" ? "aceso." : heat === "zero" ? "por acender." : "por ler."));
-    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (small ? (d.ver === null ? " Livro por ler." : " Livro: " + ctx.state.db.ver + " de " + ctx.state.db.total + " verificados.") : "") + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à porta paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + (d.ver === null ? "Livro por ler" : "Livro " + ctx.state.db.ver + "/" + ctx.state.db.total) + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (large ? d.hands.map(e => " " + e.who + " " + e.when.replace(/ [^·]*· /, ", ") + ".").join("") + " " + some(ctx.state.day?.req) + " pedidos." : "") + (small || !d.word ? "" : " Unum: " + d.word) + (large ? d.hands.map(e => " " + e.who + ": " + e.deed).join("") : "");
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (small ? (d.ver === null ? " Livro por ler." : " Livro: " + ctx.state.db.ver + " de " + ctx.state.db.total + " verificados.") : "") + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + (d.ver === null ? "Livro por ler" : "Livro " + ctx.state.db.ver + "/" + ctx.state.db.total) + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (d.cel ? " Obras " + lit(d.cel, 1) + "/107" + (lit(d.cel, 2) ? ", " + lit(d.cel, 2) + " pagas" : "") + (lit(d.cel, 4) ? ", " + lit(d.cel, 4) + " aplicadas" : "") + "." : "") + (large ? d.hands.map(e => " " + e.who + " " + e.when.replace(/ [^·]*· /, ", ") + ".").join("") + (d.cel ? "" : " " + some(ctx.state.day?.req) + " pedidos.") : "") + (small || !d.word ? "" : " Unum: " + d.word);
     return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
-      name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" }))
+      name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" + (large ? d.hands.map(e => ". " + e.who + ": " + e.deed).join("") : "") }))
       : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))
       : name === "batida" && knock ? Box(m, Box(Modifier.fillMaxSize().semantics({ contentDescription: "Tempo desde a última batida lida" }), { contentAlignment: Alignment.CenterStart }, Chronometer({ base: knock, countDown: false, color, fontSize: size, fontWeight: FontWeight.SemiBold })))
       : null);
