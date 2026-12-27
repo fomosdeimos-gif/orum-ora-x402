@@ -141,6 +141,10 @@
       "destination": "/api/proxy?base=ora-x402&rest=.well-known/x402.json"
     },
     {
+      "source": "/.well-known/x402",
+      "destination": "/api/proxy?base=ora-x402&rest=.well-known/x402.json"
+    },
+    {
       "source": "/.well-known/mcp-registry-auth",
       "destination": "/api/mcp-registry-auth"
     }

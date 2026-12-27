@@ -193,11 +193,11 @@ assert.ok(!JSON.stringify(man.body.resources).includes('/sedimento') && !JSON.st
 // upstream challenge still passes through untouched.
 const realFetch = globalThis.fetch;
 const proxy = require('../api/proxy.js');
-async function viaProxy(query, upstream) {
+async function viaProxy(query, upstream, extra = {}) {
   globalThis.fetch = async () => upstream;
   const res = mockRes();
   res.headersSent = false;
-  await proxy({ method: 'GET', query, headers: { host: 'ora-x402-gateway.vercel.app' }, socket: {} }, res);
+  await proxy({ method: 'GET', query, headers: { host: 'ora-x402-gateway.vercel.app', ...extra }, socket: {} }, res);
   globalThis.fetch = realFetch;
   return res;
 }
@@ -209,6 +209,16 @@ assert.ok(p1.h['payment-required']);
 const p2 = await viaProxy({ base: 'ora-x402', rest: 'sedimento' }, quota());
 assert.equal(p2.statusCode, 503);
 assert.equal(p2.body.error, 'upstream_payment_unavailable');
+// Com prova, a resposta da origem ao pagamento chega inteira; sem prova, ou sem essa resposta, continua o 503.
+const recusas = [{ error: 'X-PAYMENT ilegivel', x402: 'rejected' }, { x402: 'pending', tier: 'kernel', tx_hash: '0x1', retry_after_seconds: 6 }, { x402: 'rejected', erro: 'wallet_signature_required', assinar: { mensagem: 'm' } }];
+for (const cab of ['x-payment', 'payment-signature']) for (const rest of ['sedimento', 'kernel']) for (const corpo of recusas) {
+  const r = await viaProxy({ base: 'ora-x402', rest }, new Response(JSON.stringify(corpo), { status: 402, headers: { 'retry-after': '6' } }), { [cab]: 'lixo' });
+  assert.equal(r.statusCode, 402);
+  assert.deepEqual(r.body, corpo);
+  assert.equal(r.h['retry-after'], '6');
+}
+assert.equal((await viaProxy({ base: 'ora-x402', rest: 'kernel' }, new Response(JSON.stringify(recusas[0]), { status: 402 }))).statusCode, 503);
+assert.equal((await viaProxy({ base: 'ora-x402', rest: 'kernel' }, quota(), { 'x-payment': 'lixo' })).statusCode, 503);
 const p3 = await viaProxy({ base: 'ora-x402' }, new Response('boom', { status: 500 }));
 assert.equal(p3.h['x-ora-via'], 'vercel-directa');
 const upstreamChallenge = { x402Version: 2, accepts: [{ scheme: 'exact' }] };
