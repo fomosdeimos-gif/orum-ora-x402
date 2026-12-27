@@ -144,13 +144,27 @@ module.exports = async (req, res) => {
     }
     if (upstream.status === 402 && !upstream.headers.get('payment-required')) {
       let bodyChallenge = false;
+      let respostaAoPagamento = false;
       try {
         const challenge = JSON.parse(text);
+        // ORA 27/12/2026: com prova apresentada, a origem responde 402 sem desafio: pendente, recusada ou a pedir assinatura.
+        // Essa resposta segue como veio; trocada por 503, quem pagou /sedimento ou /kernel ficava sem saber porque.
+        respostaAoPagamento = !!(req.headers['payment-signature'] || req.headers['x-payment']) && ['pending', 'rejected'].includes(challenge?.x402);
         bodyChallenge = [1, 2].includes(challenge?.x402Version)
           && Array.isArray(challenge.accepts) && challenge.accepts.length > 0;
       } catch {}
       if (!bodyChallenge) {
         if (await viaDirecta() || viaSnapshot()) return;
+        if (respostaAoPagamento) {
+          res.statusCode = 402;
+          res.setHeader('content-type', 'application/json');
+          res.setHeader('cache-control', 'no-store');
+          res.setHeader('access-control-allow-origin', '*');
+          const espera = upstream.headers.get('retry-after');
+          if (espera) res.setHeader('retry-after', espera);
+          res.end(text);
+          return;
+        }
         res.statusCode = 503;
         res.setHeader('content-type', 'application/json');
         res.setHeader('cache-control', 'no-store');

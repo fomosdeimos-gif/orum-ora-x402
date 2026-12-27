@@ -28,6 +28,11 @@ const comOrigem = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 20
 assert.ok(!comOrigem.resources.some((r) => r.accepts[0].amount === '330000'), 'o preço antigo do Campo não se anuncia');
 assert.ok(comOrigem.resources.some((r) => r.resource === S + '/kernel'), 'o que só a origem serve fica');
 assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 8, 'nao duplica');
+// /.well-known/x402: kind, e um url deste domínio por recurso.
+assert.equal(comOrigem.kind, 'resource-server');
+assert.ok(comOrigem.resources.every((r) => r.url.startsWith(orig + '/')), 'todos os recursos têm url deste domínio');
+assert.equal(comOrigem.resources.find((r) => r.resource === S + '/kernel').url, orig + '/kernel');
+assert.ok(JSON.parse((await import('node:fs')).readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites.some((r) => r.source === '/.well-known/x402' && r.destination === '/api/proxy?base=ora-x402&rest=.well-known/x402.json'));
 assert.equal(man.catalogo_unico, orig + '/catalogo.json');
 assert.ok(JSON.parse((await import('node:fs')).readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites.some(r => r.source === '/campo/eco' && r.destination === '/api/proxy?base=ora-x402&rest=eco'), 'a amostra /campo/eco anunciada precisa de rota');
 assert.ok(TIERS.leitura.descricao.length <= 200, 'a descricao da /leitura cabe inteira no 402 v1');

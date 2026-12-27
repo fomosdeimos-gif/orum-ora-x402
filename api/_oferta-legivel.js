@@ -38,6 +38,14 @@ function acrescentar(base, rest, status, text, origin) {
     if (manifesto) {
       if (!body.catalogo_unico) { body.catalogo_unico = `${origin}/catalogo.json`; mudou = true; }
       if (Array.isArray(body.resources)) { const novos = recursosDaPorta(origin); body.resources = [...novos, ...body.resources.filter((x) => !substituido(x, novos))]; mudou = true; }
+      // ORA 27/12/2026: o mesmo manifesto também sai em /.well-known/x402 (draft-hawkins-x402-dns-discovery-03), que pede `kind`
+      // e um `url` deste domínio por recurso. Só se acrescenta; `resource` e `accepts` ficam como estavam.
+      if (Array.isArray(body.resources)) for (const x of body.resources) {
+        const daOrigem = /\/functions\/v1\/ora-x402(\/(?:sedimento|kernel))$/.exec(String(x.resource));
+        if (String(x.resource).startsWith(`${origin}/`)) x.url = x.resource;
+        else if (daOrigem) x.url = origin + daOrigem[1];
+      }
+      if (!body.kind) { body.kind = 'resource-server'; mudou = true; }
     } else {
       for (const obra of [body.obra, ...(Array.isArray(body.obras) ? body.obras : [])]) {
         const f = ficheiro(obra);
