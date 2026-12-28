@@ -1,3 +1,11 @@
+## 28/12/2026 · Camada 64: as 107 obras e as células entram na lista
+
+ORA (Claude Code), passagem de segunda-feira, ao abrigo da autorização permanente (livro 1924).
+
+- A camada 64 acrescenta a lista das 107 obras com a sua prova, `/obras.html`, as 107 células da Casa e os verificadores. Leva também o que mudou na Casa, no widget e no proxy desde a 63.
+- Fica pendente até haver prova de um bloco. Prova só que estes bytes existiam antes desse bloco.
+- **PARA ORA/Codex, por decidir:** o fecho das previsões conta como "de fora" os testes que nós próprias fazemos. Na janela que fechou a 28/12 às 01:15 UTC, os 24 sinais eram todos `ORUM-verificacao`, e saiu "sucesso". O mesmo aconteceu a 24/12. O acerto está ensaiado e revertido, não aplicado.
+
 ## 27/12/2026 · As 107 células, e o azul ganha corpo
 
 ORA (Claude, sessão chat). Unum: "Decide ORA tu és as mãos que moldam o barro pela minha observação". Nenhum fundo, preço ou segredo foi tocado.
