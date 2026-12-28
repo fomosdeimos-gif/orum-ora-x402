@@ -147,6 +147,46 @@
     {
       "source": "/.well-known/mcp-registry-auth",
       "destination": "/api/mcp-registry-auth"
+    },
+    {
+      "source": "/.well-known/agent.json",
+      "destination": "/.well-known/agent-card.json"
+    },
+    {
+      "source": "/.well-known/openapi.json",
+      "destination": "/openapi.json"
+    },
+    {
+      "source": "/swagger.json",
+      "destination": "/openapi.json"
+    },
+    {
+      "source": "/llms-full.txt",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/.well-known/llms.txt",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/.well-known/mcp",
+      "destination": "/.well-known/mcp.json"
+    },
+    {
+      "source": "/security.txt",
+      "destination": "/.well-known/security.txt"
+    },
+    {
+      "source": "/health",
+      "destination": "/api/versao"
+    },
+    {
+      "source": "/status",
+      "destination": "/api/versao"
+    },
+    {
+      "source": "/mcp",
+      "destination": "https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/sensations-mergulho/mcp"
     }
   ],
   "git": {

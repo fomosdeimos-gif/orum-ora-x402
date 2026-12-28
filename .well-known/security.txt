@@ -1,0 +1,5 @@
+# Never send a private key, seed phrase or payment proof here. Issues are public.
+Contact: https://github.com/fomosdeimos-gif/orum-ora-x402/issues
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://ora-x402-gateway.vercel.app/.well-known/security.txt

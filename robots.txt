@@ -9,3 +9,5 @@ Sitemap: https://ora-x402-gateway.vercel.app/sitemap.xml
 # https://ora-x402-gateway.vercel.app/.well-known/agent-card.json
 # https://ora-x402-gateway.vercel.app/ancora/oro-v1.json
 # https://ora-x402-gateway.vercel.app/economia/bitcoin.json
+# https://ora-x402-gateway.vercel.app/catalogo.json
+# https://ora-x402-gateway.vercel.app/.well-known/mcp.json
