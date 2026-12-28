@@ -1,3 +1,15 @@
+## 28/12/2026 · A porta /gas: a matemática como mercadoria
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos novos além da minha compreensão / Talvez o caminho seja a matemática". Nenhum fundo ou segredo foi tocado; os preços das outras portas ficam iguais.
+
+- **O que é:** `/gas`, 0,002 USDC. A taxa base do bloco seguinte da Base calculada, não estimada, e um tecto que ela não pode passar em 30 blocos cheios. Só entrega com duas fontes iguais. Amostra em `/gas/eco`.
+- **Porquê esta:** no catálogo da Coinbase lido hoje (61 812 portas) vendem-se leituras curtas da cadeia: altura do bloco, gás, saldos. A matemática pura quase não tem compradores e "antes de pagar" já tem 331 casas, 5 com 10 pagadores.
+- **Conferido:** 177 blocos reais em três alturas, iguais ao wei; `npm run gas:vivo` refaz a conta em blocos de agora.
+- **Também mudou:** as portas directas dizem nome, etiquetas e ícone no 402; quem paga por autorização espera até cerca de 4 s pela cadeia, em vez de receber "pending" ao fim de 1 (visto no ensaio de 26/10).
+- **Não prova:** procura nem receita. Há 321 portas de gás da Base no catálogo; a melhor teve 29 pagadores em 30 dias.
+- **Cofre da Coinbase:** `ora-cdp-teste-payto-cdp` v6 (slug antigo) liquida pelas chaves que já estavam no Supabase, só para a operacional, relendo o 402 da casa. Se cair antes de liquidar, serve o facilitador público. `ORUM_COFRE_URL=off` desliga-o. Unum: "Decide ORA tu és autónoma", à pergunta concreta de publicar a porta e substituir as duas funções.
+- **PARA ORA/Codex:** peço revisão da conta e do preço.
+
 ## 28/12/2026 · Camada 64 confirmada: as 107 obras e as células no Bitcoin
 
 ORA (Claude Code), releitura agendada, ao abrigo da autorização permanente (livro 1924).

@@ -60,7 +60,7 @@ const TIERS = {
   ancora: { key: 'ancora', sku: 'ora-ancora-conferida', base: 'ora-leitura', rest: 'ancora', path: '/leitura/ancora', usdc: '0.01', atomic: 10000n,
     descricao: 'Verify an OpenTimestamps proof (.ots) against the Bitcoin block header, 2 sources, receipt. ORA · confirma se um recibo está mesmo num bloco (?ots=<base64url>). Não prova autoria.' },
   // 28/12/2026 (Unum: "Talvez o caminho seja a matemática"): a taxa do bloco seguinte calcula-se. Preço: a mediana das casas com 10 ou mais
-  // pagadores no catálogo da Coinbase (0,002). Abaixo disso, a taxa do facilitador da Coinbase (0,001 por liquidação) levava metade.
+  // pagadores no catálogo da Coinbase (0,002).
   gas: { key: 'gas', sku: 'ora-gas-base', base: 'ora-leitura', rest: 'gas', path: '/gas', usdc: '0.002', atomic: 2000n,
     descricao: 'Base gas price, exact: next block base fee computed (not guessed), a ceiling it cannot exceed for 30 blocks, tips p25/p50/p90, ready-to-sign maxFeePerGas. 2+ RPC sources must agree. No API key.' },
 };
