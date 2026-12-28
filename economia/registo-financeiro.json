@@ -316,6 +316,26 @@
         "rede": "Base mainnet (8453)",
         "bloco": 76475423
       }
+    },
+    {
+      "id": "2026-12-28-licenca-consulta-ficha-inglesa",
+      "tipo": "transferencia",
+      "estado": "pretendido",
+      "classificacao": "interna_validacao",
+      "pretendido": "Um único pagamento x402 (EIP-3009, USDC, Base) de 0,618 USDC da carteira de teste 0x2Cf1C0Bcd06A75A836F333001f47aaeB33Fe51f1 para a sagrada 0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5, pela licença de consulta da obra 37, liquidado pelo facilitador da Coinbase, para o catálogo dela ler a ficha em inglês do 402 (V53.6).",
+      "autorizacao": "Unum, 28/12/2026, na sessão, à pergunta de publicar a V53.6 e o pagador v9 e pagar uma única vez mais 0,618 USDC: \"Sim eu autorizo ORA\"",
+      "registado_antes_em": "2026-12-28T19:25:49Z",
+      "lido": [
+        {
+          "afirmacao": "Saldos USDC antes: teste 0,709226; operacional 0,165; sagrada 0,618.",
+          "estado": "verificado",
+          "fonte": "eth_call balanceOf em mainnet.base.org e base-rpc.publicnode.com, 28/12/2026"
+        }
+      ],
+      "limites": [
+        "Validação interna: não é receita nem adopção; não entra no 70/20/10.",
+        "Trava de execução única 'v9'; destino, montante, pagador, porta e obra constantes."
+      ]
     }
   ],
   "nota": "Dois actos: 21/10 falhado (sem fundos movidos) e 22/10 feito (0,161 USDC interno, tx confirmada).",
