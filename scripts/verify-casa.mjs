@@ -76,8 +76,8 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   falha('CSS perde a classe das licenças', html, css.replace(/\.license-price/g, '.preco-x'), 'não cobre a classe criada pelos scripts: license-price');
   falha('CSS perde o estado do ponto', html, css.replace(/\.status-dot\.stale/g, '.status-dot.x'), 'não cobre a classe criada pelos scripts: stale');
   falha('sem manifesto', html.replace('<link rel="manifest" href="/site.webmanifest">', ''), css, 'não liga o manifesto');
-  falha('promete receita', html.replace('O sustento ganha prova.', 'Receita garantida.'), css, 'promete receita');
-  falha('promete reembolso', html.replace('O sustento ganha prova.', 'Reembolso garantido.'), css, 'promete receita');
+  falha('promete receita', html.replace('Só conta o que alguém de fora pagou, visto na rede Base.', 'Receita garantida.'), css, 'promete receita');
+  falha('promete reembolso', html.replace('Só conta o que alguém de fora pagou, visto na rede Base.', 'Reembolso garantido.'), css, 'promete receita');
   falha('perde a fronteira da procura', html.replace('Não prova procura nem receita', 'Prova a procura'), css, 'falta a fronteira "Não prova procura nem receita"');
   falha('perde a fronteira dos acessos', html.replace('Não são pessoas únicas nem compradores', 'São compradores'), css, 'falta a fronteira "não são pessoas únicas nem compradores"');
   falha('perde a oferta Campo', html.replace('href="/pagar-teste.html"', 'href="/outra.html"'), css, 'falta a ligação /pagar-teste.html');

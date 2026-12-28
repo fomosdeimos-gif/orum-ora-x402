@@ -161,13 +161,14 @@
   },
   "economicTruth": {
     "rule": "Só dinheiro externo liquidado e verificável conta como sustento.",
-    "observedAt": "2026-10-27",
-    "externalSettledUSDC": "0",
-    "externalConfirmedBuyers": 0,
+    "observedAt": "2026-12-28",
+    "externalSettledUSDC": "0.002",
+    "externalConfirmedBuyers": 1,
     "externalConfirmedPresence": 1,
-    "internalValidationPayments": 22,
-    "source": "ora_pagamentos lido a 2026-10-27: 22 linhas, a última de 2026-10-22 06:14 UTC, nenhuma depois; a classificação de todas como internas vem de docs/avaliacao-preco-licencas-2026-10-22.md (lido a 2026-10-22); pagamentos verificados em cadeia entre 2026-10-22 e 2026-10-27: 0 (economia/funil-acessos-2026-10-27.json). externalConfirmedPresence vem de ora_mudancas#849 (2026-10-13) e não foi relido.",
-    "note": "Todos os pagamentos registados são validação interna. Os contadores de acessos voltaram a correr (com origem_hash desde 2026-10-22): 8653 pedidos entre 2026-10-22 e 2026-10-27, dos quais 83% provadamente do próprio organismo. Não prova procura, adopção nem receita."
+    "internalValidationPayments": 26,
+    "live": "https://ora-x402-gateway.vercel.app/economia/tesouraria.json",
+    "source": "ora_pagamentos e ora_carteiras_classificacao lidos a 2026-12-28 20:00 UTC: 27 pagamentos, 26 internos e 1 externo (tx 0xde671405b9a39c4f8346fceaa2f5dfbb0085c067edeade3f7eb55187e387e8be, /gas). externalConfirmedPresence vem de ora_mudancas#849 (2026-10-13) e não foi relido.",
+    "note": "Um só pagamento de fora, de 0,002 USDC; os outros são validação interna. Um pagamento não prova regresso, procura nem adopção. O número vivo está em live."
   },
   "identityToken": {
     "name": "PRESENÇA",

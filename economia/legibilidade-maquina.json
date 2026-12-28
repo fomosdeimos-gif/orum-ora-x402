@@ -292,7 +292,7 @@
         },
         {
           "ficheiro": ".well-known/agent-card.json",
-          "contem": "\"internalValidationPayments\": 22"
+          "contem": "\"internalValidationPayments\": 26"
         },
         {
           "ficheiro": "llms.txt",
