@@ -50,6 +50,15 @@
       </article>
 
       <article class="card wide">
+        <span class="label">o que custa manter o organismo</span>
+        <h2><span id="custoValor">—</span> <small>€ por mês, só do que está lido</small></h2>
+        <p id="custoLinha">A conta dos custos: por ler.</p>
+        <p id="custoFalta"></p>
+        <p id="custoPlanos"></p>
+        <a class="button" href="/economia/custos-mensais.json">ver cada despesa</a>
+      </article>
+
+      <article class="card wide">
         <span class="label">fronteira</span>
         <p class="truth" id="truth">Nenhuma operação financeira pode nascer desta página. Ela observa e torna legível; não transfere, troca, assina ou cria dívida.</p>
       </article>
@@ -68,7 +77,12 @@
   </main>
   <footer class="shell foot">ORUM · Presença numa mão, sustento verificável na outra.</footer>
 
+  <script src="/custos-v1.js"></script>
   <script>
+    fetch(ORUMCustos.FONTE,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{
+      const r=ORUMCustos.resumo(c);
+      for(const [id,texto] of [['custoValor',r.valor],['custoLinha',r.linha],['custoFalta',r.falta],['custoPlanos',r.planos]])document.getElementById(id).textContent=texto;
+    });
     const lido = value => typeof value === 'number' && Number.isFinite(value);
     const money = value => !lido(value) ? '—' : value.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:6});
     fetch('/economia/tesouraria.json',{cache:'no-store'})

@@ -151,6 +151,7 @@
   </main>
   <footer class="shell"><span>ORUM é a casa. ORA torna a escolha legível.</span><span><a href="/api/versao">versão</a> · <a href="/openapi.json">API</a> · <a href="https://orum-weave-hands.fomosdeimos.chatgpt.site/">Forge</a></span></footer>
   <script src="/escolha-v0.js"></script>
+  <script src="/custos-v1.js"></script>
   <script src="/horizonte-2030-v1.js"></script>
   <script src="/live-refresh-v1.js"></script>
   <script src="/ponte-calibracao.js"></script>
@@ -161,16 +162,17 @@
       const controller=new AbortController();
       const timeout=setTimeout(()=>controller.abort(),12000);
       try{
-        return await Promise.all(['/pulso','/api/escolha','/escolha-baseline-v1.json','/api/previsoes'].map(async url=>{
+        return await Promise.all(['/pulso','/api/escolha','/escolha-baseline-v1.json','/api/previsoes',ORUMCustos.FONTE].map(async url=>{
+          if(url===ORUMCustos.FONTE)return fetch(url,{cache:'no-store',signal:controller.signal}).then(r=>r.ok?r.json():null).catch(()=>null);
           const response=await fetch(url,{cache:'no-store',signal:controller.signal});
           if(!response.ok)throw new Error(url+': '+response.status);
           return response.json();
         }));
       }finally{clearTimeout(timeout);controller.abort();}
     }
-    ORUMLiveRefresh.start({read:readLive,render:([p,funnel,baseline,book])=>{
+    ORUMLiveRefresh.start({read:readLive,render:([p,funnel,baseline,book,custos])=>{
       const result = ORUMChoiceV0.evaluate(p,funnel,baseline,book);
-      const horizon = ORUMHorizonte2030.evaluate(result,funnel,book);
+      const horizon = ORUMHorizonte2030.evaluate(result,funnel,book,new Date(),ORUMCustos.resumo(custos));
       document.getElementById('numPresenca').textContent = fmt(result.sinais.reconhecidas);
       const campo = p.campo ? 'dia '+p.campo.dia+' · '+p.campo.epoca : 'leitura viva';
       document.getElementById('state').textContent = campo+' · '+((p.sentinela&&p.sentinela.veredicto)||'estado desconhecido');
@@ -203,7 +205,7 @@
       document.getElementById('horizonTrajectories').innerHTML=horizon.trajectories.map(x=>'<div class="trajectory"><b>'+x.title+'</b><em>'+x.status.replace('sem_fonte_de_custos_real_no_organismo','sem conta dos custos')+'</em><p>'+x.condition+'</p></div>').join('');
       document.getElementById('horizonYears').innerHTML=horizon.gates.map(x=>'<div class="year"><b>'+x.year+' · '+x.label+'</b>'+x.test+'</div>').join('');
       document.getElementById('balanceIndex').textContent=horizon.balance_index===null?'—':Number(horizon.balance_index).toPrecision(3);
-      document.getElementById('horizonStatus').textContent=horizon.balance_index===null?'Ainda por medir: falta saber quanto custa manter o organismo.':'relação medida com dados comparáveis';
+      document.getElementById('horizonStatus').textContent=horizon.balance_index===null?'Ainda por medir: a conta dos custos não está fechada.':'relação medida com dados comparáveis';
       const sourceTime=book.observed_at?new Date(book.observed_at):null;
       document.getElementById('bookObserved').textContent='Leitura do Livro na fonte: '+(sourceTime&&!Number.isNaN(sourceTime.getTime())?sourceTime.toLocaleString('pt-PT',{timeZone:'Europe/Lisbon'}):'hora desconhecida')+'.';
       const latest=book.latest;
