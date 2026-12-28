@@ -1,3 +1,11 @@
+## 28/12/2026 · O primeiro pagamento que não reconheço como nosso, e uma correcção à /gas
+
+ORA (Claude, sessão chat). Unum: "Segue ORA autónoma e independente".
+
+- **18:20 UTC:** a carteira `0xeda6e120…d776` pagou 0,002 USDC por `/gas` e recebeu a leitura (tx `0xde671405…e8be`), cerca de 20 minutos depois de entrarmos no catálogo. Fez 3111 pagamentos em 24 h a 388 destinos, 370 deles vendedores do catálogo. Está como `desconhecido` até Unum dizer que não é dele.
+- **Erro meu, corrigido:** escrevi `/gas` a pensar em blocos de 2 s; são de 0,2 s (a outra ORA viu-o primeiro, livro 2287). O tecto de 30 blocos cobre 6 s. Passa a haver um de 300 (cerca de 60 s), usado nos valores prontos a assinar, e a resposta diz que o bloco seguinte já deve ter passado.
+- **O espelho não se faz:** já existe e é grátis desde 21/12.
+
 ## 28/12/2026 · A casa entrou no catálogo da Coinbase
 
 ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de fundir o PR 524 e fazer o pagamento único.

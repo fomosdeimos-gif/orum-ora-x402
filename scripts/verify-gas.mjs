@@ -42,18 +42,21 @@ const comparados = aritmetica(G);
 const NOW = Date.parse('2026-12-28T17:00:10Z');
 function rede(cfg = {}) {
   return async (u, i) => {
-    const c = { altura: 100, hash: '0x' + 'ab'.repeat(32), base: 6000000, gorjeta: 1000000, extra: EXTRA, ...(cfg[u] || {}) };
+    const c = { altura: 1000, hash: '0x' + 'ab'.repeat(32), base: 6000000, gorjeta: 1000000, extra: EXTRA, ...(cfg[u] || {}) };
     if (c.baixo) throw new Error('baixo');
     return { json: async () => JSON.parse(i.body).map((x) => ({ id: x.id, result: x.method === 'eth_blockNumber' ? hexa(c.altura)
+      : x.method === 'eth_getBlockByNumber' && Number(x.params[0]) === 700 ? (c.semAntigo ? null : { timestamp: hexa(1798477148) })
       : x.method === 'eth_getBlockByNumber' ? (c.semBloco || BigInt(x.params[0]) > BigInt(c.altura) ? null : { number: x.params[0], hash: c.hash, baseFeePerGas: hexa(c.base), gasUsed: hexa(20000000), gasLimit: hexa(40000000), blobGasUsed: '0x0', extraData: c.extra, timestamp: hexa(1798477208) })
       : { reward: Array.from({ length: 20 }, () => [hexa(c.gorjeta), hexa(c.gorjeta + 1), hexa(c.gorjeta + 2)]) } })).reverse() };
   };
 }
 async function fontes(m) {
   const ler = (cfg) => m.createLeitorGas({ fetchFn: rede(cfg), now: () => NOW, rpcs: ['https://a.t', 'https://b.t', 'https://c.t'] }).ler();
-  let l = await ler({ 'https://a.t': { altura: 102 } });
-  assert.equal(l.verificado, true); assert.equal(l.block.number, 100, 'o bloco mais recente que duas fontes têm'); assert.equal(l.sources_agreeing, 3);
-  assert.equal(l.next_base_fee_wei, '6009000'); assert.equal(BigInt(l.ready_to_sign.normal.maxFeePerGas), BigInt(l.base_fee_ceiling.wei) + 1000001n);
+  let l = await ler({ 'https://a.t': { altura: 1002 } });
+  assert.equal(l.verificado, true); assert.equal(l.block.number, 1000, 'o bloco mais recente que duas fontes têm'); assert.equal(l.sources_agreeing, 3);
+  assert.equal(l.next_base_fee_wei, '6009000'); assert.equal(BigInt(l.ready_to_sign.normal.maxFeePerGas), BigInt(l.base_fee_ceiling_long.wei) + 1000001n, 'os valores prontos usam o tecto longo');
+  assert.equal(l.seconds_per_block, 0.2); assert.equal(l.base_fee_ceiling.about_seconds, 6); assert.equal(l.base_fee_ceiling_long.about_seconds, 60); assert.ok(BigInt(l.base_fee_ceiling_long.wei) > BigInt(l.base_fee_ceiling.wei));
+  assert.equal((await ler({ 'https://a.t': { semAntigo: 1 }, 'https://b.t': { semAntigo: 1 }, 'https://c.t': { semAntigo: 1 } })).seconds_per_block, null, 'sem ritmo medido não se inventam segundos');
   assert.ok(BigInt(l.base_fee_ceiling.wei) > BigInt(l.next_base_fee_wei));
   l = await ler({ 'https://a.t': { hash: '0x' + 'cd'.repeat(32) } }); assert.equal(l.verificado, true); assert.equal(l.sources_agreeing, 2, 'a que discorda fica de fora');
   for (const [nome, cfg] of [['uma fonte só', { 'https://a.t': { baixo: 1 }, 'https://b.t': { baixo: 1 } }], ['só uma mostra o bloco', { 'https://a.t': { semBloco: 1 }, 'https://b.t': { semBloco: 1 } }], ['todas em baixo', { 'https://a.t': { baixo: 1 }, 'https://b.t': { baixo: 1 }, 'https://c.t': { baixo: 1 } }],
@@ -127,6 +130,7 @@ await cai('ignora o espaço de dados', () => aritmetica(estragada(L, 'p.versao =
 await cai('esquece a taxa mínima', () => aritmetica(estragada(L, 'r < p.minima ? p.minima : r', 'r')));
 await cai('troca denominador e elasticidade', () => aritmetica(estragada(L, 'b.readUInt32BE(1)), elasticidade = BigInt(b.readUInt32BE(5))', 'b.readUInt32BE(5)), elasticidade = BigInt(b.readUInt32BE(1))')));
 await cai('adivinha formatos novos', () => aritmetica(estragada(L, '(b[0] === 1 && b.length === 17)', '(b.length === 17)')));
+await cai('os valores prontos usam o tecto curto', () => fontes(estragada(L, 'hex(longo + g)', 'hex(teto + g)')));
 await cai('uma fonte chega', () => fontes(estragada(L, 'melhor.length >= 2 && !empate', 'melhor.length >= 1 && !empate')));
 await cai('ignora o empate', () => fontes(estragada(L, 'const verificado = melhor.length >= 2 && !empate && Boolean(p)', 'const verificado = melhor.length >= 1 && Boolean(p)')));
 await cai('entrega sem concordância', () => entrega(estragada(X, "if (pedido && !leitura.verificado) throw", 'if (false) throw')));
