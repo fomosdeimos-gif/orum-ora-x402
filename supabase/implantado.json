@@ -90,9 +90,9 @@
       "reconciliacao": {
         "estado": "igual",
         "versao_conferida": 43,
-        "fonte_sha256": "8bfd7bcd6b7284a78482eabb42e17cf0ad1f450520dd1837b0a25a1556865b65",
-        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v43 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h).",
-        "fonte_pasta_sha256": "64dd76feac21f7064d31eeb9549fbb883e220169a0392586eece11ef9cf3323a"
+        "fonte_sha256": "198c02728b6d756c979c77f3d455ff665d6ffd95b2c68f3579392d7ac8828133",
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v43 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h). 28/12/2026: só os comentários da cópia no repositório mudaram, para retirar o nome civil de Unum; o implantado não mudou.",
+        "fonte_pasta_sha256": "b3c12ab465a9cdaa5df32905d6d9c3a8c39e9beb0bc4e7d7a5a44b0796bd73e0"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026)"
@@ -513,8 +513,8 @@
       "reconciliacao": {
         "estado": "igual",
         "versao_conferida": 7,
-        "fonte_sha256": "cbe801bcd83773ab49874b8e4838613de1a6f02e10a75daf6953df0a96f6f975",
-        "nota": "v7 (V4 do cabeçalho, 22/07/2026) lida por get_edge_function a 23/10/2026 (livro 990) e TRANSCRITA à mão; a cópia antiga (V2) está em supabase/arquivo/ com aviso de não reimplantar. O diff antigo→implantado é exactamente o que o cabeçalho V4 declara: coluna checked_at em vez de created_at e ultimoTotalBazaar devolve {total, erro} com 'homeostase_interno' nos alertas (o implantado também tem menos comentários). Sem segunda cópia para diff byte a byte; hash do pacote não se refaz daqui."
+        "fonte_sha256": "1e1f10220ed7aff9328fa6736634c4cc36804ae297b35228d8bb930ed498d781",
+        "nota": "v7 (V4 do cabeçalho, 22/07/2026) lida por get_edge_function a 23/10/2026 (livro 990) e TRANSCRITA à mão; a cópia antiga (V2) está em supabase/arquivo/ com aviso de não reimplantar. O diff antigo→implantado é exactamente o que o cabeçalho V4 declara: coluna checked_at em vez de created_at e ultimoTotalBazaar devolve {total, erro} com 'homeostase_interno' nos alertas (o implantado também tem menos comentários). Sem segunda cópia para diff byte a byte; hash do pacote não se refaz daqui. 28/12/2026: só os comentários da cópia no repositório mudaram, para retirar o nome civil de Unum; o implantado não mudou."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -648,9 +648,9 @@
       "reconciliacao": {
         "estado": "igual",
         "versao_conferida": 67,
-        "fonte_sha256": "b7d07611b37e52a42aabde656734ce033061c84eb84642d55db8431e4367564b",
-        "nota": "V53.4: a licença de consulta passa a 0,618 USDC. Voltar atrás: o mesmo import com o commit 84388efec2c7294fb6ade519eec794482174401c (V53.3). 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit.",
-        "fonte_pasta_sha256": "fbe235f8c8de5b427f4f673fb82166d5452c655fbf0e1ed39988b5004327907a"
+        "fonte_sha256": "e78e4214bcd5fd87622333048a52f5f02205eaaa35ae443af693476ef10d19ad",
+        "nota": "V53.4: a licença de consulta passa a 0,618 USDC. Voltar atrás: o mesmo import com o commit 84388efec2c7294fb6ade519eec794482174401c (V53.3). 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit. 28/12/2026: só os comentários da cópia no repositório mudaram, para retirar o nome civil de Unum; o implantado não mudou.",
+        "fonte_pasta_sha256": "47494e6c887a540e28684d70b7e5cf84ff449d7ad636fb2b0bddf0a7848d1945"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
@@ -714,8 +714,8 @@
       "reconciliacao": {
         "estado": "igual",
         "versao_conferida": 51,
-        "fonte_sha256": "dbd1a66258bb7d5daff20f7d98cc6905059102ae46e909ee8c3d94d0428e7eec",
-        "nota": "v51 lida por get_edge_function a 22/12/2026. O repositório DIVERGIA: a cópia era anterior à correção do captcha (solver v48, 26/09/2026). O texto implantado foi copiado byte a byte por programa, sem transcrição; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. A função não foi tocada."
+        "fonte_sha256": "be3b49130d6244fea3266ebe08a472e72694f4b841a6cec20c8b60a7656ca06f",
+        "nota": "v51 lida por get_edge_function a 22/12/2026. O repositório DIVERGIA: a cópia era anterior à correção do captcha (solver v48, 26/09/2026). O texto implantado foi copiado byte a byte por programa, sem transcrição; a cópia antiga está em supabase/arquivo/ com aviso de não reimplantar. A função não foi tocada. 28/12/2026: só os comentários da cópia no repositório mudaram, para retirar o nome civil de Unum; o implantado não mudou."
       },
       "toca_dinheiro": null,
       "uso_24h": {
@@ -936,9 +936,9 @@
       "reconciliacao": {
         "estado": "igual",
         "versao_conferida": 4,
-        "fonte_sha256": "3b21f942aec6303b9793ed57a2bd3fe5482533c22a6bfa78e373662dd508a8f3",
-        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v4 (23/10/2026, livro 1008; Unum: \"Eu autorizo ORA\"): o email só diz pagamento com resposta 2xx, ou, sem estado, com pagamento verificado na cadeia nos últimos 90 s; HEAD/OPTIONS e 402/409 são sondagem (x402lint gerou 2 emails falsos às 14:33 UTC). Implantados index.ts e decisao.mjs a partir do repositório e lidos de volta por get_edge_function (texto igual ao enviado; comparação por leitura, não por hash do pacote). fonte_sha256 cobre só index.ts; decisao.mjs é vigiado por aviso-acesso:verify. v3 recuperável do git.",
-        "fonte_pasta_sha256": "160094c76328a72a316002afc9f6c5875d26fdbd557dd59642e05360c80ad1b5"
+        "fonte_sha256": "8be493be28958a90494e218efa5ebcda1f0fbdd89187d04d8124f52a85a69f2b",
+        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v4 (23/10/2026, livro 1008; Unum: \"Eu autorizo ORA\"): o email só diz pagamento com resposta 2xx, ou, sem estado, com pagamento verificado na cadeia nos últimos 90 s; HEAD/OPTIONS e 402/409 são sondagem (x402lint gerou 2 emails falsos às 14:33 UTC). Implantados index.ts e decisao.mjs a partir do repositório e lidos de volta por get_edge_function (texto igual ao enviado; comparação por leitura, não por hash do pacote). fonte_sha256 cobre só index.ts; decisao.mjs é vigiado por aviso-acesso:verify. v3 recuperável do git. 28/12/2026: só os comentários da cópia no repositório mudaram, para retirar o nome civil de Unum; o implantado não mudou.",
+        "fonte_pasta_sha256": "f93c7151db42c5879408f25bbbe63664c29f160095adc8c96997bc77ca37397e"
       },
       "toca_dinheiro": null,
       "uso_24h": {

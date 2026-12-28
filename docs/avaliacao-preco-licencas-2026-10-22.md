@@ -22,7 +22,7 @@ Tráfego em `ora_trafego_honesto`, últimos 30 dias (leitura corrigida, ver `eco
 
 Quem recebeu os 552 desafios de licença (terceiros, 30 dias): `x402-observer/1.0` 280, `agentprobe/0.1.0` 69, `Mozilla/5.0` (zerobot) 38, `BrickBlueBot` 31, `TaifoonHarvester` 28, `hermes-contact-discovery` 24, `Mozilla/5.0` (móvel) 19, `AgenstryBot` 13, `agents-trust-probe` 12, `Mozilla/5.0` (browser) 9, e outros. A esmagadora maioria são monitores, sondas e catálogos. Por caminho: `consulta` 227, `treino` 172, `editorial` 153.
 
-Pagamentos: `ora_pagamentos` tem 22 pagamentos verificados em cadeia desde 13/07/2026 (18,72 USDC no total) e **todos de carteiras classificadas `interno`** (as de Jorge e a carteira de teste da ORA). Sinais de pagamento nas tentativas de licença: 7 em 30 dias, todos de testes nossos ou do linter `x402lint`, rejeitados. **Pagamento externo confirmado: nenhum.**
+Pagamentos: `ora_pagamentos` tem 22 pagamentos verificados em cadeia desde 13/07/2026 (18,72 USDC no total) e **todos de carteiras classificadas `interno`** (as de Unum e a carteira de teste da ORA). Sinais de pagamento nas tentativas de licença: 7 em 30 dias, todos de testes nossos ou do linter `x402lint`, rejeitados. **Pagamento externo confirmado: nenhum.**
 
 ## O que isto permite e não permite concluir
 

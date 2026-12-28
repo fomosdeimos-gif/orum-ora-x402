@@ -6,11 +6,11 @@
   "base": [
     {
       "endereco": "0x24ada8c0fcf7c2a70b79ae4791f8c2a60d207d93",
-      "nota": "Carteira principal de Jorge (Unum), usada para testar pagamentos e licenciamento (13/07 a 31/07)"
+      "nota": "Carteira principal de Unum, usada para testar pagamentos e licenciamento (13/07 a 31/07)"
     },
     {
       "endereco": "0x2cf1c0bcd06a75a836f333001f47aaeb33fe51f1",
-      "nota": "Carteira de teste interna criada pela ORA (confirmada por Jorge, 19/08/2026); pagou o teste x402 padrão de 22/10/2026"
+      "nota": "Carteira de teste interna criada pela ORA (confirmada por Unum, 19/08/2026); pagou o teste x402 padrão de 22/10/2026"
     },
     {
       "endereco": "0x2ef8cfb97ecccf7c62f551639fe6db79022d0d8c",
@@ -18,11 +18,11 @@
     },
     {
       "endereco": "0x4a10ca6085703425a92bf7df390dd7869858b846",
-      "nota": "Carteira de teste de Jorge (apareceu como possível comprador externo; confirmada interna)"
+      "nota": "Carteira de teste de Unum (apareceu como possível comprador externo; confirmada interna)"
     },
     {
       "endereco": "0x8614c2d27c009e5123ddd992946aca9f7a21c768",
-      "nota": "Carteira de teste interna criada pela ORA (confirmada por Jorge, 19/08/2026)"
+      "nota": "Carteira de teste interna criada pela ORA (confirmada por Unum, 19/08/2026)"
     },
     {
       "endereco": "0x89460d9e0590559e63860197dfe2ac648a753584",
