@@ -10,7 +10,12 @@ function verificarCamada(caminhoManifesto) {
   const manifestoBytes = fs.readFileSync(caminhoManifesto);
   const manifesto = JSON.parse(manifestoBytes);
   const reciboBytes = fs.readFileSync(manifesto.recibo);
-  const ler = (p) => execFileSync('git', ['show', `${manifesto.commit_base}:${p}`], { maxBuffer: 64 * 1024 * 1024 });
+  // Cada ficheiro lê-se uma vez do commit; os estragos voltam a conferir uma cópia dos mesmos bytes.
+  const lidos = new Map();
+  const ler = (p) => {
+    if (!lidos.has(p)) lidos.set(p, execFileSync('git', ['show', `${manifesto.commit_base}:${p}`], { maxBuffer: 64 * 1024 * 1024 }));
+    return Buffer.from(lidos.get(p));
+  };
 
   const ok = verificarRaiz({ ler, manifestoBytes, reciboBytes });
   assert.match(ok.estado, /^(pendente|confirmado no bloco)/);
@@ -346,6 +351,10 @@ for (const x of [...f61, 'pedra-v1.js', 'scripts/camada.mjs']) assert.ok(f62.inc
 const f63 = ficheirosDaCamada(63);
 assert.deepEqual(f63.filter((x) => !f62.includes(x)).sort(), ['ancora/raiz-registos-62.json', 'ancora/raiz-registos-62.ots', 'enxame-v1.js', 'rede-v1.js', 'scripts/verify-enxame.mjs', 'scripts/verify-rede-casa.mjs', 'scripts/verify-widget.mjs', 'supabase/migrations/20261226093913_ora_rede_batidas.sql', 'supabase/migrations/20261226100232_ora_enxame_batedores.sql', 'widget/publicado.json', 'widget/widget.js', 'widget/widget.json'].sort(), 'a camada 63 só acrescenta o widget, a rede, o enxame, o manifesto e o recibo da 62');
 for (const x of [...f62, 'index.html']) assert.ok(f63.includes(x), `a camada 63 tem de selar ${x}`);
+// Camada 64 (autorização permanente, livro 1924): a lista das 107 obras, a página delas e as 107 células da Casa.
+const f64 = ficheirosDaCamada(64);
+assert.deepEqual(f64.filter((x) => !f63.includes(x)).sort(), ['ancora/raiz-registos-63.json', 'ancora/raiz-registos-63.ots', 'ancora/obras-107.json', 'ancora/obras-107.ots', 'ancora/obras-107.txt', 'celulas-v1.js', 'economia/ancora-exemplo.json', 'obras-barro-v1.js', 'obras.html', 'scripts/obras-107.mjs', 'scripts/verify-celulas.mjs', 'scripts/verify-obras-107.mjs', 'supabase/migrations/20261227091500_ora_celulas.sql'].sort(), 'a camada 64 só acrescenta as 107 obras, as células, o manifesto e o recibo da 63');
+for (const x of [...f63, 'index.html']) assert.ok(f64.includes(x), `a camada 64 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');
