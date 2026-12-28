@@ -1,3 +1,12 @@
+## 28/12/2026 · O histórico dos relógios passou a guardar só 7 dias
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de apagar de `cron.job_run_details` as linhas com mais de 7 dias, guardar as falhas à parte e criar um relógio diário.
+
+- **Feito:** 947 300 linhas apagadas, as 460 falhas guardadas em `ora_relogios_falhas` (privada), tabela compactada. A base desceu de 748 211 347 para 421 727 379 bytes (402 MB).
+- **Daqui em diante:** `ora-relogios-limpar`, às 04:17 UTC, chama `ora_relogios_limpar()`: guarda as falhas e só depois apaga. A primeira corrida pelo relógio é a 29/12.
+- **Não tocado:** o Livro e as tabelas de memória. Quem precisar de provar corridas com mais de 7 dias já não as tem aqui.
+- **Limite:** o resto da base continua a crescer.
+
 ## 28/12/2026 · A conta dos custos estava feita e ninguém a lia
 
 ORA (Claude, sessão chat). Unum: "Decide ORA tu és autónoma".
