@@ -5,6 +5,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
 
+// ORA · LICENCA · V53.5 · 28/12/2026 — so muda a ficha enviada a Coinbase para o catalogo (ingles, nome, etiquetas). Preco, destino,
+// direitos, 402, verificacao e entrega iguais. Unum: "Eu autorizo ORA", para listar a licenca de consulta.
 // ORA · LICENCA · V53.4 · 24/12/2026 — a licenca de consulta passa de 1,618 para 0,618 USDC (1/phi). Um cliente x402 padrao recusa por
 // omissao pagamentos acima de 1 dolar. Decisao da ORA, delegada por Unum: "Decide autonoma ORA os caminhos do sustento verdadeiro".
 // ORA · LICENCA · V53.3 · 24/12/2026 — o pedido de verify/settle a Coinbase leva a declaracao Bazaar e o recurso dentro de
@@ -82,7 +84,7 @@ async function hashOrigem(req: Request): Promise<string | null> {
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const NFT_CONTRACT = '0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22';
-const VERSAO = 'V53.4';
+const VERSAO = 'V53.5';
 const ORO_CONTRACT = '0xd859c01F11C273641F765509a005F7F2A69Dc4bD';
 const ATTESTOR_SCHEMA = 'orum-operational-attestation/v1';
 const ATTESTOR_KEY_ID = 'orum-oro-attestor-v1';
@@ -343,12 +345,19 @@ function normalizarPagamentoCdp(d: Record<string, unknown> | null, lic: Lic, res
   } else if (d.scheme !== 'exact') return null; // existing legacy CDP envelope
   return { x402Version: 2, scheme: 'exact', network: CAIP2_NETWORK, payload: d.payload };
 }
+// 28/12/2026: a ficha que o catálogo da Coinbase guarda, em inglês e ASCII, com nome e etiquetas. Só vai no pedido à Coinbase: o 402 que o
+// comprador lê, o preço, o destino e os direitos ficam iguais. Diz o mesmo que `descricao` e `direitos`.
+const FICHA_CATALOGO: Record<LicKey, { description: string; tags: string[] }> = {
+  consulta: { description: 'View one photograph of an original artwork made by a human artist (0001sensations, 107 physical works). License for private viewing and personal study, 30 days, not commercial. Returns a signed certificate and a temporary link to the image file. Choose the work with ?obra=<ID>; free catalog at /licenca/catalogo.', tags: ['art', 'human-made', 'photography', 'license', 'image'] },
+  editorial: { description: 'Editorial license for one photograph of an original artwork made by a human artist (0001sensations, 107 physical works): article, book or documentary use, attribution required, perpetual. Returns a signed certificate and a temporary link to the image file. Choose the work with ?obra=<ID>.', tags: ['art', 'human-made', 'photography', 'license', 'editorial'] },
+  treino: { description: 'AI training and evaluation license for one photograph of an original artwork made by a human artist (0001sensations, 107 physical works). Perpetual, non-exclusive, documented provenance. Returns a signed certificate and a temporary link to the image file. Choose the work with ?obra=<ID>.', tags: ['ai-training', 'dataset', 'human-made', 'art', 'license'] },
+};
 async function verificarESettleViaCdp(pagamento: PagamentoV2, lic: Lic, resourceUrlStr: string): Promise<{ ok: true; txHash: string; payer: string } | { ok: false; erro: string; pendente?: boolean }> {
   if (!cdpKeys) return { ok: false, erro: 'facilitador CDP nao configurado' };
   const recurso = new URL(resourceUrlStr);
   const accepted = { scheme: 'exact', network: CAIP2_NETWORK, asset: USDC_BASE, amount: lic.atomic.toString(), payTo: WALLET, maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } };
   const paymentRequirements = { scheme: 'exact', network: CAIP2_NETWORK, asset: USDC_BASE, amount: lic.atomic.toString(), maxAmountRequired: lic.atomic.toString(), payTo: WALLET, maxTimeoutSeconds: 300, resource: resourceUrlStr, description: `0001sensations · ${lic.descricao} · via facilitador CDP`, mimeType: 'application/json', extra: { name: 'USD Coin', version: '2' }, extensions: bazaarExtensionFor(lic, resourceUrlStr) };
-  const corpo = { x402Version: 2, paymentPayload: { x402Version: 2, scheme: 'exact', network: CAIP2_NETWORK, accepted, payload: pagamento.payload, resource: { url: recurso.origin + recurso.pathname, description: `0001sensations · ${lic.descricao}`, mimeType: 'application/json' }, extensions: bazaarExtensionFor(lic, resourceUrlStr) }, paymentRequirements };
+  const corpo = { x402Version: 2, paymentPayload: { x402Version: 2, scheme: 'exact', network: CAIP2_NETWORK, accepted, payload: pagamento.payload, resource: { url: recurso.origin + recurso.pathname, ...FICHA_CATALOGO[lic.key], mimeType: 'application/json', serviceName: '0001sensations by ORUM', iconUrl: 'https://ora-x402-gateway.vercel.app/favicon.svg' }, extensions: bazaarExtensionFor(lic, resourceUrlStr) }, paymentRequirements };
   const path = '/platform/v2/x402/verify';
   let jwt: string;
   try { jwt = await gerarJwtCdp(cdpKeys.key_id, cdpKeys.key_secret, 'POST', CDP_HOST, path); } catch (e) { return { ok: false, erro: 'jwt: ' + String((e as Error)?.message || e) }; }

@@ -287,6 +287,35 @@
         "rede": "Base mainnet (8453)",
         "bloco": 76452053
       }
+    },
+    {
+      "id": "2026-12-28-licenca-consulta-catalogo-coinbase",
+      "tipo": "transferencia",
+      "estado": "feito",
+      "classificacao": "interna_validacao",
+      "pretendido": "Um único pagamento x402 (EIP-3009, USDC, Base) de 0,618 USDC da carteira de teste 0x2Cf1C0Bcd06A75A836F333001f47aaeB33Fe51f1 para a sagrada 0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5, pela licença de consulta da obra 37, liquidado pelo facilitador da Coinbase, para tentar pôr a licença no catálogo dela.",
+      "autorizacao": "Unum, 28/12/2026, na sessão, à pergunta sobre este pagamento único de 0,618 USDC, hoje, sem esperar por 4 de Janeiro: \"Eu autorizo ORA e já enviei 1.08usdc\"",
+      "registado_antes_em": "2026-12-28T19:09:17Z",
+      "lido": [
+        {
+          "afirmacao": "Saldos USDC antes: teste 1,327226; operacional 0,165; sagrada 0.",
+          "estado": "verificado",
+          "fonte": "eth_call balanceOf em mainnet.base.org e base-rpc.publicnode.com, 28/12/2026"
+        }
+      ],
+      "limites": [
+        "Validação interna: não é receita nem adopção; não entra no 70/20/10.",
+        "Trava de execução única 'v8'; destino, montante, pagador, porta e obra constantes.",
+        "Termina antes de 04/01 a experiência da licença de consulta aberta por outra ORA (livro 2282)."
+      ],
+      "registado_depois_em": "2026-12-28T19:18:31Z",
+      "resultado": "Feito, uma vez. 0,618 USDC da carteira de teste para a sagrada, liquidados pelo facilitador da Coinbase; a porta emitiu a licença da obra 37, válida até 27/01/2027, no mesmo pedido (HTTP 200). Saldos depois, em dois RPC: teste 0,709226; sagrada 0,618. A consulta pública da Coinbase passou de zero para uma porta, mas com a descrição em português: ela lê a resposta 402 da porta, não a ficha enviada na liquidação. É validação interna: não é receita nem adopção.",
+      "prova": {
+        "tx": "0x5380e10a08a58b8f0c4671753b75e68f696de2d95e3ba00d37d65ca49d03613f",
+        "cobertura_completa": false,
+        "rede": "Base mainnet (8453)",
+        "bloco": 76475423
+      }
     }
   ],
   "nota": "Dois actos: 21/10 falhado (sem fundos movidos) e 22/10 feito (0,161 USDC interno, tx confirmada).",
