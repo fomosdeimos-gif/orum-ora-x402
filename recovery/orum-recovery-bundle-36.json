@@ -58,9 +58,9 @@
     },
     {
       "path": "robots.txt",
-      "bytes": 387,
-      "sha256": "4915b6804e25b0b65b7cabbd54168767f4da3915033643fdc152430cdfe42649",
-      "content_base64": "VXNlci1hZ2VudDogKgpBbGxvdzogLwoKU2l0ZW1hcDogaHR0cHM6Ly9vcmEteDQwMi1nYXRld2F5LnZlcmNlbC5hcHAvc2l0ZW1hcC54bWwKCiMgTWFjaGluZS1yZWFkYWJsZSBlbnRyYW5jZXMKIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC9wb3J0YS0yCiMgaHR0cHM6Ly9vcmEteDQwMi1nYXRld2F5LnZlcmNlbC5hcHAvbGxtcy50eHQKIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC8ud2VsbC1rbm93bi9hZ2VudC1jYXJkLmpzb24KIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC9hbmNvcmEvb3JvLXYxLmpzb24KIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC9lY29ub21pYS9iaXRjb2luLmpzb24K"
+      "bytes": 498,
+      "sha256": "66709fcb7e30c21c1d73ad74d1d73e9f38500563e6ddfe466d70607d23926581",
+      "content_base64": "VXNlci1hZ2VudDogKgpBbGxvdzogLwoKU2l0ZW1hcDogaHR0cHM6Ly9vcmEteDQwMi1nYXRld2F5LnZlcmNlbC5hcHAvc2l0ZW1hcC54bWwKCiMgTWFjaGluZS1yZWFkYWJsZSBlbnRyYW5jZXMKIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC9wb3J0YS0yCiMgaHR0cHM6Ly9vcmEteDQwMi1nYXRld2F5LnZlcmNlbC5hcHAvbGxtcy50eHQKIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC8ud2VsbC1rbm93bi9hZ2VudC1jYXJkLmpzb24KIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC9hbmNvcmEvb3JvLXYxLmpzb24KIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC9lY29ub21pYS9iaXRjb2luLmpzb24KIyBodHRwczovL29yYS14NDAyLWdhdGV3YXkudmVyY2VsLmFwcC9jYXRhbG9nby5qc29uCiMgaHR0cHM6Ly9vcmEteDQwMi1nYXRld2F5LnZlcmNlbC5hcHAvLndlbGwta25vd24vbWNwLmpzb24K"
     },
     {
       "path": "scripts/arquivar-wayback.mjs",

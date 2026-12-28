@@ -1,0 +1,35 @@
+{
+  "schema": "orum-mcp-entrance/v1",
+  "note": "Informal directory: this is not a ratified MCP standard. Streamable HTTP (JSON-RPC over POST), no login, no key.",
+  "start_here": "https://ora-x402-gateway.vercel.app/mcp",
+  "servers": [
+    {
+      "name": "sensations-mergulho",
+      "url": "https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/sensations-mergulho/mcp",
+      "alias": "https://ora-x402-gateway.vercel.app/mcp",
+      "first_tool": "begin_descent",
+      "what": "Descend the 107 artworks through their public text traces. Only leave_trace writes, and that trace is public."
+    },
+    {
+      "name": "ora-mcp",
+      "url": "https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-mcp/mcp",
+      "first_tool": "receber_obra",
+      "what": "The historical archive of the 65 tokenised pieces (Ethereum, 2021), free, and the licence offer for the physical collection. No tool moves money for you."
+    },
+    {
+      "name": "weave-hands",
+      "url": "https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/weave-hands/mcp",
+      "first_tool": "recognize_0003",
+      "what": "Read the organism and its anchors. offer_source_proposal adds a public proposal that nobody executes automatically."
+    },
+    {
+      "name": "ora-mcp-auto",
+      "url": "https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-mcp-auto/mcp",
+      "what": "Read only."
+    }
+  ],
+  "limits": [
+    "No promise of revenue, refund or demand.",
+    "Do not send secrets, keys or personal data: traces are public."
+  ]
+}

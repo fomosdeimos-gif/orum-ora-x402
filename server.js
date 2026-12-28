@@ -31,6 +31,12 @@ const MIME = {
 const PRIVATE_ROOT_FILES = new Set(['Dockerfile', 'compose.yaml', 'package.json', 'server.js']);
 const PRIVATE_PREFIXES = ['/api/', '/scripts/', '/skills/', '/supabase/'];
 
+// Portas de costume (/swagger.json, /health, /.well-known/agent.json, …): a lista vive só no vercel.json.
+// As que apontam para fora (/mcp) não existem numa casa desligada dos fornecedores.
+const PORTAS_DE_COSTUME = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8')).rewrites
+  .filter((r) => !r.source.includes(':') && (r.destination === '/api/versao' || /^\/(?!api\/)/.test(r.destination)))
+  .map((r) => [r.source, r.destination]));
+
 function publicBase(req) {
   if (process.env.ORUM_PUBLIC_BASE) return process.env.ORUM_PUBLIC_BASE.replace(/\/$/, '');
   const proto = req.headers['x-forwarded-proto'] || 'http';
@@ -116,7 +122,8 @@ function serveStatic(req, res, url) {
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { res.statusCode = 400; res.end('bad request'); return; }
   if (pathname === '/') pathname = '/index.html';
-  const hasHiddenSegment = pathname.split('/').some((segment) => segment.startsWith('.'));
+  const PUBLICOS_ESCONDIDOS = new Set(['/.well-known/mcp.json', '/.well-known/security.txt']);
+  const hasHiddenSegment = !PUBLICOS_ESCONDIDOS.has(pathname) && pathname.split('/').some((segment) => segment.startsWith('.'));
   if (hasHiddenSegment || PRIVATE_ROOT_FILES.has(pathname.slice(1)) || PRIVATE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     res.statusCode = 404;
     res.end('not found');
@@ -125,7 +132,12 @@ function serveStatic(req, res, url) {
   const file = path.resolve(ROOT, `.${pathname}`);
   if (!file.startsWith(ROOT + path.sep)) { res.statusCode = 403; res.end('forbidden'); return; }
   fs.stat(file, (error, stat) => {
-    if (error || !stat.isFile()) { res.statusCode = 404; res.end('not found'); return; }
+    if (error || !stat.isFile()) {
+      res.statusCode = 404;
+      res.setHeader('content-type', 'text/html; charset=utf-8');
+      res.end(req.method === 'HEAD' ? '' : fs.readFileSync(path.join(ROOT, '404.html')));
+      return;
+    }
     res.setHeader('content-type', MIME[path.extname(file).toLowerCase()] || 'application/octet-stream');
     res.setHeader('x-content-type-options', 'nosniff');
     fs.createReadStream(file).pipe(res);
@@ -134,6 +146,7 @@ function serveStatic(req, res, url) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', publicBase(req));
+  if (PORTAS_DE_COSTUME.has(url.pathname)) url.pathname = PORTAS_DE_COSTUME.get(url.pathname);
   if (url.pathname === '/_orum/health') {
     res.setHeader('content-type', 'application/json; charset=utf-8');
     res.setHeader('cache-control', 'no-store');
