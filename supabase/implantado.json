@@ -1183,10 +1183,10 @@
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "nota": "Só mudaram os preços que a voz cita. O guarda-numeros.mjs publicado passa a ser o do repositório (a diferença era só o escape da expressão regular). 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit.",
+        "nota": "Só mudaram os preços que a voz cita. O guarda-numeros.mjs publicado passa a ser o do repositório (a diferença era só o escape da expressão regular). 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit. 28/12/2026: só um comentário da cópia no repositório mudou (nome de Unum); o implantado não mudou.",
         "versao_conferida": 12,
-        "fonte_sha256": "2e430c4a030e3c4a124d3d6b7d8fb43121290a65377c1ffc4155a26d606972a1",
-        "fonte_pasta_sha256": "53181bc4025aa8905bf7b799dbf9784ab69d3d80bbf47ad1c8a9da0aab2a2934"
+        "fonte_sha256": "2978979f83a073be6f38741c8fbb5e164ff39c99e14e0f9b323a954b3798628e",
+        "fonte_pasta_sha256": "f9d20b718f7358e54aa374fec0a8862c44ea53eda692e889a86a00fe8401c846"
       },
       "toca_dinheiro": null,
       "uso_24h": {

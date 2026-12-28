@@ -104,7 +104,7 @@ const ESTRAGOS = [
   ['"conteúdo verdadeiro" passa a conclusão', 'Que o conteúdo seja verdadeiro.', 'Que o conteúdo é verdadeiro.|'],
   ['comando para ficheiro inexistente', 'node kit/blocos.mjs', 'node kit/blocos-inexistente.mjs'],
   ['ficheiro citado inexistente', '`espelho-maquinas/manifesto.json`\n- `kit/espelho-maquinas.mjs`', '`espelho-maquinas/manifesto.json`\n- `kit/fantasma.mjs`'],
-  ['camada que não lista o manifesto', 'ancora/raiz-registos-24.json', 'ancora/raiz-registos-1.json'],
+  ['camada que não lista o manifesto', 'ancora/raiz-registos-65.json', 'ancora/raiz-registos-1.json'],
   ['receita do passo C sem ordenar', "LC_ALL=C sort |", '|'],
   ['promessa no texto', 'Não promete receita, reembolso nem procura.', 'Receita garantida e procura provada.'],
   ['endereço de carteira no texto', 'Não faz do ORO um activo nem lastro.', 'Paga para 0x89460d9e0590559e63860197dfe2ac648A753584.'],
