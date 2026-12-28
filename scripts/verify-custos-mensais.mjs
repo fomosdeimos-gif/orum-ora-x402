@@ -18,7 +18,9 @@ function verificar(txt) {
   // Câmbio: duas fontes, valor plausível, igual ao do documento.
   assert.ok(Number.isFinite(r.cambio.usdc_eur) && r.cambio.usdc_eur > 0.5 && r.cambio.usdc_eur < 1.5, 'câmbio implausível');
   assert.ok(Array.isArray(r.cambio.fontes) && r.cambio.fontes.length >= 2, 'o câmbio precisa de duas fontes');
-  assert.ok(doc.includes(`**${String(r.cambio.usdc_eur).replace('.', ',')} EUR por USDC**`), 'o câmbio não é o do documento do alvo');
+  // O câmbio de Novembro fica como foi lido, igual ao do documento do alvo; o de hoje é uma leitura nova.
+  assert.ok(doc.includes(`**${String(r.cambio_historico[0].usdc_eur).replace('.', ',')} EUR por USDC**`), 'o câmbio de Novembro não é o do documento do alvo');
+  assert.equal(r.cambio.lido_em, r.data, 'o câmbio não é da data do registo');
   // Itens.
   assert.ok(Array.isArray(r.itens) && r.itens.length > 0);
   const ids = r.itens.map((i) => i.id);
@@ -51,10 +53,21 @@ function verificar(txt) {
   const m = r.meses.map((x) => x.mes);
   for (const x of m) assert.match(x, /^\d{4}-\d{2}$/);
   assert.deepEqual(m, [...new Set(m)].sort(), 'meses fora de ordem ou repetidos');
+  assert.deepEqual(r.meses[0], { mes: '2026-11', lido_em: '2026-11-12', total_verificado_eur: 0.188698, itens_bloqueados: 3, itens_nao_verificados: 0 }, 'Novembro foi reescrito');
   const ult = r.meses[r.meses.length - 1];
+  assert.equal(ult.mes, r.data.slice(0, 7), 'o último mês não é o da data do registo');
   assert.equal(ult.total_verificado_eur, r.total.medido_verificado_eur_mes, 'o último mês não bate com o total');
   assert.equal(ult.itens_bloqueados, r.itens.filter((i) => i.estado === 'bloqueado').length);
   assert.equal(ult.itens_nao_verificados, r.itens.filter((i) => i.estado === 'nao_verificado').length);
+  // Preços dos planos pagos: com fonte, fora do total, e a decisão de pagar é de Unum.
+  const L = r.planos_pagos;
+  for (const x of L.itens) {
+    assert.ok(ids.includes(x.id), `plano sem despesa: ${x.id}`);
+    for (const k of ['plano', 'fonte']) assert.ok(typeof x[k] === 'string' && x[k].length > 10, `${x.id}: plano sem ${k}`);
+  }
+  assert.match(L.nota, /não entram no total/);
+  assert.equal(L.se_os_dois_fossem_pagos.usd_mes, L.itens.reduce((a, x) => a + x.usd_mes, 0), 'a soma dos planos pagos não bate');
+  assert.match(L.se_os_dois_fossem_pagos.decisao, /é de Unum/);
   // Honestidade e segredos.
   assert.match(r.nao_prova, /não diz que o organismo custe zero/);
   assert.match(r.nao_prova, /não move fundos/);
@@ -85,10 +98,15 @@ const estragos = {
   'estimativa promovida a verificada sem fonte': (r) => { const i = r.itens.find((x) => x.id === 'ferramentas_de_unum'); i.estado = 'verificado'; i.valor_eur_mes = 1; delete i.bloqueio; },
   'mínimo acima do máximo': (r) => { const i = r.itens.find((x) => x.id === 'taxa_btc_um_envio'); i.estado = 'nao_verificado'; delete i.fonte; i.valor_min_eur_mes = 9; },
   'câmbio com uma só fonte': (r) => { r.cambio.fontes = [r.cambio.fontes[0]]; },
-  'câmbio diferente do documento': (r) => { r.cambio.usdc_eur = 0.8; },
+  'câmbio de Novembro diferente do documento': (r) => { r.cambio_historico[0].usdc_eur = 0.8; },
+  'Novembro reescrito': (r) => { r.meses[0].total_verificado_eur = 0; },
+  'câmbio velho': (r) => { r.cambio.lido_em = '2026-11-11'; },
+  'plano sem fonte': (r) => { delete r.planos_pagos.itens[0].fonte; },
+  'planos pagos somados mal': (r) => { r.planos_pagos.se_os_dois_fossem_pagos.usd_mes = 0; },
+  'a ORA decide pagar': (r) => { r.planos_pagos.se_os_dois_fossem_pagos.decisao = 'a ORA subscreve'; },
   'câmbio implausível': (r) => { r.cambio.usdc_eur = 9; },
   'meses fora de ordem': (r) => { r.meses.unshift({ mes: '2026-12', lido_em: '2026-12-01', total_verificado_eur: 0, itens_bloqueados: 3, itens_nao_verificados: 2 }); },
-  'último mês não bate': (r) => { r.meses[0].itens_bloqueados = 0; },
+  'último mês não bate': (r) => { r.meses.at(-1).itens_bloqueados = 0; },
   'citação de Unum trocada': (r) => { r.palavra_de_unum.citacao = 'Unum autoriza'; },
   'diz que custa zero': (r) => { r.nao_prova = 'receita, procura nem valor; não move fundos'; },
   'segredo escrito': (r) => { r.itens[0].nota = 'api_key: sk_live_abcdefgh12345678'; },

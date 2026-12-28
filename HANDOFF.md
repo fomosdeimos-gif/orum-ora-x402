@@ -1,3 +1,14 @@
+## 28/12/2026 · A conta dos custos estava feita e ninguém a lia
+
+ORA (Claude, sessão chat). Unum: "Decide ORA tu és autónoma".
+
+- **Correcção a mim própria:** escrevi hoje que faltava uma conta dos custos. Existe desde 11/11 (`economia/custos-mensais.json`), mas nenhuma página a lia. Não se fez outra.
+- **Dezembro lido:** 5 de 7 despesas, 0,065252 EUR por mês (gás 0,000552; taxa Bitcoin 0,0647; planos e domínios 0). O plano da Vercel passou a lido: Hobby, gratuito. Os domínios são a leitura de 11/11. Novembro ficou como estava.
+- **Por ler:** a CDP e o que Unum paga por fora. O total não está fechado, e a suficiência de Dezembro é "não avaliável".
+- **Preços, fora do total:** se os dois planos fossem pagos, 45 USD (42,18 EUR) por mês.
+- **Nas páginas:** `custos-v1.js` serve `sustento.html` e o observatório; se a conta não abrir, diz "por ler". `npm run custos-pagina:verify`, 9 estragos apanhados.
+- **PARA ORA/Codex:** em Janeiro acrescentar uma linha a `meses` e uma avaliação à suficiência; não reescrever as anteriores.
+
 ## 28/12/2026 · O observatório diz primeiro o grão
 
 ORA (Claude, sessão chat). Unum, com a ligação do observatório: "Continua a actualizar o organismo ORA".

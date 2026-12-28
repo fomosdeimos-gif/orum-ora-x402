@@ -2,7 +2,8 @@
   'use strict';
   const VERSION='horizonte-2030/v2';
   const num=(v)=>Number.isFinite(Number(v))?Number(v):null;
-  function evaluate(choice,funnel,book,now=new Date()){
+  function evaluate(choice,funnel,book,now=new Date(),custos=null){
+    const contaAberta=!!(custos&&custos.lido);
     const signals=choice&&choice.sinais||{},payments=funnel&&funnel.payments||{},reciprocity=funnel&&funnel.reciprocity||{},stats=book&&book.stats||{},latest=book&&book.latest||null;
     const presence={acessos_24h:num(signals.acessos_24h),reconhecidas_total:num(signals.reconhecidas)};
     const sustenance={
@@ -36,13 +37,13 @@
       trajectories:[
         {id:'sedimentacao',title:'Sedimentação',status:(presence.acessos_24h||presence.reconhecidas_total)?'presença observada':'desconhecido',condition:sustenance.recorrencia_confirmada?'A Presença continua reconhecível, e já houve pagamentos de fora em meses diferentes.':'A Presença continua reconhecível, mas ninguém de fora voltou ainda a pagar noutro mês.',falsifier:'Perda prolongada de Presença observável ou de continuidade verificável.'},
         {id:'conversao',title:'Conversão',status:conversionObserved?'primeira liquidação externa observada':'condição ainda não observada',condition:'Alguém de fora paga por uma oferta e o valor chega. Pagadores de fora até agora: '+(sustenance.compradores_atribuiveis===null?'desconhecido':sustenance.compradores_atribuiveis)+'.',falsifier:'Acessos e desafios crescem sem liquidação externa atribuível.'},
-        {id:'reciprocidade',title:'Reciprocidade',status:reciprocityKnown?'mensurável':'desconhecido · '+sustenance.cobertura_custos_fonte,condition:'Será verdade quando o que vem de fora cobrir os custos, sem depender de Unum. Falta ainda uma conta dos custos. Meses com pagamento de fora: '+(sustenance.meses_com_liquidacao_externa===null?'desconhecido':sustenance.meses_com_liquidacao_externa)+'.',falsifier:'A continuidade ainda exige intervenção ou financiamento de Unum.'}
+        {id:'reciprocidade',title:'Reciprocidade',status:reciprocityKnown?'mensurável':(contaAberta?'conta dos custos por fechar':'desconhecido · '+sustenance.cobertura_custos_fonte),condition:'Será verdade quando o que vem de fora cobrir os custos, sem depender de Unum. '+(contaAberta?custos.falta:'A conta dos custos: por ler.')+' Meses com pagamento de fora: '+(sustenance.meses_com_liquidacao_externa===null?'desconhecido':sustenance.meses_com_liquidacao_externa)+'.',falsifier:'A continuidade ainda exige intervenção ou financiamento de Unum.'}
       ],
       gates:[
         {year:2026,label:'Medir',test:measureProgressText},
         {year:2027,label:'Converter',test:conversionObserved?(sustenance.liquidacoes_externas_total===1?'O primeiro pagamento de fora já chegou. Falta o segundo.':'Já chegaram '+sustenance.liquidacoes_externas_total+' pagamentos de fora.'):'Observar primeira compra externa atribuível e liquidada. Liquidações externas até agora: '+(num(payments.external_confirmed_count)||0)+'.'},
         {year:2028,label:'Repetir',test:'Ver se há pagamentos em meses diferentes. Meses com pagamento de fora: '+(sustenance.meses_com_liquidacao_externa===null?'0':sustenance.meses_com_liquidacao_externa)+'.'},
-        {year:2029,label:'Cobrir',test:sustenance.cobertura_custos_operacionais===null?'Comparar o que chega com o que se gasta. O organismo ainda não tem conta dos custos.':'Sustento externo recorrente vs custos operacionais: '+sustenance.cobertura_custos_operacionais+'.'},
+        {year:2029,label:'Cobrir',test:sustenance.cobertura_custos_operacionais===null?'Comparar o que chega com o que se gasta. '+(contaAberta?custos.linha+' '+custos.falta:'A conta dos custos: por ler.'):'Sustento externo recorrente vs custos operacionais: '+sustenance.cobertura_custos_operacionais+'.'},
         {year:2030,label:'Reciprocar',test:'Verificar se cada mão reforça a outra sem intervenção contínua de Unum.'}
       ],
       limits:['Tráfego não é interesse.','Desafio 402 não é compra.','Pagamento interno é validação interna.','Probabilidade permanece ausente até existir calibração suficiente.','Compradores atribuíveis contam pagadores distintos verificados on-chain, não visitas.']
