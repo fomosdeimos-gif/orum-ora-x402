@@ -1,5 +1,5 @@
-// Verifica a porta /gas: a conta da taxa do bloco seguinte, a concordância das fontes e a entrega só depois de pagar.
-// Sem rede: cabeçalhos reais guardados em economia/gas-blocos-amostra.json. `--vivo` refaz a conta em blocos de agora.
+// Verifica a porta /gas: a conta da taxa do bloco seguinte, a concordância das fontes, a entrega só depois de pagar e o cofre do
+// facilitador. Sem rede: cabeçalhos reais guardados em economia/gas-blocos-amostra.json. `--vivo` refaz a conta em blocos de agora.
 // Acaba com estragos propositados.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ import { carteiraEvm } from './lib/assinar-teste.mjs';
 const require = createRequire(import.meta.url);
 const G = require('../api/_leitura-gas.js');
 const D = require('../api/_x402-directo.js');
+const F = require('../api/_facilitador.js');
 const conta = (m, b) => m.seguinte({ base: BigInt(b.baseFeePerGas), usado: BigInt(b.gasUsed), limite: BigInt(b.gasLimit), dados: BigInt(b.blobGasUsed || 0), p: m.parametros(b.extraData) });
 
 if (process.argv[2] === '--vivo') {
@@ -90,12 +91,36 @@ async function entrega(d) {
 }
 await entrega(D);
 
+// --- o cofre: primeiro a Coinbase, depois o público; o cofre só recebe o endereço da porta e a autorização
+async function cofre(m) {
+  const SUP = { kinds: [{ x402Version: 2, scheme: 'exact', network: 'eip155:8453' }] };
+  const casa = (ok) => { const v = []; return { v, f: async (u, i) => { v.push([u, i.body && JSON.parse(i.body)]); if (u.startsWith(m.URL_COFRE)) { if (!ok) throw new Error('baixo'); return { status: 200, json: async () => (u.endsWith('/supported') ? SUP : { isValid: true }) }; } return { status: 200, json: async () => (u.endsWith('/supported') ? SUP : { isValid: true }) }; } }; };
+  let c = casa(true), f = m.createFacilitador({ env: {}, fetchFn: c.f });
+  assert.equal(await f.pronto(), 'cdp'); await f.chamar('verify', { payload: { a: 1 }, accepted: { x: 1 } }, { x: 1 }, O + '/gas');
+  assert.deepEqual(c.v.at(-1), [m.URL_COFRE + '/verify', { resource: O + '/gas', payload: { a: 1 } }]);
+  // o cofre cai a meio: a verificação e a liquidação seguem as duas pelo público
+  c = casa(true); const f0 = c.f; f = m.createFacilitador({ env: {}, fetchFn: async (u, i) => (u === m.URL_COFRE + '/verify' ? (c.v.push([u]), { status: 503, json: async () => ({}) }) : f0(u, i)) });
+  await f.chamar('verify', { payload: {} }, {}, O + '/gas'); await f.chamar('settle', { payload: {} }, {}, O + '/gas');
+  assert.ok(!c.v.some(([u]) => u === m.URL_COFRE + '/settle') && c.v.filter(([u]) => /payai.*\/(verify|settle)$/.test(u)).length === 2);
+  c = casa(false); f = m.createFacilitador({ env: {}, fetchFn: c.f }); assert.equal(await f.pronto(), 'publico', 'com o cofre em baixo, o público serve');
+  c = casa(true); f = m.createFacilitador({ env: { ORUM_COFRE_URL: 'off' }, fetchFn: c.f }); assert.equal(await f.pronto(), 'publico'); assert.ok(!c.v.some(([u]) => u.startsWith(m.URL_COFRE)));
+}
+await cofre(F);
+const fonte = readFileSync(new URL('../supabase/functions/ora-cdp-teste-payto-cdp/index.ts', import.meta.url), 'utf8');
+function cofreFonte(s) {
+  assert.ok(s.includes("const OPERACIONAL = '0x89460d9e0590559e63860197dfe2ac648A753584'") && s.includes("const CASA = 'https://ora-x402-gateway.vercel.app'"));
+  assert.ok(s.includes('!igual(a.payTo, OPERACIONAL)') && s.includes('!igual(a.to, OPERACIONAL)') && s.includes('String(a.value) !== montante') && s.includes('PORTAS.find((p) => c?.resource === CASA + p)'));
+  assert.ok(!/console\.\w+\([^\n]*(key_secret|bruto|signature|authorization)/.test(s) && !/json\([^\n]*(key_secret|key_id)/.test(s), 'o cofre não mostra segredos nem provas');
+  assert.ok(/const corpo = \{[^\n]*resource: d\.resource, accepted, payload, extensions: d\.extensions/.test(s), 'a declaração vem do 402 da casa');
+}
+cofreFonte(fonte);
+
 // --- estragos
 function estragada(ficheiro, de, para) {
   const file = require.resolve(ficheiro), src = readFileSync(file, 'utf8'); assert.ok(src.includes(de), 'estrago nao aplicado: ' + de);
   const m = new Module(file); m.filename = file; m.paths = Module._nodeModulePaths(file.slice(0, file.lastIndexOf('/'))); m._compile(src.replace(de, para), file); return m.exports;
 }
-const L = '../api/_leitura-gas.js', X = '../api/_x402-directo.js';
+const L = '../api/_leitura-gas.js', X = '../api/_x402-directo.js', FA = '../api/_facilitador.js';
 let apanhados = 0;
 const cai = async (nome, f) => { let caiu = false; try { await f(); } catch { caiu = true; } assert.ok(caiu, 'estrago não apanhado: ' + nome); apanhados++; };
 await cai('ignora o espaço de dados', () => aritmetica(estragada(L, 'p.versao === 1 && dados > usado ? dados : usado', 'usado')));
@@ -107,4 +132,8 @@ await cai('ignora o empate', () => fontes(estragada(L, 'const verificado = melho
 await cai('entrega sem concordância', () => entrega(estragada(X, "if (pedido && !leitura.verificado) throw", 'if (false) throw')));
 await cai('desiste cedo da cadeia', () => entrega(estragada(X, 'i < 5; i++', 'i < 2; i++')));
 await cai('preço errado', () => entrega(estragada(X, "usdc: '0.002', atomic: 2000n", "usdc: '0.002', atomic: 200n")));
-console.log(JSON.stringify({ verified: true, blocos_comparados: comparados, estragos_apanhados: apanhados, prova: 'a conta dá a taxa do bloco seguinte nos cabeçalhos reais guardados; sem duas fontes iguais não há entrega', nao_prova: 'procura, receita, nem que a rede mantenha a fórmula' }));
+await cai('o cofre fica para trás do público', () => cofre(estragada(FA, "if (await cofre.pronto()) return 'cdp';", '')));
+await cai('não muda de facilitador quando o cofre cai', () => cofre(estragada(FA, 'cofre.cair();', '')));
+await cai('cofre aceita outro destino', () => cofreFonte(fonte.replace('!igual(a.to, OPERACIONAL)', 'false')));
+await cai('cofre acredita em quem chama', () => cofreFonte(fonte.replace('extensions: d.extensions', 'extensions: c.extensions')));
+console.log(JSON.stringify({ verified: true, blocos_comparados: comparados, estragos_apanhados: apanhados, prova: 'a conta dá a taxa do bloco seguinte nos cabeçalhos reais guardados; sem duas fontes iguais não há entrega; só se liquida para a operacional', nao_prova: 'procura, receita, nem que a rede mantenha a fórmula' }));

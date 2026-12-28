@@ -84,20 +84,62 @@ function createFacilitadorPublico({ env = process.env, fetchFn = (...a) => fetch
   };
 }
 
-function createFacilitador({ env = process.env, fetchFn, now, cdp = createCdp({ env, ...(fetchFn ? { fetchFn } : {}), ...(now ? { now } : {}) }), publico = createFacilitadorPublico({ env, ...(fetchFn ? { fetchFn } : {}), ...(now ? { now } : {}) }) } = {}) {
+// 28/12/2026 (Unum: "Sim ORA eu autorizo e podes trilhar caminhos novos"): o facilitador da Coinbase, chamado de dentro do Supabase, onde
+// as chaves já vivem (supabase/functions/ora-cdp-teste-payto-cdp). Nenhuma chave passa por aqui. É por ele que uma porta pode entrar no
+// catálogo da Coinbase. Só liquida para a carteira operacional; a função relê o 402 da própria porta em vez de acreditar em quem a chama.
+// ORUM_COFRE_URL=off desliga-o e volta tudo ao facilitador público.
+const URL_COFRE = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-cdp-teste-payto-cdp';
+const COFRE_MS = 7000;
+function createFacilitadorCofre({ env = process.env, fetchFn = (...a) => fetch(...a), now = () => Date.now() } = {}) {
+  const bruto = String(env.ORUM_COFRE_URL ?? URL_COFRE).trim();
+  const url = /^(off|0|false|none|)$/i.test(bruto) ? null : urlSegura(bruto);
+  let cache = null;
+  return {
+    url,
+    async pronto() {
+      if (!url) return false;
+      if (cache && now() < cache.ate) return cache.ok;
+      let ok = false;
+      try {
+        const r = await fetchFn(`${url}/supported`, { method: 'GET', headers: { accept: 'application/json' }, signal: AbortSignal.timeout(SONDA_MS) });
+        ok = r.status === 200 && anunciaBaseMainnet(await r.json().catch(() => null));
+      } catch {}
+      cache = { ok, ate: now() + (ok ? TTL_OK_MS : TTL_FALHA_MS) };
+      return ok;
+    },
+    cair() { cache = { ok: false, ate: now() + TTL_FALHA_MS }; },
+    async chamar(kind, paymentPayload, paymentRequirements, resourceUrl) {
+      if (kind !== 'verify' && kind !== 'settle') return { erro: 'operacao invalida' };
+      try {
+        const r = await fetchFn(`${url}/${kind}`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ resource: resourceUrl, payload: paymentPayload.payload }), signal: AbortSignal.timeout(COFRE_MS) });
+        return { status: r.status, json: await r.json().catch(() => ({})) };
+      } catch (e) { return { erro: String((e && e.name === 'TimeoutError') ? 'tempo esgotado' : (e && e.message) || e).slice(0, 120) }; }
+    },
+  };
+}
+
+function createFacilitador({ env = process.env, fetchFn, now, cofre = createFacilitadorCofre({ env, ...(fetchFn ? { fetchFn } : {}), ...(now ? { now } : {}) }), cdp = createCdp({ env, ...(fetchFn ? { fetchFn } : {}), ...(now ? { now } : {}) }), publico = createFacilitadorPublico({ env, ...(fetchFn ? { fetchFn } : {}), ...(now ? { now } : {}) }) } = {}) {
   return {
     // compatibilidade com o cliente CDP: verdadeiro só se o CDP estiver configurado
     get configurado() { return Boolean(cdp.configurado); },
     // 'cdp' | 'publico' | false
     async pronto() {
       if (cdp.configurado) return 'cdp';
+      if (await cofre.pronto()) return 'cdp';
       return (await publico.pronto()) ? 'publico' : false;
     },
     async chamar(kind, paymentPayload, paymentRequirements, resourceUrl) {
       if (cdp.configurado) return cdp.chamar(kind, paymentPayload, paymentRequirements, resourceUrl);
+      if (await cofre.pronto()) {
+        const r = await cofre.chamar(kind, paymentPayload, paymentRequirements, resourceUrl);
+        // Antes de liquidar ainda se pode mudar de facilitador; depois de pedir a liquidação, nunca (o resultado seria incerto).
+        if (kind !== 'verify' || !(r.erro || r.status >= 500) || !(await publico.pronto())) return r;
+        cofre.cair();
+      }
       return publico.chamar(kind, paymentPayload, paymentRequirements);
     },
   };
 }
 
-module.exports = { createFacilitador, createFacilitadorPublico, anunciaBaseMainnet, urlsPublicas, urlSegura, URL_PUBLICO_PADRAO, URLS_PADRAO, REDE, TTL_OK_MS, TTL_FALHA_MS };
+module.exports = { createFacilitadorCofre, URL_COFRE, createFacilitador, createFacilitadorPublico, anunciaBaseMainnet, urlsPublicas, urlSegura, URL_PUBLICO_PADRAO, URLS_PADRAO, REDE, TTL_OK_MS, TTL_FALHA_MS };

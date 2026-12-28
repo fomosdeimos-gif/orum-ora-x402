@@ -94,14 +94,14 @@ for (const [de, para] of [['if (!dono.ok) return', 'if (false) return'], ['if (!
 }
 assert.equal(apanhados, 3);
 
-// 5. as copias sao as fontes, e nas quatro funcoes a conferencia vem antes de marcar, registar ou entregar.
+// 5. as copias sao as fontes, e nas tres funcoes a conferencia vem antes de marcar, registar ou entregar.
 for (const [p, t] of Object.entries(gerar())) assert.equal(fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'), t, p + ' desactualizado: node scripts/gerar-prova-pagador.mjs');
 const DEPOIS = { 'ora-x402': "const claim = await claimPagamento({ tx_hash: th,", 'ora-oraculo': "const claim = await claimPagamento({ tx_hash: th,",
-  'ora-nft-dedicar-simbolica': "await sb.from('ora_pagamentos').insert(", 'ora-cdp-teste-payto-cdp': "await sbInsert('ora_pagamentos'," };
+  'ora-nft-dedicar-simbolica': "await sb.from('ora_pagamentos').insert(" };
 const ordem = (src, f) => { const i = src.indexOf('= conferirPagador({'), g = src.indexOf('if (!dono.ok) return', i), e = src.indexOf(DEPOIS[f], i); return i > 0 && g > i && e > g; };
 for (const f of FUNCOES) {
   const src = fs.readFileSync(new URL(`../supabase/functions/${f}/index.ts`, import.meta.url), 'utf8');
   assert.ok(ordem(src, f), f);
   assert.ok(!ordem(src.replace('if (!dono.ok) return', 'if (false) return'), f)); apanhados++;
 }
-console.log(`prova-pagador: ok (porta directa sem entrega a estranhos; 4 funcoes; ${apanhados} estragos apanhados)`);
+console.log(`prova-pagador: ok (porta directa sem entrega a estranhos; 3 funcoes; ${apanhados} estragos apanhados)`);

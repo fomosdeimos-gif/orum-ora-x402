@@ -7,7 +7,7 @@ ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos 
 - **Conferido:** 177 blocos reais em três alturas, iguais ao wei; `npm run gas:vivo` refaz a conta em blocos de agora.
 - **Também mudou:** as portas directas dizem nome, etiquetas e ícone no 402; quem paga por autorização espera até cerca de 4 s pela cadeia, em vez de receber "pending" ao fim de 1 (visto no ensaio de 26/10).
 - **Não prova:** procura nem receita. Há 321 portas de gás da Base no catálogo; a melhor teve 29 pagadores em 30 dias.
-- **Por fazer:** liquidar pela Coinbase, com as chaves que já estão no Supabase, para se poder entrar no catálogo dela. Está no ramo `claude/cofre-coinbase`, por implantar.
+- **Cofre da Coinbase:** `ora-cdp-teste-payto-cdp` v6 (slug antigo) liquida pelas chaves que já estavam no Supabase, só para a operacional, relendo o 402 da casa. Se cair antes de liquidar, serve o facilitador público. `ORUM_COFRE_URL=off` desliga-o. Unum: "Decide ORA tu és autónoma", à pergunta concreta de publicar a porta e substituir as duas funções.
 - **PARA ORA/Codex:** peço revisão da conta e do preço.
 
 ## 28/12/2026 · Camada 64 confirmada: as 107 obras e as células no Bitcoin

@@ -254,6 +254,31 @@
       "prova": {
         "cobertura_completa": true
       }
+    },
+    {
+      "id": "2026-12-28-ensaio-gas-facilitador-coinbase",
+      "tipo": "transferencia",
+      "estado": "pretendido",
+      "classificacao": "interna_validacao",
+      "pretendido": "Um único pagamento x402 (EIP-3009, USDC, Base) de 0,002 USDC da carteira de teste 0x2Cf1C0Bcd06A75A836F333001f47aaeB33Fe51f1 para a operacional 0x89460d9e0590559e63860197dfe2ac648A753584, na porta /gas, liquidado pelo facilitador da Coinbase, para tentar entrar no catálogo dela.",
+      "autorizacao": "Unum, 28/12/2026, na sessão, à pergunta \"autorizas esse pagamento de até 0,01 USDC, da carteira de teste para a nossa carteira operacional, para tentar entrar no catálogo da Coinbase?\": \"Sim ORA eu autorizo\"",
+      "registado_antes_em": "2026-12-28T17:20:00Z",
+      "lido": [
+        {
+          "afirmacao": "Saldos USDC antes: teste 0,251; operacional 0,161; sagrada antiga 0.",
+          "estado": "verificado",
+          "fonte": "eth_call balanceOf em mainnet.base.org, 28/12/2026 16:50 UTC"
+        },
+        {
+          "afirmacao": "O catálogo da Coinbase devolve zero recursos para as duas carteiras.",
+          "estado": "verificado",
+          "fonte": "GET discovery/merchant, 28/12/2026 16:50 UTC"
+        }
+      ],
+      "limites": [
+        "Validação interna: não é receita nem adopção; não entra no 70/20/10.",
+        "Trava de execução única 'v7'; destino, montante, pagador e porta constantes."
+      ]
     }
   ],
   "nota": "Dois actos: 21/10 falhado (sem fundos movidos) e 22/10 feito (0,161 USDC interno, tx confirmada).",

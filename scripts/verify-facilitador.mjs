@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+process.env.ORUM_COFRE_URL = 'off'; // sem rede: o cofre da Coinbase tem a sua prova em gas:verify
 const CARTEIRA = carteiraEvm();
 const f = require('../api/_facilitador.js');
 const d = require('../api/_x402-directo.js');

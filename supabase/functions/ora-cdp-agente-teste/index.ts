@@ -2,21 +2,20 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { privateKeyToAccount } from "npm:viem@2/accounts";
 
-// ora-cdp-agente-teste v6 -- 23/11/2026. Autorizacao directa de Unum, 23/11/2026 ~11:39 UTC, neste chat:
-// "Eu autorizo ora e autorizo moveres fundos sem teto autonomamente". Execucao unica (trava 'v6' escrita ANTES de assinar).
-// v4/v5 falharam por o desafio da Casa nao anunciar o dominio EIP-712 (corrigido na Casa v170, reverificado ao vivo). v6 usa o desafio tal como vem.
-// Destino, montante, pagador e recurso constantes; segredo da compra so em cabecalho, nunca guardado nem devolvido.
+// ora-cdp-agente-teste v7 -- 28/12/2026. Unum, 28/12/2026, na sessao, a pergunta "autorizas esse pagamento de ate 0,01 USDC, da carteira de
+// teste para a nossa carteira operacional, para tentar entrar no catalogo da Coinbase?": "Sim ORA eu autorizo".
+// Um unico pagamento de 0,002 USDC a porta /gas (trava 'v7' escrita ANTES de assinar). Destino, montante, pagador e recurso constantes.
 // Chave de teste no Vault, lida em memoria, nunca sai. Validacao interna: nao e' adopcao nem receita externa.
 
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-const RESOURCE = 'https://orum-weave-hands.fomosdeimos.chatgpt.site/api/x402/afericao/63abea035725405fda553f5f09079fbca482c31ab91393f605b0eda723aefe20';
-const DESTINO_FIXO = '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5';
+const RESOURCE = 'https://ora-x402-gateway.vercel.app/gas';
+const DESTINO_FIXO = '0x89460d9e0590559e63860197dfe2ac648A753584';
 const PAGADOR_FIXO = '0x2Cf1C0Bcd06A75A836F333001f47aaeB33Fe51f1';
 const USDC_BASE = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
-const MONTANTE_FIXO = '10000';
+const MONTANTE_FIXO = '2000';
 const CAIP2 = 'eip155:8453';
 const CHAIN_ID = 8453;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
@@ -27,17 +26,15 @@ function resposta(corpo: Record<string, unknown>) {
 function b64json(obj: unknown): string { const bytes = new TextEncoder().encode(JSON.stringify(obj)); let bin = ''; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin); }
 function deb64(s: string): string { return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); }
 async function fecharTrava(estado: string, tx_hash: string | null, detalhe: Record<string, unknown>) {
-  await sb.from('ora_teste_pagamento_padrao').update({ estado, tx_hash, detalhe }).eq('chave', 'v6');
+  await sb.from('ora_teste_pagamento_padrao').update({ estado, tx_hash, detalhe }).eq('chave', 'v7');
 }
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   try {
-    const seg = req.headers.get('x-purchase-secret') || '';
-    if (!/^[a-f0-9]{64}$/.test(seg)) return resposta({ ok: false, etapa: 'segredo', erro: 'falta x-purchase-secret; nada foi assinado' });
-    const auth = 'Bearer ' + seg;
+    if (req.headers.get('x-ora-acto') !== 'gas-v7') return resposta({ ok: false, etapa: 'acto', erro: 'falta x-ora-acto; nada foi assinado' });
 
-    const desafio = await fetch(RESOURCE, { headers: { Authorization: auth }, signal: AbortSignal.timeout(15000) });
+    const desafio = await fetch(RESOURCE, { headers: { 'User-Agent': 'ORUM-ensaio-gas/1' }, signal: AbortSignal.timeout(15000) });
     if (desafio.status !== 402) return resposta({ ok: false, etapa: 'desafio', erro: `esperava 402, veio ${desafio.status}` });
     const cab = desafio.headers.get('payment-required');
     if (!cab) return resposta({ ok: false, etapa: 'desafio', erro: 'sem cabecalho payment-required' });
@@ -49,7 +46,7 @@ Deno.serve(async (req: Request) => {
       return resposta({ ok: false, etapa: 'desafio', erro: 'o desafio vivo difere do autorizado; nada foi assinado' });
     }
 
-    const trava = await sb.from('ora_teste_pagamento_padrao').insert({ chave: 'v6' });
+    const trava = await sb.from('ora_teste_pagamento_padrao').insert({ chave: 'v7' });
     if (trava.error) return resposta({ ok: false, etapa: 'trava', erro: trava.error.code === '23505' ? 'o teste ja foi executado (trava de execucao unica)' : 'trava indisponivel; nada foi assinado' });
 
     const { data: pkRows, error: pkErr } = await sb.rpc('orum_cdp_teste_pk');
@@ -69,8 +66,8 @@ Deno.serve(async (req: Request) => {
     ] } as const;
     const message = { from: conta.address as `0x${string}`, to: DESTINO_FIXO as `0x${string}`, value: BigInt(MONTANTE_FIXO), validAfter: 0n, validBefore: BigInt(validBefore), nonce: nonce as `0x${string}` };
     const signature = await conta.signTypedData({ domain, types, primaryType: 'TransferWithAuthorization', message });
-    const payload = { x402Version: 2, resource: corpo.resource, accepted: aceita, payload: { signature, authorization } };
-    const paga = await fetch(RESOURCE, { headers: { Authorization: auth, 'PAYMENT-SIGNATURE': b64json(payload) }, signal: AbortSignal.timeout(60000) });
+    const payload = { x402Version: 2, resource: corpo.resource, accepted: aceita, payload: { signature, authorization }, extensions: corpo.extensions };
+    const paga = await fetch(RESOURCE, { headers: { 'User-Agent': 'ORUM-ensaio-gas/1', 'PAYMENT-SIGNATURE': b64json(payload) }, signal: AbortSignal.timeout(60000) });
     const texto = await paga.text();
     let json: Record<string, unknown> = {};
     try { json = JSON.parse(texto); } catch { json = { texto: texto.slice(0, 300) }; }
@@ -80,8 +77,8 @@ Deno.serve(async (req: Request) => {
     const prq = paga.headers.get('payment-required');
     let erroDesafio: unknown = null;
     if (prq) { try { erroDesafio = JSON.parse(deb64(prq))?.error ?? null; } catch { erroDesafio = 'ilegivel'; } }
-    const tx = (liquidacao && typeof liquidacao.transaction === 'string' ? liquidacao.transaction : null) || (typeof json.transaction_hash === 'string' ? json.transaction_hash : null);
-    const t = { status: paga.status, liquidacao, tx_hash: tx, erro_desafio: erroDesafio, estado: json.state ?? null, verificado: json.finalized_transfer_verified ?? null, tem_relatorio: json.report != null, erro: json.error ?? null, nota: json.texto ?? null, corpo_chaves: Object.keys(json).slice(0, 12) };
+    const tx = (liquidacao && typeof liquidacao.transaction === 'string' ? liquidacao.transaction : null) || (typeof json.tx_hash === 'string' ? json.tx_hash : null);
+    const t = { status: paga.status, liquidacao, tx_hash: tx, erro_desafio: erroDesafio, via: json.via_pagamento ?? null, x402: json.x402 ?? null, leitura: json.leitura ?? null, erro: json.erro ?? json.error ?? null, detalhe: json.detalhe ?? null, nota: json.texto ?? null, corpo_chaves: Object.keys(json).slice(0, 12) };
     const feito = paga.status === 200;
     await fecharTrava(feito ? 'feito' : (tx ? 'pendente' : 'falhado'), tx, t);
     return resposta({ ok: feito, pagador: conta.address, destino: DESTINO_FIXO, montante_atomico: MONTANTE_FIXO, ...t });

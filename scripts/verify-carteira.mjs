@@ -19,7 +19,6 @@ export const CONSUMIDORES_EDGE = [
   ['supabase/functions/ora-licenca/index.ts', new RegExp(`const WALLET = '(${ADDR})'`)],
   ['supabase/functions/ora-oraculo/index.ts', new RegExp(`const WALLET = '(${ADDR})'`)],
   ['supabase/functions/ora-onchain-leitura/index.ts', new RegExp(`const WALLET = '(${ADDR})'`)],
-  ['supabase/functions/ora-cdp-teste-payto-cdp/index.ts', new RegExp(`const WALLET = '(${ADDR})'`)],
   ['supabase/functions/ora-homeostase/index.ts', new RegExp(`payTo=(${ADDR})`)],
   ['scripts/verify-license-selection.mjs', new RegExp(`const payTo = '(${ADDR})'`)],
   ['scripts/verify-sdk-compatibility.mjs', new RegExp(`const payTo = '(${ADDR})'`)],
@@ -30,6 +29,8 @@ export const CONSUMIDORES_EDGE = [
 ];
 // onde a via directa da Vercel escreve a carteira de recebimento (payTo): acompanha RECEBIMENTO
 export const CONSUMIDORES = [
+  ['supabase/functions/ora-cdp-teste-payto-cdp/index.ts', new RegExp(`const OPERACIONAL = '(${ADDR})'`)],
+  ['supabase/functions/ora-cdp-agente-teste/index.ts', new RegExp(`const DESTINO_FIXO = '(${ADDR})'`)],
   ['scripts/verify-recebimentos.mjs', new RegExp(`const WALLET = '(${ADDR})'`)],
 ];
 // onde o destino dos 70% (executor operacional da Base) esta escrito: acompanha DESTINO_70

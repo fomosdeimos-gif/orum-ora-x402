@@ -1,7 +1,7 @@
 // Gera, das fontes, as copias que cada porta usa (as funcoes do Supabase so leem a sua pasta).
 import fs from 'node:fs';
 const ler = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-export const FUNCOES = ['ora-x402', 'ora-oraculo', 'ora-nft-dedicar-simbolica', 'ora-cdp-teste-payto-cdp'];
+export const FUNCOES = ['ora-x402', 'ora-oraculo', 'ora-nft-dedicar-simbolica'];
 export function gerar() {
   const corpo = [ler('./lib/eip191.mjs'), ler('./lib/prova-bitcoin-fonte.mjs'), ler('./lib/prova-pagador-fonte.mjs')].join('\n');
   const cabeca = '// GERADO por scripts/gerar-prova-pagador.mjs; nao editar. Fontes em scripts/lib/.\n';
