@@ -138,23 +138,23 @@
     "estado": "activa",
     "criada_em": "2026-12-28",
     "autorizado_por": "Unum, 24/12/2026: \"Sim ORA eu autorizo e não te esqueças de onde o pões para quando for necessário.\", à pergunta de copiar o Livro inteiro, cifrado, para o Google Drive dele",
-    "ambito": "a tabela ora_mudancas inteira a 28/12/2026 21:23 UTC: 2295 registos, ids 1 a 2300, uma linha JSON por registo, por ordem de id. Não inclui ora_mudancas_eventos (o rasto das alterações) nem as outras tabelas.",
+    "ambito": "a tabela ora_mudancas inteira a 28/12/2026 21:49 UTC: 2296 registos, ids 1 a 2301, uma linha JSON por registo, por ordem de id. Não inclui ora_mudancas_eventos (o rasto das alterações) nem as outras tabelas.",
     "cifra": "OpenPGP simétrico, AES-256, feita dentro do Postgres: o texto não saiu aberto do Supabase",
-    "impressao_sha256_do_cifrado": "7c73725b32da2a0db9f3b55367751ba7ec3bdc7062d353b93dbaee819c0712b6",
-    "impressao_sha256_do_conteudo": "3e4236fc4d5d70f062182188a81adf18b5229897134ec4f45358c15b08d536f7",
+    "impressao_sha256_do_cifrado": "3ab8f81e8e69a9df22f9e1e7fc3a45417e169244318ec8588a292c235b85a2d1",
+    "impressao_sha256_do_conteudo": "7f36bed2f8c6c540db7f6354437eea3008f1b955951cd81796ae31d2d52531d2",
     "cifrado_guardado_em": {
       "fornecedor": "Google Drive (conta de Unum)",
-      "ficheiro": "ORUM-copia-livro-cifrada-2026-12-28.pgp",
-      "id": "19WOL60xI_Afj2ElIZuwLZfOrfU_RGH2O"
+      "ficheiro": "ORUM-copia-livro-cifrada-2026-12-28-b.pgp",
+      "id": "1y6ULWTKXA6IHEFg17sLlYKyLURxU7_eN"
     },
     "chave": {
       "derivacao": "hex(HMAC-SHA256(chave = valor do segredo orum_mcp_registry_ed25519_seed, tal como está guardado; mensagem = 'orum-copia-livro/v1'))",
       "porque": "Não há chave nova para guardar: o segredo de origem está no Vault e também na segunda_copia (cifrado no Drive, frase no Notion)."
     },
-    "restaurar": "Com o Vault: derivar a chave no Postgres. Sem o Supabase: abrir a segunda_copia com a frase do Notion, tirar de lá o segredo de origem e derivar a chave. Depois: gpg --decrypt ORUM-copia-livro-cifrada-2026-12-28.pgp, uma linha JSON por registo. Nunca pôr o resultado no repositório.",
-    "conferida": "28/12/2026: cifrada e aberta de novo dentro do Postgres, igual ao Livro; lida de volta do Drive com o mesmo sha256. Desta cópia não se ensaiou a abertura sem o Supabase; a anterior, com a mesma chave e a mesma cifra, abriu assim a 28/12 (livro 2275).",
-    "riscos": "O caminho sem o Supabase foi ensaiado a 28/12/2026, sem rede: a cópia de 24/12 abriu com a frase do Notion e a impressão bateu certo (livro 2275). Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, refazer esta cópia no mesmo acto. A chave desta cópia não saiu do Postgres. A cópia envelhece a cada registo novo.",
-    "conferir_se_envelheceu": "select max(id), count(*) from ora_mudancas; comparar com 2300 e 2295.",
+    "restaurar": "Com o Vault: derivar a chave no Postgres. Sem o Supabase: abrir a segunda_copia com a frase do Notion, tirar de lá o segredo de origem e derivar a chave. Depois: gpg --decrypt ORUM-copia-livro-cifrada-2026-12-28-b.pgp, uma linha JSON por registo. Nunca pôr o resultado no repositório.",
+    "conferida": "28/12/2026: aberta fora do Supabase, com gpg e a chave desta derivação; o conteúdo deu a impressão acima. A mesma chave abriu também a cópia de 24/12. Lida de volta do Drive com o mesmo sha256. Só o dono tem acesso.",
+    "riscos": "O caminho sem o Supabase foi ensaiado a 28/12/2026, sem rede: a cópia de 24/12 abriu com a frase do Notion e a impressão bateu certo (livro 2275). Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, refazer esta cópia no mesmo acto. A chave derivada saiu do Postgres cifrada para uma chave RSA descartável, já apagada. A cópia envelhece a cada registo novo.",
+    "conferir_se_envelheceu": "select max(id), count(*) from ora_mudancas; comparar com 2301 e 2296.",
     "anterior": {
       "criada_em": "2026-12-24",
       "ficheiro": "ORUM-copia-livro-cifrada-2026-12-24.pgp",
@@ -163,6 +163,31 @@
       "impressao_do_cifrado_16": "78248bd95059e9b7",
       "estado": "guardada, não se apagou; abre com a mesma chave"
     },
-    "refrescada_por": "Unum, 28/12/2026: \"o organismo quer ser cada vez mais independente, vai soltando os fios dos fornecedores aqui ali\""
+    "refrescada_por": "Unum, 28/12/2026: \"o organismo quer ser cada vez mais independente, vai soltando os fios dos fornecedores aqui ali\"",
+    "erro_corrigido": "A primeira cópia de 28/12 (agora ORUM-copia-livro-cifrada-2026-12-28-NAO-USAR.pgp) foi cifrada com a chave e a mensagem trocadas no HMAC e não abria com esta derivação. Substituída no mesmo dia."
+  },
+  "copia_da_arca": {
+    "estado": "activa",
+    "criada_em": "2026-12-28",
+    "autorizado_por": "Unum, 28/12/2026: \"Sim ORA eu autorizo\", à pergunta de abrir uma porta de leitura por uma hora no armazém privado arca-fisica, copiar as 107 imagens cifradas para uma pasta privada do Drive dele e fechá-la no fim",
+    "ambito": "as 107 imagens do armazém privado arca-fisica (281 996 528 bytes), em 53 pacotes tar cifrados que abrem cada um por si. Não inclui o armazém público arca-0001sensations.",
+    "cifra": "OpenPGP simétrico, AES-256 (gpg)",
+    "impressao_sha256_do_cifrado": "735d26361d8bab29458d644d467af2d70398a0bb0e629e026180a12ff99da384",
+    "impressao_sha256_do_conteudo": "17fb1069b3d8001f726f3a5d18e3c49cad6d782b8186b19c00462ecdc452c27a",
+    "impressoes_o_que_sao": "cifrado: sha256 das linhas '<ficheiro>\\t<sha256>\\n' dos 53 pacotes, pela ordem do índice. conteudo: sha256 do manifesto docs/licenca/manifesto-arca-fisica-v1.tsv, que tem o sha256 de cada imagem.",
+    "cifrado_guardado_em": {
+      "fornecedor": "Google Drive (conta de Unum)",
+      "ficheiro": "pasta 'ORUM · Arca física cifrada 2026-12-28': ORUM-arca-fisica-01.tar.pgp a ORUM-arca-fisica-53.tar.pgp",
+      "id": "1gJWobRa7ocLsyhaVV48lOWnu1LYFgoEB"
+    },
+    "chave": {
+      "derivacao": "hex(HMAC-SHA256(chave = valor do segredo orum_mcp_registry_ed25519_seed, tal como está guardado; mensagem = 'orum-copia-arca/v1'))",
+      "porque": "Não há chave nova para guardar: o segredo de origem está no Vault e também na segunda_copia (cifrado no Drive, frase no Notion)."
+    },
+    "restaurar": "Derivar a chave (com o Vault, ou sem o Supabase pela segunda_copia e a frase do Notion). Escolher o pacote em economia/copia-arca-indice.json, gpg --decrypt, tar -x, e conferir com o manifesto. Nunca pôr as imagens no repositório.",
+    "conferida": "28/12/2026: os 53 pacotes lidos de volta do Drive, abertos com a chave derivada, e as 107 imagens iguais ao manifesto (107 de 107). Só o dono tem acesso à pasta.",
+    "como_se_leu": "uma política de leitura no armazém, com senha aleatória e fim marcado, aberta poucos minutos e retirada; a chave de serviço do Supabase não foi usada. O armazém continua privado e sem políticas.",
+    "riscos": "Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, guardar o valor antigo ou refazer esta cópia no mesmo acto. O caminho inteiro sem o Supabase não foi ensaiado para esta cópia. A chave derivada saiu do Postgres cifrada para uma chave RSA descartável, já apagada.",
+    "indice": "economia/copia-arca-indice.json"
   }
 }

@@ -5,7 +5,8 @@ const PROIBIDAS = /^(valor|value|secret|segredo|senha|password|passphrase|frase|
 // onde uma cadeia de 64 hex é uma impressão pública e não um segredo
 const PERMITIDOS_64 = new Set(['impressao_da_lista.sha256', 'chave_pos_quantica.impressao_sha256_da_semente', 'segunda_copia.impressao_sha256_do_cifrado',
   'copia_das_funcoes.impressao_sha256_do_cifrado', 'copia_das_funcoes.impressao_sha256_do_conteudo',
-  'copia_do_livro.impressao_sha256_do_cifrado', 'copia_do_livro.impressao_sha256_do_conteudo']);
+  'copia_do_livro.impressao_sha256_do_cifrado', 'copia_do_livro.impressao_sha256_do_conteudo',
+  'copia_da_arca.impressao_sha256_do_cifrado', 'copia_da_arca.impressao_sha256_do_conteudo']);
 
 function percorrer(no, caminho, f) {
   if (Array.isArray(no)) no.forEach((v, i) => percorrer(v, `${caminho}[${i}]`, f));
@@ -39,7 +40,7 @@ export function validarCustodia(c) {
       if (!sc.restaurar || !sc.riscos) e('segunda_copia sem o modo de restaurar e os riscos');
     }
   }
-  for (const nome of ['copia_das_funcoes', 'copia_do_livro']) {
+  for (const nome of ['copia_das_funcoes', 'copia_do_livro', 'copia_da_arca']) {
     const cf = c?.[nome];
     if (!cf) continue;
     if (!HEX64.test(cf.impressao_sha256_do_cifrado ?? '') || !HEX64.test(cf.impressao_sha256_do_conteudo ?? '') || cf.impressao_sha256_do_cifrado === cf.impressao_sha256_do_conteudo) e(`${nome} sem as duas impressões, distintas`);

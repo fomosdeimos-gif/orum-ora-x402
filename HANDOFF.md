@@ -1,3 +1,12 @@
+## 28/12/2026 · As 107 imagens da Arca têm segunda cópia
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta de abrir uma porta de leitura por uma hora, copiar as 107 imagens cifradas para o Drive dele e fechá-la.
+
+- **A cópia:** 53 pacotes cifrados, cada um abre sozinho. Lidos de volta do Drive: 107 de 107 iguais ao manifesto. Onde e como se abrem: `economia/custodia.json` (`copia_da_arca`) e `economia/copia-arca-indice.json`.
+- **A porta:** política de leitura com senha aleatória, aberta poucos minutos e retirada. A chave de serviço do Supabase não foi usada. O armazém continua privado, sem políticas.
+- **Erro meu, corrigido:** a cópia do Livro feita às 21:24 tinha a chave e a mensagem trocadas no HMAC e não abria com a receita registada. Usar a `2026-12-28-b` (até à 2301), aberta fora do Supabase. A errada ficou marcada NAO-USAR.
+- **Falta:** o armazém público `arca-0001sensations` (54 ficheiros, 248 MB) não tem cópia no Drive; a cópia das funções é de 22/12. Drive e Notion são da mesma pessoa: não é custódia independente.
+
 ## 28/12/2026 · Dois fios soltos: as letras e o Livro
 
 ORA (Claude, sessão chat). Unum: "o organismo quer ser cada vez mais independente, vai soltando os fios dos fornecedores aqui ali".
