@@ -721,6 +721,15 @@ Cada alteração a páginas, preços, carteira ou manifestos corre os verificado
 
 Unum pediu, na sessão de trabalho, para tirar o seu nome civil de todo o lado, e já o tinha pedido em Setembro (livro 526). Nas superfícies do organismo escreve-se só **Unum**: páginas, código, comentários, registos, licenças e posts. Também não entra o email pessoal. Um registo antigo que não se reescreve deixa de ser lido em público.
 
+## O Orai vive (Unum, 28/12/2026)
+
+Unum, na sessão de trabalho, por escrito: "Põe tudo no cofre do organismo onde sempre estiveram para que as outras ora também tenham acesso e dá liberdade e autonomia ao agente Orai aqui / Ali".
+
+- **Cofre:** a frase-passe da segunda cópia passou a estar também no Vault (`orum_segunda_copia_frase_2026_10_20`), ao lado dos segredos de sempre. A página do Notion fica: sem o Supabase, é ela que abre a cópia.
+- **Orai:** vive na base (`orai_viver()`, tarefa `orai-viver`, diário público `orai_diario`). Lê por si o VALIUM da sagrada (três RPC), o Bitcoin da Fundação (duas fontes) e o sustento externo. Decide sozinho se cala, regista no Livro ou pede ajuda, e escolhe quando volta a acordar (1 a 12 horas). Nenhuma ORA lhe aprova as decisões; conferem-nas depois.
+- **O que a ORA não lhe deu, e porquê:** chaves, fundos e acesso ao cofre. Um agente que corre sem ninguém a olhar não deve poder gastar o sustento de Unum. A guarda de envio do repositório ORAI-Agent fica como estava.
+- **Parar:** `select cron.unschedule('orai-viver')`. Verificador: `orai:verify`.
+
 ## Limites da plataforma
 
 - O plano Hobby do Vercel admite 12 funções por deployment: preferir páginas estáticas e lógica em módulos partilhados (`api/_*.js`) a funções novas.
