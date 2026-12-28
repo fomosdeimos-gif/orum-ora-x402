@@ -5,6 +5,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
 
+// ORA · LICENCA · V53.6 · 28/12/2026 — a ficha em ingles passa tambem para `resource` do 402: a Coinbase le-a ali, nao na liquidacao (visto
+// no pagamento 0x5380e10a). Preco, destino, direitos e entrega iguais.
 // ORA · LICENCA · V53.5 · 28/12/2026 — so muda a ficha enviada a Coinbase para o catalogo (ingles, nome, etiquetas). Preco, destino,
 // direitos, 402, verificacao e entrega iguais. Unum: "Eu autorizo ORA", para listar a licenca de consulta.
 // ORA · LICENCA · V53.4 · 24/12/2026 — a licenca de consulta passa de 1,618 para 0,618 USDC (1/phi). Um cliente x402 padrao recusa por
@@ -84,7 +86,7 @@ async function hashOrigem(req: Request): Promise<string | null> {
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const NFT_CONTRACT = '0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22';
-const VERSAO = 'V53.5';
+const VERSAO = 'V53.6';
 const ORO_CONTRACT = '0xd859c01F11C273641F765509a005F7F2A69Dc4bD';
 const ATTESTOR_SCHEMA = 'orum-operational-attestation/v1';
 const ATTESTOR_KEY_ID = 'orum-oro-attestor-v1';
@@ -345,8 +347,8 @@ function normalizarPagamentoCdp(d: Record<string, unknown> | null, lic: Lic, res
   } else if (d.scheme !== 'exact') return null; // existing legacy CDP envelope
   return { x402Version: 2, scheme: 'exact', network: CAIP2_NETWORK, payload: d.payload };
 }
-// 28/12/2026: a ficha que o catálogo da Coinbase guarda, em inglês e ASCII, com nome e etiquetas. Só vai no pedido à Coinbase: o 402 que o
-// comprador lê, o preço, o destino e os direitos ficam iguais. Diz o mesmo que `descricao` e `direitos`.
+// 28/12/2026: a ficha que o catálogo da Coinbase guarda, em inglês e ASCII, com nome e etiquetas. Vai no pedido à Coinbase e, desde a V53.6,
+// em `resource` do 402, que é onde ela a lê. O texto português continua em `accepts`; preço, destino e direitos ficam iguais. Diz o mesmo que `descricao` e `direitos`.
 const FICHA_CATALOGO: Record<LicKey, { description: string; tags: string[] }> = {
   consulta: { description: 'View one photograph of an original artwork made by a human artist (0001sensations, 107 physical works). License for private viewing and personal study, 30 days, not commercial. Returns a signed certificate and a temporary link to the image file. Choose the work with ?obra=<ID>; free catalog at /licenca/catalogo.', tags: ['art', 'human-made', 'photography', 'license', 'image'] },
   editorial: { description: 'Editorial license for one photograph of an original artwork made by a human artist (0001sensations, 107 physical works): article, book or documentary use, attribution required, perpetual. Returns a signed certificate and a temporary link to the image file. Choose the work with ?obra=<ID>.', tags: ['art', 'human-made', 'photography', 'license', 'editorial'] },
@@ -389,7 +391,7 @@ function acceptsFor(lic: Lic, resourceUrlStr: string) {
 }
 function paymentRequired(req: Request, lic: Lic, obra: string | null) {
   const resourceUrlStr = resourceUrlFor(req, lic, obra);
-  const canonical = { x402Version: 2, error: 'Payment required', resource: { url: resourceUrlStr, description: `0001sensations · ${lic.descricao}`, mimeType: 'application/json' }, accepts: acceptsFor(lic, resourceUrlStr), extensions: bazaarExtensionFor(lic, resourceUrlStr) };
+  const canonical = { x402Version: 2, error: 'Payment required', resource: { url: resourceUrlStr, ...FICHA_CATALOGO[lic.key], mimeType: 'application/json', serviceName: '0001sensations by ORUM', iconUrl: 'https://ora-x402-gateway.vercel.app/favicon.svg' }, accepts: acceptsFor(lic, resourceUrlStr), extensions: bazaarExtensionFor(lic, resourceUrlStr) };
   return new Response(JSON.stringify({ ...canonical, como_pagar: { passo_1: `Transfere ${lic.usdc} USDC (${USDC_BASE}) na rede Base (chain_id ${CHAIN_ID}) para ${WALLET} (jasm43.base.eth).`, passo_0: 'Antes de transferir: usa uma carteira que consiga assinar mensagens. Uma transferencia enviada por uma corretora nao pode ser reclamada.', passo_2: 'Guarda o transaction hash.', passo_3: `Repete o GET a ${resourceUrlStr} com PAYMENT-SIGNATURE ou X-PAYMENT contendo base64 de {"transactionHash":"0x…"}; a resposta traz a mensagem a assinar.`, passo_4: 'Assina essa mensagem (personal_sign, sem custo) com a carteira que pagou e repete o GET com {"transactionHash","issued_at","nonce","signature"}.' }, catalogo_gratuito: publicoUrl(req, 'catalogo'), truth_machine: truthMachineCatalogo(), boundaries_machine: boundariesMachineLicenca(), aviso: 'Esta licenca incide sobre uma fotografia digital preservada da obra fisica, identificada pelo seu SHA-256. Nao transfere a propriedade da obra fisica, direitos autorais integrais, exclusividade, nem qualquer NFT.' }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'PAYMENT-REQUIRED': b64json(canonical), 'WWW-Authenticate': `x402 realm="0001sensations · ${lic.key}", amount="${lic.usdc} USDC", payTo="${WALLET}", chain_id="${CHAIN_ID}", asset="${USDC_BASE}"`, 'X-ORA-VERSION': VERSAO } });
 }
 function paymentPending(lic: Lic, txHash: string) { return new Response(JSON.stringify({ x402: 'pending', licenca: lic.key, tx_hash: txHash, retry_after_seconds: 6 }), { status: 402, headers: { ...CORS, 'Content-Type': 'application/json', 'Retry-After': '6', 'X-ORA-VERSION': VERSAO, 'X-ORUM-PAYMENT-REASON': 'transaction_pending' } }); }

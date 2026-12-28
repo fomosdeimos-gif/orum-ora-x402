@@ -1,7 +1,7 @@
 // Verifica o executor de pagamento de teste (supabase/functions/ora-cdp-agente-teste) e que o
 // proprio verificador apanha as mentiras: cada variante adulterada tem de falhar, a real tem de passar.
-// Sem rede, sem pagamentos. A fonte é a v8 (Unum, 28/12/2026): destino fixo na sagrada, recurso fixo na licença de consulta da obra 37,
-// 0,618 USDC, trava 'v8'. As anteriores estão em docs/supabase-funcoes-substituidas/.
+// Sem rede, sem pagamentos. A fonte é a v9 (Unum, 28/12/2026): destino fixo na sagrada, recurso fixo na licença de consulta da obra 37,
+// 0,618 USDC, trava 'v9'. As anteriores estão em docs/supabase-funcoes-substituidas/.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
@@ -32,9 +32,10 @@ export function verificar(src, ref) {
   if (constante(src, 'OBRA') !== '37') x('OBRA diferente da 37');
   if (!/u\.origin \+ u\.pathname === RESOURCE && u\.searchParams\.getAll\('obra'\)\.join\(\) === OBRA/.test(src)) x('não confere a porta e a obra do desafio');
   if (/acesso_a_fotografia(?!\?\.url === 'string'|` leva)/.test(src) || /json\.licenca\s*[,}]|\blic\s*[,}]/.test(src)) x('pode guardar ou devolver o link privado da imagem');
-  if (!/\.insert\(\{ chave: 'v8' \}\)/.test(src)) x('a trava não usa a chave v8');
-  if (!/x-ora-acto'\) !== 'licenca-v8'\) return resposta/.test(src)) x('não recusa sem x-ora-acto');
+  if (!/\.insert\(\{ chave: 'v9' \}\)/.test(src)) x('a trava não usa a chave v9');
+  if (!/x-ora-acto'\) !== 'licenca-v9'\) return resposta/.test(src)) x('não recusa sem x-ora-acto');
   if (!/!recursoCerto\(corpo\?\.resource\?\.url\)/.test(src)) x('não confere o recurso do desafio vivo');
+  if (!/corpo\?\.resource\?\.serviceName !== '0001sensations by ORUM'/.test(src)) x('não confere a ficha em inglês no desafio');
   const iTrava = src.indexOf(".from('ora_teste_pagamento_padrao').insert(");
   const iPk = src.indexOf("rpc('orum_cdp_teste_pk')");
   const iSign = src.indexOf('signTypedData(');
@@ -68,18 +69,19 @@ falha('destino trocado (operacional)', troca("const DESTINO_FIXO = '0xFEd69e8ee8
 falha('montante trocado', troca("const MONTANTE_FIXO = '618000'", "const MONTANTE_FIXO = '1618000'"));
 falha('pagador trocado', troca("const PAGADOR_FIXO = '0x2Cf1C0Bcd06A75A836F333001f47aaeB33Fe51f1'", "const PAGADOR_FIXO = '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'"));
 falha('rede trocada', troca("const CAIP2 = 'eip155:8453'", "const CAIP2 = 'eip155:1'"));
-falha('sem trava', troca(".insert({ chave: 'v8' })", ".select('chave')"));
+falha('sem trava', troca(".insert({ chave: 'v9' })", ".select('chave')"));
 falha('chave lida antes da trava', troca("    const trava = await", "    await sb.rpc('orum_cdp_teste_pk');\n    const trava = await"));
 falha('sem conferir o pagador', troca("conta.address.toLowerCase() !== PAGADOR_FIXO.toLowerCase()", 'false'));
 falha('sem conferir o payTo do desafio', troca("String(aceita.payTo).toLowerCase() !== DESTINO_FIXO.toLowerCase()", 'false'));
 falha('sem conferir o montante do desafio', troca("String(aceita.amount) !== MONTANTE_FIXO", 'false'));
 falha('sem conferir o recurso do desafio', troca("!recursoCerto(corpo?.resource?.url)", 'false'));
-falha('sem exigir o acto', troca("if (req.headers.get('x-ora-acto') !== 'licenca-v8') return resposta", "if (false) return resposta"));
+falha('sem exigir o acto', troca("if (req.headers.get('x-ora-acto') !== 'licenca-v9') return resposta", "if (false) return resposta"));
 falha('autorização paga a outro destino', troca("to: DESTINO_FIXO, value: MONTANTE_FIXO", "to: aceita.payTo, value: MONTANTE_FIXO"));
 falha('resposta com assinatura', troca("return resposta({ ok: feito, pagador: conta.address,", "return resposta({ ok: feito, signature, pagador: conta.address,"));
 falha('resposta com chave', troca("return resposta({ ok: feito, pagador: conta.address,", "return resposta({ ok: feito, pk, pagador: conta.address,"));
 falha('recurso trocado', troca("const RESOURCE = 'https://ora-x402-gateway", "const RESOURCE = 'https://outro"));
-falha('trava com a chave v3 (já gasta)', troca(".insert({ chave: 'v8' })", ".insert({ chave: 'v3' })"));
+falha('trava com a chave v8 (já gasta)', troca(".insert({ chave: 'v9' })", ".insert({ chave: 'v8' })"));
+falha('sem conferir a ficha', troca("corpo?.resource?.serviceName !== '0001sensations by ORUM'", 'false'));
 falha('obra trocada', troca("const OBRA = '37'", "const OBRA = '2'"));
 falha('guarda o certificado inteiro (com o link)', troca("versao: lic.versao ?? null", "licenca: json.licenca, versao: lic.versao ?? null"));
 falha('guarda o link da imagem', troca("typeof lic.acesso_a_fotografia?.url === 'string'", "lic.acesso_a_fotografia?.url"));

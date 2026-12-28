@@ -640,17 +640,17 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 68,
+      "versao": 69,
       "verify_jwt": false,
-      "ezbr_sha256_16": "42ea6c6f576dfd4d",
-      "atualizada_em": "2026-12-28T19:16:51Z",
+      "ezbr_sha256_16": "4cc60c701aeb0585",
+      "atualizada_em": "2026-12-28T19:25:58Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 68,
-        "fonte_sha256": "9731b3c0bdb53628e85056a6af63d2cf26e632ab74e39e860740def811ea9d4f",
-        "nota": "V53.5: ficha em inglês no pedido à Coinbase. O implantado é um só import do index.ts deste repositório no commit 1d7fc8337fdd3e5193ffdb441fba7245524bf2b1; não apagar esse commit. Voltar atrás: o mesmo import com d219a4cf48aabd4d5dc83594080e9c74e24b3528 (V53.4). 28/12/2026.",
-        "fonte_pasta_sha256": "3daf56495fcb05a1cac0c10cf620662e7d002c83ffd16981313a7f2e360adedc"
+        "versao_conferida": 69,
+        "fonte_sha256": "f2b4f9cee77b615e469086dbc655f7a8b4d2f0a462624e12ac15a5dbd01ddcce",
+        "nota": "V53.6: ficha em inglês em `resource` do 402. O implantado é um só import do index.ts deste repositório no commit ecb08596d0aacfe9c4023c8410a361e1f545f7db; não apagar esse commit. Voltar atrás: o mesmo import com 1d7fc8337fdd3e5193ffdb441fba7245524bf2b1 (V53.5). 28/12/2026.",
+        "fonte_pasta_sha256": "b55823b158aafeba9317bb67b80229ddf098c35552501b0bc3fa6d4325f89f15"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
@@ -1570,16 +1570,16 @@
     },
     {
       "slug": "ora-cdp-agente-teste",
-      "versao": 8,
+      "versao": 9,
       "verify_jwt": false,
-      "ezbr_sha256_16": "14ca6ea342a7e13b",
-      "atualizada_em": "2026-12-28T19:17:19Z",
+      "ezbr_sha256_16": "c7dbe3d96160578c",
+      "atualizada_em": "2026-12-28T19:26:12Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 8,
-        "fonte_sha256": "b606b75319868cc3d14d8849cd98170fd3b2729525e9ac63e67b2e545de98fbf",
-        "nota": "v8 implantada a 28/12/2026 e relida por get_edge_function: igual byte a byte ao repositório. Trava v8 gasta."
+        "versao_conferida": 9,
+        "fonte_sha256": "3bc701d4c54d6749bafcf8d745508232a9bdf3e1be840460755ee824f9f1fb40",
+        "nota": "v9 implantada a 28/12/2026 e relida por get_edge_function: igual byte a byte ao repositório. Trava v9 gasta."
       },
       "toca_dinheiro": {
         "evidencia": "executor de pagamento de teste, uma só vez, 0,618 USDC (código de 28/12/2026)"

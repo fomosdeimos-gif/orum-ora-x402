@@ -2,9 +2,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { privateKeyToAccount } from "npm:viem@2/accounts";
 
-// ora-cdp-agente-teste v8 -- 28/12/2026. Unum, 28/12/2026, na sessao, a pergunta sobre um pagamento unico de 0,618 USDC da carteira de
-// teste para a sagrada, pela licenca de consulta, para a listar na Coinbase: "Eu autorizo ORA e ja enviei 1.08usdc".
-// Um unico pagamento de 0,618 USDC a /licenca/consulta da obra 37 (trava 'v8' escrita ANTES de assinar). Destino, montante, pagador e
+// ora-cdp-agente-teste v9 -- 28/12/2026. Unum, 28/12/2026, na sessao, a pergunta de publicar a ora-licenca V53.6 e este
+// pagador e pagar uma unica vez mais 0,618 USDC da carteira de teste a sagrada, para a Coinbase ler a ficha em ingles: "Sim eu autorizo ORA".
+// Um unico pagamento de 0,618 USDC a /licenca/consulta da obra 37 (trava 'v9' escrita ANTES de assinar). Destino, montante, pagador e
 // recurso constantes. Chave de teste no Vault, lida em memoria, nunca sai. O link privado da imagem nunca e' devolvido nem guardado.
 // Validacao interna: nao e' adopcao nem receita externa.
 
@@ -28,7 +28,7 @@ function resposta(corpo: Record<string, unknown>) {
 function b64json(obj: unknown): string { const bytes = new TextEncoder().encode(JSON.stringify(obj)); let bin = ''; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin); }
 function deb64(s: string): string { return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); }
 async function fecharTrava(estado: string, tx_hash: string | null, detalhe: Record<string, unknown>) {
-  await sb.from('ora_teste_pagamento_padrao').update({ estado, tx_hash, detalhe }).eq('chave', 'v8');
+  await sb.from('ora_teste_pagamento_padrao').update({ estado, tx_hash, detalhe }).eq('chave', 'v9');
 }
 
 // O 402 da licenca traz no URL uma seleccao assinada que muda a cada pedido: confere-se a porta e a obra, exactas.
@@ -39,7 +39,7 @@ function recursoCerto(url: unknown): boolean {
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   try {
-    if (req.headers.get('x-ora-acto') !== 'licenca-v8') return resposta({ ok: false, etapa: 'acto', erro: 'falta x-ora-acto; nada foi assinado' });
+    if (req.headers.get('x-ora-acto') !== 'licenca-v9') return resposta({ ok: false, etapa: 'acto', erro: 'falta x-ora-acto; nada foi assinado' });
 
     const desafio = await fetch(`${RESOURCE}?obra=${OBRA}`, { headers: { 'User-Agent': 'ORUM-ensaio-licenca/1' }, signal: AbortSignal.timeout(15000) });
     if (desafio.status !== 402) return resposta({ ok: false, etapa: 'desafio', erro: `esperava 402, veio ${desafio.status}` });
@@ -49,11 +49,12 @@ Deno.serve(async (req: Request) => {
     const aceita = (corpo?.accepts ?? [])[0];
     if (corpo?.x402Version !== 2 || !aceita || aceita.scheme !== 'exact' || aceita.network !== CAIP2 || String(aceita.asset).toLowerCase() !== USDC_BASE.toLowerCase()
       || String(aceita.payTo).toLowerCase() !== DESTINO_FIXO.toLowerCase() || String(aceita.amount) !== MONTANTE_FIXO || !recursoCerto(corpo?.resource?.url)
+      || corpo?.resource?.serviceName !== '0001sensations by ORUM'
       || aceita.extra?.name !== 'USD Coin' || aceita.extra?.version !== '2') {
       return resposta({ ok: false, etapa: 'desafio', erro: 'o desafio vivo difere do autorizado; nada foi assinado' });
     }
 
-    const trava = await sb.from('ora_teste_pagamento_padrao').insert({ chave: 'v8' });
+    const trava = await sb.from('ora_teste_pagamento_padrao').insert({ chave: 'v9' });
     if (trava.error) return resposta({ ok: false, etapa: 'trava', erro: trava.error.code === '23505' ? 'o teste ja foi executado (trava de execucao unica)' : 'trava indisponivel; nada foi assinado' });
 
     const { data: pkRows, error: pkErr } = await sb.rpc('orum_cdp_teste_pk');
