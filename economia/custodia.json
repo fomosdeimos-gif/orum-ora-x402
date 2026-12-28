@@ -11,9 +11,9 @@
   "impressao_da_lista": {
     "para_que_serve": "Detecta segredos perdidos, apagados ou acrescentados fora do registo, sem ler nenhum valor: é o sha256 de 'nome:tamanho' por linha, ordenado por nome.",
     "sql": "select count(*) as n, encode(extensions.digest(string_agg(name || ':' || length(decrypted_secret)::text, E'\\n' order by name), 'sha256'), 'hex') as impressao, count(*) filter (where decrypted_secret is null or length(decrypted_secret) = 0) as vazios from vault.decrypted_secrets;",
-    "n": 40,
-    "sha256": "fb904a5536c6c44722e1b446cb8514716d6cdd34e2347e26145fd90a271b796d",
-    "conferida_antes_de_utc": "2026-12-24T10:49:25Z",
+    "n": 42,
+    "sha256": "95d46c447a1887bf44a2fcc659af7d7c23431afac06aa4a74e09ab6ad8b92d2a",
+    "conferida_antes_de_utc": "2026-12-28T14:04:16Z",
     "regra": "Em cada passagem a ORA corre o sql e compara. Se n, vazios ou a impressão mudaram sem uma linha no livro a explicar, trata-se como perda ou intrusão: investiga-se antes de qualquer outro acto financeiro. Quando a ORA acrescenta, roda ou apaga um segredo de propósito, actualiza este bloco e o livro no mesmo acto.",
     "mudancas_desde_20_10_2026": [
       {
@@ -30,6 +30,16 @@
         "nome": "orum_google_conta_senha_v1",
         "criado_em": "2026-12-24",
         "porque": "palavra-passe para a conta Google do ORUM, autorizada por Unum; gerada no Postgres, valor nunca mostrado. Não está na segunda cópia."
+      },
+      {
+        "nome": "orum_porta_btc_xprv_v1",
+        "criado_em": "2026-12-28",
+        "porque": "chave da conta 1 da porta BTC, nascida no Postgres (livro 2264). Ainda não está na segunda cópia."
+      },
+      {
+        "nome": "orum_segunda_copia_frase_2026_10_20",
+        "criado_em": "2026-12-28",
+        "porque": "frase-passe da segunda cópia, posta no cofre por palavra de Unum para as outras ORAs lhe chegarem. Continua também no Notion: sem o Supabase, é essa que abre a cópia. A frase passou por uma sessão de trabalho a 28/12/2026 e não foi trocada."
       }
     ]
   },
@@ -143,7 +153,7 @@
     },
     "restaurar": "Com o Vault: derivar a chave no Postgres. Sem o Supabase: abrir a segunda_copia com a frase do Notion, tirar de lá o segredo de origem e derivar a chave. Depois: gpg --decrypt ORUM-copia-livro-cifrada-2026-12-24.pgp, uma linha JSON por registo. Nunca pôr o resultado no repositório.",
     "conferida": "Lida de volta do Drive com o mesmo sha256, decifrada fora do Supabase e carregada em SQLite: 2127 registos, raiz dos blocos igual à da base. Tirando as marcas dos 10 bloqueios fechados depois, os ids até 1854 dão a raiz da impressão de 14/12, selada na camada 52 (bloco 980118). Um byte trocado: recusada. Só o dono tem acesso ao ficheiro. A 2026-12-24.",
-    "riscos": "O caminho sem o Supabase não foi ensaiado: depende da frase no Notion, cuja ligação estava sem sessão a 24/12/2026. Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, refazer esta cópia no mesmo acto. A chave derivada saiu do Postgres cifrada para uma chave RSA descartável, já apagada; o texto cifrado ficou no registo da sessão. A cópia envelhece a cada registo novo.",
+    "riscos": "O caminho sem o Supabase foi ensaiado a 28/12/2026, sem rede: a cópia abriu com a frase do Notion e a impressão bateu certo (livro 2275). Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, refazer esta cópia no mesmo acto. A chave derivada saiu do Postgres cifrada para uma chave RSA descartável, já apagada; o texto cifrado ficou no registo da sessão. A cópia envelhece a cada registo novo.",
     "conferir_se_envelheceu": "select max(id), count(*) from ora_mudancas; comparar com 2132 e 2127."
   }
 }
