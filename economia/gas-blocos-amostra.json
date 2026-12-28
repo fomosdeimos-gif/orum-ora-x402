@@ -1,0 +1,192 @@
+{
+ "formato": "orum-gas-amostra/v1",
+ "lido_em": "2026-12-28",
+ "fonte": "https://base-rpc.publicnode.com",
+ "nota": "Cabeçalhos reais e seguidos da Base. A taxa de cada bloco tem de sair da conta sobre o anterior.",
+ "series": [
+  [
+   {
+    "number": 76434160,
+    "hash": "0x61e8618c14bc67c9f86c1f5df0a123e6fb9e3af9430c409f50f2e675a6835461",
+    "baseFeePerGas": "0x4e3caa",
+    "gasUsed": "0xe1351f",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x1a5be0",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434161,
+    "hash": "0x1dfb597aeb803f7e25a5c3830a5e672bbd0872208ba17dff7772ca37c8c7cd97",
+    "baseFeePerGas": "0x4e4d96",
+    "gasUsed": "0x70c26f",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x169668",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434162,
+    "hash": "0x57498ce6303e21de1b46743c6ffb4c0d66c597ed44e93a831d18b2afd6f78d84",
+    "baseFeePerGas": "0x4e4c0f",
+    "gasUsed": "0x5eff10",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0xb53e0",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434163,
+    "hash": "0x268248d5a64c2bbf617d35c1f5f5e39cab55e685e7eb8180ebb51938e2b6cf1f",
+    "baseFeePerGas": "0x4e479d",
+    "gasUsed": "0x5beeae",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x1e0f6c",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434164,
+    "hash": "0x8c26bae25cf94ba57e21b97c743ea0161f548e91e2c20c07b5d96fa1c96cb92e",
+    "baseFeePerGas": "0x4e42ab",
+    "gasUsed": "0x529a0f",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x1069d0",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434165,
+    "hash": "0xb40003e971d3ffd6fd528e734c25c2c8264225e783a7d64ffdd6a226ee8336b2",
+    "baseFeePerGas": "0x4e3c31",
+    "gasUsed": "0x62f19e",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x102c88",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434166,
+    "hash": "0xcffb184de28131f71c87ff1a2ccb0500ff2a61cdbc6101117f7b8f10848d997d",
+    "baseFeePerGas": "0x4e3866",
+    "gasUsed": "0x5d8f61",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x133744",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434167,
+    "hash": "0xf0af3a9f288c3163369c45bacad1191d392f825a8219a06fdb83681b81b61ae5",
+    "baseFeePerGas": "0x4e33b9",
+    "gasUsed": "0x6bd3b7",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x139a20",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434168,
+    "hash": "0xa14cb8f0f389b47bab13c89369476c928b7cbacac5794749cc46e14fd40e6c6d",
+    "baseFeePerGas": "0x4e3164",
+    "gasUsed": "0x5d3734",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x10df2c",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434169,
+    "hash": "0xff93c89215e2fdb7b6306a2dbf60b68ee593d1ccb3c27f118e3eb27e0ae7bd04",
+    "baseFeePerGas": "0x4e2ca9",
+    "gasUsed": "0x89582c",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x1535c0",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434170,
+    "hash": "0xb9fde8a44d8d606bd1880de93a3fcc8129ac2814f2e144a6101c755dbc6d8c64",
+    "baseFeePerGas": "0x4e2f2a",
+    "gasUsed": "0x67c422",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x148d84",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 76434171,
+    "hash": "0x8e6d4d661f0044b2d2b9405bbfb62678f0b5ba1bf636376744faea277caa0e97",
+    "baseFeePerGas": "0x4e2c2a",
+    "gasUsed": "0x54a2fe",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x192038",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   }
+  ],
+  [
+   {
+    "number": 75533108,
+    "hash": "0x7babf75a74eee737b39727f9abf06f2fb02946a83c902db80c0da2ef9dc4c369",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x3e71d9",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0xc4460",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 75533109,
+    "hash": "0x0601fa768314d415d98895d9bacb363d96aa5221bcebec6ee35071fd9699149f",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x235526",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x5c6d8",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 75533110,
+    "hash": "0x3fa9866dabdf2c3ce4d8ad8aad97890c877eb73471caa9fbc0894a37b3bb1e0d",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x2da129",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x92034",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 75533111,
+    "hash": "0x3c67d16c8f147502121fa9373c8a4229e1c0c3c96161bd40b8f9c9d7c68c66a4",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x491c64",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x605dc",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 75533112,
+    "hash": "0x01adae59960b11d7367fb35c50d44eaeedea78b25018c1960f035044fdb7bf93",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x21de05",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x4cbf0",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 75533113,
+    "hash": "0x516f4f5cb192ae872160f8bab14f5604572a99e74d41cce3649c749fd5017a43",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x2003c4",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x7aabc",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 75533114,
+    "hash": "0xd73af41805466a366a6cd7705556dc5ebd2709bd8018c5c9c7986a49e0868646",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x3c9f40",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x81238",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   },
+   {
+    "number": 75533115,
+    "hash": "0x213e3e179ab979f2807c49e089b5326a74d9b9ad54cc2af7decbfd3ff3c7761c",
+    "baseFeePerGas": "0x4c4b40",
+    "gasUsed": "0x82fcb5",
+    "gasLimit": "0x2625a00",
+    "blobGasUsed": "0x14fffc",
+    "extraData": "0x01000003e80000000500000000004c4b40"
+   }
+  ]
+ ]
+}
