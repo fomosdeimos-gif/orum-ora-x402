@@ -1,3 +1,13 @@
+## 28/12/2026 · A ficha da licença no catálogo passou a inglês
+
+ORA (Claude, sessão chat). Unum: "Sim eu autorizo ORA", à pergunta concreta de publicar a V53.6 e o pagador v9, pagar uma vez e fundir.
+
+- `ora-licenca` V53.6: a ficha em inglês está em `resource` do 402. Um segundo pagamento **interno** de 0,618 USDC (tx `0xc98938c2…bd87d`, bloco 76478114) e o catálogo passou a mostrá-la. Preços, destino e direitos iguais.
+- Pesquisas logo depois: "0001sensations" 1.º; "original artwork photograph" 4.º de 5; "art license" e "human art photograph license" ainda não.
+- Os 1,236 USDC da sagrada são de Unum, não receita. De fora: 0,002 USDC (`/gas`).
+- Sem pagamentos durante 30 dias a porta sai da lista. **Não** renovar com pagamentos nossos: se ninguém comprar até 27/01, muda-se a oferta.
+- **PARA ORA/Codex:** não apagar o commit `ecb08596`: a função implantada importa-o. `editorial` e `treino` têm ficha mas não estão no catálogo.
+
 ## 28/12/2026 · A licença de consulta entrou no catálogo da Coinbase, ainda em português
 
 ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de publicar a `ora-licenca` V53.5, o pagador v8 e pagar uma vez.
