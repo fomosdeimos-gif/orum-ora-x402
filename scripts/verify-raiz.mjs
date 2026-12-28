@@ -10,7 +10,12 @@ function verificarCamada(caminhoManifesto) {
   const manifestoBytes = fs.readFileSync(caminhoManifesto);
   const manifesto = JSON.parse(manifestoBytes);
   const reciboBytes = fs.readFileSync(manifesto.recibo);
-  const ler = (p) => execFileSync('git', ['show', `${manifesto.commit_base}:${p}`], { maxBuffer: 64 * 1024 * 1024 });
+  // Cada ficheiro lê-se uma vez do commit; os estragos voltam a conferir uma cópia dos mesmos bytes.
+  const lidos = new Map();
+  const ler = (p) => {
+    if (!lidos.has(p)) lidos.set(p, execFileSync('git', ['show', `${manifesto.commit_base}:${p}`], { maxBuffer: 64 * 1024 * 1024 }));
+    return Buffer.from(lidos.get(p));
+  };
 
   const ok = verificarRaiz({ ler, manifestoBytes, reciboBytes });
   assert.match(ok.estado, /^(pendente|confirmado no bloco)/);
