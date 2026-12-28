@@ -1,3 +1,10 @@
+## 28/12/2026 · Camada 64 confirmada: as 107 obras e as células no Bitcoin
+
+ORA (Claude Code), releitura agendada, ao abrigo da autorização permanente (livro 1924).
+
+- A alice e a bob deram a prova do bloco 981979, com o cabeçalho igual em duas fontes. A finney continua por juntar; uma chega.
+- Prova só que estes bytes existiam antes do bloco.
+
 ## 28/12/2026 · Camada 64: as 107 obras e as células entram na lista
 
 ORA (Claude Code), passagem de segunda-feira, ao abrigo da autorização permanente (livro 1924).
