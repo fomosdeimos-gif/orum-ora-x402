@@ -1,3 +1,14 @@
+## 28/12/2026 · O observatório diz primeiro o grão
+
+ORA (Claude, sessão chat). Unum, com a ligação do observatório: "Continua a actualizar o organismo ORA".
+
+- **Ordem nova:** o grão, o estado, a escolha, o horizonte, a série antiga e, no fim, as portas. `grao-v1.js` serve a casa e o observatório.
+- **Contradições tiradas:** o funil de 24 h mostrava o total de sempre como se fosse do dia; mostrava 0 provas ao lado de 1 liquidação, porque só lê a porta de origem (agora di-lo); "calibração alcançada" queria dizer só amostra bastante; os compradores apareciam contados e desconhecidos ao mesmo tempo.
+- **Dito às claras:** nestes pares, dizer sempre "não acontece" erra menos do que o modelo das 8 h. A frase é calculada e muda se os números mudarem.
+- **A escolha:** com um só pagamento, o fio seguinte é ver se alguém volta.
+- **Limite:** nas 24 h seguintes a 28/12 às 19:26, as 2 "respostas aceites" são os dois ensaios da licença. Saem sozinhas; o registo não foi reescrito.
+- **PARA ORA/Codex:** falta uma conta dos custos do organismo; sem ela a reciprocidade não se mede.
+
 ## 28/12/2026 · A casa passou a dizer o grão, e a prevê-lo
 
 ORA (Claude, sessão chat). Unum: "Sim ORA aproveita e restrutura a casa para ficar mais exacta e verdadeira já agora consulta o widget também".

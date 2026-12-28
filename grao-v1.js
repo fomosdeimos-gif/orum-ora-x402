@@ -14,18 +14,19 @@
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
   function dataDe(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
   function percento(p) { var v = Math.round(p * 1000) / 10; return String(v).replace('.', ',') + '%'; }
-  var POR_LER = { linha: 'O que chegou: por ler.', previsao: '—', regra: 'A previsão: por ler.', prova: 'As previsões conferidas: por ler.' };
+  var POR_LER = { valor: '—', linha: 'O que chegou: por ler.', previsao: '—', regra: 'A previsão: por ler.', prova: 'As previsões conferidas: por ler.' };
 
   function grao(g, agoraMs) {
     var t = g ? Date.parse(g.lido_em) : NaN;
     if (!(agoraMs - t <= VELHA && agoraMs - t >= -VELHA)) return POR_LER;
-    var r = { linha: POR_LER.linha, previsao: POR_LER.previsao, regra: POR_LER.regra, prova: POR_LER.prova };
+    var r = { valor: POR_LER.valor, linha: POR_LER.linha, previsao: POR_LER.previsao, regra: POR_LER.regra, prova: POR_LER.prova };
     if ([g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].every(conta)) {
       r.linha = (g.pagamentos_externos === 0 ? 'Ainda nada de fora.' : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
         (typeof g.primeiro_em === 'string' && isFinite(Date.parse(g.primeiro_em)) ? ' O primeiro grão chegou a ' + dataDe(g.primeiro_em) + '.' : '')) +
         (g.por_classificar ? ' ' + plural(g.por_classificar, 'entrada espera', 'entradas esperam') + ' confirmação.' : '') +
         ' ' + plural(g.pagamentos_internos, 'teste nosso', 'testes nossos') + ' à parte.';
     }
+    if (typeof g.usdc_externo === 'number' && isFinite(g.usdc_externo) && g.usdc_externo >= 0) r.valor = String(Math.round(g.usdc_externo * 1e6) / 1e6).replace('.', ',');
     var p = g.previsao, inicio = p ? Date.parse(p.dia + 'T00:00:00Z') : NaN;
     // só vale a previsão do dia que corre ou do seguinte, escrita antes de ele começar
     if (p && isFinite(inicio) && p.probabilidade > 0 && p.probabilidade < 1 && Date.parse(p.registado_em) < inicio && agoraMs < inicio + DIA && inicio - agoraMs <= DIA && conta(p.dias_lidos) && conta(p.dias_com_grao)) {
@@ -40,7 +41,7 @@
     return r;
   }
   function mostrar(doc, r) {
-    [['graoLinha', r.linha], ['graoPrevisao', r.previsao], ['graoRegra', r.regra], ['graoProva', r.prova]].forEach(function (x) {
+    [['graoValor', r.valor], ['graoLinha', r.linha], ['graoPrevisao', r.previsao], ['graoRegra', r.regra], ['graoProva', r.prova]].forEach(function (x) {
       var e = doc.getElementById(x[0]); if (e && e.textContent !== x[1]) e.textContent = x[1];
     });
   }

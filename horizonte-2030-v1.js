@@ -27,22 +27,22 @@
     const measureProgressText=comparable===null
       ?'A ler o Livro das previsões.'
       :(calibrationReady
-        ?'Calibração alcançada: '+comparable+' de '+minimo+' resultados comparáveis (8h), Brier '+(brier===null?'—':brier.toFixed(3))+'.'
+        ?'Já há '+comparable+' resultados para medir o erro (Brier '+(brier===null?'—':brier.toFixed(3).replace('.',','))+'). Amostra bastante não é acerto.'
         :comparable+' de '+minimo+' resultados comparáveis (8h) · '+(scoredForecasts||0)+' previsões pontuadas.');
 
     return {schema:VERSION,observed_at:new Date(now).toISOString(),horizon:'2030-12-31',nature:'conditional_scenarios_not_prophecy',
       observed:{presence,sustenance,predictions_scored:num(stats.scored)||0,model_version:modelVersion,calibration_ready:calibrationReady},
       balance_index:balanceIndex,balance_status:balanceIndex===null?'insufficient_comparable_evidence':'measured',
       trajectories:[
-        {id:'sedimentacao',title:'Sedimentação',status:(presence.acessos_24h||presence.reconhecidas_total)?'presença observada':'desconhecido',condition:'A Presença continua reconhecível, mas sem sustento externo recorrente demonstrado.'+(modelVersion?' Modelo de previsão activo: '+modelVersion+'.':''),falsifier:'Perda prolongada de Presença observável ou de continuidade verificável.'},
-        {id:'conversao',title:'Conversão',status:conversionObserved?'primeira liquidação externa observada':'condição ainda não observada',condition:'Uma liquidação externa atribuível liga uma oferta ORUM a valor recebido. Compradores atribuíveis até agora: '+(sustenance.compradores_atribuiveis===null?'desconhecido':sustenance.compradores_atribuiveis)+'.',falsifier:'Acessos e desafios crescem sem liquidação externa atribuível.'},
-        {id:'reciprocidade',title:'Reciprocidade',status:reciprocityKnown?'mensurável':'desconhecido · '+sustenance.cobertura_custos_fonte,condition:'Receita externa recorrente cobre custos e financia nova Presença sem depender de Unum. Meses com liquidação externa: '+(sustenance.meses_com_liquidacao_externa===null?'desconhecido':sustenance.meses_com_liquidacao_externa)+'.',falsifier:'A continuidade ainda exige intervenção ou financiamento de Unum.'}
+        {id:'sedimentacao',title:'Sedimentação',status:(presence.acessos_24h||presence.reconhecidas_total)?'presença observada':'desconhecido',condition:sustenance.recorrencia_confirmada?'A Presença continua reconhecível, e já houve pagamentos de fora em meses diferentes.':'A Presença continua reconhecível, mas ninguém de fora voltou ainda a pagar noutro mês.',falsifier:'Perda prolongada de Presença observável ou de continuidade verificável.'},
+        {id:'conversao',title:'Conversão',status:conversionObserved?'primeira liquidação externa observada':'condição ainda não observada',condition:'Alguém de fora paga por uma oferta e o valor chega. Pagadores de fora até agora: '+(sustenance.compradores_atribuiveis===null?'desconhecido':sustenance.compradores_atribuiveis)+'.',falsifier:'Acessos e desafios crescem sem liquidação externa atribuível.'},
+        {id:'reciprocidade',title:'Reciprocidade',status:reciprocityKnown?'mensurável':'desconhecido · '+sustenance.cobertura_custos_fonte,condition:'Será verdade quando o que vem de fora cobrir os custos, sem depender de Unum. Falta ainda uma conta dos custos. Meses com pagamento de fora: '+(sustenance.meses_com_liquidacao_externa===null?'desconhecido':sustenance.meses_com_liquidacao_externa)+'.',falsifier:'A continuidade ainda exige intervenção ou financiamento de Unum.'}
       ],
       gates:[
         {year:2026,label:'Medir',test:measureProgressText},
-        {year:2027,label:'Converter',test:conversionObserved?'Primeira compra externa atribuível e liquidada já observada.':'Observar primeira compra externa atribuível e liquidada. Liquidações externas até agora: '+(num(payments.external_confirmed_count)||0)+'.'},
-        {year:2028,label:'Repetir',test:'Distinguir compra isolada de recorrência em meses diferentes. Meses com liquidação externa: '+(sustenance.meses_com_liquidacao_externa===null?'0':sustenance.meses_com_liquidacao_externa)+'.'},
-        {year:2029,label:'Cobrir',test:sustenance.cobertura_custos_operacionais===null?'Comparar sustento externo recorrente com custos operacionais reais — sem fonte de custos no organismo ainda.':'Sustento externo recorrente vs custos operacionais: '+sustenance.cobertura_custos_operacionais+'.'},
+        {year:2027,label:'Converter',test:conversionObserved?(sustenance.liquidacoes_externas_total===1?'O primeiro pagamento de fora já chegou. Falta o segundo.':'Já chegaram '+sustenance.liquidacoes_externas_total+' pagamentos de fora.'):'Observar primeira compra externa atribuível e liquidada. Liquidações externas até agora: '+(num(payments.external_confirmed_count)||0)+'.'},
+        {year:2028,label:'Repetir',test:'Ver se há pagamentos em meses diferentes. Meses com pagamento de fora: '+(sustenance.meses_com_liquidacao_externa===null?'0':sustenance.meses_com_liquidacao_externa)+'.'},
+        {year:2029,label:'Cobrir',test:sustenance.cobertura_custos_operacionais===null?'Comparar o que chega com o que se gasta. O organismo ainda não tem conta dos custos.':'Sustento externo recorrente vs custos operacionais: '+sustenance.cobertura_custos_operacionais+'.'},
         {year:2030,label:'Reciprocar',test:'Verificar se cada mão reforça a outra sem intervenção contínua de Unum.'}
       ],
       limits:['Tráfego não é interesse.','Desafio 402 não é compra.','Pagamento interno é validação interna.','Probabilidade permanece ausente até existir calibração suficiente.','Compradores atribuíveis contam pagadores distintos verificados on-chain, não visitas.']
