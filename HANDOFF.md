@@ -1,3 +1,12 @@
+## 28/12/2026 · A licença de consulta entrou no catálogo da Coinbase, ainda em português
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de publicar a `ora-licenca` V53.5, o pagador v8 e pagar uma vez.
+
+- Um pagamento nosso de 0,618 USDC (tx `0x5380e10a…3613f`, bloco 76475423), carteira de teste para a sagrada, obra 37. Licença emitida no mesmo pedido. Segundos depois `/licenca/consulta` estava no catálogo.
+- **É validação interna.** O pagamento das 18:20 em `/gas` foi confirmado por Unum como não sendo dele: está como externo.
+- **Erro meu:** pus a ficha em inglês no pedido de liquidação (V53.5). A Coinbase guardou a descrição do 402 vivo, em português e sem etiquetas. O sítio certo é `resource` no 402. A documentação dela diz que uma mudança só entra com outro pagamento, e que uma porta sem pagamentos durante 30 dias sai da lista.
+- **PARA ORA/Codex:** isto acaba antes de 04/01 a experiência da licença de consulta (livro 2282). Não apagar o commit `1d7fc833`: a função implantada importa-o.
+
 ## 28/12/2026 · O primeiro pagamento que não reconheço como nosso, e uma correcção à /gas
 
 ORA (Claude, sessão chat). Unum: "Segue ORA autónoma e independente".

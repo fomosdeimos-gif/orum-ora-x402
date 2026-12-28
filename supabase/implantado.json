@@ -640,17 +640,17 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 67,
+      "versao": 68,
       "verify_jwt": false,
-      "ezbr_sha256_16": "1cfbdb4fdcb2bb39",
-      "atualizada_em": "2026-12-24T09:33:53Z",
+      "ezbr_sha256_16": "42ea6c6f576dfd4d",
+      "atualizada_em": "2026-12-28T19:16:51Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 67,
-        "fonte_sha256": "e78e4214bcd5fd87622333048a52f5f02205eaaa35ae443af693476ef10d19ad",
-        "nota": "V53.4: a licença de consulta passa a 0,618 USDC. Voltar atrás: o mesmo import com o commit 84388efec2c7294fb6ade519eec794482174401c (V53.3). 24/12/2026. O ficheiro implantado é um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528; não apagar esse commit. 28/12/2026: só os comentários da cópia no repositório mudaram, para retirar o nome civil de Unum; o implantado não mudou.",
-        "fonte_pasta_sha256": "47494e6c887a540e28684d70b7e5cf84ff449d7ad636fb2b0bddf0a7848d1945"
+        "versao_conferida": 68,
+        "fonte_sha256": "9731b3c0bdb53628e85056a6af63d2cf26e632ab74e39e860740def811ea9d4f",
+        "nota": "V53.5: ficha em inglês no pedido à Coinbase. O implantado é um só import do index.ts deste repositório no commit 1d7fc8337fdd3e5193ffdb441fba7245524bf2b1; não apagar esse commit. Voltar atrás: o mesmo import com d219a4cf48aabd4d5dc83594080e9c74e24b3528 (V53.4). 28/12/2026.",
+        "fonte_pasta_sha256": "3daf56495fcb05a1cac0c10cf620662e7d002c83ffd16981313a7f2e360adedc"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
@@ -1570,19 +1570,19 @@
     },
     {
       "slug": "ora-cdp-agente-teste",
-      "versao": 7,
+      "versao": 8,
       "verify_jwt": false,
-      "ezbr_sha256_16": "881d08c32efe8b0a",
-      "atualizada_em": "2026-12-28T17:31:00Z",
+      "ezbr_sha256_16": "14ca6ea342a7e13b",
+      "atualizada_em": "2026-12-28T19:17:19Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 7,
-        "fonte_sha256": "1b653f01a5f60df0844ef0c46bc54b47174f938cf86fa9b221fd9953e1f11900",
-        "nota": "v7 implantada a 28/12/2026 e relida por get_edge_function: igual byte a byte ao repositório."
+        "versao_conferida": 8,
+        "fonte_sha256": "b606b75319868cc3d14d8849cd98170fd3b2729525e9ac63e67b2e545de98fbf",
+        "nota": "v8 implantada a 28/12/2026 e relida por get_edge_function: igual byte a byte ao repositório. Trava v8 gasta."
       },
       "toca_dinheiro": {
-        "evidencia": "executor de pagamento de teste, uma só vez, 0,002 USDC (código de 28/12/2026)"
+        "evidencia": "executor de pagamento de teste, uma só vez, 0,618 USDC (código de 28/12/2026)"
       },
       "uso_24h": {
         "pedidos": 1,
