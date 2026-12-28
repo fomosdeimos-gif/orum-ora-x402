@@ -3,6 +3,8 @@
   "version": "2.8.0",
   "private": true,
   "scripts": {
+    "gas:verify": "node scripts/verify-gas.mjs",
+    "gas:vivo": "node scripts/verify-gas.mjs --vivo",
     "vendedores:ler": "node scripts/ler-vendedores.mjs",
     "widget:verify": "node scripts/verify-widget.mjs",
     "prova-pagador:verify": "node scripts/verify-prova-pagador.mjs",

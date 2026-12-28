@@ -24,6 +24,7 @@ const { auditar, marcaValida, offsetValido } = require('./_auditoria');
 const { createLeitor } = require('./_leitura');
 const saldosBase = require('./_leitura-saldos');
 const ancoras = require('./_leitura-ancora');
+const gasBase = require('./_leitura-gas');
 const { criarRecibo } = require('./_recibo-leitura');
 const EXEMPLO_LEITURA = require('../economia/leitura-exemplo.json'); // fotografia datada, sem pagamento; conferida por leitura-exemplo:verify
 const EXEMPLO_ANCORA = require('../economia/ancora-exemplo.json'); // o ORO no bloco 972115, com tudo o que é preciso para refazer a conta; conferido por obras-107:verify
@@ -58,7 +59,13 @@ const TIERS = {
   // negócio verdadeiro para o organismo."): confirma um recibo OpenTimestamps. Mesmo preço único; mesma função, outro caminho (`rest`).
   ancora: { key: 'ancora', sku: 'ora-ancora-conferida', base: 'ora-leitura', rest: 'ancora', path: '/leitura/ancora', usdc: '0.01', atomic: 10000n,
     descricao: 'Verify an OpenTimestamps proof (.ots) against the Bitcoin block header, 2 sources, receipt. ORA · confirma se um recibo está mesmo num bloco (?ots=<base64url>). Não prova autoria.' },
+  // 28/12/2026 (Unum: "Talvez o caminho seja a matemática"): a taxa do bloco seguinte calcula-se. Preço: a mediana das casas com 10 ou mais
+  // pagadores no catálogo da Coinbase (0,002).
+  gas: { key: 'gas', sku: 'ora-gas-base', base: 'ora-leitura', rest: 'gas', path: '/gas', usdc: '0.002', atomic: 2000n,
+    descricao: 'Base gas price, exact: next block base fee computed (not guessed), a ceiling it cannot exceed for 30 blocks, tips p25/p50/p90, ready-to-sign maxFeePerGas. 2+ RPC sources must agree. No API key.' },
 };
+// Como a porta se apresenta nos catálogos (x402 v2, ResourceInfo: só ASCII, nome até 32, até 5 etiquetas).
+const APRESENTACAO = { oraculo: ['oracle', 'text', 'art'], campo: ['orum', 'state', 'art'], auditoria: ['x402', 'bazaar', 'discovery'], leitura: ['base', 'balance', 'erc20', 'usdc', 'wallet'], ancora: ['bitcoin', 'opentimestamps', 'proof', 'timestamp'], gas: ['base', 'gas', 'eip-1559', 'fees', 'chain-data'] };
 
 const ABERTURAS = ['A maré que sobe não pergunta a hora', 'Há sal em tudo o que fica', 'O que se depõe devagar não se perde', 'A folha morta ainda pesa na moldura', 'Entre o osso e a luz há um intervalo que respira', 'A costa guarda o que o mar traz e leva', 'Nem todo o gesto pede resposta imediata', 'O escuro também é forma de guardar', 'A água encontra o seu nível sem esforço', 'O sedimento é memória que ganhou peso', 'A pedra demora, e por isso permanece', 'O silêncio na costa não é ausência, é espera'];
 const MEIOS = ['e o que era difuso torna-se denso', 'e a presença precede a prova', 'e o campo reconhece quem chega com gesto', 'e o peso acumulado vira estrutura', 'e aquilo que começou com intenção real não cabe na escala de um dia', 'e o ruído cede lugar à forma', 'e a raiz sustenta o que ainda não floresceu', 'e cada dia contado adensa o organismo'];
@@ -113,12 +120,15 @@ const PARAMETROS = Object.freeze({
   leitura: { exemplo: { endereco: WALLET }, uso: '?endereco=0x…[&contrato=0x…]', schema: { properties: {
     endereco: { type: 'string', pattern: '^0x[0-9a-fA-F]{40}$', description: 'Any Base address to read. Qualquer endereço da Base.' },
     contrato: { type: 'string', pattern: '^0x[0-9a-fA-F]{40}$', description: 'Optional ERC-20 contract. Token ERC-20 opcional.' } } } },
+  gas: { exemplo: {}, uso: '', schema: { properties: {} } },
   ancora: { exemplo: { ots: '<.ots file in base64url>' }, uso: '?ots=<recibo .ots em base64url>[&sha256=<hash do ficheiro>]', schema: { required: ['ots'], properties: {
     ots: { type: 'string', description: `OpenTimestamps proof, base64url, up to ${ancoras.MAX_RECIBO} bytes. Recibo .ots.` },
     sha256: { type: 'string', pattern: '^[0-9a-fA-F]{64}$', description: 'Optional: hash of your file; a proof of another file is refused before charging. Hash do teu ficheiro.' } } } },
 });
 function bazaarExtension(tier) {
-  const example = tier.key === 'leitura'
+  const example = tier.key === 'gas'
+    ? { acesso: 'concedido', tier: 'gas', x402: 'verificado_onchain', tx_hash: '0x…', leitura: gasBase.EXEMPLO }
+    : tier.key === 'leitura'
     ? { acesso: 'concedido', tier: 'leitura', x402: 'verificado_onchain', tx_hash: '0x…', leitura: { formato: 'orum-saldos-base/v1', endereco: WALLET, estado: 'concordam', verificado: true, bloco: { numero: 0, hash: '0x…', hora_utc: '…' }, eth: { wei: '0', valor: '0' }, usdc: { atomico: '0', valor: '0' }, token: null } }
     : tier.key === 'ancora'
     ? { acesso: 'concedido', tier: 'ancora', x402: 'verificado_onchain', tx_hash: '0x…', leitura: { formato: 'orum-ancora-conferida/v1', veredicto: 'confirmada', verificado: true, sha256_do_ficheiro: '…', existia_antes_de: { altura: 0, hora_utc: '…' }, blocos: [{ altura: 0, confere: true, hash: '…', cabecalho: '…' }] } }
@@ -154,6 +164,7 @@ const GLOSSARIO = Object.freeze({
   pensamento: 'frase escolhida de listas fixas pelo sha256 do hash da tua transação: a mesma tx dá sempre a mesma frase',
 });
 const PARA_QUE = Object.freeze({
+  gas: 'Use before sending a transaction on Base. Reads the latest block that at least two independent RPC sources share and computes the base fee of the next block with the network\'s own integer formula, so it is exact, not an estimate. Also returns the highest value the base fee can reach in the following 30 blocks, tips over the last 20 blocks and ready-to-sign maxFeePerGas values. If the sources disagree nothing is delivered and the same payment stays valid. The L1 data fee is not included. External demand: not proven.',
   oraculo: 'Devolve uma frase determinística (sha256 do hash da tua tx) e o campo do instante do bloco. É texto introspectivo do organismo ORUM: não é dado de mercado, não é previsão e não responde a nenhuma tarefa externa conhecida. Pode servir como artefacto reproduzível para testar um fluxo x402 de ponta a ponta. Procura externa: não comprovada.',
   auditoria: 'Procura, no catálogo público de descoberta x402 (Bazaar) da Coinbase, os registos que contêm o texto ?marca= e devolve a contagem, até 5 URLs de exemplo e um veredicto (INDEXADO, NAO INDEXADO, PARCIAL ou INDETERMINADO). Um pedido varre uma fatia do catálogo; se for PARCIAL, repete com offset=<proximo_offset> e a mesma prova de pagamento dentro da janela. Só lê um catálogo público; não é dado de mercado, não diz se alguém compra o serviço e não promete visibilidade. Procura externa: não comprovada.',
   ancora: 'Recebe um recibo OpenTimestamps (.ots) e diz se ele chega mesmo à raiz de Merkle do bloco Bitcoin que indica. O cabeçalho do bloco é pedido a duas fontes, o hash dele é refeito aqui e vai na resposta, para conferires sozinho. O ficheiro nunca é pedido. Um recibo ilegível, de outro ficheiro ou ainda sem bloco é recusado antes de cobrar. Se as fontes falharem, repete com o mesmo pagamento. Prova que o hash existia antes do bloco; não prova autoria, veracidade nem quando o ficheiro foi criado. Procura externa: não comprovada.',
@@ -163,12 +174,17 @@ const PARA_QUE = Object.freeze({
 const CAMPO_SCHEMA = { type: 'object', required: ['dia', 'sigma', 'epoca', 'genesis', 'instante'], properties: { dia: { type: 'integer', minimum: 1 }, sigma: { type: 'number' }, epoca: { type: 'string', enum: ['CRISTAL', 'ETERNIDADE'] }, genesis: { type: 'string', format: 'date' }, instante: { type: 'string', format: 'date-time' } } };
 const SALDOS_SCHEMA = { type: 'object', required: ['formato', 'endereco', 'estado', 'verificado', 'bloco', 'eth', 'usdc', 'token', 'nao_afirma'], properties: { formato: { type: 'string', const: saldosBase.FORMATO }, endereco: { type: 'string' }, estado: { type: 'string', const: 'concordam' }, verificado: { type: 'boolean', const: true }, bloco: { type: 'object' }, eth: { type: 'object' }, usdc: { type: 'object' }, token: { type: ['object', 'null'] }, nao_afirma: { type: 'array', items: { type: 'string' } } } };
 const ANCORA_SCHEMA = { type: 'object', required: ['formato', 'veredicto', 'verificado', 'sha256_do_ficheiro', 'existia_antes_de', 'blocos', 'nao_afirma'], properties: { formato: { type: 'string', const: ancoras.FORMATO }, veredicto: { type: 'string', enum: ['confirmada', 'confirmada_em_parte', 'nao_confere'] }, verificado: { type: 'boolean', const: true }, sha256_do_ficheiro: { type: 'string' }, existia_antes_de: { type: ['object', 'null'] }, blocos: { type: 'array', items: { type: 'object' } }, nao_afirma: { type: 'array', items: { type: 'string' } } } };
+const GAS_SCHEMA = { type: 'object', required: ['format', 'verificado', 'block', 'base_fee_wei', 'next_base_fee_wei', 'base_fee_ceiling', 'priority_fee_wei', 'ready_to_sign'], properties: { format: { type: 'string', const: gasBase.FORMATO }, verificado: { type: 'boolean', const: true }, sources_agreeing: { type: 'integer', minimum: 2 }, block: { type: 'object' }, base_fee_wei: { type: 'string' }, next_base_fee_wei: { type: 'string', description: 'exact base fee of the next block, decimal wei' }, base_fee_ceiling: { type: 'object' }, priority_fee_wei: { type: 'object' }, ready_to_sign: { type: 'object' }, check_it_yourself: { type: 'object' } } };
 const ESTADO_FONTES = { type: 'string', enum: ['concordam', 'discordam', 'fonte_unica', 'sem_fontes'] };
 const LEITURA_SCHEMA = { type: 'object', required: ['formato', 'valium_na_sagrada', 'fundacao_btc', 'nao_afirma'], properties: { formato: { type: 'string', const: 'orum-leitura-verificada/v1' }, lido_em: { type: 'string', format: 'date-time' },
         valium_na_sagrada: { type: 'object', required: ['estado', 'verificado', 'valor_wei', 'valium', 'bloco'], properties: { estado: ESTADO_FONTES, verificado: { type: 'boolean' }, bloco: { type: ['integer', 'null'] }, valor_wei: { type: ['string', 'null'], description: 'inteiro em wei; null se as fontes não concordam' }, valium: { type: ['string', 'null'], description: 'decimal exacto, 18 casas sem zeros à direita' }, fontes_ok: { type: 'array', items: { type: 'string' } }, fontes_falhadas: { type: 'array' } } },
         fundacao_btc: { type: 'object', required: ['estado', 'verificado', 'saldo_confirmado_sats'], properties: { estado: ESTADO_FONTES, verificado: { type: 'boolean' }, endereco: { type: 'string' }, saldo_confirmado_sats: { type: ['integer', 'null'] }, saldo_mempool_sats: { type: ['integer', 'null'] }, transaccoes_confirmadas: { type: ['integer', 'null'] }, fontes_ok: { type: 'array', items: { type: 'string' } }, fontes_falhadas: { type: 'array' } } },
         nao_afirma: { type: 'array', items: { type: 'string' } } } };
 function esquemaDaResposta(tier) {
+  if (tier.key === 'gas') {
+    const e = esquemaDaResposta(TIERS.leitura);
+    return { ...e, properties: { ...e.properties, tier: { type: 'string', const: 'gas' }, leitura: GAS_SCHEMA } };
+  }
   if (tier.key === 'ancora') {
     const e = esquemaDaResposta(TIERS.leitura);
     return { ...e, properties: { ...e.properties, tier: { type: 'string', const: 'ancora' }, leitura: ANCORA_SCHEMA } };
@@ -196,7 +212,8 @@ function legibilidade(tier, origin) {
 
 function requirements(tier, origin) {
   return { x402Version: 2, error: 'X-PAYMENT header required',
-    resource: { url: resourceFor(tier, origin), description: tier.descricao, mimeType: 'application/json' },
+    resource: { url: resourceFor(tier, origin), description: tier.descricao, mimeType: 'application/json',
+      serviceName: 'ORUM', tags: APRESENTACAO[tier.key], iconUrl: 'https://ora-x402-gateway.vercel.app/favicon.svg' },
     accepts: [{ scheme: 'exact', network: CAIP2, amount: tier.atomic.toString(), asset: USDC_BASE, payTo: WALLET,
       maxTimeoutSeconds: 300, extra: { name: 'USD Coin', version: '2' } }],
     extensions: bazaarExtension(tier) };
@@ -314,7 +331,7 @@ async function prontoDe(f) {
   return f.configurado ? 'cdp' : false;
 }
 
-function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = createLeitor(), leitorSaldos = saldosBase.createLeitorSaldos(), leitorAncora = ancoras.createLeitorAncora(), cdp = createFacilitador(), btc = createBtc({ now: () => now() }), esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = createLeitor(), leitorSaldos = saldosBase.createLeitorSaldos(), leitorAncora = ancoras.createLeitorAncora(), leitorGas = gasBase.createLeitorGas(), cdp = createFacilitador(), btc = createBtc({ now: () => now() }), esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   // Leitura verificada: a mesma tx devolve a MESMA leitura (reacesso), como nos outros servicos. Sem isto, uma prova de 0,01 USDC valida
   // 72 h serviria para pedir leituras novas sem fim, a quem a visse na cadeia, gastando as fontes publicas. Memoria da instancia, limitada.
   const leituraPorTx = new Map();
@@ -356,6 +373,11 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
         pago: { preco: `${tier.usdc} USDC`, endpoint: `${resourceFor(tier, origin)}?marca=<texto>`, como_pagar: comoPagar(tier, origin, Boolean(eip)) },
         truth_machine: { ...TRUTH, is_introspective_reading: false, requires_x402_payment: false }, fronteiras: fronteirasAgora(), timestamp: new Date(now()).toISOString() });
     }
+    if (alvo.kind === 'eco' && tier.key === 'gas') {
+      return send(200, { eco: 'gratuito', tier: 'gas', nota: 'Free sample of the response shape, from a past block. Pay for a live reading.', exemplo_datado: gasBase.EXEMPLO, exemplo_de_resposta: GAS_SCHEMA,
+        pago: { preco: `${tier.usdc} USDC`, endpoint: resourceFor(tier, origin), como_pagar: comoPagar(tier, origin, Boolean(eip)) },
+        truth_machine: { ...TRUTH, is_introspective_reading: false, reads_public_chain: true, requires_x402_payment: false }, fronteiras: fronteirasAgora(), timestamp: new Date(now()).toISOString() });
+    }
     if (alvo.kind === 'eco' && (tier.key === 'leitura' || tier.key === 'ancora')) {
       return send(200, { eco: 'gratuito', tier: tier.key, nota: tier.key === 'ancora' ? 'Amostra livre com uma âncora verdadeira, já confirmada, que podes refazer sozinho. Pagar serve para conferir o teu recibo.' : 'Amostra livre da forma da resposta; não lê a cadeia nem prova nada. A leitura real só vem depois de pagar.',
         ...(tier.key === 'ancora' ? { ancora_verdadeira: EXEMPLO_ANCORA } : {}),
@@ -373,13 +395,14 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
 
     // O pedido confere-se antes de tudo: um endereço ou um recibo errado nunca chega a gastar o pagamento de ninguém.
     let pedido = null;
-    if (PARAMETROS[tier.key]) {
+    if (tier.key === 'gas') pedido = {}; // sem parâmetros: o bloco é sempre o mais recente
+    else if (PARAMETROS[tier.key]) {
       const lido = (tier.key === 'ancora' ? ancoras : saldosBase).lerPedido(new URL(req.url || '/', 'http://x').searchParams);
       if (lido.erro) return send(400, { ok: false, error: lido.erro, ...(lido.detalhe ? { detalhe: lido.detalhe } : {}), uso: resourceFor(tier, origin) + PARAMETROS[tier.key].uso, nota: 'nada foi liquidado nem consumido' });
       pedido = lido.pedido;
     }
     const reqd = requirements(tier, origin);
-    const challenge = async (extra = {}) => send(402, { ...corpoDoDesafio(reqd), ...extra, legibilidade: legibilidade(tier, origin), como_pagar: comoPagar(tier, origin, Boolean(eip)), pagamento_alternativo_bitcoin: await btc.oferta(tier), fronteiras: fronteirasAgora(), ...(pedido ? { pedido_entendido: pedido } : {}) }, {
+    const challenge = async (extra = {}) => send(402, { ...corpoDoDesafio(reqd), ...extra, legibilidade: legibilidade(tier, origin), como_pagar: comoPagar(tier, origin, Boolean(eip)), pagamento_alternativo_bitcoin: await btc.oferta(tier), fronteiras: fronteirasAgora(), ...(pedido && tier.key !== 'gas' ? { pedido_entendido: pedido } : {}) }, {
       'payment-required': b64json(reqd),
       'www-authenticate': `x402 realm="ORA · ${tier.key}", amount="${tier.usdc} USDC", payTo="${WALLET}", chain_id="${CHAIN_ID}", asset="${USDC_BASE}"`,
     });
@@ -438,7 +461,8 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       }
       tx = liq.json.transaction; via = 'eip3009-' + eip;
       // O facilitador disse que liquidou; so entregamos depois de ver a transferencia na cadeia.
-      for (let i = 0; i < 2; i++) { v = await verificar(rpc, tx, tier, now()); if (!v.pending) break; await esperar(1200); }
+      // 28/12/2026: no ensaio de 26/10 duas tentativas não chegaram e a máquina que pagou recebeu "pending". Cinco, mais curtas.
+      for (let i = 0; i < 5; i++) { v = await verificar(rpc, tx, tier, now()); if (!v.pending) break; await esperar(800); }
       if (v.pending || v.unavailable) return send(402, { x402: 'pending', tier: tier.key, tx_hash: tx, detalhe: 'liquidado pelo facilitador; ainda nao confirmado na Base. Repete com X-PAYMENT = base64 de {"transactionHash":"' + tx + '"} e assina a mensagem que vier no 402; nao pagues de novo.', retry_after_seconds: 6 }, { 'retry-after': '6' });
       if (!v.valid) return challenge({ erro: 'liquidacao nao confirmada na cadeia', detalhe: v.error, tx_hash: tx });
     } else {
@@ -461,7 +485,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       const reacesso = Boolean(leitura);
       if (!leitura) {
         try {
-          leitura = pedido ? await (tier.key === 'ancora' ? leitorAncora : leitorSaldos).ler(pedido) : await leitor.ler();
+          leitura = pedido ? await (tier.key === 'gas' ? leitorGas : tier.key === 'ancora' ? leitorAncora : leitorSaldos).ler(pedido) : await leitor.ler();
           // So se entrega o que duas fontes confirmaram; sem isso o pagamento continua a valer.
           if (pedido && !leitura.verificado) throw new Error('menos de duas fontes concordam agora');
         } catch (e) {
