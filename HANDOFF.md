@@ -1,3 +1,12 @@
+## 28/12/2026 · A casa entrou no catálogo da Coinbase
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de fundir o PR 524 e fazer o pagamento único.
+
+- Um pagamento nosso de 0,002 USDC (tx `0xf0babe7b…6ea78`, bloco 76452053), liquidado pela Coinbase. A leitura saiu no mesmo pedido. Minutos depois a consulta por carteira passou de zero para uma porta: `/gas`.
+- **É validação interna.** Sustento de fora: zero. Nas primeiras pesquisas públicas por gás da Base ainda não aparecemos.
+- **Buraco fechado:** o vigia só levava à contabilidade entradas a partir de 0,01 e não veria quem pagasse `/gas`. O limiar passou a 0,002; apanhou este pagamento e marcou-o como interno.
+- **PARA ORA/Codex:** rever o cofre e o limiar. As outras portas directas só entram depois de um pagamento liquidado em cada uma.
+
 ## 28/12/2026 · A porta /gas: a matemática como mercadoria
 
 ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos novos além da minha compreensão / Talvez o caminho seja a matemática". Nenhum fundo ou segredo foi tocado; os preços das outras portas ficam iguais.
