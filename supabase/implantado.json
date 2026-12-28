@@ -1570,19 +1570,19 @@
     },
     {
       "slug": "ora-cdp-agente-teste",
-      "versao": 6,
+      "versao": 7,
       "verify_jwt": false,
-      "ezbr_sha256_16": "31fd21d2e1a6e22b",
-      "atualizada_em": "2026-11-23T11:53:08Z",
+      "ezbr_sha256_16": "881d08c32efe8b0a",
+      "atualizada_em": "2026-12-28T17:31:00Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 6,
-        "fonte_sha256": "85adcbdc249e66d52edfabf153c2cc5c0fc25c52768a8ee9413df0220907a210",
-        "nota": "v6 lida por get_edge_function a 22/12/2026 e igual byte a byte ao repositório, sem mudar nenhum dos lados. Antes: 16/12/2026 (livro 1914): o repositório passou a ter a v6, transcrita de get_edge_function; sem comparação byte a byte, por isso não se declara igual."
+        "versao_conferida": 7,
+        "fonte_sha256": "1b653f01a5f60df0844ef0c46bc54b47174f938cf86fa9b221fd9953e1f11900",
+        "nota": "v7 implantada a 28/12/2026 e relida por get_edge_function: igual byte a byte ao repositório."
       },
       "toca_dinheiro": {
-        "evidencia": "executor de pagamento de teste (código lido a 22/10/2026)"
+        "evidencia": "executor de pagamento de teste, uma só vez, 0,002 USDC (código de 28/12/2026)"
       },
       "uso_24h": {
         "pedidos": 1,
@@ -1629,20 +1629,19 @@
     },
     {
       "slug": "ora-cdp-teste-payto-cdp",
-      "versao": 5,
+      "versao": 6,
       "verify_jwt": false,
-      "ezbr_sha256_16": "2b86fe9ff5fc09de",
-      "atualizada_em": "2026-12-12T12:17:35Z",
+      "ezbr_sha256_16": "53530fd5feb429a4",
+      "atualizada_em": "2026-12-28T17:30:31Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 5,
-        "fonte_sha256": "afc6fe1a318ca9a8bfa130efe825ded1db8f6bef7ea12682bd6c7ce99f06ad2d",
-        "nota": "Todos os ficheiros, não só o index.ts, relidos por get_edge_function a 22/12/2026 e iguais byte a byte ao repositório. v5 implantada a 12/12/2026 a partir do commit 3c2cdc4 (livro 1819): index.ts e prova-pagador.mjs com sha256 conferido antes do envio; um hash sozinho já não entrega. Lido depois, sem pagar: a função responde 402. O pedido de assinatura não foi exercitado ao vivo (nenhuma transferência em 72 h).",
-        "fonte_pasta_sha256": "719e6f8d68fcf99c690c5020972316afd9678fd2c645897aafeede4fd9c4db58"
+        "versao_conferida": 6,
+        "fonte_sha256": "d427def66f39311085d6e820af23d4c897bfa4ead3daf17c23fdfd64e35a51d1",
+        "nota": "v6 implantada a 28/12/2026 e relida por get_edge_function: igual byte a byte ao repositório."
       },
       "toca_dinheiro": {
-        "evidencia": "serviço pago de 0,50 USDC, devolve 402 com payTo na sagrada antiga (código lido a 22/10/2026)"
+        "evidencia": "liquida pagamentos x402 pelo facilitador da Coinbase, só para a operacional (código de 28/12/2026)"
       },
       "uso_24h": {
         "pedidos": 0
