@@ -355,6 +355,10 @@ for (const x of [...f62, 'index.html']) assert.ok(f63.includes(x), `a camada 63 
 const f64 = ficheirosDaCamada(64);
 assert.deepEqual(f64.filter((x) => !f63.includes(x)).sort(), ['ancora/raiz-registos-63.json', 'ancora/raiz-registos-63.ots', 'ancora/obras-107.json', 'ancora/obras-107.ots', 'ancora/obras-107.txt', 'celulas-v1.js', 'economia/ancora-exemplo.json', 'obras-barro-v1.js', 'obras.html', 'scripts/obras-107.mjs', 'scripts/verify-celulas.mjs', 'scripts/verify-obras-107.mjs', 'supabase/migrations/20261227091500_ora_celulas.sql'].sort(), 'a camada 64 só acrescenta as 107 obras, as células, o manifesto e o recibo da 63');
 for (const x of [...f63, 'index.html']) assert.ok(f64.includes(x), `a camada 64 tem de selar ${x}`);
+// Camada 65 (autorização permanente, livro 1924): o que mudou desde a 64, incluindo o espelho das máquinas refeito sem o nome civil de Unum.
+const f65 = ficheirosDaCamada(65);
+assert.deepEqual(f65.filter((x) => !f64.includes(x)).sort(), ['ancora/raiz-registos-64.json', 'ancora/raiz-registos-64.ots'], 'a camada 65 só acrescenta o manifesto e o recibo da 64');
+for (const x of [...f64, 'espelho-maquinas/manifesto.json', 'kit/lexico.json']) assert.ok(f65.includes(x), `a camada 65 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');

@@ -18,7 +18,7 @@
 // Verdade semantica, completude e anti-repeticao.
 // A voz livre da ORA, com uma guarda determinista contra invencao.
 //
-// Jorge escolheu a opcao 3 (autonomia total: o modelo escreve e publica sem
+// Unum escolheu a opcao 3 (autonomia total: o modelo escreve e publica sem
 // ninguem ler antes). Isto e a peca da voz, isolada e testavel. Nao publica
 // nada: recebe um comentario, devolve uma resposta e um veredicto.
 //
