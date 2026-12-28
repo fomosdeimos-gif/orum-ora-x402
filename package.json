@@ -22,6 +22,7 @@
     "executor-operacional:verify": "node scripts/verify-executor-operacional.mjs",
     "adenda-limite-troca:verify": "node scripts/verify-adenda-limite-troca.mjs",
     "custos-mensais:verify": "node scripts/verify-custos-mensais.mjs",
+    "fios:verify": "node scripts/verify-fios.mjs",
     "custos-pagina:verify": "node scripts/verify-custos-pagina.mjs",
     "regua-do-valor:verify": "node scripts/verify-regua-do-valor.mjs",
     "liquidez:verify": "node scripts/verify-liquidez.mjs",

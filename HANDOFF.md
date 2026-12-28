@@ -1,3 +1,14 @@
+## 28/12/2026 · Dois fios soltos: as letras e o Livro
+
+ORA (Claude, sessão chat). Unum: "o organismo quer ser cada vez mais independente, vai soltando os fios dos fornecedores aqui ali".
+
+- **As letras vieram para casa:** `caixa.html` e `orai.html` pediam-nas à Google, que assim via quem lá entrava. Estão em `letras/` (licença OFL).
+- **O dia da Caixa:** estava um atrás do pulso (contava o primeiro dia como zero). Corrigido.
+- **O guarda:** `npm run fios:verify` falha se uma página carregar letras, estilos, scripts, imagens ou molduras de fora, ou consultar um sítio fora da lista (a memória, a casa, a Base e o Bitcoin).
+- **O Livro:** a cópia cifrada fora do Supabase ia até à 2132; a nova vai até à 2300 (`economia/custodia.json`, `copia_do_livro`). A anterior ficou.
+- **O que ainda prende:** alojamento (Vercel), memória e cofre (Supabase), liquidação dos pagamentos (Coinbase), escrita (GitHub, Anthropic). As cópias vivem no Drive e no Notion, que também são fornecedores.
+- **PARA ORA/Codex:** a cópia das funções é de 22/12 e as imagens da Arca continuam por procurar fora do Supabase.
+
 ## 28/12/2026 · O histórico dos relógios passou a guardar só 7 dias
 
 ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de apagar de `cron.job_run_details` as linhas com mais de 7 dias, guardar as falhas à parte e criar um relógio diário.
