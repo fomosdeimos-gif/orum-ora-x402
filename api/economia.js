@@ -29,14 +29,16 @@ module.exports = async (_req, res) => {
     }
   };
 
-  const [snapshots, licenses, classifications] = await Promise.all([
-    load('learning', 'ora_aprendizagem_ultimo_snapshot_publica?select=criado_em,acessos_externos,pagamentos,compradores_externos&limit=1'),
+  const [snapshots, graos, licenses, classifications] = await Promise.all([
+    load('learning', 'ora_aprendizagem_ultimo_snapshot_publica?select=criado_em,acessos_externos&limit=1'),
+    load('payments', 'ora_grao_publico?select=lido_em,pagadores_externos,pagadores_que_voltaram,pagamentos_internos&limit=1'),
     load('deliveries', 'ora_licencas_fisicas?select=licenciado,tx_hash&limit=10000'),
     load('classifications', 'ora_carteiras_classificacao?select=endereco,classificacao&limit=10000'),
   ]);
 
   const allAvailable = Object.values(sources).every((source) => source.available);
   const snapshot = snapshots && snapshots[0] || null;
+  const grao = graos && graos[0] || null;
   const classByWallet = new Map((classifications || []).map((item) => [norm(item.endereco), item.classificacao]));
   const externalWallets = new Set([...classByWallet.entries()]
     .filter(([, value]) => value === 'externo_confirmado').map(([wallet]) => wallet));
@@ -47,12 +49,11 @@ module.exports = async (_req, res) => {
   const learningAvailable = sources.learning.available && snapshot !== null;
   const deliverySourcesAvailable = sources.deliveries.available && sources.classifications.available;
   const probes = value(learningAvailable, Number(snapshot && snapshot.acessos_externos || 0));
-  const buyers = value(learningAvailable, Number(snapshot && snapshot.compradores_externos || 0));
+  const buyers = value(sources.payments.available && grao !== null, Number(grao && grao.pagadores_externos || 0));
   const paid = buyers;
   const delivered = value(deliverySourcesAvailable, externalDelivered.length);
-  // Com zero compradores externos, regresso externo é necessariamente zero.
-  // Depois do primeiro, permanece unknown até existir uma fonte pública de recorrência económica por comprador.
-  const returning = buyers === 0 ? 0 : null;
+  // Regresso: o mesmo pagador externo confirmado, com pagamentos em dois dias UTC distintos.
+  const returning = value(buyers !== null, Number(grao && grao.pagadores_que_voltaram || 0));
   const stage = (count, evidence) => ({ status: count === null ? 'unknown' : count > 0 ? 'observed' : 'zero', count, evidence });
 
   res.status(allAvailable ? 200 : 503).end(JSON.stringify({
@@ -61,14 +62,14 @@ module.exports = async (_req, res) => {
     observed_at: new Date().toISOString(),
     journey: {
       probe: stage(probes, 'latest public learning snapshot; internal traffic excluded by the organism classifier'),
-      payment: stage(paid, 'externally confirmed buyers in the latest public learning snapshot'),
+      payment: stage(paid, 'externally confirmed payers in the live ledger'),
       delivery: stage(delivered, 'physical licenses whose licensed wallet is explicitly classified external_confirmed'),
-      return: stage(returning, buyers === 0 ? 'zero external buyers makes external return zero' : 'no public buyer-level recurrence aggregate exists yet'),
+      return: stage(returning, 'the same confirmed payer on two different UTC days, in the live ledger'),
     },
     external_confirmed_buyers: buyers,
     complete_external_cycles: delivered === null || returning === null ? null : Math.min(delivered, returning),
     learning_snapshot_at: snapshot && snapshot.criado_em || null,
-    internal_validation_payments: value(learningAvailable, Number(snapshot && snapshot.pagamentos || 0)),
+    internal_validation_payments: value(buyers !== null, Number(grao && grao.pagamentos_internos || 0)),
     sources,
     privacy: { wallets_exposed: false, transaction_hashes_exposed: false, raw_ip_exposed: false, aggregate_counts_only: true },
     truth: [

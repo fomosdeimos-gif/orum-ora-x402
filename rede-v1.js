@@ -31,7 +31,7 @@
     else if (!fresca) linha = 'A rede dorme: a última batida é antiga.';
     else {
       var vivos = pecas.filter(function (p) { return p.estado === 'vivo'; }).length, min = Math.max(0, Math.floor(idade / 60000));
-      linha = vivos + ' de 3 verdes acordados. Calor: ' + (usdc === null ? 'por ler' : usdc > 0 ? 'aceso, ' + usdc + ' USDC de fora' : 'por acender') + '. Batida ' + (min ? 'há ' + min + ' min.' : 'agora mesmo.');
+      linha = vivos + ' de 3 verdes acordados. Calor: ' + (usdc === null ? 'por ler' : usdc > 0 ? 'aceso, ' + String(usdc).replace('.', ',') + ' USDC de fora' : 'por acender') + '. Batida ' + (min ? 'há ' + min + ' min.' : 'agora mesmo.');
     }
     return { pecas: pecas, linha: linha };
   }

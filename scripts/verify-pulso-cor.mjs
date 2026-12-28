@@ -121,7 +121,7 @@ async function suite(src, { css: cssTxt = css, html: htmlTxt = html, pedidosTxt 
   assert.ok(A.texto(A.presenca(real(), T0, min(200)), T0, null, min(200)).presenca.startsWith('Presença: parado'));
   assert.ok(A.texto(A.presenca([...real(), { sinal: 'lixo' }], T0, T0), T0, null, T0).presenca.includes('(+1 ilegíveis)'));
   assert.equal(A.texto(A.presenca(real(), T0, min(30)), T0, null, min(30)).sinais.find((i) => i.texto.startsWith('publicado:pulso')).classe, 's-atrasado');
-  const ext = A.texto(A.presenca(real(), T0, T0), T0, A.sustento(tes(2.5), T0), T0); assert.equal(ext.sustento, 'Sustento: 2.5 USDC de receita externa confirmada.'); assert.equal(ext.sustento_classe, 's-externo');
+  const ext = A.texto(A.presenca(real(), T0, T0), T0, A.sustento(tes(2.5), T0), T0); assert.equal(ext.sustento, 'Sustento: 2,5 USDC de receita externa confirmada.'); assert.equal(ext.sustento_classe, 's-externo');
   assert.equal(A.texto(null, null, null, T0).presenca, 'Presença: sem leitura (não é vivo nem parado).'); assert.equal(A.texto(null, null, null, T0).sustento, 'Sustento: sem leitura (não é zero).'); assert.equal(A.texto(null, null, null, T0).sustento_classe, 's-neutro'); assert.equal(A.texto(null, null, null, T0).sinais.length, 0);
   const marcado = A.texto(A.presenca([{ sinal: '<img src=x onerror=alert(1)>', idade_min: 1, limite_atraso_min: 20, limite_morte_min: 60 }], T0, T0), T0, null, T0);
   assert.ok(!JSON.stringify(marcado).includes('<'), 'um nome de sinal com marcas não entra no texto'); assert.ok(marcado.sinais[0].texto.startsWith('(sem nome)'));

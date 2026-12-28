@@ -1,0 +1,36 @@
+// Verifica grao-v1.js, a migração do grão e o seu lugar na casa: só conta o que veio de fora, por ler não é zero, a previsão é anterior ao dia. Sem rede.
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const ler = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const AGORA = Date.parse('2026-12-28T20:00:00Z'), MIN = 60000, H = 60 * MIN;
+const base = (o = {}) => ({ lido_em: '2026-12-28T19:59:00+00:00', usdc_externo: 0.002, pagamentos_externos: 1, pagadores_externos: 1, primeiro_em: '2026-12-28T18:24:00+00:00', pagamentos_internos: 26, por_classificar: 0,
+  previsao: { dia: '2026-12-29', probabilidade: 0.0625, dias_lidos: 30, dias_com_grao: 1, registado_em: '2026-12-28T19:57:57+00:00' }, prova: { conferidas: 0, com_grao: 0, brier: null, brier_sempre_zero: null }, ...o });
+function conferir(js, html, sql, tes) {
+  const m = { exports: {} }; vm.runInNewContext(js, { module: m, Date, isFinite, Math, String }); const { grao, VISTA } = m.exports;
+  let r = grao(base(), AGORA);
+  assert.equal(r.linha, '1 pagamento, de 1 pagador. O primeiro grão chegou a 28/12/2026. 26 testes nossos à parte.');
+  assert.equal(r.previsao, '6,3%'); assert.equal(r.regra, 'Amanhã, 29/12/2026: a hipótese de chegar um pagamento de fora. Houve grão em 1 dos últimos 30 dias.'); assert.equal(r.prova, 'Nenhuma previsão conferida ainda.');
+  assert.ok(grao(base({ pagamentos_externos: 0, pagadores_externos: 0, primeiro_em: null }), AGORA).linha.startsWith('Ainda nada de fora. 26'));
+  assert.ok(grao(base({ por_classificar: 2 }), AGORA).linha.includes('2 entradas esperam confirmação.'));
+  // sem leitura, velha, do futuro ou torta: por ler, nunca zero
+  for (const g of [null, {}, base({ lido_em: '2026-12-28T19:40:00Z' }), base({ lido_em: '2026-12-28T20:20:00Z' })]) { r = grao(g, AGORA); assert.equal(r.previsao, '—'); for (const k of ['linha', 'regra', 'prova']) assert.match(r[k], /por ler/); }
+  for (const x of [null, -1, 1.5, '1']) assert.match(grao(base({ pagamentos_externos: x }), AGORA).linha, /por ler/);
+  // a previsão: só de hoje ou de amanhã, escrita antes de o dia começar, e nunca 0 nem 1
+  const P = (o, t = AGORA, lido = t) => grao(base({ lido_em: new Date(lido).toISOString(), previsao: { ...base().previsao, ...o } }), t);
+  assert.ok(P({}, AGORA + 5 * H).regra.startsWith('Hoje, 29/12/2026')); assert.equal(P({}, AGORA + 29 * H).previsao, '—');
+  for (const o of [{ registado_em: '2026-12-29T00:00:01Z' }, { probabilidade: 0 }, { probabilidade: 1 }, { dia: '2026-12-31' }, { dias_lidos: null }]) assert.equal(P(o).previsao, '—');
+  assert.equal(grao(base({ prova: { conferidas: 3, com_grao: 1, brier: 0.31, brier_sempre_zero: 0.333333 } }), AGORA).prova, '3 previsões conferidas, 1 com grão. Erro 0,31; dizer sempre «nada» daria 0,333333.');
+  assert.doesNotMatch(js, /innerHTML|method:|sb_secret_|localStorage/); assert.ok(VISTA.includes('/rest/v1/ora_grao_publico?'));
+  for (const id of ['graoLinha', 'graoPrevisao', 'graoRegra', 'graoProva']) assert.equal(html.split(`id="${id}"`).length, 2, id);
+  assert.ok(html.includes('<script src="/grao-v1.js" defer></script>'));
+  // a base: a previsão é privada, anterior ao dia e só se acrescenta; o externo exige classificação confirmada
+  for (const t of ["(registado_em at time zone 'UTC') < dia::timestamp", 'before update or delete on public.ora_grao_previsoes', 'before truncate on public.ora_grao_previsoes', 'enable row level security', 'revoke all on public.ora_grao_previsoes from anon, authenticated', 'public.ora_grao_prever() from public, anon, authenticated', "where cl = 'externo_confirmado') as usdc_externo", "where cl not in ('externo_confirmado','interno')) as por_classificar", "p.status = 'verificado_onchain'"]) assert.ok(sql.includes(t), t);
+  assert.ok(tes.includes('ora_grao_publico') && !tes.includes('ultimo_snapshot'), 'a contabilidade tem de ler o registo vivo');
+}
+const real = [ler('grao-v1.js'), ler('casa-fonte.html'), ler('supabase/migrations/20261228201000_grao_de_fora.sql'), ler('api/tesouraria.js')];
+conferir(...real);
+const estragos = [[0, 'VELHA = 15 * 60000', 'VELHA = 9e9'], [0, "Date.parse(p.registado_em) < inicio && ", ''], [0, 'agoraMs < inicio + DIA && ', ''], [0, 'inicio - agoraMs <= DIA && ', ''], [0, 'p.probabilidade > 0 && ', ''], [0, "Math.floor(x) === x", 'true'], [0, "'Ainda nada de fora.'", "'Zero.'"], [0, 'e.textContent = x[1]', 'e.innerHTML = x[1]'],
+  [1, 'id="graoPrevisao"', 'id="x"'], [2, "where cl = 'externo_confirmado') as usdc_externo", ') as usdc_externo'], [2, 'before update or delete', 'before delete'], [2, 'enable row level security', 'disable row level security'], [2, "< dia::timestamp", '< now()'], [3, 'ora_grao_publico?', 'ora_aprendizagem_ultimo_snapshot_publica?']];
+for (const [i, de, para] of estragos) { assert.ok(real[i].includes(de), 'estrago sem alvo: ' + de); const x = [...real]; x[i] = x[i].replaceAll(de, () => para); assert.throws(() => conferir(...x), undefined, 'estrago não apanhado: ' + de); }
+console.log(JSON.stringify({ verified: true, estragos_apanhados: estragos.length }));

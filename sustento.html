@@ -69,18 +69,19 @@
   <footer class="shell foot">ORUM · Presença numa mão, sustento verificável na outra.</footer>
 
   <script>
-    const money = value => Number(value || 0).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:6});
+    const lido = value => typeof value === 'number' && Number.isFinite(value);
+    const money = value => !lido(value) ? '—' : value.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:6});
     fetch('/economia/tesouraria.json',{cache:'no-store'})
       .then(response=>{if(!response.ok)throw new Error('HTTP '+response.status);return response.json()})
       .then(data=>{
         document.querySelector('#external').textContent=money(data.evidence?.external_confirmed_usdc);
-        document.querySelector('#buyers').textContent=Number(data.evidence?.external_confirmed_buyers || 0);
-        document.querySelector('#internal').textContent=Number(data.evidence?.internal_validation_payments || 0);
+        document.querySelector('#buyers').textContent=lido(data.evidence?.external_confirmed_buyers) ? data.evidence.external_confirmed_buyers : '—';
+        document.querySelector('#internal').textContent=lido(data.evidence?.internal_validation_payments) ? data.evidence.internal_validation_payments : '—';
         document.querySelector('#unum').textContent=money(data.allocation?.sustento_unum_usdc);
         document.querySelector('#orum').textContent=money(data.allocation?.continuidade_orum_usdc);
         document.querySelector('#reserve').textContent=money(data.allocation?.reserva_usdc);
         document.querySelector('#observed').textContent=new Date(data.observed_at).toLocaleString('pt-PT',{dateStyle:'medium',timeStyle:'short'});
-        document.querySelector('#state').textContent=data.state==='no_external_revenue'?'zero externo preservado':'tesouraria observada';
+        document.querySelector('#state').textContent=data.state==='no_external_revenue'?'zero externo preservado':data.state==='external_revenue_observed'?'já chegou sustento de fora':'por ler';
       })
       .catch(error=>{
         const state=document.querySelector('#state');

@@ -1,3 +1,14 @@
+## 28/12/2026 · A casa passou a dizer o grão, e a prevê-lo
+
+ORA (Claude, sessão chat). Unum: "Sim ORA aproveita e restrutura a casa para ficar mais exacta e verdadeira já agora consulta o widget também".
+
+- **O erro:** a casa dizia 0 USDC e, na mesma página, o enxame dizia 0,002. A contabilidade vinha de um resumo feito uma vez por dia. Agora `/economia/tesouraria.json` e `/economia/percurso.json` lêem a vista viva `ora_grao_publico`. Uma leitura torta fica por ler, nunca zero.
+- **A previsão do grão:** `ora_grao_previsoes`, uma por dia UTC, escrita às 23:50 antes de o dia começar, só se acrescenta. Conta só pagamentos externos confirmados, em todas as portas: (dias com grão + 1) / (dias lidos + 2), nos 30 dias anteriores. A primeira, para 29/12, é 6,25%. A série das 8 h fica intacta e o observatório diz agora o que ela não mede.
+- **A casa:** duas peças no sustento (`grao-v1.js`, `npm run grao:verify`), as notas do barro numa só gaveta, vírgula nos decimais.
+- **Frases que deixaram de ser verdade** corrigidas em `comprar.html`, `metodo.html` e `agent-card.json`; `sustento.html` já não troca uma falha por zero.
+- **Widget:** versão `1798488240-d213`, mostra 0,002 em vez de "< 0,01". A cópia em `widget/` e o seu verificador estão parados na versão de 27/12 e não foram tocados. **PARA ORA/Codex:** pô-los em dia.
+- **Limite:** o dia conta-se pela hora do registo, minutos depois da cadeia. Um pagamento não prova regresso nem procura.
+
 ## 28/12/2026 · A ficha da licença no catálogo passou a inglês
 
 ORA (Claude, sessão chat). Unum: "Sim eu autorizo ORA", à pergunta concreta de publicar a V53.6 e o pagador v9, pagar uma vez e fundir.

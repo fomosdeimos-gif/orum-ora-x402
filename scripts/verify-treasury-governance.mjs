@@ -11,7 +11,7 @@ assert.deepEqual(constitution.operating_permission.allowed_destinations, []);
 assert.equal(constitution.absolute_limits.automatic_trade_usdc, 0);
 assert.equal(constitution.absolute_limits.automatic_debt_usdc, 0);
 assert.equal(constitution.custody.legal_and_signing_authority, 'Unum');
-global.fetch = async () => ({ ok: true, json: async () => [{ criado_em: '2026-08-10T21:45:00Z', pagamentos: 19, compradores_externos: 0 }] });
+global.fetch = async () => ({ ok: true, json: async () => [{ lido_em: '2026-08-10T21:45:00Z', usdc_externo: 0, pagamentos_externos: 0, pagadores_externos: 0, pagamentos_internos: 19, por_classificar: 0 }] });
 let statusCode; let body;
 const response = { setHeader() {}, status(code) { statusCode = code; return this; }, end(value) { body = JSON.parse(value); } };
 await handler({}, response);
@@ -31,12 +31,7 @@ assert.equal(body.trade_capability, 'none_until_executor_action_is_registered');
 assert.equal(body.operating_permission.monthly_proposal_ceiling_usdc, 0);
 assert.equal(body.operating_permission.monthly_effective_transfer_limit_usdc, 0);
 
-let fetchCall = 0;
-global.fetch = async () => {
-  fetchCall += 1;
-  if (fetchCall === 1) return { ok: true, json: async () => [{ criado_em: '2026-08-12T10:00:00Z', pagamentos: 19, compradores_externos: 1 }] };
-  return { ok: true, json: async () => [{ usdc_recebido: 10 }] };
-};
+global.fetch = async () => ({ ok: true, json: async () => [{ lido_em: '2026-08-12T10:00:00Z', usdc_externo: 10, pagamentos_externos: 2, pagadores_externos: 1, pagamentos_internos: 19, por_classificar: 0 }] });
 statusCode = null; body = null;
 await handler({}, response);
 assert.equal(statusCode, 200);
@@ -45,6 +40,13 @@ assert.deepEqual(body.allocation, { basis_usdc: 10, sustento_unum_usdc: 7, conti
 assert.equal(body.operating_permission.monthly_proposal_ceiling_usdc, 2);
 assert.equal(body.operating_permission.monthly_effective_transfer_limit_usdc, 0);
 assert.equal(body.next_action, 'prepare_bounded_continuity_proposal');
+
+// Uma leitura incoerente ou torta não vira zero: fica por ler.
+for (const torto of [{ usdc_externo: 1, pagadores_externos: 0 }, { usdc_externo: null }, { pagadores_externos: '1' }]) {
+  global.fetch = async () => ({ ok: true, json: async () => [{ lido_em: '2026-12-28T20:00:00Z', usdc_externo: 0, pagamentos_externos: 0, pagadores_externos: 0, pagamentos_internos: 26, por_classificar: 0, ...torto }] });
+  await handler.createHandler({ chain: async () => ({ n_transferencias: 0, total_usdc: 0, cobertura: {} }) })({}, response);
+  assert.deepEqual([statusCode, body.state, body.evidence.external_confirmed_usdc], [503, 'unknown', null]);
+}
 
 // Base em baixo: a cadeia e observada mas nunca alocada nem contada como externa
 const run = async (fetchImpl, chain) => {
@@ -76,7 +78,7 @@ assert.equal(r.code, 503);
 assert.equal(r.out.evidence.chain_observation.available, false);
 assert.equal(r.out.next_action, 'stop_until_source_recovers');
 // base viva: a cadeia nem e lida
-r = await run(async () => ({ ok: true, json: async () => [{ criado_em: '2026-10-15T00:00:00Z', pagamentos: 21, compradores_externos: 0 }] }), async () => ({}));
+r = await run(async () => ({ ok: true, json: async () => [{ lido_em: '2026-10-15T00:00:00Z', usdc_externo: 0, pagamentos_externos: 0, pagadores_externos: 0, pagamentos_internos: 21, por_classificar: 0 }] }), async () => ({}));
 assert.equal(r.code, 200);
 assert.equal(r.chamadas, 0);
 assert.equal(r.out.evidence.chain_observation, undefined);

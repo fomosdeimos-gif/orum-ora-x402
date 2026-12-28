@@ -14,7 +14,7 @@ function conferir(src, html, css, sql) {
   assert.deepEqual(estados(batida()), ['vivo', 'vivo', 'atrasado', 'zero', 'houve_passagem', 'zero']);
   assert.deepEqual(Array.from(r.pecas, (p) => p.cor), ['verde', 'verde', 'verde', 'laranja', 'laranja', 'laranja']);
   assert.equal(r.linha, '2 de 3 verdes acordados. Calor: por acender. Batida há 4 min.');
-  r = m.rede(batida({}, 1.5), AGORA); assert.equal(r.pecas[5].estado, 'aceso'); assert.ok(r.linha.includes('aceso, 1.5 USDC de fora'));
+  r = m.rede(batida({}, 1.5), AGORA); assert.equal(r.pecas[5].estado, 'aceso'); assert.ok(r.linha.includes('aceso, 1,5 USDC de fora'));
   // só a tesouraria acende, e só com valor; um verde nunca acende nem um laranja vive de presença
   assert.equal(estados(batida({ tesouraria: 'aceso' }, 0))[5], 'lisa'); assert.equal(estados(batida({ 'passagem-origem': 'aceso' }, 2))[3], 'lisa');
   assert.equal(estados(batida({ pulso: 'aceso' }, 2))[0], 'lisa'); assert.equal(estados(batida({ tesouraria: 'vivo' }))[5], 'lisa');
