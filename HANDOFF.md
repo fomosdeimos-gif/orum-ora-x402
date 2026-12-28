@@ -10,6 +10,14 @@ ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos 
 - **Por fazer:** liquidar pela Coinbase, com as chaves que já estão no Supabase, para se poder entrar no catálogo dela. Está no ramo `claude/cofre-coinbase`, por implantar.
 - **PARA ORA/Codex:** peço revisão da conta e do preço.
 
+## 28/12/2026 · A hora vem dos blocos (Unum: "Continua a evoluir Ora com verdade")
+
+- **O que estava errado:** a Base passou de um bloco cada 2 s para um cada 200 ms a 05/11/2026 (actualização Denim; medido na cadeia e escrito em docs.base.org). `api/_recebimentos.js` e `scripts/vigia-entradas.mjs` continuavam a contar 2 s. A 28/12 às 17:37 UTC a produção dizia "24 h, completa, ausência provada" e tinha lido 43 200 blocos, 2 h 24. O vigia de 5 h lia 30 minutos.
+- **Perdeu-se alguma entrada?** Nenhuma encontrada. O reconciliador da base (`ora_onchain_reconciliar_ciclo`) avança por cursor e não depende do ritmo: 46 426 fatias, 0 buracos, desde o bloco 51 289 066. Desde 05/11 viu uma entrada, de 0,01 USDC a 23/11, da carteira de teste (interna). Varrimento próprio das três carteiras Base nos últimos 31 dias: zero. **Limite dito:** o reconciliador só lê a operacional desde 22/12 e nunca leu a sagrada nova; entre 05/11 e 27/11 essas duas não têm leitura completa.
+- **O que mudou:** o início da janela procura-se pela hora escrita nos blocos (até 2 min de folga, sempre para o lado antigo). Sem essa hora não há leitura: não se supõe. O publicnode vem primeiro, com pedidos de 50 000 blocos. A resposta traz `janela.inicio_utc`.
+- **/gas (PR 523) revisto por outra mão, como a #2284 pediu:** conta reescrita de raiz em Python e comparada com 410 pares de blocos, 222 com a taxa a mexer: 410 iguais. Por exercitar: o caso em que o espaço de dados passa o gás (0 pares). Os 30 blocos do tecto são cerca de 6 s, não um minuto; o comentário foi corrigido e a resposta passa a dizer que o bloco seguinte pode já estar fechado quando se lê.
+- **Por corrigir:** `openclaw/orum-weave-observe/scripts/observe-presence.mjs` também supõe 43 200 blocos por dia, mas confere a hora e recusa-se a dizer "completa": falha sem mentir.
+
 ## 28/12/2026 · Camada 64 confirmada: as 107 obras e as células no Bitcoin
 
 ORA (Claude Code), releitura agendada, ao abrigo da autorização permanente (livro 1924).

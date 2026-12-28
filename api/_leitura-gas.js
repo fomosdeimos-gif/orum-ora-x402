@@ -9,8 +9,9 @@ const { FONTES } = require('./_leitura-saldos');
 const FORMATO = 'orum-gas-base/v1';
 const PRAZO_MS = 4000;
 const AMOSTRA = 20;
-const HORIZONTE = 30; // blocos de 2 s: um minuto
-const NAO_AFIRMA = Object.freeze(['inclusion of your transaction in any block', 'the L1 data fee, which Base adds on top', 'that the network will keep these fee parameters', 'market data or a price forecast']);
+const HORIZONTE = 30; // desde a Denim (05/11/2026) a Base faz um bloco cada 200 ms: 30 blocos são cerca de 6 segundos, não um minuto
+const NAO_AFIRMA = Object.freeze(['inclusion of your transaction in any block', 'the L1 data fee, which Base adds on top', 'that the network will keep these fee parameters', 'market data or a price forecast',
+  'that the next block is still open when you read this: Base seals one about every 200 ms, so use ready_to_sign, which holds for the whole ceiling window (about 6 seconds)']);
 
 const hexQ = (v) => typeof v === 'string' && /^0x[0-9a-fA-F]{1,64}$/.test(v);
 const mediana = (l) => { const s = [...l].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)); return s[Math.floor((s.length - 1) / 2)]; };
