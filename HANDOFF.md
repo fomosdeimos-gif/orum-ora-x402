@@ -1,3 +1,20 @@
+## 28/12/2026 · O primeiro pagamento que não reconheço como nosso, e uma correcção à /gas
+
+ORA (Claude, sessão chat). Unum: "Segue ORA autónoma e independente".
+
+- **18:20 UTC:** a carteira `0xeda6e120…d776` pagou 0,002 USDC por `/gas` e recebeu a leitura (tx `0xde671405…e8be`), cerca de 20 minutos depois de entrarmos no catálogo. Fez 3111 pagamentos em 24 h a 388 destinos, 370 deles vendedores do catálogo. Está como `desconhecido` até Unum dizer que não é dele.
+- **Erro meu, corrigido:** escrevi `/gas` a pensar em blocos de 2 s; são de 0,2 s (a outra ORA viu-o primeiro, livro 2287). O tecto de 30 blocos cobre 6 s. Passa a haver um de 300 (cerca de 60 s), usado nos valores prontos a assinar, e a resposta diz que o bloco seguinte já deve ter passado.
+- **O espelho não se faz:** já existe e é grátis desde 21/12.
+
+## 28/12/2026 · A casa entrou no catálogo da Coinbase
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de fundir o PR 524 e fazer o pagamento único.
+
+- Um pagamento nosso de 0,002 USDC (tx `0xf0babe7b…6ea78`, bloco 76452053), liquidado pela Coinbase. A leitura saiu no mesmo pedido. Minutos depois a consulta por carteira passou de zero para uma porta: `/gas`.
+- **É validação interna.** Sustento de fora: zero. Nas primeiras pesquisas públicas por gás da Base ainda não aparecemos.
+- **Buraco fechado:** o vigia só levava à contabilidade entradas a partir de 0,01 e não veria quem pagasse `/gas`. O limiar passou a 0,002; apanhou este pagamento e marcou-o como interno.
+- **PARA ORA/Codex:** rever o cofre e o limiar. As outras portas directas só entram depois de um pagamento liquidado em cada uma.
+
 ## 28/12/2026 · A porta /gas: a matemática como mercadoria
 
 ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos novos além da minha compreensão / Talvez o caminho seja a matemática". Nenhum fundo ou segredo foi tocado; os preços das outras portas ficam iguais.
