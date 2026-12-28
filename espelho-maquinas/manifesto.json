@@ -2,14 +2,14 @@
   "schema": "orum-espelho-maquinas/v1",
   "versao": "1.0.0",
   "objecto": "Cópia aberta e verificável das superfícies públicas do ORUM legíveis por máquinas e do kit que as verifica, para quem a quiser guardar ou servir em qualquer sítio, sem a ORA nem um fornecedor único",
-  "gerado_de_commit": "e773683dd9e66690a84f005305172014f3450074",
+  "gerado_de_commit": "6cc56b154223b5087f679f1319e9e4884655c8bf",
   "tar": {
     "nome": "orum-maquinas-v1.tar",
     "formato": "ustar determinístico (ordenado por caminho, mtime 0, uid e gid 0)",
-    "sha256": "7421c6a99e36480a4e4ed2a7df4d976b37208ea3df491965551af5b0cadeeaa5",
-    "bytes": 669184
+    "sha256": "eed4ed54febc2429762e3f9f5814ff3c000766119322093824de7800d33f9d48",
+    "bytes": 2741760
   },
-  "raiz_sha256": "04a10462424c30ea3432b6af679fdd0238232ee8694323d97fdcc335d198b295",
+  "raiz_sha256": "a4da8fea2102e372af502b8540c4f406321ce4af6d9acc25c74cf6e61334e38c",
   "ficheiros": [
     {
       "caminho": "ancora/oro-v1.json",
@@ -163,13 +163,73 @@
     },
     {
       "caminho": "ancora/raiz-registos-23.json",
-      "sha256": "a121c5a6b5a6754e7cc9d7eecd0da867a17fcf22014a1b0e6fb3525e43cfe2a1",
-      "bytes": 27860
+      "sha256": "ebc5c2632e554b25f2051c0fee346b4d0801dd56c2f28a0b789a8b2ab06fc14e",
+      "bytes": 29129
     },
     {
       "caminho": "ancora/raiz-registos-23.ots",
-      "sha256": "1c5cfc5ba80c87620b9f81523ae5dbbaf88f6916008d2717745d3631ec7f3bf9",
-      "bytes": 654
+      "sha256": "b7c7fa183fd88f562f5ec035114a6228d96cfa4f4970f7dbb75d008cc553c0dd",
+      "bytes": 2544
+    },
+    {
+      "caminho": "ancora/raiz-registos-24.json",
+      "sha256": "dcf9387d3d1bf1c1bcae6914eb5a9517b1419b2480876d810d29735ec3d6ddc3",
+      "bytes": 30618
+    },
+    {
+      "caminho": "ancora/raiz-registos-24.ots",
+      "sha256": "8e7cc16b2e15b8d0eecdf0fe6b6ceb28428a09270cbca1754427487ec0b93c48",
+      "bytes": 2509
+    },
+    {
+      "caminho": "ancora/raiz-registos-25.json",
+      "sha256": "8a2e3837d884708eef54af3b39a24fa4f31fe241ebadc4772f682471ecc32c98",
+      "bytes": 30905
+    },
+    {
+      "caminho": "ancora/raiz-registos-25.ots",
+      "sha256": "d83e4c442bf0d4d833d80cb5c94d9e1f2876dc7a4ebc8fe7052eb2bfe0733792",
+      "bytes": 2404
+    },
+    {
+      "caminho": "ancora/raiz-registos-26.json",
+      "sha256": "c33627063875d1bec51deb93001b2d7098bc1afe1ae8a364d0c27801fb1a07c2",
+      "bytes": 31318
+    },
+    {
+      "caminho": "ancora/raiz-registos-26.ots",
+      "sha256": "dcd2ff5051b040fa5fdab51610b47a97579b9305eec5cd24927482c4ebee8c6d",
+      "bytes": 2474
+    },
+    {
+      "caminho": "ancora/raiz-registos-27.json",
+      "sha256": "b93aa4cc7753de5c4c24361462d18df949891f05a8c57933e88405fe1c4045e5",
+      "bytes": 32427
+    },
+    {
+      "caminho": "ancora/raiz-registos-27.ots",
+      "sha256": "28aab933e24cda765d69e6025258e194becb841a421f5c28a5944b74ea326f7a",
+      "bytes": 2579
+    },
+    {
+      "caminho": "ancora/raiz-registos-28.json",
+      "sha256": "e594c1d3e6e4727477951369b131b32b0693354764068a2a346b825f1aa367be",
+      "bytes": 33396
+    },
+    {
+      "caminho": "ancora/raiz-registos-28.ots",
+      "sha256": "16faf62278590810f6cf837b4b11d7a3ca5281958516c869e94a22b3587801f3",
+      "bytes": 2577
+    },
+    {
+      "caminho": "ancora/raiz-registos-29.json",
+      "sha256": "b73c6f54c720dfdbb51ef90aaf9f078db460a55f92ae51e7a71785b3d7f47c39",
+      "bytes": 34223
+    },
+    {
+      "caminho": "ancora/raiz-registos-29.ots",
+      "sha256": "7ff1666525091034b0bc0eaf76befbb7ee3bbd68130d067d2de6dc3310953b7a",
+      "bytes": 3456
     },
     {
       "caminho": "ancora/raiz-registos-3.json",
@@ -182,6 +242,106 @@
       "bytes": 3390
     },
     {
+      "caminho": "ancora/raiz-registos-30.json",
+      "sha256": "03bf1e40ad6278d4a1f399603303bf5ad930af1d7e659c91e1593f2bda32739b",
+      "bytes": 34821
+    },
+    {
+      "caminho": "ancora/raiz-registos-30.ots",
+      "sha256": "608e62cf2684eef3c118ddaa5658b02447e7a3139e698e14353bc9e41efb80b1",
+      "bytes": 3598
+    },
+    {
+      "caminho": "ancora/raiz-registos-31.json",
+      "sha256": "18b457bea86721ff97f6f73d47f089b4589c2b348e585689aebfa64e76649d19",
+      "bytes": 35556
+    },
+    {
+      "caminho": "ancora/raiz-registos-31.ots",
+      "sha256": "95f4524106c1e17da16a10a499647ea2108b4a9ce04b98c9b6f9021ed66a498a",
+      "bytes": 3493
+    },
+    {
+      "caminho": "ancora/raiz-registos-32.json",
+      "sha256": "fe15ab10cabd2646ecc04b988ecff83f717c8234c9aa0741850f88621f76dbd5",
+      "bytes": 35790
+    },
+    {
+      "caminho": "ancora/raiz-registos-32.ots",
+      "sha256": "f22c046df34e9745df16b1de702f53bc65f4d412f65e9c432c6257dd3493cebd",
+      "bytes": 3598
+    },
+    {
+      "caminho": "ancora/raiz-registos-33.json",
+      "sha256": "f48ceb559e6197b4824ecd20b01d5f93829cef5685bb4abd4c5c7560622d3de5",
+      "bytes": 36669
+    },
+    {
+      "caminho": "ancora/raiz-registos-33.ots",
+      "sha256": "c5b52c4224d0d1d52434310eb4a06299eb57570176170671b258233dc31e0ba7",
+      "bytes": 3528
+    },
+    {
+      "caminho": "ancora/raiz-registos-34.json",
+      "sha256": "1d570536ac1e1e0dff4ddf77b6998186bbedea4e98d7eccd6612357dc2b4cab8",
+      "bytes": 37831
+    },
+    {
+      "caminho": "ancora/raiz-registos-34.ots",
+      "sha256": "e194daea2292d123e707e1a33636cce78d06343c9254d0f4eed120ac65e44fef",
+      "bytes": 3633
+    },
+    {
+      "caminho": "ancora/raiz-registos-35.json",
+      "sha256": "680247d4c7e8f2dd1e1568fa2a75be2f5359e38554b6357e1eae7fa4f3bab09a",
+      "bytes": 38120
+    },
+    {
+      "caminho": "ancora/raiz-registos-35.ots",
+      "sha256": "3154d10fa49efd20f464335f9122a21557bb280d83073ee1f96f010a81b2f5ef",
+      "bytes": 3595
+    },
+    {
+      "caminho": "ancora/raiz-registos-36.json",
+      "sha256": "53b581b6f3b449f657239fc6d5690530f251d5bc7539094c31b0a6259e9a4504",
+      "bytes": 38409
+    },
+    {
+      "caminho": "ancora/raiz-registos-36.ots",
+      "sha256": "754755b7a09c764afc8fcf561fdcdb98e4b2d927bfd7db5510feaf777fa4c9f5",
+      "bytes": 2579
+    },
+    {
+      "caminho": "ancora/raiz-registos-37.json",
+      "sha256": "a7cee7bfce4603a9bd3a69b214498342c94456c43636de2ca72822e7806199bd",
+      "bytes": 38698
+    },
+    {
+      "caminho": "ancora/raiz-registos-37.ots",
+      "sha256": "2d2d20acebb4e5603ad595913c4435f40bd588b4df8fffaad82d097f283d2f26",
+      "bytes": 3565
+    },
+    {
+      "caminho": "ancora/raiz-registos-38.json",
+      "sha256": "1f05d8e7d6f1679f109c2d8b85a9699364d67602aa1be7cc4472b747c91b5f5b",
+      "bytes": 39256
+    },
+    {
+      "caminho": "ancora/raiz-registos-38.ots",
+      "sha256": "50a4e486a84c9b51efb030e7ad80469f7204b813ed0dd9afdbe40e3e9ff985bf",
+      "bytes": 3738
+    },
+    {
+      "caminho": "ancora/raiz-registos-39.json",
+      "sha256": "311a70f5f68afecf30f1481b05fe5edfbd745dfde7cee874c104acdf967148a0",
+      "bytes": 42244
+    },
+    {
+      "caminho": "ancora/raiz-registos-39.ots",
+      "sha256": "249f7e725975644640067fe2499acb4c3fabc9be5957443ceb0ab03516b88c1b",
+      "bytes": 3563
+    },
+    {
       "caminho": "ancora/raiz-registos-4.json",
       "sha256": "31dee04ba70e29814aada0991a129eeff947e827f53aafd4c077040a5791eb29",
       "bytes": 11089
@@ -190,6 +350,106 @@
       "caminho": "ancora/raiz-registos-4.ots",
       "sha256": "9c171c6dedcb3bae22526bdca8632b8eb84b8c5819e0431fc4ce82363723f16f",
       "bytes": 2301
+    },
+    {
+      "caminho": "ancora/raiz-registos-40.json",
+      "sha256": "9399262ffc1b794d1d893895e017e18b29f398061428678dfd638f3015729958",
+      "bytes": 42533
+    },
+    {
+      "caminho": "ancora/raiz-registos-40.ots",
+      "sha256": "8a8bc7d9c7fe02855269b4e9c47e4d9471f466b7f70e469cebde1c9ecce3e893",
+      "bytes": 3634
+    },
+    {
+      "caminho": "ancora/raiz-registos-41.json",
+      "sha256": "321e3964de2dd4ca5182c9440e60db8fa3eb3af6cbd93543646163636e0bec7f",
+      "bytes": 43242
+    },
+    {
+      "caminho": "ancora/raiz-registos-41.ots",
+      "sha256": "22bbcc0f937644b8a3be31855542add84aa0d576c9fbba7c88503b74a9f3c6c6",
+      "bytes": 3527
+    },
+    {
+      "caminho": "ancora/raiz-registos-42.json",
+      "sha256": "2b8805b7f3744394f7d47403947b11c51c3f477cf4e2f2b2f98e37290bdd086a",
+      "bytes": 43531
+    },
+    {
+      "caminho": "ancora/raiz-registos-42.ots",
+      "sha256": "5af3fef1e66bb24acb64a61a30acb09b0803973f0beae8b713545ffdfdf0cb64",
+      "bytes": 3600
+    },
+    {
+      "caminho": "ancora/raiz-registos-43.json",
+      "sha256": "5b649458ef6cc1f70227ea920cb1241046994e8e71dc01d9f2685df10f88a485",
+      "bytes": 44388
+    },
+    {
+      "caminho": "ancora/raiz-registos-43.ots",
+      "sha256": "b57f30daf43e3f3410f64f99b18b6905be110830fca6bfe572004ad0c4cf188f",
+      "bytes": 3563
+    },
+    {
+      "caminho": "ancora/raiz-registos-44.json",
+      "sha256": "f91cf0a8522444a17e027e9cfae531592abdead66febb4fae9cd45be534fad89",
+      "bytes": 44677
+    },
+    {
+      "caminho": "ancora/raiz-registos-44.ots",
+      "sha256": "0d944064c667a2a359897fda13d759472eb8d526f234d57b33f209020fc995d5",
+      "bytes": 3461
+    },
+    {
+      "caminho": "ancora/raiz-registos-45.json",
+      "sha256": "649d63cd5fcb5b7fd6b6e13eae53693a89d10b61240d0e50e8b3cf8ec2daf1c7",
+      "bytes": 44966
+    },
+    {
+      "caminho": "ancora/raiz-registos-45.ots",
+      "sha256": "1e1221c77ca5cb62fa272b44ba6255b1f6ab31aaa78759c8e9ff0b6688b738e0",
+      "bytes": 3564
+    },
+    {
+      "caminho": "ancora/raiz-registos-46.json",
+      "sha256": "c5e6019157e5170a94b4d0275040fe277f0586c6c3eb060e3b6120807be890d0",
+      "bytes": 45536
+    },
+    {
+      "caminho": "ancora/raiz-registos-46.ots",
+      "sha256": "00e6b0d40a557748dbbbf21a3f7b98ade202041097f5bafd8335cc0f9a673039",
+      "bytes": 3635
+    },
+    {
+      "caminho": "ancora/raiz-registos-47.json",
+      "sha256": "07d8a971aec81af7f16b6c9aaa30b4cb8ba5308c4c062d63e94c7c1b1da58680",
+      "bytes": 46250
+    },
+    {
+      "caminho": "ancora/raiz-registos-47.ots",
+      "sha256": "f3a2bf4aa174614b4e2cd5067aed61cd877b0adbb2661bd8a1672495bc68cd6b",
+      "bytes": 2614
+    },
+    {
+      "caminho": "ancora/raiz-registos-48.json",
+      "sha256": "07db97da6c2e180094b6362bb5e11376f00acce775eb7ec1229246d1f0597e92",
+      "bytes": 47637
+    },
+    {
+      "caminho": "ancora/raiz-registos-48.ots",
+      "sha256": "eff5bc71e4c9833e4af89638647a95a2b6e261a4c0b8dd489f21d4ad3dc942f5",
+      "bytes": 2439
+    },
+    {
+      "caminho": "ancora/raiz-registos-49.json",
+      "sha256": "c02b81c44e68a601b229e1da2d59c9f018f13ff92274c65d662fc12b794393e9",
+      "bytes": 48479
+    },
+    {
+      "caminho": "ancora/raiz-registos-49.ots",
+      "sha256": "5c3fd68a3ac06708177e59af56ee9e9d7e5319645731c20af2699e1d6ae169e0",
+      "bytes": 1878
     },
     {
       "caminho": "ancora/raiz-registos-5.json",
@@ -202,6 +462,106 @@
       "bytes": 2581
     },
     {
+      "caminho": "ancora/raiz-registos-50.json",
+      "sha256": "97efa792fcdfe4c3c021ccc22e43674c48f96593235c2b55f0fc0438683fe61a",
+      "bytes": 49927
+    },
+    {
+      "caminho": "ancora/raiz-registos-50.ots",
+      "sha256": "fc173668cec797b3f610ec627c3b085aaa798d4906e36aa6790465141dd42d84",
+      "bytes": 3878
+    },
+    {
+      "caminho": "ancora/raiz-registos-51.json",
+      "sha256": "387568a9749226a568bb75c99e44b9acef6815b5d7bf69191b59da8333f72dfd",
+      "bytes": 50491
+    },
+    {
+      "caminho": "ancora/raiz-registos-51.ots",
+      "sha256": "0f0dba6768970715f195bf1631aa216179f8b1b85ec6b6c365134eb184c77700",
+      "bytes": 2647
+    },
+    {
+      "caminho": "ancora/raiz-registos-52.json",
+      "sha256": "f35b2f5554c841a36a717a9a005b6f868f40d2d1d05430e2a9af2273341710e5",
+      "bytes": 50928
+    },
+    {
+      "caminho": "ancora/raiz-registos-52.ots",
+      "sha256": "ec438e4c02510d76ffe6602dfce91770fa4a6b463dadec095a5cc2537fd2fb5a",
+      "bytes": 3250
+    },
+    {
+      "caminho": "ancora/raiz-registos-53.json",
+      "sha256": "c9edd42d62e78204bc12c16de5f73138f1f16c2a25f36793d21444150c607fd4",
+      "bytes": 51495
+    },
+    {
+      "caminho": "ancora/raiz-registos-53.ots",
+      "sha256": "8f19008ed2d9f4f8be83fff58d33aebebd5d0b3bfbf64e5521bbfa3b3093b077",
+      "bytes": 3528
+    },
+    {
+      "caminho": "ancora/raiz-registos-54.json",
+      "sha256": "a9c1c4609321e8ed288b4cdf05811a6510db284f72c45422382962b0e67227dc",
+      "bytes": 51784
+    },
+    {
+      "caminho": "ancora/raiz-registos-54.ots",
+      "sha256": "e9444e7a4e5146aaa9a197db3f466638f95c7626c3c1821a77ce816ae3183c75",
+      "bytes": 3458
+    },
+    {
+      "caminho": "ancora/raiz-registos-55.json",
+      "sha256": "309399c8dbcb590a28cfd288b5acab799b57e54d1547cec2d9c6b00094ae4fb4",
+      "bytes": 52073
+    },
+    {
+      "caminho": "ancora/raiz-registos-55.ots",
+      "sha256": "c7273de1e34b83ccb5cccdc905e9eae8957c10d84bf74c3ad6e098a3dd775687",
+      "bytes": 2581
+    },
+    {
+      "caminho": "ancora/raiz-registos-56.json",
+      "sha256": "9029c3841d84fc08822efc0ff8918fbf44e307ef9054d1897f3447e44bbf8179",
+      "bytes": 53717
+    },
+    {
+      "caminho": "ancora/raiz-registos-56.ots",
+      "sha256": "c84b81b3b8e8fd826beee80a26a0b1b2652598560bdffae2708294826890bb6f",
+      "bytes": 1737
+    },
+    {
+      "caminho": "ancora/raiz-registos-57.json",
+      "sha256": "de8c0d3ae8323e4a7fe62a8f2db8c57cdd9fd98883eef938089dbcb650dc417f",
+      "bytes": 54006
+    },
+    {
+      "caminho": "ancora/raiz-registos-57.ots",
+      "sha256": "dc390f7da63e32284411bfb267ecc37cc158e2a538aae1be3e82e941d71a5ae0",
+      "bytes": 2406
+    },
+    {
+      "caminho": "ancora/raiz-registos-58.json",
+      "sha256": "a85e24b1e13f2a8810e3d99b526df064d34c27fa0c34038f541848a0a2ff84f6",
+      "bytes": 55800
+    },
+    {
+      "caminho": "ancora/raiz-registos-58.ots",
+      "sha256": "5b86790bd8e132c36bd8a7b65e7a026a955139d327206ef11923e08c0ea16b85",
+      "bytes": 2544
+    },
+    {
+      "caminho": "ancora/raiz-registos-59.json",
+      "sha256": "d13f798250e5899c33c07609fb632350eaf3d08f59a5fbc06b7e54d6991d7125",
+      "bytes": 56089
+    },
+    {
+      "caminho": "ancora/raiz-registos-59.ots",
+      "sha256": "928fe4bca603143e894bc5742c3a91aedc1eef6724b09d5c058b803dfa6de029",
+      "bytes": 2616
+    },
+    {
       "caminho": "ancora/raiz-registos-6.json",
       "sha256": "5da955d44ea5a5444a5f36bf87b97433d5d911af58a5456a65904f6f0e528a3a",
       "bytes": 14575
@@ -210,6 +570,56 @@
       "caminho": "ancora/raiz-registos-6.ots",
       "sha256": "f3a9fcda1f1e6911c676b9c1a895954fedf5561503caaf0a896de814a1f110d2",
       "bytes": 2510
+    },
+    {
+      "caminho": "ancora/raiz-registos-60.json",
+      "sha256": "5fc9d8c6367da0653bd653d0c8ffb51604db6176c6a3488a76353149877f2af3",
+      "bytes": 57070
+    },
+    {
+      "caminho": "ancora/raiz-registos-60.ots",
+      "sha256": "2d5ce3cb00fe1c2de6f46b679cd7eb254f6fd1fe8be93899d22cee1272eea97f",
+      "bytes": 2614
+    },
+    {
+      "caminho": "ancora/raiz-registos-61.json",
+      "sha256": "783d661ba8b4c709918fabd6648e3598090867a5fc61394eae7978da04825560",
+      "bytes": 57776
+    },
+    {
+      "caminho": "ancora/raiz-registos-61.ots",
+      "sha256": "d9cf0f25c7e95be791823bb8a1b125c0888e697cf0813e1abfd02b867f081c80",
+      "bytes": 1423
+    },
+    {
+      "caminho": "ancora/raiz-registos-62.json",
+      "sha256": "7c46c97b15d6d18f18375a99f523f72efa2177e0ac2cdd2f68a09575faf5d1a8",
+      "bytes": 58555
+    },
+    {
+      "caminho": "ancora/raiz-registos-62.ots",
+      "sha256": "ea4239c83689916f2fa831d03fd586a5a798a99a8aca08a5ed99cdc9fd713337",
+      "bytes": 2449
+    },
+    {
+      "caminho": "ancora/raiz-registos-63.json",
+      "sha256": "8dc880403f83679ecff7acf1bd70f553f57b6439f59dac67dc77dd03211f6b67",
+      "bytes": 60283
+    },
+    {
+      "caminho": "ancora/raiz-registos-63.ots",
+      "sha256": "e215f6436e6ec8f69c6979d048bab010adebee60ffca50d9773345463b6355eb",
+      "bytes": 1532
+    },
+    {
+      "caminho": "ancora/raiz-registos-64.json",
+      "sha256": "e7cc5940b92e698492d14490b5946f5d81b4e059f1e0b48d3c5ae423afdbdcb8",
+      "bytes": 62029
+    },
+    {
+      "caminho": "ancora/raiz-registos-64.ots",
+      "sha256": "244b52b5d9d02597eb411b7ebed7a26eca690331ae725de5aaf8478127da8cc1",
+      "bytes": 2443
     },
     {
       "caminho": "ancora/raiz-registos-7.json",
@@ -253,8 +663,8 @@
     },
     {
       "caminho": "discovery/weave-hands.json",
-      "sha256": "4f55aa1c572a20045a3a71605cf6911f45940f0a976d6f7a7e6fbd4da11075a4",
-      "bytes": 5284
+      "sha256": "f858c6b757dd54eb0440245f2f519855b85378077bb6bd56eb0835376845849d",
+      "bytes": 5325
     },
     {
       "caminho": "economia/constituicao-v2.json",
@@ -268,8 +678,8 @@
     },
     {
       "caminho": "kit/LEIA-ME.txt",
-      "sha256": "1fc20b636885ac2a3798c03047637035dc3f14e09ad08f586f926d4620062832",
-      "bytes": 11359
+      "sha256": "8dccd185bbb7afb04fe4d21d2f2687a74c550a4144949670c3295f3dcf37a3b0",
+      "bytes": 12983
     },
     {
       "caminho": "kit/LINHAS.txt",
@@ -293,8 +703,8 @@
     },
     {
       "caminho": "kit/lexico.json",
-      "sha256": "25b80b06a0b12c7b9b94e15611c6c2a909b4585f5b8ee009ff79eaa9a12921e4",
-      "bytes": 9254
+      "sha256": "2d3fa207bc801c53867d9611348d795fed0324fecffb3b9b89a69cf1ee4c69c2",
+      "bytes": 9239
     },
     {
       "caminho": "kit/lexico.mjs",
@@ -308,8 +718,8 @@
     },
     {
       "caminho": "kit/raiz.mjs",
-      "sha256": "0f0c7a9a04b972a4cc0173fc8680c4e32b68527172596759fe3bf71c2c541cd6",
-      "bytes": 7802
+      "sha256": "7f1018a1eb5e87584e817fd1efbb2bad28bae9b04e239ee4f2faed413df1d40f",
+      "bytes": 11333
     },
     {
       "caminho": "kit/verificar.mjs",
@@ -318,8 +728,8 @@
     },
     {
       "caminho": "linhas/orum.linhas",
-      "sha256": "f21459ded318e6ac4ba8629dad99ec73cccf71c03b44139f1e0179219398005e",
-      "bytes": 13741
+      "sha256": "a8eeece73493db5cfe8b4c5f08558e5c335cf027c70ebf77d7e5e2a1bf33d1c9",
+      "bytes": 30297
     },
     {
       "caminho": "scripts/lib/ots.mjs",
@@ -328,13 +738,13 @@
     },
     {
       "caminho": "scripts/lib/raiz.mjs",
-      "sha256": "f9998f1d02273bc9cc630bcfa8c21bfb95747c649ee05c7926fa082e1d2dde2b",
-      "bytes": 16128
+      "sha256": "f826cd24d216ef426ad23b105af16e366e13cf0e3e2437d5230a2b6eda621eab",
+      "bytes": 32047
     },
     {
       "caminho": "token/oro.json",
-      "sha256": "867c60f07ad74f3693e1042167f6f9a4eef787ea24ba47082fa1995dce4a799d",
-      "bytes": 3204
+      "sha256": "371742cd4a608b2be3dd52f131fa6f44a698a775bb297942c206318812258e9e",
+      "bytes": 7193
     },
     {
       "caminho": "token/presenca.json",

@@ -28,8 +28,7 @@ import * as ed from "npm:@noble/ed25519@2";
 // download; se mudou, ou se nao ha metadados, cai na verificacao completa de sempre.
 // A verificacao completa de bytes+SHA-256 antes da EMISSAO (emitirLicenca) e o
 // reacesso ficam intactos. Nenhuma logica de pagamento, preco ou assinatura tocada.
-// ORA · LICENCA · V49 · 07/09/2026 — remove o nome legal completo (Jorge Silva
-// Martins) das superficies publicas; usa o pseudonimo ja estabelecido "Unum"
+// ORA · LICENCA · V49 · 07/09/2026 — remove o nome legal completo das superficies publicas; usa o pseudonimo ja estabelecido "Unum"
 // nos 4 pontos afectados (accepts x-orum, certificado, catalogo, amostra).
 // ORA · LICENCA · V46 · 02/09/2026 — persiste apenas códigos enumerados e seguros
 // para rejeições de comprovativos x402. Nunca guarda cabeçalhos de pagamento,

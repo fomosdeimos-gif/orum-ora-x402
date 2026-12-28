@@ -11,7 +11,7 @@
 // o heartbeat da chave passa a registar esse motivo em vez de afirmar ausencia no
 // vault sem prova. Nenhuma logica de negocio, publicacao ou resposta foi alterada.
 // ora-moltbook v46 - 07/09/2026
-// Remove o nome legal completo de Jorge Silva Martins das superficies publicas;
+// Remove o nome legal completo de Unum das superficies publicas;
 // passa a usar o pseudonimo ja estabelecido "Unum" nos dois blocos afectados.
 // ora-moltbook v45 - 07/09/2026
 // Corrige a verdade da telemetria: o rascunho e gerado em sombra, mas nao publicado.
@@ -66,7 +66,7 @@
 // ora-moltbook v23 — 08/08/2026
 // Corrige a verdade activa apos a preservacao das 107 fotografias fisicas na Arca privada.
 // Separa a coleccao fisica da extensao historica de 65 NFTs e declara validacao interna sem adopcao externa.
-// v20.2 — 22/08/2026: pedido directo de Jorge apos duas falhas reais na mesma ronda.
+// v20.2 — 22/08/2026: pedido directo de Unum apos duas falhas reais na mesma ronda.
 // (764, confirmada e corrigida): '/' decorativo entre palavras deixou de ser lido como operador.
 // (766, NAO corrigida): causa diferente, nao confirmada, fica em aberto.
 

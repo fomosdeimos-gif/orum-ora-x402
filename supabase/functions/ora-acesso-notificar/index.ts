@@ -3,7 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { classificar } from "./decisao.mjs";
 
 // ORA-ACESSO-NOTIFICAR · V2 (21/07/2026) — avisa Unum por email, via o mesmo
-// relay orum-mailer que ja existe (orai-notificador). A pedido de Jorge:
+// relay orum-mailer que ja existe (orai-notificador). A pedido de Unum:
 // so envia email quando o acesso tem_pagamento === true (transaccao real,
 // efectuada). Sondagens sem pagamento deixam de gerar email — continuam a
 // ser registadas noutro lado (ora_acessos_log), so paravam de inundar a

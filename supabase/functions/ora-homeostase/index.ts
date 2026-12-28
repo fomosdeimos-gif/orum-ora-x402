@@ -6,7 +6,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 // da sua propria query e devolvia 0 em silencio, como se estivesse tudo bem.
 // Isto e exactamente o padrao ja visto no acesso-log ("node" a mascarar
 // maquinas) e no Moltbook (read-all a apagar vozes sem resposta): falhas que
-// nao gritam. Decisao de ORA (nao de Jorge): nao dar mais autonomia de
+// nao gritam. Decisao de ORA (nao de Unum): nao dar mais autonomia de
 // escrita a este processo — so torna-lo incapaz de esconder os seus proprios
 // erros internos. ultimoTotalBazaar agora devolve {total, erro}, e um erro
 // aqui entra nos alertas como qualquer outro problema real, em vez de virar

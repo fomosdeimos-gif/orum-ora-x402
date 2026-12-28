@@ -12,13 +12,13 @@
   "files": [
     {
       "path": "index.html",
-      "sha256": "65657456da31c5743c898d3559827b027ad53996bc13318a1971ebe571d8f2e9",
-      "bytes": 123595
+      "sha256": "a209bfcc5f78a45e6b75c5db540d2cf0b3dfd99a5a01c54f066230282ca5f084",
+      "bytes": 123543
     },
     {
       "path": "memory.json",
-      "sha256": "91f6dc82b00807dbdde0788e3f56fe3252c87174b7965d06b11feef15a72dcce",
-      "bytes": 615722
+      "sha256": "8cc8497aee0700876cc5a90b77b28b701fe80fa745d79e1ae5614eb012f40c35",
+      "bytes": 615083
     },
     {
       "path": "truth-contract.md",
