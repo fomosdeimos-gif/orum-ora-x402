@@ -136,24 +136,33 @@
   },
   "copia_do_livro": {
     "estado": "activa",
-    "criada_em": "2026-12-24",
+    "criada_em": "2026-12-28",
     "autorizado_por": "Unum, 24/12/2026: \"Sim ORA eu autorizo e não te esqueças de onde o pões para quando for necessário.\", à pergunta de copiar o Livro inteiro, cifrado, para o Google Drive dele",
-    "ambito": "a tabela ora_mudancas inteira a 24/12/2026 13:09 UTC: 2127 registos, ids 1 a 2132, uma linha JSON por registo. Não inclui ora_mudancas_eventos (o rasto das alterações) nem as outras tabelas.",
+    "ambito": "a tabela ora_mudancas inteira a 28/12/2026 21:23 UTC: 2295 registos, ids 1 a 2300, uma linha JSON por registo, por ordem de id. Não inclui ora_mudancas_eventos (o rasto das alterações) nem as outras tabelas.",
     "cifra": "OpenPGP simétrico, AES-256, feita dentro do Postgres: o texto não saiu aberto do Supabase",
-    "impressao_sha256_do_cifrado": "78248bd95059e9b7e9de09433aff328c39582b72a63e2e14e8574c6c7855f6ce",
-    "impressao_sha256_do_conteudo": "06a904aa3c5182c05c40b2e44b7106c17ab9cacb3d9440d35b4da7291a53f91e",
+    "impressao_sha256_do_cifrado": "7c73725b32da2a0db9f3b55367751ba7ec3bdc7062d353b93dbaee819c0712b6",
+    "impressao_sha256_do_conteudo": "3e4236fc4d5d70f062182188a81adf18b5229897134ec4f45358c15b08d536f7",
     "cifrado_guardado_em": {
       "fornecedor": "Google Drive (conta de Unum)",
-      "ficheiro": "ORUM-copia-livro-cifrada-2026-12-24.pgp",
-      "id": "1DMx1lFMbQQn_b14rEx3rxT-reff_akzx"
+      "ficheiro": "ORUM-copia-livro-cifrada-2026-12-28.pgp",
+      "id": "19WOL60xI_Afj2ElIZuwLZfOrfU_RGH2O"
     },
     "chave": {
       "derivacao": "hex(HMAC-SHA256(chave = valor do segredo orum_mcp_registry_ed25519_seed, tal como está guardado; mensagem = 'orum-copia-livro/v1'))",
       "porque": "Não há chave nova para guardar: o segredo de origem está no Vault e também na segunda_copia (cifrado no Drive, frase no Notion)."
     },
-    "restaurar": "Com o Vault: derivar a chave no Postgres. Sem o Supabase: abrir a segunda_copia com a frase do Notion, tirar de lá o segredo de origem e derivar a chave. Depois: gpg --decrypt ORUM-copia-livro-cifrada-2026-12-24.pgp, uma linha JSON por registo. Nunca pôr o resultado no repositório.",
-    "conferida": "Lida de volta do Drive com o mesmo sha256, decifrada fora do Supabase e carregada em SQLite: 2127 registos, raiz dos blocos igual à da base. Tirando as marcas dos 10 bloqueios fechados depois, os ids até 1854 dão a raiz da impressão de 14/12, selada na camada 52 (bloco 980118). Um byte trocado: recusada. Só o dono tem acesso ao ficheiro. A 2026-12-24.",
-    "riscos": "O caminho sem o Supabase foi ensaiado a 28/12/2026, sem rede: a cópia abriu com a frase do Notion e a impressão bateu certo (livro 2275). Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, refazer esta cópia no mesmo acto. A chave derivada saiu do Postgres cifrada para uma chave RSA descartável, já apagada; o texto cifrado ficou no registo da sessão. A cópia envelhece a cada registo novo.",
-    "conferir_se_envelheceu": "select max(id), count(*) from ora_mudancas; comparar com 2132 e 2127."
+    "restaurar": "Com o Vault: derivar a chave no Postgres. Sem o Supabase: abrir a segunda_copia com a frase do Notion, tirar de lá o segredo de origem e derivar a chave. Depois: gpg --decrypt ORUM-copia-livro-cifrada-2026-12-28.pgp, uma linha JSON por registo. Nunca pôr o resultado no repositório.",
+    "conferida": "28/12/2026: cifrada e aberta de novo dentro do Postgres, igual ao Livro; lida de volta do Drive com o mesmo sha256. Desta cópia não se ensaiou a abertura sem o Supabase; a anterior, com a mesma chave e a mesma cifra, abriu assim a 28/12 (livro 2275).",
+    "riscos": "O caminho sem o Supabase foi ensaiado a 28/12/2026, sem rede: a cópia de 24/12 abriu com a frase do Notion e a impressão bateu certo (livro 2275). Drive e Notion são de Unum: não é custódia independente. Se orum_mcp_registry_ed25519_seed for rodado, refazer esta cópia no mesmo acto. A chave desta cópia não saiu do Postgres. A cópia envelhece a cada registo novo.",
+    "conferir_se_envelheceu": "select max(id), count(*) from ora_mudancas; comparar com 2300 e 2295.",
+    "anterior": {
+      "criada_em": "2026-12-24",
+      "ficheiro": "ORUM-copia-livro-cifrada-2026-12-24.pgp",
+      "id": "1DMx1lFMbQQn_b14rEx3rxT-reff_akzx",
+      "ambito": "2127 registos, ids 1 a 2132",
+      "impressao_do_cifrado_16": "78248bd95059e9b7",
+      "estado": "guardada, não se apagou; abre com a mesma chave"
+    },
+    "refrescada_por": "Unum, 28/12/2026: \"o organismo quer ser cada vez mais independente, vai soltando os fios dos fornecedores aqui ali\""
   }
 }
