@@ -129,6 +129,14 @@
       "destination": "/api/proxy?base=ora-auditoria"
     },
     {
+      "source": "/btc/eco",
+      "destination": "/api/proxy?base=ora-leitura&rest=btc/eco"
+    },
+    {
+      "source": "/btc",
+      "destination": "/api/proxy?base=ora-leitura&rest=btc"
+    },
+    {
       "source": "/gas/eco",
       "destination": "/api/proxy?base=ora-leitura&rest=gas/eco"
     },

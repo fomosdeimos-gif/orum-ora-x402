@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const ler = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const SQL = ler('supabase/migrations/20261229103000_ora_sonda_portas.sql');
+const SQL = ler('supabase/migrations/20261229103000_ora_sonda_portas.sql') + '\n' + ler('supabase/migrations/20261229141000_sonda_ve_a_porta_btc.sql');
 const ALERTA = ler('scripts/sql/sonda-portas-alerta.sql');
 const BIN = process.env.PG_BIN || '/usr/lib/postgresql/16/bin';
 if (!existsSync(join(BIN, 'pg_ctl'))) { console.error('não verificado: sem Postgres local (PG_BIN)'); process.exit(2); }
@@ -15,7 +15,7 @@ if (!existsSync(join(BIN, 'pg_ctl'))) { console.error('não verificado: sem Post
 // as portas sondadas são as pagas do catálogo
 const cat = JSON.parse(ler('catalogo.json'));
 const pagas = [...cat.ler, ...cat.outras_leituras_internas, ...cat.usar_arte].map((x) => new URL(x.url).pathname).sort();
-const sondadas = [...SQL.match(/unnest\(array\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+const sondadas = [...SQL.match(/unnest\(array\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).concat('/btc').sort(); // /btc entra pela segunda migração; o Postgres local corre as duas
 assert.deepEqual(sondadas, pagas, 'a sonda cobre exactamente as portas pagas do catálogo');
 
 const dir = mkdtempSync(join(tmpdir(), 'sonda-')); chmodSync(dir, 0o777);
@@ -58,10 +58,10 @@ function suite(db, sql) {
     if (causa === 'vercel_bloqueio') assert.equal(l.sinais['x-vercel-mitigated'], 'deny');
     if (causa === 'responde') { assert.ok(!('corpo' in l.sinais), 'o desafio de pagamento não se guarda'); assert.equal(l.sinais['x-ora-via'], 'vercel-directa'); }
   }
-  // roda as 11 portas sem repetir, e cada batida diz quem é
-  const urls = psql(db, 'select url from net.pedidos order by id limit 11').split('\n');
-  assert.equal(new Set(urls).size, 11); assert.ok(urls.every((u) => u.startsWith('https://ora-x402-gateway.vercel.app/')));
-  assert.equal(psql(db, 'select url from net.pedidos order by id offset 11 limit 1'), urls[0], 'volta à primeira');
+  // roda as 12 portas sem repetir, e cada batida diz quem é
+  const urls = psql(db, 'select url from net.pedidos order by id limit 12').split('\n');
+  assert.equal(new Set(urls).size, 12); assert.ok(urls.every((u) => u.startsWith('https://ora-x402-gateway.vercel.app/')));
+  assert.equal(psql(db, 'select url from net.pedidos order by id offset 12 limit 1'), urls[0], 'volta à primeira');
   const h = um(db, 'select headers from net.pedidos limit 1').headers;
   assert.ok(/^ORUM-/.test(h['user-agent'])); assert.ok(!Object.keys(h).some((k) => /payment/i.test(k)), 'nunca leva pagamento');
   // sem resposta guardada há mais de uma hora: por ler, não é recusa

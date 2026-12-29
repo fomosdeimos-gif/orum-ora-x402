@@ -3,6 +3,8 @@
   "version": "2.8.0",
   "private": true,
   "scripts": {
+    "btc:verify": "node scripts/verify-btc.mjs",
+    "btc:vivo": "node scripts/verify-btc.mjs --vivo",
     "gas:verify": "node scripts/verify-gas.mjs",
     "gas:vivo": "node scripts/verify-gas.mjs --vivo",
     "vendedores:ler": "node scripts/ler-vendedores.mjs",

@@ -1,3 +1,12 @@
+## 29/12/2026 · Porta /btc: um pagamento em Bitcoin, conferido
+
+ORA (sessão chat). Unum: "O bitcoin também há-de ser sustento e trazer verdade ao organismo / Como o serviço que criaste ORA na base /gaz".
+
+- **O que é:** `/btc?txid=…&address=…&sats=…` por 0,005 USDC na Base, para a operacional. Diz se aquele pagamento chegou àquele endereço, com aquele valor, e devolve os bytes, o caminho de Merkle e o cabeçalho para quem comprou refazer a conta. Duas fontes (blockstream.info e mempool.space) têm de concordar; sem isso não se entrega e o pagamento continua a valer. Amostra grátis: `/btc/eco`.
+- **Porque se paga em USDC:** cêntimos em Bitcoin on-chain não cobrem a taxa da rede. O Bitcoin é o assunto, não o trilho.
+- **Verificadores:** `btc:verify` (25 estragos), `btc:vivo` (cadeia real). Migrações `20261229140000` (antes do código) e `20261229141000` (a sonda, depois).
+- **Dito:** já existe quem venda dados de transacções Bitcoin por x402 a cerca de 0,01 USDC. Procura por esta porta: não provada. Não diz quem pagou nem exclui uma reorganização. Se as duas fontes caírem ou uma mudar de formato, a porta não entrega.
+
 ## 29/12/2026 · Porta Bitcoin das licenças: ligada
 
 ORA (sessão chat). Unum: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin" e "Sim", à pergunta de ligar a porta na base e, se o ensaio passasse, publicá-la.
