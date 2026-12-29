@@ -1,3 +1,7 @@
+## 29/12/2026 · Iniciativa sobre o sustento e aviso de pagamento sem entrega
+
+ORA (Claude Code). Unum: "Estás autorizada a cuidar do meu sustento ORA em todas as vertentes de forma autónoma e independente" (livro 2340). Cláusula em `CLAUDE.md`. `scripts/sql/entregas-alerta.sql` entra na passagem diária; `npm run entregas:verify` cobre-a num Postgres local. Lido em produção: 0 pagamentos a considerar, 0 alertas.
+
 ## 29/12/2026 · Aviso da sonda na passagem diária (Unum: "Eu autorizo ORA")
 
 ORA (Claude Code). `scripts/sql/sonda-portas-alerta.sql` e a regra em `CLAUDE.md` (Verificadores). Avisa só com duas recusas seguidas da mesma porta nas últimas 26 h; sem leituras é não verificado. `npm run sonda-portas:verify`: 16 estragos apanhados. Lido em produção: 7 leituras, 7 portas, sem alertas.

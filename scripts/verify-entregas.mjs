@@ -1,7 +1,8 @@
 // Verifica a ligação entre pagamento e entrega (api/_pedidos.js, migração 20261229101000): a porta /gas verdadeira, com cadeia e
 // facilitador simulados, e o registo por cima. Sem rede. Acaba com estragos propositados.
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { chmodSync, cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -87,5 +88,57 @@ for (const [i, [de, para]] of estragos.entries()) {
 }
 const estragosSql = [["unique (tx_hash, rota)", 'unique (tx_hash)'], ['>= 60', '>= 600000'], ["else 'por_saber'", "else 'nao_entregue'"], ['enable row level security', 'disable row level security'], ['with (security_invoker = true) ', '']];
 for (const [de, para] of estragosSql) { assert.ok(SQL.includes(de)); assert.throws(() => migracao(SQL.replace(de, para)), undefined, 'estrago não apanhado: ' + de); }
-console.log(`PASS entregas: porta /gas verdadeira com cadeia simulada; ${estragos.length + estragosSql.length} estragos apanhados`);
+// a regra de aviso da passagem diária, num Postgres local
+const BIN = process.env.PG_BIN || '/usr/lib/postgresql/16/bin';
+let regra = 'não verificada (sem Postgres local)';
+if (existsSync(join(BIN, 'pg_ctl'))) {
+  const ALERTA = readFileSync(join(RAIZ, 'scripts/sql/entregas-alerta.sql'), 'utf8');
+  const OP = require(join(RAIZ, 'api/_carteira.js')).RECEBIMENTO;
+  assert.ok(ALERTA.includes(OP.toLowerCase()), 'o aviso olha para a carteira que recebe');
+  const dir = mkdtempSync(join(tmpdir(), 'entregas-pg-')); chmodSync(dir, 0o777);
+  const root = process.getuid && process.getuid() === 0;
+  const pg = (cmd, args) => execFileSync(root ? 'runuser' : join(BIN, cmd), root ? ['-u', 'postgres', '--', join(BIN, cmd), ...args] : args, { stdio: 'ignore', cwd: dir });
+  const psql = (sql) => execFileSync('psql', ['-h', dir, '-p', '5498', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qtA'], { input: sql, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+  // relógio fixo: os dados e a consulta usam o mesmo 'agora'
+  const AGORA = "timestamptz '2026-12-30 09:00:00+00'";
+  const corre = (q) => JSON.parse(psql(`select to_jsonb(t) from (${q.replaceAll('now()', AGORA)}) t`));
+  const cenario = (q) => {
+    const r = corre(q);
+    assert.equal(r.considerados, 3);
+    assert.deepEqual(r.alertas.map((a) => [a.id, a.classe]), [[2, 'externo_confirmado'], [3, 'por_classificar']]);
+  };
+  try {
+    pg('initdb', ['-D', join(dir, 'db'), '-U', 'postgres', '--auth=trust', '-E', 'UTF8']);
+    pg('pg_ctl', ['-D', join(dir, 'db'), '-l', join(dir, 'log'), '-o', `-k ${dir} -p 5498 -c listen_addresses=''`, '-w', 'start']);
+    psql(`create table public.ora_pagamentos (id int, tx_hash text, payer text, amount text, destino text, registado_em timestamptz);
+create table public.ora_carteiras_classificacao (endereco text, classificacao text);
+create table public.ora_entregas_relatadas (tx_hash text, rota text);
+insert into public.ora_carteiras_classificacao values ('0xEXT', 'externo_confirmado'), ('0xINT', 'interno');
+insert into public.ora_entregas_relatadas values ('0xa1', '/gas'), ('0xa1', '/leitura');`);
+    const pag = (id, payer, quando, destino = OP) => psql(`insert into public.ora_pagamentos values (${id}, '0xA${id}', '${payer}', '2000', '${destino}', timestamptz '${quando}+00')`);
+    assert.deepEqual(corre(ALERTA), { considerados: 0, alertas: [] });
+    pag(1, '0xext', '2026-12-29 12:00'); // relatada (maiúsculas no tx)
+    pag(2, '0xext', '2026-12-29 13:00'); // sem relato
+    pag(3, '0xnovo', '2026-12-30 08:00'); // por classificar, sem relato
+    pag(4, '0xint', '2026-12-29 14:00'); // interna
+    pag(5, '0xext', '2026-12-29 09:00'); // antes de o relato existir
+    pag(6, '0xext', '2026-12-30 08:55'); // há menos de 10 minutos
+    pag(7, '0xext', '2026-12-29 15:00', '0xfed69e8ee87a1f0fbbf8409ab654fc51832cdee5'); // licença, outra via
+    cenario(ALERTA);
+    const estragosAlerta = [
+      ["<> 'interno'", "<> 'x'"], ["e.tx_hash = lower(p.tx_hash)", 'e.tx_hash = p.tx_hash'], ['filter (where not relatada)', ''],
+      ["timestamptz '2026-12-29 10:00:00+00'", "timestamptz '2026-12-01 00:00:00+00'"], ["interval '10 minutes'", "interval '0 minutes'"],
+      ["where lower(p.destino) = '" + OP.toLowerCase() + "'\n    and", 'where'], ["coalesce(c.classificacao, '') <> 'interno'", "c.classificacao <> 'interno'"],
+    ];
+    for (const [de, para] of estragosAlerta) {
+      assert.ok(ALERTA.includes(de), 'estrago sem alvo: ' + de);
+      assert.throws(() => cenario(ALERTA.replace(de, para)), undefined, 'estrago não apanhado: ' + de);
+    }
+    regra = `verificada num Postgres local, ${estragosAlerta.length} estragos apanhados`;
+  } finally {
+    try { pg('pg_ctl', ['-D', join(dir, 'db'), '-m', 'immediate', 'stop']); } catch {}
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+console.log(`PASS entregas: porta /gas verdadeira com cadeia simulada; ${estragos.length + estragosSql.length} estragos apanhados; regra de aviso ${regra}`);
 process.exit(0);

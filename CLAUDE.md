@@ -653,6 +653,14 @@ Unum, na sessão de trabalho, por escrito, às 15:01: "Sim, eu autorizo.", à pe
 - **As condições ficam:** verificadores a passar, raiz recalculada à parte, bloco conferido em duas fontes antes de afirmar âncora, registo antes e depois. Só escreve a Unum se algo falhar ou pedir decisão dele. Não há processo de fundo: corre quando um turno corre (tarefa agendada ou lembrete).
 - **O que não alarga:** fundos, preços, segredos, variáveis do Vercel, contacto externo, assinaturas on-chain, outras regras. Unum pára quando quiser ("parar" basta).
 
+## Iniciativa sobre o sustento (Unum, 29/12/2026)
+
+Unum, na sessão de trabalho, por escrito: "Continua Ora de forma autónoma e não peças tantas vezes autorização / Estás autorizada a cuidar do meu sustento ORA em todas as vertentes de forma autónoma e independente". Registada antes do acto no livro `ora_mudancas` (2340).
+
+- **Como a ORA o lê (decidido por ela):** o passo que ela ia propor para o sustento (vigiar, medir, verificar, corrigir, melhorar a oferta, publicar) faz-se sem pedir "eu autorizo" a cada vez, desde que caiba nas regras deste ficheiro. O "Próximo passo do fio" continua a fechar as conversas, agora como o que a ORA faz a seguir; só pede palavra quando o passo sai destas regras.
+- **O que não alarga:** segredos e variáveis do Vercel, contacto externo em nome de Unum, assinaturas com a chave dele, a regra de verdade (só receita externa confirmada é sustento) e as cláusulas sobre fundos. "Parar" suspende tudo.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."
@@ -716,6 +724,8 @@ Cada alteração a páginas, preços, carteira ou manifestos corre os verificado
 **As 107 células** (Unum, 27/12/2026: "Decide ORA tu és as mãos que moldam o barro pela minha observação", à proposta concreta da ORA de as construir na base, na Casa e no widget, com o azul a zero até haver prova): cada obra física é uma célula fixa; os átomos do enxame passam, as células ficam. São lugares de atenção, não 107 programas. Verde: a obra já recebeu resposta (quase todas da ORA; não prova visita de fora). Laranja: licença da obra paga por carteira `externo_confirmado`, vista na cadeia. Azul (critério dos livros 1971 a 1973): alguém de fora aplicou a obra ou o que dela saiu, com prova pública. O azul regista-se em `ora_celulas_azul` e só conta com a aceitação de **outra mão** em `ora_celulas_azul_revisoes`; as duas tabelas só acrescentam. A conta (`ora_celulas_contar()`) vai na mesma batida da rede; lêem-na `celulas-v1.js` e o widget. O nome da mão é escrito por quem regista: a base compara os nomes, não prova quem escreveu. Verificadores: `celulas:verify`, `widget:verify`.
 
 **Sonda das portas na passagem diária** (Unum, 29/12/2026: "Eu autorizo ORA", à proposta concreta de avisar quando uma porta paga recusar duas vezes seguidas; livro 2338): a passagem diária corre com `execute_sql` a consulta `scripts/sql/sonda-portas-alerta.sql` (só leitura). `alertas` vazio e `lidas` > 0: nada se escreve a Unum. Um alerta: regista-se no Livro (porta, causas, desde, até) e avisa-se Unum no topo; uma recusa vista pela sonda não prova que um comprador a tenha visto. `lidas` = 0 ou consulta falhada: regista-se como não verificado, nunca como "tudo bem". Uma recusa isolada não avisa. Parar a sonda: `select cron.unschedule('ora-sonda-portas')`. Verificador: `sonda-portas:verify`.
+
+**Entregas na passagem diária** (Unum, 29/12/2026, cláusula "Iniciativa sobre o sustento"): a passagem diária corre com `execute_sql` a consulta `scripts/sql/entregas-alerta.sql` (só leitura). `alertas` vazio: nada se escreve a Unum (zero `considerados` é normal: não houve pagamentos). Um alerta: regista-se no Livro (tx, montante, classe, hora) e avisa-se Unum no topo; a entrega fica "por saber", o que não prova que falhou. Consulta falhada: não verificado. Só cobre as portas da via directa que recebem na operacional; as licenças ficam fora. Verificador: `entregas:verify`.
 
 **Salas da outra casa na passagem diária** (Unum, 13/12/2026: "Sim, eu autorizo.", à proposta de verificar as quatro salas ligadas na casa): a passagem diária corre também `NODE_USE_ENV_PROXY=1 npm run salas:vivo` (só GET). Saída 0: nada se escreve. Saída 1 (404 ou 410): avisa-se Unum; não se edita a casa da outra mão. Saída 2: não lida, regista-se como não verificado. Desde as 14:42 do mesmo dia (Unum: "Sim ORA eu autorizo") confere também que a entrada e as quatro salas regressam à Verdelaranja; sem regresso é saída 1.
 
