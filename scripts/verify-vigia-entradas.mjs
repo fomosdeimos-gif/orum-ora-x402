@@ -34,7 +34,7 @@ function btcTx({ txid, vin, vout, confirmada = true, idadeS = 600 }) {
     status: confirmada ? { confirmed: true, block_height: 972700, block_time: Math.floor(AGORA / 1000) - idadeS } : { confirmed: false } };
 }
 // mundo: { logs, rpcFalha:{host:true}, logsFalham, sujos, btc: { 'mempool.space': {addr: [...]|'falha'}, blockstream: {...} } }
-function mundo({ logs = [], rpcFalha = {}, logsFalham = false, sujos = false, btc = {} } = {}) {
+function mundo({ logs = [], rpcFalha = {}, logsFalham = false, sujos = false, btc = {}, ritmo = () => 2, maxFatia = Infinity, semHora = false } = {}) {
   const f = async (url, init) => {
     url = String(url);
     const resp = (status, corpo) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo });
@@ -43,11 +43,12 @@ function mundo({ logs = [], rpcFalha = {}, logsFalham = false, sujos = false, bt
       if (rpcFalha[rpcHost] === true) return resp(403, null);
       const { method, params } = JSON.parse(init.body);
       if (method === 'eth_blockNumber') return resp(200, { result: hex(HEAD) });
-      if (method === 'eth_getBlockByNumber') return resp(200, { result: { timestamp: hex(Math.floor(AGORA / 1000) - (HEAD - parseInt(params[0], 16)) * 2) } });
+      if (method === 'eth_getBlockByNumber') return semHora ? resp(500, null) : resp(200, { result: { timestamp: hex(Math.floor(AGORA / 1000 - (HEAD - parseInt(params[0], 16)) * ritmo(HEAD - parseInt(params[0], 16)))) } });
       if (method === 'eth_getLogs') {
         if (logsFalham) return resp(200, { error: { message: 'invalid params' } });
         const [{ fromBlock, toBlock, topics }] = params;
         const de = parseInt(fromBlock, 16), ate = parseInt(toBlock, 16);
+        if (ate - de + 1 > maxFatia) return resp(200, { error: { message: 'range too large' } });
         const alvos = topics[2].map((x) => x.toLowerCase());
         return resp(200, { result: logs.filter((l) => parseInt(l.blockNumber, 16) >= de && parseInt(l.blockNumber, 16) <= ate && (sujos || alvos.includes(l.topics[2].toLowerCase()))) });
       }
@@ -108,6 +109,20 @@ async function suite(vigiar) {
   r = await correr(w);
   assert.equal(r.entradas.length, 0);
   assert.equal(r.ausencia_provada_na_janela, true, 'janela completa e vazia');
+
+  // 4b. O ritmo dos blocos vem da cadeia: a 200 ms (Denim, 05/11/2026), 5 h são 90 000 blocos e não 9 000.
+  const rapido = { ritmo: () => 0.2, logs: [log({ tx: '0x4b01', bloco: HEAD - 80000, de: DESCONHECIDO, para: OPERACIONAL, valor: 11 }), log({ tx: '0x4b02', bloco: HEAD - 95000, de: DESCONHECIDO, para: OPERACIONAL, valor: 12 })] };
+  for (const extra of [{}, { maxFatia: 2000 }]) {
+    r = await correr(mundo({ ...rapido, ...extra }));
+    assert.deepEqual(r.entradas.map((e) => e.tx), ['0x4b01'], 'há 4 h 27 min entra; há 5 h 17 min não');
+    assert.equal(r.leitura_completa.base, true);
+  }
+  // mudança de ritmo a meio da janela: 2 h a 200 ms, antes disso a 2 s
+  r = await correr(mundo({ ritmo: (d) => (d <= 36000 ? 0.2 : (7200 + (d - 36000) * 2) / d), logs: [log({ tx: '0x4b03', bloco: HEAD - 36000 - 5000, de: DESCONHECIDO, para: OPERACIONAL, valor: 13 })] }));
+  assert.deepEqual(r.entradas.map((e) => e.tx), ['0x4b03'], 'há 4 h 47 min, já no ritmo antigo');
+  // sem hora dos blocos não se supõe a janela
+  r = await correr(mundo({ semHora: true }));
+  assert.equal(r.leitura_completa.base, false); assert.equal(r.ausencia_provada_na_janela, false);
 
   // 5. RPC: o primeiro falha, o segundo serve.
   w = mundo({ rpcFalha: { 'base-rpc.publicnode.com': true }, logs: [log({ tx: '0xaaa7', bloco: blocoRecente, de: DESCONHECIDO, para: SAGRADA, valor: 3 })] });
@@ -246,7 +261,9 @@ await estraga('ignora a janela no Bitcoin', 'if (st.confirmed && Number(st.block
 await estraga('aceita qualquer token', 'if (minusculas(l.address) !== USDC) continue;', '');
 await estraga('aceita destinos que nao sao nossos', 'if (!VIGIADOS.base.includes(minusculas(para))) continue;', '');
 await estraga('nao tira duplicados', 'if (vistos.has(chave)) continue;', '');
-await estraga('janela da Base ignorada', 'Math.ceil(horas * BLOCOS_POR_HORA)', '100000000');
+await estraga('janela da Base ignorada', 'Math.floor(agora / 1000 - horas * 3600)', '0');
+await estraga('volta a supor 2 s por bloco', 'const n = Math.max(0, perto.n - passo), t = await horaDe(n);', 'return Math.max(0, altura - Math.ceil((topo.t - corte) / 2)); const n = 0, t = 0;');
+await estraga('desiste quando a fatia larga é recusada', 'a <= fim; a += estreita', 'a < ini; a += estreita');
 await estraga('falha de leitura conta como completa', 'return { entradas, completa: lacunas.length === 0, lacunas };', 'return { entradas, completa: true, lacunas };');
 await estraga('ausencia provada sem leitura completa', 'ausencia_provada_na_janela: todas.length === 0 && lacunas.length === 0', 'ausencia_provada_na_janela: todas.length === 0');
 await estraga('volta a notificar o que ja foi visto', 'const novas = todas.filter((e) => !vistos.has(minusculas(e.tx)));', 'const novas = todas;');

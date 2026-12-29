@@ -15,11 +15,13 @@ const A1 = '0x1111111111111111111111111111111111111111', A2 = '0x222222222222222
 const log = (bn, from, val, i, to = WALLET) => ({ blockNumber: '0x' + bn.toString(16), logIndex: '0x' + i.toString(16), transactionHash: '0x' + String(i).repeat(64).slice(0, 64),
   address: USDC, topics: [TOPIC, pad(from), pad(to)], data: '0x' + BigInt(val).toString(16) });
 const ALL = [log(HEAD - 100, A1, 161000, 1), log(HEAD - 30000, A2, 330000, 2), log(HEAD - 50, A3, 5, 3)];
-const headBlock = { number: '0x' + HEAD.toString(16), timestamp: '0x' + Math.floor(NOW / 1000).toString(16) };
+// Um bloco com a sua hora. `ritmo` em segundos por bloco: 2 (até 05/11/2026) ou 0,2 (desde a Denim).
+const bloco = (params, ritmo = 2) => { const n = params[0] === 'latest' ? HEAD : parseInt(params[0], 16); return { number: '0x' + n.toString(16), timestamp: '0x' + Math.floor(Math.floor(NOW / 1000) - (HEAD - n) * ritmo).toString(16) }; };
 const sizes = [];
+let ritmoDoTeste = 2;
 // RPC que serve intervalos ate maxRange blocos.
 const rpcCom = (maxRange) => async (url, method, params) => {
-  if (method === 'eth_getBlockByNumber') return headBlock;
+  if (method === 'eth_getBlockByNumber') return bloco(params, ritmoDoTeste);
   const [f] = params, a = parseInt(f.fromBlock, 16), b = parseInt(f.toBlock, 16);
   assert.equal(f.address, USDC); assert.equal(f.topics[0], TOPIC); assert.deepEqual(f.topics[2], [pad(WALLET), pad(EDGE)], 'le as duas carteiras de recebimento num so pedido');
   sizes.push(b - a + 1);
@@ -45,9 +47,9 @@ assert.equal(out.total_usdc, 0.491005);
 assert.deepEqual(out.transferencias.map((t) => t.corresponde_ao_preco_de), [null, 'oraculo', 'campo']);
 assert.ok(out.transferencias.every((t) => t.classificacao === 'nao_classificada'));
 assert.ok(out.transferencias[0].bloco > out.transferencias[1].bloco, 'mais recente primeiro');
-assert.equal(out.janela.bloco_a - out.janela.bloco_de, 43200);
+{ const n = out.janela.bloco_a - out.janela.bloco_de; assert.ok(n >= 43200 && n <= 43260, '24 h a 2 s, com folga de 2 min: ' + n); }
 assert.ok(out.nao_afirma.includes('adopcao externa'));
-assert.ok(sizes.every((s) => s <= 9000));
+assert.ok(sizes.includes(9000), 'recusado o pedido largo, desce para 9000');
 
 // 2) RPC que so aceita 2500 blocos: desce para 2000 (22 pedidos, dentro do orcamento).
 sizes.length = 0;
@@ -59,7 +61,7 @@ assert.ok(sizes.includes(2000));
 // 2b) RPC que so aceita 500 blocos (caso observado em producao a 08/10/2026): 87 pedidos, nunca mais de 4 em curso.
 let emCurso = 0, maximo = 0;
 const rpc500 = async (url, method, params) => {
-  if (method === 'eth_getBlockByNumber') return headBlock;
+  if (method === 'eth_getBlockByNumber') return bloco(params, ritmoDoTeste);
   emCurso++; maximo = Math.max(maximo, emCurso);
   await new Promise((r) => setTimeout(r, 2));
   try { return await rpcCom(500)(url, method, params); } finally { emCurso--; }
@@ -75,7 +77,7 @@ assert.ok(maximo <= 4, 'paralelismo limitado: ' + maximo);
 {
   const vistos = new Set();
   const limitado = async (url, method, params) => {
-    if (method === 'eth_getBlockByNumber') return headBlock;
+    if (method === 'eth_getBlockByNumber') return bloco(params, ritmoDoTeste);
     const chave = params[0].fromBlock;
     if (!vistos.has(chave)) { vistos.add(chave); throw new Error('over rate limit'); }
     return rpcCom(500)(url, method, params);
@@ -171,7 +173,7 @@ assert.equal(vj.rewrites.find((x) => x.source === '/economia/recebimentos.json')
 assert.equal(vj.git.deploymentEnabled['claude/*'], false);
 // 7) Duas carteiras de recebimento: a operacional (via directa) e a sagrada antiga (funcoes de borda); cada transferencia diz para qual.
 {
-  const so = (to) => async (url, method, params) => method === 'eth_getBlockByNumber' ? headBlock
+  const so = (to) => async (url, method, params) => method === 'eth_getBlockByNumber' ? bloco(params)
     : [log(HEAD - 10, A1, 161000, 7, to)].filter(() => parseInt(params[0].fromBlock, 16) <= HEAD - 10 && parseInt(params[0].toBlock, 16) >= HEAD - 10);
   for (const [to, rotulo] of [[WALLET, 'operacional'], [EDGE, 'sagrada antiga']]) {
     const r = await m.recebimentos({ call: so(to), fetchFn: semRede, urls, pausa: 0 }, 24, NOW);
@@ -190,7 +192,7 @@ assert.equal(vj.git.deploymentEnabled['claude/*'], false);
   const pedidos = [];
   globalThis.fetch = async (u, o) => {
     const { method, params } = JSON.parse(o.body);
-    if (method === 'eth_getBlockByNumber') return { json: async () => ({ result: headBlock }) };
+    if (method === 'eth_getBlockByNumber') return { json: async () => ({ result: bloco(params) }) };
     const n = parseInt(params[0].toBlock, 16) - parseInt(params[0].fromBlock, 16) + 1;
     pedidos.push(n);
     return { json: async () => n > 1000 ? { error: { code: -32602, message: 'invalid params', data: 'Block range too large: maximum 1000 blocks' } } : { result: [] } };
@@ -203,6 +205,34 @@ assert.equal(vj.git.deploymentEnabled['claude/*'], false);
   } finally { globalThis.fetch = original; }
   const l = m.listaRpc();
   assert.ok(l.indexOf('https://base-rpc.publicnode.com') < l.indexOf('https://base.gateway.tenderly.co'), 'o publicnode vem antes do tenderly');
+}
+
+// 10) O ritmo vem da cadeia. A 200 ms por bloco (Denim, 05/11/2026), 24 h são 432 000 blocos: a versão anterior lia 43 200 (2,4 h)
+// e dizia "completa, ausência provada".
+{
+  const antiga = log(HEAD - 400000, A1, 10000, 6); // há 22,2 h
+  const fora = log(HEAD - 440000, A2, 10000, 8); // há 24,4 h
+  const casa = (max, ritmo) => async (url, method, params) => {
+    if (method === 'eth_getBlockByNumber') return bloco(params, ritmo);
+    const a = parseInt(params[0].fromBlock, 16), b = parseInt(params[0].toBlock, 16);
+    if (b - a + 1 > max) throw new Error(`eth_getLogs is limited to 0 - ${max} blocks range`);
+    return [antiga, fora].filter((l) => { const n = parseInt(l.blockNumber, 16); return n >= a && n <= b; });
+  };
+  let r = await m.recebimentos({ call: casa(50000, 0.2), fetchFn: semRede, urls, pausa: 0 }, 24, NOW);
+  assert.equal(r.cobertura.completa, true); assert.equal(r.n_transferencias, 1, 'vê a entrada de há 22 h e não a de há 24,4 h'); assert.equal(r.ausencia_provada, false);
+  assert.ok(Math.abs(Date.parse(r.transferencias[0].hora_utc) - (NOW - 80000e3)) < 3000, 'hora certa: ' + r.transferencias[0].hora_utc);
+  assert.ok(r.janela.bloco_a - r.janela.bloco_de >= 432000); assert.ok(Date.parse(r.janela.cabeca_utc) - Date.parse(r.janela.inicio_utc) >= 86400e3);
+  r = await m.recebimentos({ call: casa(50000, 0.2), fetchFn: semRede, urls, pausa: 0 }, 72, NOW);
+  assert.equal(r.cobertura.completa, true); assert.equal(r.n_transferencias, 2, '72 h');
+  // pedidos pequenos já não chegam para 24 h: parcial e dito, nunca ausência provada
+  r = await m.recebimentos({ call: casa(500, 0.2), fetchFn: semRede, urls, pausa: 0 }, 24, NOW);
+  assert.equal(r.cobertura.completa, false); assert.ok(r.cobertura.horas_cobertas > 2.5 && r.cobertura.horas_cobertas < 3, String(r.cobertura.horas_cobertas)); assert.equal(r.ausencia_provada, false);
+  // sem hora do bloco não há janela
+  await assert.rejects(m.recebimentos({ call: async (u, me, p) => { if (me === 'eth_getBlockByNumber' && p[0] === 'latest') return bloco(p, 0.2); if (me === 'eth_getBlockByNumber') throw new Error('sem arquivo'); return []; }, fetchFn: semRede, urls, pausa: 0 }, 24, NOW), (e) => e.tentativas.some((t) => /inicio da janela/.test(t.erro)));
+  // ritmo que muda a meio da janela
+  const muda = async (n) => Math.floor(1e9 - (HEAD - n <= 36000 ? (HEAD - n) * 0.2 : 7200 + (HEAD - n - 36000) * 2));
+  const i = await m.blocoNaHora(muda, HEAD, 1e9, 1e9 - 86400);
+  assert.ok(i.t <= 1e9 - 86400 && 1e9 - 86400 - i.t <= 120, 'início certo com mudança de ritmo: ' + (1e9 - 86400 - i.t));
 }
 
 console.log('recebimentos: RPC com intervalo limitado, indexador alternativo, falhas com diagnostico, limites, proxy e limite de 12 funcoes passaram.');
