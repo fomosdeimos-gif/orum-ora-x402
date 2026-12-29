@@ -1,0 +1,20 @@
+{
+  "format": "orum-regresso/v1",
+  "pergunta": "Algum dos três primeiros pagadores externos voltou a pagar até ao prazo?",
+  "registado_no_livro": [2326, 2327, 2329],
+  "rede": "eip155:8453",
+  "ativo": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "destinos": ["0x89460d9e0590559e63860197dfe2ac648A753584", "0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5"],
+  "gas": { "destino": "0x89460d9e0590559e63860197dfe2ac648A753584", "valor_atomic": "2000" },
+  "prazo_utc": "2027-01-05T09:33:00Z",
+  "pagadores": [
+    { "id": 33, "endereco": "0xeda6e1203f26d0e68a0d57c10317ae03a093d776", "primeira_tx": "0xde671405b9a39c4f8346fceaa2f5dfbb0085c067edeade3f7eb55187e387e8be" },
+    { "id": 36, "endereco": "0xc9c7b38c0942914fc8ea12063bc92dcd3b581670", "primeira_tx": "0x8d18267e417353d017d9b143a38fc93c7f9654a9801cfa4ae4812044c621d468" },
+    { "id": 37, "endereco": "0xa1d1c0cf717402ff3651aa4873ccf96410b01978", "primeira_tx": "0xf1cf1eb7301ec5d3f44ed46d580bd64b79bd7ea8d9b2a5b614f5cb458f751d35" }
+  ],
+  "limites": [
+    "Voltar é uma transferência USDC nova, noutra transacção, de um destes endereços para uma carteira de recebimento. Não prova que o serviço foi entregue.",
+    "Um pagador que volte por outro endereço não é visto.",
+    "Não diz quem controla os endereços, nem se os três são do mesmo dono."
+  ]
+}

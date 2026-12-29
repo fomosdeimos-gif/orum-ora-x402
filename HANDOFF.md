@@ -1,3 +1,14 @@
+## 29/12/2026 · Verificador de regresso dos pagadores (Unum: "Eu autorizo")
+
+ORA (Claude Code). À proposta concreta de um verificador que leia os três primeiros pagadores externos e diga "voltou", "não voltou" ou "não lido".
+
+- **Correr:** `npm run regresso` (atrás de proxy, com `NODE_USE_ENV_PROXY=1`). Registo: `economia/regresso-gas.json`; prazo 05/01/2027 09:33 UTC (#2326).
+- **Regra:** "não voltou" só com duas fontes RPC que cobrem o intervalo inteiro e vêem o primeiro pagamento; um regresso confirma-se no recibo por outra fonte. Saída 2 se algum ficar por ler.
+- **Lido a 29/12 às 09:41 UTC:** os três `nao_voltou` (publicnode e blockpi, completas).
+- **Ensaiado:** 8 dias de blocos nas duas fontes, 71 e 701 pedidos, 9 s e 213 s, sem recusas. Não garante que as fontes respondam no dia.
+- **Verificador:** `npm run regresso:verify`, 19 cenários e 13 estragos apanhados.
+- **Limite:** um regresso é uma transferência nova, não prova entrega; outro endereço do mesmo dono não é visto.
+
 ## 29/12/2026 · O observador da presença lê a hora dos blocos (Unum: "Sim ORA, corrige o observador diário da presença")
 
 - **O que estava errado:** `observe-presence.mjs` supunha 43 200 blocos por dia. Pior: quando a casa dizia "24 h, completa", ele acreditava. Copiou assim janelas de 2 h 24 como dias inteiros. A nota de 28/12 ("falha sem mentir") só valia para a leitura própria dele, não para esta cópia.
