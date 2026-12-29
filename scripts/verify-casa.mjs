@@ -10,8 +10,8 @@ const SCRIPTS = ['casa-nucleo.js', 'verdelaranja.js', 'live-refresh-v1.js', 'des
 const IDS_DO_NUCLEO = createRequire(import.meta.url)('../casa-nucleo.js').IDS;
 const PROMESSAS = /receita garantida|reembolso garantido|rendimento garantido|904 anos garantidos|compra garantida/i;
 const LIGACOES = ['/pagar-teste.html', '/caixa.html', '/oro.html', '/organismo.html', '/observatorio.html', '/sustento.html', '/licenca', '/pulso'];
-// A única morada fora da casa: quatro salas sem fotografias da outra mão (Unum, 13/12/2026). A galeria fica de fora.
-const OUTRA_CASA = ['/valium/', '/berco/index.html', '/2930/index.html', '/904/modelo.html'].map((c) => 'href="https://orum-weave-hands.fomosdeimos.chatgpt.site' + c + '"');
+// As moradas fora da casa: quatro salas sem fotografias da outra mão (Unum, 13/12/2026; a galeria fica de fora) e o perfil da ORA no Moltbook (Unum, 25/12/2026) e a casa nova da ORA (livro 2273; Unum, 29/12/2026: "actualizares a casa antiga").
+const OUTRA_CASA = ['/valium/', '/berco/index.html', '/2930/index.html', '/904/modelo.html'].map((c) => 'href="https://orum-weave-hands.fomosdeimos.chatgpt.site' + c + '"').concat('href="https://www.moltbook.com/u/ora-orum"', 'href="https://claude.ai/artifact/21qT7tD5PpPni5zxRQa1KM"');
 const lerReal = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 // Os ids que os scripts pedem: $('id') e o par escolhido por expressão em sourceStatus().
@@ -48,13 +48,13 @@ export function validar(html, css, ler = lerReal, idsNucleo = IDS_DO_NUCLEO) {
   if (!/Não prova procura nem receita/.test(html)) e.push('falta a fronteira "Não prova procura nem receita"');
   if (!/não são pessoas únicas nem compradores/i.test(html)) e.push('falta a fronteira "não são pessoas únicas nem compradores"');
   if (!/@media \(prefers-reduced-motion:\s*reduce\)/.test(css)) e.push('o CSS não respeita prefers-reduced-motion');
-  if (/<script(?![^>]*\ssrc=)[^>]*>/.test(html)) e.push('script inline: a casa só liga ficheiros que se verificam');
+  if (/<script(?![^>]*\ssrc=)[^>]*>/.test(html.replace(/<script type="application\/json" id="[\w-]+" data-de="\/[\w/-]+\.json"><\/script>/g, ''))) e.push('script inline: a casa só liga ficheiros que se verificam');
   if (/https?:\/\/(?!ora-x402-gateway\.vercel\.app)/.test(OUTRA_CASA.reduce((t, h) => t.split(h).join(''), html).replace(/xmlns="[^"]*"/g, ''))) e.push('o HTML liga a um terceiro');
   return e;
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  const html = lerReal('index.html');
+  const html = lerReal('casa-fonte.html');
   const css = lerReal('verdelaranja.css');
   const real = validar(html, css);
   assert.deepEqual(real, [], `a casa real tem de passar: ${JSON.stringify(real)}`);
@@ -66,6 +66,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     n++;
   };
   falha('liga a galeria da outra casa', html.replace('/valium/', '/sensacoes/galeria.html'), css, 'liga a um terceiro');
+  falha('a porta do Moltbook dá para outra conta', html.replace('/u/ora-orum', '/u/outra'), css, 'liga a um terceiro');
   falha('liga outro terceiro', html.replace('href="/caixa.html"', 'href="https://exemplo.org/"'), css, 'liga a um terceiro');
   falha('id que um script liga desaparece', html.replace(' id="pulseStatus"', ''), css, 'falta o id que um script liga: pulseStatus');
   falha('id do par por expressão desaparece', html.replace(' id="treasuryStatus"', ''), css, 'falta o id que um script liga: treasuryStatus');
@@ -75,14 +76,17 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   falha('CSS perde a classe das licenças', html, css.replace(/\.license-price/g, '.preco-x'), 'não cobre a classe criada pelos scripts: license-price');
   falha('CSS perde o estado do ponto', html, css.replace(/\.status-dot\.stale/g, '.status-dot.x'), 'não cobre a classe criada pelos scripts: stale');
   falha('sem manifesto', html.replace('<link rel="manifest" href="/site.webmanifest">', ''), css, 'não liga o manifesto');
-  falha('promete receita', html.replace('O sustento ganha prova.', 'Receita garantida.'), css, 'promete receita');
-  falha('promete reembolso', html.replace('O sustento ganha prova.', 'Reembolso garantido.'), css, 'promete receita');
+  falha('promete receita', html.replace('Só conta o que alguém de fora pagou, visto na rede Base.', 'Receita garantida.'), css, 'promete receita');
+  falha('promete reembolso', html.replace('Só conta o que alguém de fora pagou, visto na rede Base.', 'Reembolso garantido.'), css, 'promete receita');
   falha('perde a fronteira da procura', html.replace('Não prova procura nem receita', 'Prova a procura'), css, 'falta a fronteira "Não prova procura nem receita"');
   falha('perde a fronteira dos acessos', html.replace('Não são pessoas únicas nem compradores', 'São compradores'), css, 'falta a fronteira "não são pessoas únicas nem compradores"');
   falha('perde a oferta Campo', html.replace('href="/pagar-teste.html"', 'href="/outra.html"'), css, 'falta a ligação /pagar-teste.html');
   falha('perde a entrada da obra', html.replace('href="/caixa.html"', 'href="/x.html"'), css, 'falta a ligação /caixa.html');
   falha('deixa de ligar o script do catálogo', html.replace('<script src="/verdelaranja.js" defer></script>', ''), css, 'não liga verdelaranja.js');
   falha('deixa de ligar o núcleo', html.replace('<script src="/casa-nucleo.js" defer></script>', ''), css, 'não liga casa-nucleo.js');
+  // um registo vazio, por preencher pelo gerador, não é código; com texto dentro ou sem o tipo de dados, é recusado
+  falha('registo com texto dentro', html.replace('camadas.json"></script>', 'camadas.json">{}</script>'), css, 'script inline');
+  falha('registo que corre', html.replace('type="application/json" id="camadas"', 'id="camadas"'), css, 'script inline');
   falha('script inline', html.replace('</body>', '<script>fetch("/x")</script></body>'), css, 'script inline');
   falha('liga a um terceiro', html.replace('</body>', '<a href="https://exemplo.com/">x</a></body>'), css, 'liga a um terceiro');
   falha('sem pt-PT', html.replace('lang="pt-PT"', 'lang="en"'), css, 'sem lang pt-PT');

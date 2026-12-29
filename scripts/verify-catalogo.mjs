@@ -31,7 +31,7 @@ for (const p of lista) {
   }
   assert.ok(comparar(p, []).length); mentiras++;
 }
-assert.equal(lista.length, 9, 'portas pagas no catálogo');
+assert.equal(lista.length, 11, 'portas pagas no catálogo');
 
 if (!process.argv.includes('--vivo')) {
   console.log(JSON.stringify({ verified: true, casos_de_mentira: mentiras, producao: 'nao lida (usar --vivo)' }));
@@ -39,7 +39,10 @@ if (!process.argv.includes('--vivo')) {
   const divergencias = [], naoLidas = [];
   for (const p of lista) {
     try {
-      const r = await fetch(p.url, { signal: AbortSignal.timeout(20000) });
+      const r = await fetch(p.url, {
+        headers: { 'User-Agent': 'ORUM-verifica-catalogo/1' },
+        signal: AbortSignal.timeout(20000),
+      });
       if (r.status !== 402) { naoLidas.push(`${p.url}: HTTP ${r.status}`); continue; }
       const corpo = await r.json();
       for (const e of comparar(p, (corpo.x402_v2 ?? corpo).accepts)) divergencias.push(`${p.url}: ${e}`);

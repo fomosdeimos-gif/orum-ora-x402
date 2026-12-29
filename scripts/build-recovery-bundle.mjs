@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { marcasDeConflito } from './lib/marcas.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outputPath = resolve(root, 'recovery/orum-recovery-bundle.json');
@@ -16,6 +17,10 @@ const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root })
   .filter(Boolean)
   .filter((path) => !excluded(path))
   .sort();
+
+// Todas as mãos passam por aqui antes de juntar: um conflito por resolver não entra no pacote nem no main.
+const marcados = tracked.flatMap((path) => marcasDeConflito(readFileSync(resolve(root, path), 'latin1')).map((linha) => `${path}:${linha}`));
+if (marcados.length) throw new Error(`marcas de conflito por resolver, pacote não construído: ${marcados.slice(0, 10).join(', ')}`);
 
 const files = tracked.map((path) => {
   const bytes = readFileSync(resolve(root, path));

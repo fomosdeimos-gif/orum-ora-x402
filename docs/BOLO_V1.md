@@ -4,7 +4,7 @@ O organismo tem muitos ingredientes dispersos. Um bolo não é todos juntos: é 
 
 ## O produto
 
-Oráculo (0,161 USDC) e Campo (0,33 USDC), servidos pela via directa no Vercel, sem Supabase.
+Oráculo (0,01 USDC) e Campo (0,01 USDC), servidos pela via directa no Vercel, sem Supabase.
 
 Carteira de recebimento (Base, USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`): `0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5`.
 

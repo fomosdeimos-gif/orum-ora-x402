@@ -1,5 +1,5 @@
 // Sonda de duração de /auditoria (04/11/2026, livro 1344; Unum: "Eu autorizo ORA").
-// Corre a createHandler REAL de api/_x402-directo.js com a Base simulada (um pagamento válido de 0,50 USDC, sem fundos)
+// Corre a createHandler REAL de api/_x402-directo.js com a Base simulada (um pagamento válido de 0,01 USDC, sem fundos)
 // contra o catálogo PÚBLICO real da Coinbase, e mede quanto demora um pedido pago de ponta a ponta.
 // Só faz GET ao catálogo público. Não paga, não assina, não usa segredos, não prova liquidação ao vivo.
 // Limite: a latência medida é a da máquina onde corre; na Vercel pode ser diferente. O plano Hobby corta aos 10 s.
@@ -19,7 +19,7 @@ const TX = '0x' + 'a'.repeat(64);
 
 const agora = Date.now();
 const rpc = async (method) => {
-  if (method === 'eth_getTransactionReceipt') return { status: '0x1', blockNumber: '0x64', logs: [{ address: d.USDC_BASE.toLowerCase(), topics: [d.TRANSFER_TOPIC, pad('0x1111111111111111111111111111111111111111'), pad(d.WALLET)], data: '0x' + (500000n).toString(16) }] };
+  if (method === 'eth_getTransactionReceipt') return { status: '0x1', blockNumber: '0x64', logs: [{ address: d.USDC_BASE.toLowerCase(), topics: [d.TRANSFER_TOPIC, pad('0x1111111111111111111111111111111111111111'), pad(d.WALLET)], data: '0x' + (10000n).toString(16) }] };
   if (method === 'eth_getBlockByNumber') return { timestamp: '0x' + Math.floor((agora - 60000) / 1000).toString(16) };
   throw new Error('inesperado ' + method);
 };

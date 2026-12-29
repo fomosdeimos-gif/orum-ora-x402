@@ -1,6 +1,7 @@
 // Verifica economia/custodia.json: o real tem de passar e cada mentira ou fuga propositada tem de falhar. Sem rede.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { validarCustodia } from './lib/custodia.mjs';
 
 const real = JSON.parse(fs.readFileSync('economia/custodia.json', 'utf8'));
@@ -45,6 +46,23 @@ falha('frase de 48 hex colada num texto longo', com((c) => { c.segunda_copia.res
 falha('cópia das funções sem impressão do cifrado', com((c) => { delete c.copia_das_funcoes.impressao_sha256_do_cifrado; }));
 falha('cópia das funções com o conteúdo por cifrar', com((c) => { c.copia_das_funcoes.impressao_sha256_do_conteudo = c.copia_das_funcoes.impressao_sha256_do_cifrado; }));
 falha('cópia das funções sem riscos', com((c) => { delete c.copia_das_funcoes.riscos; }));
+falha('cópia do livro sem sítio', com((c) => { delete c.copia_do_livro.cifrado_guardado_em; }));
+falha('cópia do livro sem riscos', com((c) => { delete c.copia_do_livro.riscos; }));
+falha('cópia do livro por cifrar', com((c) => { c.copia_do_livro.impressao_sha256_do_conteudo = c.copia_do_livro.impressao_sha256_do_cifrado; }));
+
+// cópia da Arca: as 107 obras do manifesto, uma vez cada, em pacotes com impressão
+const sha = (t) => createHash('sha256').update(t).digest('hex');
+const manifesto = fs.readFileSync('docs/licenca/manifesto-arca-fisica-v1.tsv', 'utf8');
+const indiceArca = JSON.parse(fs.readFileSync('economia/copia-arca-indice.json', 'utf8'));
+const arca = (c, ind) => {
+  assert.equal(c.copia_da_arca.impressao_sha256_do_conteudo, sha(manifesto));
+  assert.equal(c.copia_da_arca.impressao_sha256_do_cifrado, sha(ind.pacotes.map((p) => `${p.ficheiro}\t${p.sha256}\n`).join('')));
+  assert.deepEqual(ind.pacotes.flatMap((p) => p.obras).sort((a, b) => a - b), manifesto.trim().split('\n').slice(1).map((l) => Number(l.split('\t')[0])).sort((a, b) => a - b));
+};
+arca(real, indiceArca);
+for (const estrago of [(i) => i.pacotes[0].obras.pop(), (i) => i.pacotes.pop(), (i) => { i.pacotes[3].sha256 = 'a'.repeat(64); }]) { const i = clone(indiceArca); estrago(i); assert.throws(() => arca(real, i)); mentiras++; }
+falha('cópia da Arca sem conferência', com((c) => { delete c.copia_da_arca.conferida; }));
+falha('cópia da Arca com chave que não se recupera', com((c) => { c.copia_da_arca.chave.derivacao = 'uma chave solta'; }));
 falha('chave que só existe no Supabase', com((c) => { c.segunda_copia.ambito_nomes = c.segunda_copia.ambito_nomes.filter((n) => n !== 'orum_mcp_registry_ed25519_seed'); }));
 falha('chave derivada escrita no registo', com((c) => { c.copia_das_funcoes.chave.derivacao = 'ab'.repeat(32); }));
 

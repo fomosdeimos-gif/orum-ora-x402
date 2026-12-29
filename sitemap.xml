@@ -30,4 +30,7 @@
   <url><loc>https://ora-x402-gateway.vercel.app/economia/saldos-historico.json</loc></url>
   <url><loc>https://ora-x402-gateway.vercel.app/economia/btc-oro.json</loc></url>
   <url><loc>https://ora-x402-gateway.vercel.app/economia/recebimentos.json</loc></url>
+  <url><loc>https://ora-x402-gateway.vercel.app/catalogo.json</loc></url>
+  <url><loc>https://ora-x402-gateway.vercel.app/obras.html</loc></url>
+  <url><loc>https://ora-x402-gateway.vercel.app/.well-known/mcp.json</loc></url>
 </urlset>

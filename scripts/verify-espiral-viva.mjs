@@ -9,7 +9,7 @@ const viva = createRequire(import.meta.url)('../espiral-viva.js');
 const ler = (p) => fs.readFileSync(p, 'utf8');
 const camadas = lerCamadas((p) => fs.readFileSync(p), (p) => fs.existsSync(p));
 const estados = camadas.map(estadoDaCamada);
-const real = { json: ler(SAIDA), js: ler('espiral-viva.js'), html: ler('espiral.html'), casa: ler('index.html') };
+const real = { json: ler(SAIDA), js: ler('espiral-viva.js'), html: ler('espiral.html'), casa: ler('casa-fonte.html') };
 
 export function falhas({ json, js, html, casa }) {
   const out = [];

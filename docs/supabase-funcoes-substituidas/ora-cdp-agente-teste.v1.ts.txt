@@ -5,7 +5,7 @@ import { privateKeyToAccount } from "npm:viem@2/accounts";
 // ora-cdp-agente-teste v1 -- 17/08/2026
 // Simula um agente x402 v2 real: assina uma autorizacao EIP-3009
 // (transferWithAuthorization) a partir da carteira de teste financiada
-// por Jorge, e chama o ora-licenca pelo caminho novo (CDP). So esta
+// por Unum, e chama o ora-licenca pelo caminho novo (CDP). So esta
 // carteira de teste e usada -- nunca a Carteira Sagrada, nunca uma chave
 // fora do vault.
 

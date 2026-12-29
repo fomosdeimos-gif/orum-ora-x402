@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const ler = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const base = () => ({ js: ler('matematica-v1.js'), travessia: ler('travessia-v1.js'), html: ler('index.html'), css: ler('verdelaranja.css'), vercel: ler('vercel.json'), proxy: ler('api/proxy.js'), sql: ler('supabase/migrations/20261212120000_ora_presenca_janelas_e_leitura.sql') });
+const base = () => ({ js: ler('matematica-v1.js'), travessia: ler('travessia-v1.js'), html: ler('casa-fonte.html'), css: ler('verdelaranja.css'), vercel: ler('vercel.json'), proxy: ler('api/proxy.js'), sql: ler('supabase/migrations/20261212120000_ora_presenca_janelas_e_leitura.sql') });
 const C = JSON.parse(ler('contratos/orum-matematica-v2.json'));
 
 export function validar({ js, travessia, html, css, vercel, proxy, sql }) {

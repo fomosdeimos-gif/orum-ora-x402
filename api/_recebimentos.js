@@ -26,24 +26,27 @@ const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a
 // (observado a 08/10/2026: mainnet.base.org 500 blocos, 1rpc 50, blastapi 10, drpc recusa) e dão
 // no máximo leitura parcial, sempre declarada em `cobertura`.
 // A ordem conta: o publicnode foi o único a cobrir 72 h (medido a 12/12/2026) e vem antes do tenderly,
-// que serve de reserva (24 h em blocos de 1000) e não deve gastar o prazo primeiro.
-const RPCS = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.gateway.tenderly.co',
+// que serve de reserva e não deve gastar o prazo primeiro. Desde 28/12/2026 vem também antes do mainnet.base.org: com blocos de
+// 200 ms, 24 h são 432 000 blocos; em pedidos de 500 só se cobrem ~2,8 h e gasta-se o prazo dos outros.
+const RPCS = ['https://base-rpc.publicnode.com', 'https://mainnet.base.org', 'https://base.gateway.tenderly.co',
   'https://base.drpc.org', 'https://1rpc.io/base'];
 // O URL com chave nunca aparece nas respostas.
 const nomeRpc = (u) => (process.env.BASE_RPC_URL && u === process.env.BASE_RPC_URL ? 'BASE_RPC_URL (ambiente)' : u);
 const listaRpc = () => (process.env.BASE_RPC_URL ? [process.env.BASE_RPC_URL, ...RPCS] : RPCS);
 const INDEXADOR = 'https://base.blockscout.com/api/v2';
-const BLOCK_S = 2;
-const TAMANHOS = [9000, 2000, 1000, 500];
-const MAX_PEDIDOS = 100; // 24 h = 87 pedidos de 500 blocos
-const MIN_COBERTURA_BLOCOS = 1800; // menos de ~1 h lida não conta como leitura
+// O ritmo dos blocos NÃO é uma constante: a Base passou de 2 s para 200 ms a 05/11/2026 (Denim). Até 28/12/2026 este ficheiro
+// contava 2 s por bloco, lia 2,4 h e dizia "24 h, completa, ausência provada". A janela sai agora da hora escrita nos blocos.
+const TAMANHOS = [50000, 9000, 2000, 1000, 500]; // o publicnode aceita 50 000 (medido a 28/12/2026)
+const MAX_PEDIDOS = 100;
+const MIN_COBERTURA_S = 3600; // menos de 1 h lida não conta como leitura
+const FOLGA_S = 120; // a janela pode começar até 2 min mais cedo, nunca mais tarde
 const PARALELO = 4; // o mainnet.base.org responde "over rate limit" com 16 em paralelo (observado em 08/10/2026)
 const UA = 'ora-x402-gateway/1.0 (+https://ora-x402-gateway.vercel.app)';
 const PRAZO_MS = 7000; // o plano Hobby corta as funções aos 10 s
 const MAX_HORAS = 72;
 const MAX_ROWS = 200;
 const MAX_PAGINAS = 6;
-const PRECOS = { '161000': 'oraculo', '330000': 'campo' };
+const PRECOS = { '161000': 'oraculo', '330000': 'campo', '10000': 'preco_unico', '2000': 'gas' }; // 10000 desde 23/12/2026: todas as portas; os outros são os preços anteriores
 
 const pad = (a) => '0x' + a.toLowerCase().replace(/^0x/, '').padStart(64, '0');
 const curto = (e) => String((e && e.message) || e).slice(0, 160);
@@ -61,6 +64,28 @@ async function chamarRpc(url, method, params, ms) {
     throw new Error((j.error.message || 'rpc error') + (d ? ': ' + d[0] : ''));
   }
   return j.result;
+}
+
+// Primeiro bloco da janela: um bloco com hora <= corte e, se der, a menos de FOLGA_S dele. Se não se achar, falha: não se supõe.
+async function blocoNaHora(horaDe, latest, latestTs, corte) {
+  let passo = 1000, perto = { n: latest, t: latestTs }, bom = null;
+  for (let i = 0; i < 8; i++) {
+    const n = Math.max(0, perto.n - passo), t = await horaDe(n);
+    if (!Number.isFinite(t) || t > perto.t) throw new Error('hora de bloco invalida');
+    if (t <= corte) { bom = { n, t }; if (corte - t <= FOLGA_S) return bom; }
+    else perto = { n, t };
+    if (n === 0 && !bom) return { n, t };
+    if (bom) { // o corte está entre `bom` e `perto`: interpola, com margem para o lado antigo
+      const alvo = Math.floor(bom.n + (corte - FOLGA_S / 2 - bom.t) * (perto.n - bom.n) / (perto.t - bom.t));
+      if (alvo <= bom.n) return bom;
+      passo = perto.n - Math.min(alvo, perto.n - 1);
+    } else { // ainda dentro da janela: extrapola com o ritmo medido, com 30 s de margem
+      const ritmo = Math.max((latestTs - t) / (latest - n), 0.01);
+      passo = Math.ceil((t - corte + 30) / ritmo);
+    }
+  }
+  if (bom) return bom;
+  throw new Error('inicio da janela nao encontrado');
 }
 
 // Percorre as janelas da mais recente para a mais antiga, em lotes pequenos; pára à primeira
@@ -102,7 +127,17 @@ async function viaRpc({ call, urls, pausa = 120 }, horas, limite) {
     catch (e) { tentativas.push({ fonte: nomeRpc(url), erro: 'cabeca: ' + curto(e) }); continue; }
     const latest = parseInt(head.number, 16);
     const latestTs = Number(BigInt(head.timestamp));
-    const from = Math.max(0, latest - Math.ceil((horas * 3600) / BLOCK_S));
+    let inicio;
+    try {
+      inicio = await blocoNaHora(async (n) => {
+        const pede = () => call(url, 'eth_getBlockByNumber', ['0x' + n.toString(16), false], ms());
+        let b; try { b = await pede(); } catch (e) { if (!limiteDeTaxa(e) || Date.now() + 600 >= limite) throw e; await new Promise((r) => setTimeout(r, 300)); b = await pede(); }
+        return Number(BigInt(b.timestamp));
+      }, latest, latestTs, latestTs - horas * 3600);
+    } catch (e) { tentativas.push({ fonte: nomeRpc(url), erro: 'inicio da janela: ' + curto(e) }); continue; }
+    const from = inicio.n;
+    // hora de um bloco entre o início e a cabeça, por interpolação entre duas horas lidas
+    const horaDoBloco = (n) => (latest === from ? latestTs : inicio.t + (n - from) * (latestTs - inicio.t) / (latest - from));
     const pedir = async ([a, b]) => {
       const params = [{ fromBlock: '0x' + a.toString(16), toBlock: '0x' + b.toString(16), address: USDC_BASE,
         topics: [TRANSFER_TOPIC, null, CARTEIRAS.map(pad)] }];
@@ -121,16 +156,16 @@ async function viaRpc({ call, urls, pausa = 120 }, horas, limite) {
       const { lidas, erro } = await varrer(pedir, ranges.slice(0, MAX_PEDIDOS), PARALELO, pausa, limite);
       const completa = lidas.length === ranges.length;
       const blocoDe = lidas.length ? lidas[lidas.length - 1].range[0] : null;
-      const cobertos = lidas.length ? latest - blocoDe + 1 : 0;
-      if (lidas.length && (completa || cobertos >= MIN_COBERTURA_BLOCOS)) {
+      const cobertos = lidas.length ? latestTs - horaDoBloco(blocoDe) : 0; // segundos
+      if (lidas.length && (completa || cobertos >= MIN_COBERTURA_S)) {
         const brutos = lidas.flatMap((x) => x.logs).map((l) => {
           const bn = parseInt(l.blockNumber, 16);
-          return { tx: l.transactionHash, bloco: bn, logIndex: parseInt(l.logIndex, 16), ts: (latestTs - (latest - bn) * BLOCK_S) * 1000,
+          return { tx: l.transactionHash, bloco: bn, logIndex: parseInt(l.logIndex, 16), ts: Math.round(horaDoBloco(bn)) * 1000,
             de: '0x' + l.topics[1].slice(-40), para: '0x' + l.topics[2].slice(-40), atomic: BigInt(l.data).toString() };
         });
-        const r = { brutos, origem: { tipo: 'rpc-base-publico', rpc: nomeRpc(url), hora: 'estimada (2 s por bloco)' },
-          janela: { bloco_de: blocoDe, bloco_a: latest, cabeca_utc: new Date(latestTs * 1000).toISOString() },
-          cobertura: { completa, horas_pedidas: horas, horas_cobertas: Math.round((cobertos * BLOCK_S / 3600) * 10) / 10,
+        const r = { brutos, origem: { tipo: 'rpc-base-publico', rpc: nomeRpc(url), hora: 'interpolada entre a hora do primeiro bloco da janela e a do ultimo' },
+          janela: { bloco_de: blocoDe, bloco_a: latest, inicio_utc: new Date(Math.round(horaDoBloco(blocoDe)) * 1000).toISOString(), cabeca_utc: new Date(latestTs * 1000).toISOString() },
+          cobertura: { completa, horas_pedidas: horas, horas_cobertas: Math.round((cobertos / 3600) * 10) / 10,
             motivo: completa ? null : curto(erro || 'orcamento de pedidos') } };
         if (completa) return r;
         if (!melhorParcial || cobertos > melhorParcial.cobertos) melhorParcial = { ...r, cobertos };
@@ -228,6 +263,7 @@ function createHandler({ call = chamarRpc, fetchFn = (...a) => fetch(...a), urls
 module.exports = createHandler();
 module.exports.createHandler = createHandler;
 module.exports.recebimentos = recebimentos;
+module.exports.blocoNaHora = blocoNaHora;
 module.exports.chamarRpc = chamarRpc;
 module.exports.listaRpc = listaRpc;
 // leitor com as fontes por defeito (RPC publico ou BASE_RPC_URL, e indexador), para outros modulos

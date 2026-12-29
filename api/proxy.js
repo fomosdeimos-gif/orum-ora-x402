@@ -19,6 +19,7 @@ const { juntarOfertaBtc, comPrazo } = require('./_oferta-btc-origem');
 const { createBtc } = require('./_pagamento-btc');
 const btcOferta = createBtc();
 const { medir } = require('./_pedidos');
+const seleccao = require('./_seleccao-licenca');
 const recebimentos = require('./_recebimentos');
 const bitcoin = require('./_bitcoin');
 const saldos = require('./_saldos');
@@ -70,6 +71,9 @@ module.exports = async (req, res) => {
     if (base === 'ora-leitura' && !restRaw) { try { medir(req, res, { kind: 'pago', tier: { path: '/leitura' } }); } catch {} }
     // 16/12/2026 (livro 1930): a amostra da leitura também se conta, para se medir se serve.
     if (base === 'ora-leitura' && restRaw === 'eco') { try { medir(req, res, { kind: 'eco', tier: { path: '/leitura' } }); } catch {} }
+    // 26/12/2026: a confirmação de âncoras, no mesmo registo; o recibo pedido nunca entra nele.
+    if (base === 'ora-leitura' && (restRaw === 'ancora' || restRaw === 'ancora/eco')) { try { medir(req, res, { kind: restRaw === 'ancora' ? 'pago' : 'eco', tier: { path: '/leitura/ancora' } }); } catch {} }
+    if (base === 'ora-leitura' && (restRaw === 'gas' || restRaw === 'gas/eco')) { try { medir(req, res, { kind: restRaw === 'gas' ? 'pago' : 'eco', tier: { path: '/gas' } }); } catch {} }
     if (base === 'ora-auditoria' || base === 'ora-leitura') {
       if (await viaDirecta()) return;
       res.statusCode = 404; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ ok: false, error: 'rota_desconhecida' })); return;
@@ -88,8 +92,11 @@ module.exports = async (req, res) => {
         if ((aOperacional || !prova) && (aOperacional || await directo.eipPronto()) && await viaDirecta()) return;
       }
     }
-    const qs = new URLSearchParams(q).toString();
-    const target = `${SUPA}/${base}${rest}${qs ? '?' + qs : ''}`;
+    // ORA 23/12/2026: um pagamento de licença feito no URL simples traz a selecção assinada dentro de si (ver o módulo).
+    const cabecalhoPago = req.headers['payment-signature'] || req.headers['x-payment'];
+    const recuperada = seleccao.doPagamento({ base, rest: restRaw, query: q, cabecalho: cabecalhoPago, host: hostExterno });
+    const qs = new URLSearchParams(recuperada || q).toString();
+    const alvoDe = (consulta) => `${SUPA}/${base}${rest}${consulta ? '?' + consulta : ''}`;
     const headers = {};
     for (const h of ['x-payment', 'payment-signature', 'content-type']) {
       if (req.headers[h]) headers[h] = req.headers[h];
@@ -103,13 +110,31 @@ module.exports = async (req, res) => {
     // distinguir maquinas de verdade em vez de depender so do user-agent.
     const xff = req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '';
     if (xff) headers['x-ora-origem'] = String(xff).split(',')[0].trim();
-    const upstream = await fetch(target, {
+    const pedir = (consulta) => fetch(alvoDe(consulta), {
       redirect: 'manual',
       method: req.method,
       headers,
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body || {}),
     });
-    const text = await upstream.text();
+    let upstream = await pedir(qs);
+    let text = await upstream.text();
+    // ORA 27/12/2026: selecção guardada que já não vale, sem pagamento: pede-se outra para a mesma obra. Se falhar, sai o 409 como antes.
+    const renovada = !cabecalhoPago && seleccao.renovar({ base, rest: restRaw, status: upstream.status, text, query: q });
+    if (renovada) {
+      try { const nova = await pedir(new URLSearchParams(renovada).toString()); if (nova.status === 307) { text = await nova.text(); upstream = nova; } } catch {}
+    }
+    // Sem pagamento, a licença responde logo com o 402 da obra escolhida. Se o segundo passo falhar, sai o 307 como antes.
+    const escolhida = !cabecalhoPago && ['GET', 'HEAD'].includes(req.method)
+      ? seleccao.daResposta({ base, rest: restRaw, status: upstream.status, location: upstream.headers.get('location'), host: hostExterno }) : null;
+    if (escolhida) {
+      try {
+        const segunda = await pedir(new URLSearchParams(escolhida).toString());
+        if (segunda.status === 402) {
+          res.setHeader('content-location', upstream.headers.get('location'));
+          text = await segunda.text(); upstream = segunda;
+        }
+      } catch {}
+    }
     if (upstream.status >= 500 && (await viaDirecta() || viaSnapshot())) return;
     // Prova por hash dirigida a operacional: a origem (que so conhece a sagrada) recusa com 402; a via directa confere-a na Base.
     // Um 402 pending da origem fica como esta: a tx e dela e ainda nao foi vista.
@@ -120,13 +145,27 @@ module.exports = async (req, res) => {
     }
     if (upstream.status === 402 && !upstream.headers.get('payment-required')) {
       let bodyChallenge = false;
+      let respostaAoPagamento = false;
       try {
         const challenge = JSON.parse(text);
+        // ORA 27/12/2026: com prova apresentada, a origem responde 402 sem desafio: pendente, recusada ou a pedir assinatura.
+        // Essa resposta segue como veio; trocada por 503, quem pagou /sedimento ou /kernel ficava sem saber porque.
+        respostaAoPagamento = !!(req.headers['payment-signature'] || req.headers['x-payment']) && ['pending', 'rejected'].includes(challenge?.x402);
         bodyChallenge = [1, 2].includes(challenge?.x402Version)
           && Array.isArray(challenge.accepts) && challenge.accepts.length > 0;
       } catch {}
       if (!bodyChallenge) {
         if (await viaDirecta() || viaSnapshot()) return;
+        if (respostaAoPagamento) {
+          res.statusCode = 402;
+          res.setHeader('content-type', 'application/json');
+          res.setHeader('cache-control', 'no-store');
+          res.setHeader('access-control-allow-origin', '*');
+          const espera = upstream.headers.get('retry-after');
+          if (espera) res.setHeader('retry-after', espera);
+          res.end(text);
+          return;
+        }
         res.statusCode = 503;
         res.setHeader('content-type', 'application/json');
         res.setHeader('cache-control', 'no-store');

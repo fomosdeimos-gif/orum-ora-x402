@@ -3,4 +3,6 @@ const source=fs.readFileSync(new URL('../horizonte-2030-v1.js',import.meta.url),
 const base=evaluate({sinais:{acessos_24h:208,reconhecidas:7144}},{payments:{external_confirmed_count:0,external_confirmed_usdc:0}},{stats:{scored:0}},new Date('2026-09-01T00:00:00Z'));
 assert.equal(base.schema,'horizonte-2030/v2');assert.equal(base.trajectories[0].status,'presença observada');assert.equal(base.trajectories[1].status,'condição ainda não observada');assert.equal(base.trajectories[2].status,'desconhecido · sem_fonte_de_custos_real_no_organismo');assert.equal(base.balance_index,null);assert.equal(base.observed.sustenance.usdc_externo_total,0);
 const external=evaluate({sinais:{reconhecidas:7144}},{payments:{external_confirmed_count:1,external_confirmed_usdc:1.5}},{stats:{scored:20}});
-assert.equal(external.trajectories[1].status,'primeira liquidação externa observada');assert.equal(external.balance_index,null);console.log('horizonte-2030/v2: ok');
+assert.equal(external.trajectories[1].status,'primeira liquidação externa observada');assert.equal(external.balance_index,null);
+const C={lido:true,linha:'5 de 7 lidas.',falta:'Falta ler duas.'},com=evaluate({sinais:{reconhecidas:7144}},{payments:{}},{},new Date(),C);assert.equal(com.trajectories[2].status,'conta dos custos por fechar');assert.ok(com.gates[3].test.includes('5 de 7 lidas. Falta ler duas.')&&com.trajectories[2].condition.includes('Falta ler duas.'));assert.equal(com.balance_index,null);assert.ok(external.gates[3].test.includes('por ler'));
+console.log('horizonte-2030/v2: ok');

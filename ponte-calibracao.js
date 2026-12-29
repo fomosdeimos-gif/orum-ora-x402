@@ -22,6 +22,8 @@
       $('comparisonZero').textContent = score(data.scores?.always_no_event);
       $('comparisonHalf').textContent = score(data.scores?.constant_half);
       $('comparisonMeaning').textContent = data.interpretation;
+      const m = data.scores?.model, z = data.scores?.always_no_event, ha = typeof m === 'number' && typeof z === 'number';
+      $('comparisonVerdict').textContent = !ha ? 'Quem acerta mais: por ler.' : m < z ? 'Nestes pares, o modelo errou menos do que dizer sempre «não acontece».' : m > z ? 'Nestes pares, dizer sempre «não acontece» errou menos do que o modelo. Não há capacidade demonstrada.' : 'Nestes pares, o modelo e dizer sempre «não acontece» erraram o mesmo.';
       $('comparisonCoverage').textContent = data.coverage.paired + ' pares comparados · ' + data.coverage.final_predictions + ' previsões finais disponíveis · ' + data.coverage.simulation_samples + ' amostras de simulação.';
       $('comparisonEventRate').textContent = typeof data.observed_event_rate === 'number' ? 'Eventos observados: ' + (100*data.observed_event_rate).toLocaleString('pt-PT',{maximumFractionDigits:4}) + '% dos pares. Sinal de pagamento não equivale a receita.' : 'Taxa de eventos ainda desconhecida.';
       $('comparisonLimit').textContent = data.coverage.unpaired_predictions > 0 ? data.coverage.unpaired_predictions + ' previsões finais ainda fora da comparação por falta de amostras. Os resultados apresentados referem-se aos primeiros pares.' : 'A comparação cresce apenas enquanto existirem amostras para emparelhar.';

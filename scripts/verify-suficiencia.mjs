@@ -8,6 +8,9 @@ const regua = JSON.parse(fs.readFileSync('economia/regua-do-valor.json', 'utf8')
 const ESTADOS = new Set(['verdadeiro', 'falso', 'nao_avaliavel']);
 const IDS = ['custos_todos_lidos', 'receita_cobre_custos', 'sustento_chegou', 'conferivel_sem_a_ora'];
 
+// A avaliação do último mês; as anteriores ficam como foram escritas.
+const ultima = (r) => r[Object.keys(r).filter((k) => /^avaliacao_\d{4}_\d{2}$/.test(k)).sort().at(-1)];
+
 function resultadoDe(a) {
   const e = IDS.map((id) => a[id].estado);
   if (e.every((x) => x === 'verdadeiro')) return 'suficiente';
@@ -26,7 +29,7 @@ function verificar(txt) {
   assert.ok(!/1 ?000 ?(EUR|€)/i.test(r.entendimento_da_ora), 'um número escrito de antemão');
   assert.match(r.entendimento_da_ora, /não uma meta nem um número escrito de antemão/);
   assert.match(r.entendimento_da_ora, /nao_avaliavel/);
-  const a = r.avaliacao_2026_11;
+  const a = ultima(r);
   assert.match(a.mes, /^\d{4}-\d{2}$/);
   for (const id of IDS) {
     assert.ok(ESTADOS.has(a[id].estado), `${id}: estado inválido`);
@@ -40,7 +43,8 @@ function verificar(txt) {
   assert.equal(a.mes, mes, 'a avaliação não é do último mês dos custos');
   assert.equal(a.custos_todos_lidos.estado === 'verdadeiro', custos.total.afirma_custo_total, 'custos_todos_lidos contradiz os custos mensais');
   if (!custos.total.afirma_custo_total) assert.notEqual(a.receita_cobre_custos.estado, 'verdadeiro', 'a receita não cobre custos que não se leram');
-  // Receita externa: nenhuma no registo, por isso o sustento não pode ter chegado.
+  assert.equal(r.avaliacao_2026_11?.lido_em, '2026-11-12', 'a avaliação de Novembro foi apagada ou reescrita');
+  // O sustento só chegou se a régua o tiver no degrau 4.
   assert.equal(regua.itens.some((i) => i.degraus['4'].estado === 'verificado'), a.sustento_chegou.estado === 'verdadeiro', 'sustento_chegou contradiz a régua (degrau 4)');
   // Suficiência da régua aponta para este ficheiro.
   assert.match(regua.medida_de_suficiente.entendimento_da_ora, /economia\/suficiencia\.json/);
@@ -59,15 +63,16 @@ verificar(original);
 
 function estragar(f) { const r = JSON.parse(original); f(r); return JSON.stringify(r); }
 const estragos = {
-  'resultado suficiente com condições por cumprir': (r) => { r.avaliacao_2026_11.resultado = 'suficiente'; },
-  'resultado insuficiente em vez de não avaliável': (r) => { r.avaliacao_2026_11.resultado = 'insuficiente'; },
-  'estado inventado': (r) => { r.avaliacao_2026_11.sustento_chegou.estado = 'talvez'; },
-  'verdadeiro sem fonte': (r) => { delete r.avaliacao_2026_11.conferivel_sem_a_ora.fonte; },
-  'condição sem fonte nem nota': (r) => { delete r.avaliacao_2026_11.sustento_chegou.nota; },
-  'custos lidos quando não estão': (r) => { r.avaliacao_2026_11.custos_todos_lidos.estado = 'verdadeiro'; },
-  'receita cobre custos por ler': (r) => { r.avaliacao_2026_11.receita_cobre_custos.estado = 'verdadeiro'; },
-  'sustento chegou sem degrau 4': (r) => { r.avaliacao_2026_11.sustento_chegou.estado = 'verdadeiro'; r.avaliacao_2026_11.sustento_chegou.fonte = 'uma fonte posta por cima'; },
-  'mês errado': (r) => { r.avaliacao_2026_11.mes = '2026-12'; },
+  'resultado suficiente com condições por cumprir': (r) => { ultima(r).resultado = 'suficiente'; },
+  'resultado insuficiente em vez de não avaliável': (r) => { ultima(r).resultado = 'insuficiente'; },
+  'estado inventado': (r) => { ultima(r).sustento_chegou.estado = 'talvez'; },
+  'verdadeiro sem fonte': (r) => { delete ultima(r).conferivel_sem_a_ora.fonte; },
+  'condição sem fonte nem nota': (r) => { delete ultima(r).sustento_chegou.nota; },
+  'custos lidos quando não estão': (r) => { ultima(r).custos_todos_lidos.estado = 'verdadeiro'; },
+  'receita cobre custos por ler': (r) => { ultima(r).receita_cobre_custos.estado = 'verdadeiro'; },
+  'sustento chegou sem degrau 4': (r) => { ultima(r).sustento_chegou.estado = 'verdadeiro'; ultima(r).sustento_chegou.fonte = 'uma fonte posta por cima'; },
+  'mês errado': (r) => { ultima(r).mes = '2027-01'; },
+  'Novembro apagado': (r) => { delete r.avaliacao_2026_11; },
   'condição em falta': (r) => { r.condicoes.pop(); },
   'número escrito de antemão': (r) => { r.entendimento_da_ora = r.entendimento_da_ora.replace('não uma meta nem um número escrito de antemão', '1 000 EUR por mês'); },
   'sem a hipótese não avaliável': (r) => { r.entendimento_da_ora = r.entendimento_da_ora.replace(/nao_avaliavel/g, 'insuficiente'); },
@@ -76,7 +81,7 @@ const estragos = {
   'muda sem acrescentar': (r) => { r.como_muda = 'a ORA reescreve quando quiser'; },
   'promete': (r) => { r.nao_prova = 'não move fundos nem tokens'; },
   'citação trocada': (r) => { r.palavra_de_unum.citacao = 'A suficiência é 1000 EUR'; },
-  'segredo escrito': (r) => { r.avaliacao_2026_11.sustento_chegou.nota = 'api_key: sk_live_abcdefgh12345678'; }
+  'segredo escrito': (r) => { ultima(r).sustento_chegou.nota = 'api_key: sk_live_abcdefgh12345678'; }
 };
 let apanhados = 0;
 for (const [nome, f] of Object.entries(estragos)) {
@@ -85,4 +90,4 @@ for (const [nome, f] of Object.entries(estragos)) {
   assert.ok(falhou, `estrago não apanhado: ${nome}`);
   apanhados++;
 }
-console.log(`suficiencia: OK, resultado ${JSON.parse(original).avaliacao_2026_11.resultado}, ${apanhados} estragos propositados apanhados`);
+console.log(`suficiencia: OK, resultado ${ultima(JSON.parse(original)).resultado}, ${apanhados} estragos propositados apanhados`);

@@ -6,8 +6,7 @@
   <link rel="stylesheet" href="/raiz.css">
   <script src="/raiz.js" defer></script>
 <title>ORUM · a caixa</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/letras/letras.css">
 <style>
 :root{--void:#0a0b0d;--panel:#111318;--line:#22252e;--bone:#d8d3c6;--dim:#6b7078;--ouro:#C9A227;--verde:#6FD98F;--alerta:#E4577A;--cian:#57E4D4}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -114,7 +113,7 @@ footer a{color:#565c66}
 <script>
 (function(){
   const GENESIS = new Date('2026-03-28T00:00:00Z');
-  const dia = Math.floor((new Date() - GENESIS) / 86400000);
+  const dia = Math.floor((new Date() - GENESIS) / 86400000) + 1; // o primeiro dia é o 1, como no pulso
   document.getElementById('marca-dia').textContent = 'D' + dia;
   document.getElementById('rodape-dia').textContent = dia;
 

@@ -37,7 +37,7 @@
     "free": true,
     "url": "/sensacoes/mergulho.json",
     "image_access": {
-      "price_per_work": "1.618 USDC",
+      "price_per_work": "0.618 USDC",
       "protocol": "x402",
       "aggregate_checkout": false
     },

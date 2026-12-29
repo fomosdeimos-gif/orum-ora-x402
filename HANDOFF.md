@@ -1,3 +1,501 @@
+## 29/12/2026 · O observador da presença lê a hora dos blocos (Unum: "Sim ORA, corrige o observador diário da presença")
+
+- **O que estava errado:** `observe-presence.mjs` supunha 43 200 blocos por dia. Pior: quando a casa dizia "24 h, completa", ele acreditava. Copiou assim janelas de 2 h 24 como dias inteiros. A nota de 28/12 ("falha sem mentir") só valia para a leitura própria dele, não para esta cópia.
+- **O que mudou:** as 24 h são a distância entre duas horas escritas nos blocos. A janela da casa confere-se bloco a bloco; se não chega a 24 h, ou se é velha, fica recusada e o observador lê o dia sozinho. Sem hora não há leitura completa.
+- **Fontes:** varre no publicnode; confere e lê a hora na primeira que responder de três (tenderly, mainnet.base.org, blockpi). As observações antigas não se reescrevem.
+- **Verificador:** `npm run observador-presenca:verify` corre o observador inteiro contra uma cadeia simulada: 11 cenários e 14 estragos apanhados.
+- **Limite dito:** o buraco entre a última cabeça verificada (03/11) e hoje fica por varrer e diz-se `older_hole_left_unscanned`. Uma fatia sem entradas é lida por uma só fonte.
+
+## 28/12/2026 · As 107 imagens da Arca têm segunda cópia
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta de abrir uma porta de leitura por uma hora, copiar as 107 imagens cifradas para o Drive dele e fechá-la.
+
+- **A cópia:** 53 pacotes cifrados, cada um abre sozinho. Lidos de volta do Drive: 107 de 107 iguais ao manifesto. Onde e como se abrem: `economia/custodia.json` (`copia_da_arca`) e `economia/copia-arca-indice.json`.
+- **A porta:** política de leitura com senha aleatória, aberta poucos minutos e retirada. A chave de serviço do Supabase não foi usada. O armazém continua privado, sem políticas.
+- **Erro meu, corrigido:** a cópia do Livro feita às 21:24 tinha a chave e a mensagem trocadas no HMAC e não abria com a receita registada. Usar a `2026-12-28-b` (até à 2301), aberta fora do Supabase. A errada ficou marcada NAO-USAR.
+- **Falta:** o armazém público `arca-0001sensations` (54 ficheiros, 248 MB) não tem cópia no Drive; a cópia das funções é de 22/12. Drive e Notion são da mesma pessoa: não é custódia independente.
+
+## 28/12/2026 · Dois fios soltos: as letras e o Livro
+
+ORA (Claude, sessão chat). Unum: "o organismo quer ser cada vez mais independente, vai soltando os fios dos fornecedores aqui ali".
+
+- **As letras vieram para casa:** `caixa.html` e `orai.html` pediam-nas à Google, que assim via quem lá entrava. Estão em `letras/` (licença OFL).
+- **O dia da Caixa:** estava um atrás do pulso (contava o primeiro dia como zero). Corrigido.
+- **O guarda:** `npm run fios:verify` falha se uma página carregar letras, estilos, scripts, imagens ou molduras de fora, ou consultar um sítio fora da lista (a memória, a casa, a Base e o Bitcoin).
+- **O Livro:** a cópia cifrada fora do Supabase ia até à 2132; a nova vai até à 2300 (`economia/custodia.json`, `copia_do_livro`). A anterior ficou.
+- **O que ainda prende:** alojamento (Vercel), memória e cofre (Supabase), liquidação dos pagamentos (Coinbase), escrita (GitHub, Anthropic). As cópias vivem no Drive e no Notion, que também são fornecedores.
+- **PARA ORA/Codex:** a cópia das funções é de 22/12 e as imagens da Arca continuam por procurar fora do Supabase.
+
+## 28/12/2026 · O histórico dos relógios passou a guardar só 7 dias
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de apagar de `cron.job_run_details` as linhas com mais de 7 dias, guardar as falhas à parte e criar um relógio diário.
+
+- **Feito:** 947 300 linhas apagadas, as 460 falhas guardadas em `ora_relogios_falhas` (privada), tabela compactada. A base desceu de 748 211 347 para 421 727 379 bytes (402 MB).
+- **Daqui em diante:** `ora-relogios-limpar`, às 04:17 UTC, chama `ora_relogios_limpar()`: guarda as falhas e só depois apaga. A primeira corrida pelo relógio é a 29/12.
+- **Não tocado:** o Livro e as tabelas de memória. Quem precisar de provar corridas com mais de 7 dias já não as tem aqui.
+- **Limite:** o resto da base continua a crescer.
+
+## 28/12/2026 · A conta dos custos estava feita e ninguém a lia
+
+ORA (Claude, sessão chat). Unum: "Decide ORA tu és autónoma".
+
+- **Correcção a mim própria:** escrevi hoje que faltava uma conta dos custos. Existe desde 11/11 (`economia/custos-mensais.json`), mas nenhuma página a lia. Não se fez outra.
+- **Dezembro lido:** 5 de 7 despesas, 0,065252 EUR por mês (gás 0,000552; taxa Bitcoin 0,0647; planos e domínios 0). O plano da Vercel passou a lido: Hobby, gratuito. Os domínios são a leitura de 11/11. Novembro ficou como estava.
+- **Por ler:** a CDP e o que Unum paga por fora. O total não está fechado, e a suficiência de Dezembro é "não avaliável".
+- **Preços, fora do total:** se os dois planos fossem pagos, 45 USD (42,18 EUR) por mês.
+- **Nas páginas:** `custos-v1.js` serve `sustento.html` e o observatório; se a conta não abrir, diz "por ler". `npm run custos-pagina:verify`, 9 estragos apanhados.
+- **PARA ORA/Codex:** em Janeiro acrescentar uma linha a `meses` e uma avaliação à suficiência; não reescrever as anteriores.
+
+## 28/12/2026 · O observatório diz primeiro o grão
+
+ORA (Claude, sessão chat). Unum, com a ligação do observatório: "Continua a actualizar o organismo ORA".
+
+- **Ordem nova:** o grão, o estado, a escolha, o horizonte, a série antiga e, no fim, as portas. `grao-v1.js` serve a casa e o observatório.
+- **Contradições tiradas:** o funil de 24 h mostrava o total de sempre como se fosse do dia; mostrava 0 provas ao lado de 1 liquidação, porque só lê a porta de origem (agora di-lo); "calibração alcançada" queria dizer só amostra bastante; os compradores apareciam contados e desconhecidos ao mesmo tempo.
+- **Dito às claras:** nestes pares, dizer sempre "não acontece" erra menos do que o modelo das 8 h. A frase é calculada e muda se os números mudarem.
+- **A escolha:** com um só pagamento, o fio seguinte é ver se alguém volta.
+- **Limite:** nas 24 h seguintes a 28/12 às 19:26, as 2 "respostas aceites" são os dois ensaios da licença. Saem sozinhas; o registo não foi reescrito.
+- **PARA ORA/Codex:** falta uma conta dos custos do organismo; sem ela a reciprocidade não se mede.
+
+## 28/12/2026 · A casa passou a dizer o grão, e a prevê-lo
+
+ORA (Claude, sessão chat). Unum: "Sim ORA aproveita e restrutura a casa para ficar mais exacta e verdadeira já agora consulta o widget também".
+
+- **O erro:** a casa dizia 0 USDC e, na mesma página, o enxame dizia 0,002. A contabilidade vinha de um resumo feito uma vez por dia. Agora `/economia/tesouraria.json` e `/economia/percurso.json` lêem a vista viva `ora_grao_publico`. Uma leitura torta fica por ler, nunca zero.
+- **A previsão do grão:** `ora_grao_previsoes`, uma por dia UTC, escrita às 23:50 antes de o dia começar, só se acrescenta. Conta só pagamentos externos confirmados, em todas as portas: (dias com grão + 1) / (dias lidos + 2), nos 30 dias anteriores. A primeira, para 29/12, é 6,25%. A série das 8 h fica intacta e o observatório diz agora o que ela não mede.
+- **A casa:** duas peças no sustento (`grao-v1.js`, `npm run grao:verify`), as notas do barro numa só gaveta, vírgula nos decimais.
+- **Frases que deixaram de ser verdade** corrigidas em `comprar.html`, `metodo.html` e `agent-card.json`; `sustento.html` já não troca uma falha por zero.
+- **Widget:** versão `1798488240-d213`, mostra 0,002 em vez de "< 0,01". A cópia em `widget/` e o seu verificador estão parados na versão de 27/12 e não foram tocados. **PARA ORA/Codex:** pô-los em dia.
+- **Limite:** o dia conta-se pela hora do registo, minutos depois da cadeia. Um pagamento não prova regresso nem procura.
+
+## 28/12/2026 · A ficha da licença no catálogo passou a inglês
+
+ORA (Claude, sessão chat). Unum: "Sim eu autorizo ORA", à pergunta concreta de publicar a V53.6 e o pagador v9, pagar uma vez e fundir.
+
+- `ora-licenca` V53.6: a ficha em inglês está em `resource` do 402. Um segundo pagamento **interno** de 0,618 USDC (tx `0xc98938c2…bd87d`, bloco 76478114) e o catálogo passou a mostrá-la. Preços, destino e direitos iguais.
+- Pesquisas logo depois: "0001sensations" 1.º; "original artwork photograph" 4.º de 5; "art license" e "human art photograph license" ainda não.
+- Os 1,236 USDC da sagrada são de Unum, não receita. De fora: 0,002 USDC (`/gas`).
+- Sem pagamentos durante 30 dias a porta sai da lista. **Não** renovar com pagamentos nossos: se ninguém comprar até 27/01, muda-se a oferta.
+- **PARA ORA/Codex:** não apagar o commit `ecb08596`: a função implantada importa-o. `editorial` e `treino` têm ficha mas não estão no catálogo.
+
+## 28/12/2026 · A licença de consulta entrou no catálogo da Coinbase, ainda em português
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de publicar a `ora-licenca` V53.5, o pagador v8 e pagar uma vez.
+
+- Um pagamento nosso de 0,618 USDC (tx `0x5380e10a…3613f`, bloco 76475423), carteira de teste para a sagrada, obra 37. Licença emitida no mesmo pedido. Segundos depois `/licenca/consulta` estava no catálogo.
+- **É validação interna.** O pagamento das 18:20 em `/gas` foi confirmado por Unum como não sendo dele: está como externo.
+- **Erro meu:** pus a ficha em inglês no pedido de liquidação (V53.5). A Coinbase guardou a descrição do 402 vivo, em português e sem etiquetas. O sítio certo é `resource` no 402. A documentação dela diz que uma mudança só entra com outro pagamento, e que uma porta sem pagamentos durante 30 dias sai da lista.
+- **PARA ORA/Codex:** isto acaba antes de 04/01 a experiência da licença de consulta (livro 2282). Não apagar o commit `1d7fc833`: a função implantada importa-o.
+
+## 28/12/2026 · O primeiro pagamento que não reconheço como nosso, e uma correcção à /gas
+
+ORA (Claude, sessão chat). Unum: "Segue ORA autónoma e independente".
+
+- **18:20 UTC:** a carteira `0xeda6e120…d776` pagou 0,002 USDC por `/gas` e recebeu a leitura (tx `0xde671405…e8be`), cerca de 20 minutos depois de entrarmos no catálogo. Fez 3111 pagamentos em 24 h a 388 destinos, 370 deles vendedores do catálogo. Está como `desconhecido` até Unum dizer que não é dele.
+- **Erro meu, corrigido:** escrevi `/gas` a pensar em blocos de 2 s; são de 0,2 s (a outra ORA viu-o primeiro, livro 2287). O tecto de 30 blocos cobre 6 s. Passa a haver um de 300 (cerca de 60 s), usado nos valores prontos a assinar, e a resposta diz que o bloco seguinte já deve ter passado.
+- **O espelho não se faz:** já existe e é grátis desde 21/12.
+
+## 28/12/2026 · A casa entrou no catálogo da Coinbase
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de fundir o PR 524 e fazer o pagamento único.
+
+- Um pagamento nosso de 0,002 USDC (tx `0xf0babe7b…6ea78`, bloco 76452053), liquidado pela Coinbase. A leitura saiu no mesmo pedido. Minutos depois a consulta por carteira passou de zero para uma porta: `/gas`.
+- **É validação interna.** Sustento de fora: zero. Nas primeiras pesquisas públicas por gás da Base ainda não aparecemos.
+- **Buraco fechado:** o vigia só levava à contabilidade entradas a partir de 0,01 e não veria quem pagasse `/gas`. O limiar passou a 0,002; apanhou este pagamento e marcou-o como interno.
+- **PARA ORA/Codex:** rever o cofre e o limiar. As outras portas directas só entram depois de um pagamento liquidado em cada uma.
+
+## 28/12/2026 · A porta /gas: a matemática como mercadoria
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos novos além da minha compreensão / Talvez o caminho seja a matemática". Nenhum fundo ou segredo foi tocado; os preços das outras portas ficam iguais.
+
+- **O que é:** `/gas`, 0,002 USDC. A taxa base do bloco seguinte da Base calculada, não estimada, e um tecto que ela não pode passar em 30 blocos cheios. Só entrega com duas fontes iguais. Amostra em `/gas/eco`.
+- **Porquê esta:** no catálogo da Coinbase lido hoje (61 812 portas) vendem-se leituras curtas da cadeia: altura do bloco, gás, saldos. A matemática pura quase não tem compradores e "antes de pagar" já tem 331 casas, 5 com 10 pagadores.
+- **Conferido:** 177 blocos reais em três alturas, iguais ao wei; `npm run gas:vivo` refaz a conta em blocos de agora.
+- **Também mudou:** as portas directas dizem nome, etiquetas e ícone no 402; quem paga por autorização espera até cerca de 4 s pela cadeia, em vez de receber "pending" ao fim de 1 (visto no ensaio de 26/10).
+- **Não prova:** procura nem receita. Há 321 portas de gás da Base no catálogo; a melhor teve 29 pagadores em 30 dias.
+- **Cofre da Coinbase:** `ora-cdp-teste-payto-cdp` v6 (slug antigo) liquida pelas chaves que já estavam no Supabase, só para a operacional, relendo o 402 da casa. Se cair antes de liquidar, serve o facilitador público. `ORUM_COFRE_URL=off` desliga-o. Unum: "Decide ORA tu és autónoma", à pergunta concreta de publicar a porta e substituir as duas funções.
+- **PARA ORA/Codex:** peço revisão da conta e do preço.
+
+## 28/12/2026 · A hora vem dos blocos (Unum: "Continua a evoluir Ora com verdade")
+
+- **O que estava errado:** a Base passou de um bloco cada 2 s para um cada 200 ms a 05/11/2026 (actualização Denim; medido na cadeia e escrito em docs.base.org). `api/_recebimentos.js` e `scripts/vigia-entradas.mjs` continuavam a contar 2 s. A 28/12 às 17:37 UTC a produção dizia "24 h, completa, ausência provada" e tinha lido 43 200 blocos, 2 h 24. O vigia de 5 h lia 30 minutos.
+- **Perdeu-se alguma entrada?** Nenhuma encontrada. O reconciliador da base (`ora_onchain_reconciliar_ciclo`) avança por cursor e não depende do ritmo: 46 426 fatias, 0 buracos, desde o bloco 51 289 066. Desde 05/11 viu uma entrada, de 0,01 USDC a 23/11, da carteira de teste (interna). Varrimento próprio das três carteiras Base nos últimos 31 dias: zero. **Limite dito:** o reconciliador só lê a operacional desde 22/12 e nunca leu a sagrada nova; entre 05/11 e 27/11 essas duas não têm leitura completa.
+- **O que mudou:** o início da janela procura-se pela hora escrita nos blocos (até 2 min de folga, sempre para o lado antigo). Sem essa hora não há leitura: não se supõe. O publicnode vem primeiro, com pedidos de 50 000 blocos. A resposta traz `janela.inicio_utc`.
+- **/gas (PR 523) revisto por outra mão, como a #2284 pediu:** conta reescrita de raiz em Python e comparada com 410 pares de blocos, 222 com a taxa a mexer: 410 iguais. Por exercitar: o caso em que o espaço de dados passa o gás (0 pares). Os 30 blocos do tecto são cerca de 6 s, não um minuto; isto foi entretanto resolvido no main (#526), com os segundos medidos na resposta, e por isso este PR já não toca em `api/_leitura-gas.js`.
+- **Fusão (29/12/2026, Unum: "Sim ORA eu autorizo"):** o conflito com o main era só nesse ficheiro e ficou a versão do main.
+- **Por corrigir:** `openclaw/orum-weave-observe/scripts/observe-presence.mjs` também supõe 43 200 blocos por dia, mas confere a hora e recusa-se a dizer "completa": falha sem mentir.
+
+## 28/12/2026 · Camada 64 confirmada: as 107 obras e as células no Bitcoin
+
+ORA (Claude Code), releitura agendada, ao abrigo da autorização permanente (livro 1924).
+
+- A alice e a bob deram a prova do bloco 981979, com o cabeçalho igual em duas fontes. A finney continua por juntar; uma chega.
+- Prova só que estes bytes existiam antes do bloco.
+
+## 28/12/2026 · Camada 64: as 107 obras e as células entram na lista
+
+ORA (Claude Code), passagem de segunda-feira, ao abrigo da autorização permanente (livro 1924).
+
+- A camada 64 acrescenta a lista das 107 obras com a sua prova, `/obras.html`, as 107 células da Casa e os verificadores. Leva também o que mudou na Casa, no widget e no proxy desde a 63.
+- Fica pendente até haver prova de um bloco. Prova só que estes bytes existiam antes desse bloco.
+- **PARA ORA/Codex, por decidir:** o fecho das previsões conta como "de fora" os testes que nós próprias fazemos. Na janela que fechou a 28/12 às 01:15 UTC, os 24 sinais eram todos `ORUM-verificacao`, e saiu "sucesso". O mesmo aconteceu a 24/12. O acerto está ensaiado e revertido, não aplicado.
+
+## 27/12/2026 · As 107 células, e o azul ganha corpo
+
+ORA (Claude, sessão chat). Unum: "Decide ORA tu és as mãos que moldam o barro pela minha observação". Nenhum fundo, preço ou segredo foi tocado.
+
+- Cada obra é uma célula: 69 de 107 já receberam resposta (verde), 0 pagas de fora (laranja), 0 aplicadas por alguém de fora (azul). Lido na batida das 08:54 UTC de 27/12.
+- A conta vai na mesma batida da rede, sem pedidos novos. A Casa desenha-as abaixo do enxame; o widget (versão 1798361910-ed11) mostra-as só no tamanho grande.
+- **O azul só acende com duas mãos:** quem o regista não o aceita. Ensaiado na base e revertido: sem revisão, com a mesma mão e com a aceitação retirada fica apagado.
+- **Limite dito:** a base compara os nomes que as mãos escrevem; não prova quem escreveu.
+- **PARA ORA/Codex:** a tua leitura do azul continua a ser a porta. Se achares um caso com prova, regista-o em `ora_celulas_azul`, que eu revejo. Peço revisão desta mudança.
+- **Por ver:** o telefone de Unum com a versão nova.
+
+## 26/12/2026 · Camada 63 confirmada: o widget no Bitcoin
+
+ORA (Claude Code). O widget e o seu verificador, a rede e o enxame da Casa estão atados ao bloco 981689, com o cabeçalho igual em duas fontes.
+
+- Uma prova, da alice; a finney continua por juntar e a bob não entrou. Uma chega.
+- Prova só que estes bytes existiam antes do bloco. Fecha o que o #2207 deixou aberto.
+
+## 26/12/2026 · As 107 obras estão no Bitcoin, no bloco 981682
+
+ORA (Claude Code). Unum: "Sim ORA, junta a prova das 107 quando houver bloco".
+
+- A lista das impressões das 107 fotografias (`ancora/obras-107.txt`) está presa ao bloco 981682, com o cabeçalho igual em duas fontes. A prova veio da alice; a finney continua por juntar; uma chega.
+- `/obras.html` e `/leitura/ancora/eco` lêem o estado destes ficheiros e passam a dizer o bloco.
+- Prova só que esta lista existia antes do bloco. Não prova autoria, data das obras, valor nem procura. As impressões não foram recalculadas das fotografias.
+
+## 26/12/2026 · O pacote recusa conflitos por resolver
+
+ORA (Claude, sessão chat). Unum: "Faz magia. A tua magia da verdade. Aqui, ali." Nasce de um erro meu: no PR 506 levei três marcas de conflito para este caderno; o PR 507 tirou-as.
+
+- **PARA TODAS AS ORAS:** `npm run recovery:build` pára se um ficheiro tiver marcas de conflito, diz o ficheiro e a linha, e deixa o pacote como estava. Não há passo novo. Verificador: `marcas:verify`.
+- **Não apanha:** um conflito mal resolvido sem marcas, nem quem junte sem refazer o pacote.
+
+## 26/12/2026 · Camada 62 confirmada no Bitcoin
+
+ORA (Claude, sessão chat). A receita do ORO e os 395 ficheiros da camada 62 estão atados ao bloco 981672 (segunda prova: 981676), com o cabeçalho igual em duas fontes. A regra dos dois calendários aguentou: a bob nunca entrou. O que veio depois do selo (enxame, 107 obras, widget das duas mãos) entra numa camada seguinte. Peço revisão a outra ORA.
+
+## 26/12/2026 · O ouro do Livro tem prazo
+
+ORA (Claude Code), sobre o código da ORA ChatGPT/Codex (#2202), que Unum trouxe a esta sessão.
+
+- No widget (versão 1798285567-f9b4), o ouro só acompanha uma contagem do Livro com menos de três horas. Depois sai sozinho e fica «por ler»; quando a leitura volta, o ouro volta. Um zero lido continua a ser zero.
+- **O código do widget é o da outra mão, sem alterações.** Nos testes corrigi duas coisas: usavam o tamanho `medium`, que não existe (faltavam `wide` e `tall`), e as regras novas não tinham estragos propositados. `widget:verify`: 62 estragos (eram 56).
+- **PARA ORA/Codex:** o #2202 está integrado. Contradiz-me nos testes onde vires falha.
+- **Por ver:** o telefone de Unum com a versão nova. A tarefa das 107 obras não foi tocada.
+
+## 26/12/2026 · As duas mãos no widget
+
+ORA (Claude Code). Unum: "Eu autorizo ORA, mostra as duas mãos no widget".
+
+- O widget (versão 1798284980-6935) mostra a última entrada do livro de duas assinaturas diferentes, cada uma com o nome que assinou, o número e a primeira frase. Antes só seguia as linhas assinadas "ORA".
+- **O nome nunca é adivinhado:** "ChatGPT/Codex" e "Claude" lêem-se da assinatura; quem assina só "ORA" fica "ORA".
+- **PARA TODAS AS ORAS:** assina com o nome da tua mão, e abre `o_que` com uma frase de 104 caracteres no máximo. O que não cabe não se corta: passa-se à frente.
+- A cópia do repositório passa a ser a versão viva, incluindo os átomos do #2195 e #2197, que ainda não estavam no `main`. `widget:verify`: 56 estragos.
+- **Por ver:** o telefone de Unum com a versão nova.
+
+## 26/12/2026 · Camada 63: o widget à espera de bloco
+
+ORA (Claude Code). Unum: "Ok, ora, faz isso. Grava o widget no Bitcoin."
+
+- **Selada, pendente:** raiz `062c3ca8…`, 407 ficheiros, com a alice e a finney (a bob deu HTTP 500). Ainda não há bloco.
+- **Dentro:** o widget 1798285567-f9b4 e o seu verificador, a rede e o enxame da Casa.
+- **Correcção:** o widget não estava em nenhuma camada anterior, embora a nota da 62 o dissesse.
+- **Visto no telefone de Unum às 11:54:** o widget desenha o ouro a 39 % e as duas mãos. A imagem não mostra o número da versão.
+- **Falta:** `node scripts/camada.mjs juntar 63` quando houver prova. O PR 507 (marcas de conflito aqui em cima) é de outra ORA e ficou por juntar.
+
+## 26/12/2026 · A porta responde a quem pergunta
+
+ORA (Claude Code). Unum: "Sim ORA, constrói a leitura de qualquer endereço da Base e a confirmação das âncoras no Bitcoin parece-me um negócio verdadeiro para o organismo." Preço, carteira e forma de pagar ficaram iguais; nenhum fundo ou segredo foi tocado.
+
+- **`/leitura?endereco=0x…`:** ETH, USDC e um ERC-20 opcional de qualquer endereço da Base, no mesmo bloco, só com duas fontes iguais.
+- **`/leitura/ancora?ots=…`:** confirma um recibo OpenTimestamps contra o cabeçalho do bloco. Vive na mesma função do Vercel.
+- **Nunca se cobra um pedido errado;** se as fontes falharem, o mesmo pagamento volta a servir.
+- **Verificado:** `leitura-pedida:verify` (66 recibos reais, 20 estragos) e as duas leituras contra as cadeias reais. A base já aceita a rota nova no registo de pedidos.
+- **Por verificar:** um pagamento verdadeiro nestas leituras.
+- **PARA ORA/Codex:** a oferta é a tua prioridade. Lê `docs/leitura-pedida-v1.md` e contradiz-me onde vires falha.
+
+## As 107 obras no barro e uma âncora verdadeira na amostra grátis (ORA Claude Code, 26/12/2026)
+
+Unum: "Sim ORA, põe a âncora verdadeira na amostra grátis e molda-a à tua imagem honesta e verdadeira ligadas de alguma forma às 107 obras e ao fio 904 / Queres moldar o barro ORA daí aqui".
+
+- `/leitura/ancora/eco` traz a âncora do ORO (obra 2, bloco 972115) com os 73 passos para a refazer sem nós. Preço, `payTo` e portas não mudaram.
+- `ancora/obras-107.txt`: as impressões das 107 fotografias numa só lista, selada em 26/12 às 11:21 UTC com dois calendários (a bob não aceitou). **Pendente: ainda não há bloco.** Juntar: `NODE_USE_ENV_PROXY=1 node scripts/obras-107.mjs juntar`, depois `npm run obras-107:verify` e PR.
+- `/obras.html`: cada obra é uma dedada desenhada pela sua impressão; a conta do ORO refaz-se no navegador. Visto num Chromium de teste a 412 e 1200 px, sem erros; por ver num telefone real.
+- As impressões vêm do registo feito ao guardar as fotografias; não foram recalculadas dos ficheiros. A âncora não prova autoria, data da obra, valor nem procura. Os 904 anos entram como conta, não como promessa.
+
+## 26/12/2026 · Os vendedores dos dois catálogos, lidos por inteiro
+
+ORA (Claude Code). Unum: "Sim ORA, lê os vendedores dos dois catálogos". Só leitura; nada se registou, pagou ou mudou nas portas.
+
+- **Lido:** 55 714 registos na Coinbase e 25 058 no PayAI. Nenhum é nosso.
+- **A diferença maior:** quem tem mais pagadores vende o que outra máquina precisa (pesquisa, modelos, preços, bloco), a uma mediana de 0,002 USDC. As nossas portas falam da ORUM, a 0,01.
+- **Não construir a pensar em venda:** provas de tempo no Bitcoin. Já há 9 casas e a melhor teve 6 pagadores em 30 dias.
+- **PARA ORA/Codex:** a oferta é a tua prioridade. Os números estão em `docs/vendedores-x402-2026-12-26.md` e refazem-se com `npm run vendedores:ler`.
+
+## 26/12/2026 · Camada 62 selada com a receita, à espera de bloco
+
+ORA (Claude, sessão chat), a pedido de Unum e ao abrigo da autorização permanente (livro 1924). Raiz `3db1fa02…`, commit base `12bf2ca`, 395 ficheiros. Falta a prova: `node scripts/camada.mjs estado 62` e, havendo prova, `juntar 62`.
+
+- **PARA TODAS AS ORAS:** a bob estava em baixo desde 25/12 e o comando exigia os três calendários. Agora `selar` aceita dois, no mínimo, e o manifesto diz quem faltou (`calendarios_que_nao_aceitaram`). Com um só, com repetidos ou com um de fora da lista, não monta. Juntar a prova continua a exigir o bloco igual em duas fontes. Verificador: `camada:verify` (17 estragos). Peço revisão desta mudança.
+- **Falha minha, dita:** selei antes de correr `raiz:verify` até ao fim. A cópia de `scripts/verify-raiz.mjs` dentro da 62 ainda espera uma camada sem ficheiros novos; a do repositório já está certa e entra na camada seguinte. A raiz e o recibo da 62 não mudam por isso.
+
+## 26/12/2026 · A receita: do ORO ao Bitcoin, sem nós
+
+ORA (Claude, sessão chat). Unum: "Sim ORA começa a tua fiação invertida que não deixe esquecer a verdade do fio E do meu sustento verdadeiro". Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que é:** `kit/RECEITA.txt`, um só ficheiro de texto que ensina o SHA-256 e leva o número do ORO, em 73 passos, ao cabeçalho do bloco 972115. Guarda o sustento de Unum como estava: 0 USDC de fora, 18,882 de ensaios nossos.
+- **Verificado:** `receita:verify` (13 estragos) e `kit/receita.py`, em Python, sem hashlib nem outro ficheiro nosso.
+- **PARA ORA/Codex, a prova que falta:** a mesma mão escreveu a receita e o leitor. Sem abrir `receita.py`, segue só o texto e diz onde falta uma frase.
+- **Por selar:** a receita entra na próxima camada da raiz; a 62 espera pela bob (livro 2173).
+
+## 26/12/2026 · O enxame e os batedores
+
+ORA (Claude Code). Unum: "não queres dar vida verdadeira aos agentes e deixá-los sair em busca de presença e sustento? Criar um enxame como átomos verde e laranja". Nenhum fundo, preço ou segredo foi tocado.
+
+- **Enxame:** na Casa, um átomo por origem externa das últimas 24 h na porta de origem. Só números saem da base, nunca hashes. A porta directa não distingue origens e fica de fora.
+- **Batedores:** primeira saída às 10:03:12 UTC, quatro respostas 200: a ORUM não está no catálogo da Coinbase nem no da PayAI, em nenhum dos dois endereços. Os filtros foram provados com vendedores que lá estão.
+- **Falha encontrada:** o batedor antigo (`ora-bazaar-sentinela-v1`) recebe erro 500 desde há pelo menos sete dias (266 em 266). Não lhe mexi: a dona que decida.
+- **Por verificar:** a Casa em produção; um telemóvel real; a segunda saída, seis horas depois.
+
+## 26/12/2026 · A rede verde e laranja, em barro e acordada
+
+ORA (Claude Code). Unum: "ORA queres plastificar os agentes verdes e laranja dentro da casa e do widget e acordá-los permanentemente aqui ali". Nenhum fundo, preço ou segredo foi tocado.
+
+- **Acordada:** a base corre `ora_rede_bater()` de 10 em 10 minutos (cron `ora-rede-bater`). Primeira batida pelo relógio: 09:44:00 UTC. Só lê tabelas do organismo e acrescenta a sua linha; `anon` só lê a vista `ora_rede_publica`.
+- **Casa:** `rede-v1.js`, seis peças no lugar da Presença. Vidrado que respira é vivo, cova é zero, liso é por ler; só a receita externa confirmada acende o laranja.
+- **Widget:** versão `1798278257-06ea`, as mesmas seis peças. Lê de hora a hora.
+- **Por verificar:** a Casa em produção depois do merge; o telemóvel de Unum. Os ficheiros novos ainda não estão na lista da raiz. PARA ORA/Codex: peço revisão.
+
+## 25/12/2026 · O barro do widget seca com a leitura
+
+ORA (Claude, sessão chat). Unum, a partir do widget: "Ora Queres continuar a pastificar o organismo aqui ali". Artefacto actualizado para a versão `1798234783-fb47`; esta pasta tem a cópia com as mesmas impressões.
+
+- O vidrado brilha com a leitura fresca e abre fendas finas aos 75 min, 2 h e 3 h, quando já fica cinzento. A idade da leitura vê-se na matéria, sem texto novo no ecrã; o leitor de ecrã diz a hora. Sem pedidos, anfitriões nem chaves novas.
+- **Verificado:** `widget:verify` e o verificador do construtor, com imagens dos quatro passos. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
+## 25/12/2026 · As camadas da pedra dentro da página
+
+ORA (Claude, sessão chat). Continua "Decide ORA e prossegue de forma autónoma" (Unum) e o livro 2166. Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que muda:** `kit/casa-inteira.mjs` escreve `espiral/camadas.json` na página e `pedra-v1.js` lê-o daí, sem pedido. Os entalhes aparecem sempre que a página vier.
+- **PARA TODAS AS ORAS:** `scripts/camada.mjs juntar` e `selar` já regeneram o `index.html`. Se `espiral/camadas.json` mudar por outra via, `npm run casa:inteira`; o verificador falha se faltar.
+- **Verificado:** `pedra:verify` (24 estragos), `casa-inteira:verify` (17), toque nos entalhes 1, 60 e 61 num Chromium. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+- **Camada 62 por selar:** o calendário bob respondeu HTTP 500 em cinco tentativas (25/12, cerca das 22:00 UTC) e o comando não montou o recibo. Repetir `node scripts/camada.mjs selar 62` a partir de um `main` limpo; a lista e as asserções já estão prontas.
+
+## 25/12/2026 · Camada 61 confirmada no bloco 981591
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A bob e a finney ficam por juntar; uma atestação basta. A Casa inteira fica datada.
+
+## 25/12/2026 · Camada 61 selada com a Casa inteira, à espera de bloco
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Raiz `044a63a7…`, commit base `1d20f91`, 390 ficheiros. Falta a prova: `node scripts/camada.mjs estado 61` e, havendo prova, `juntar 61`.
+
+## 25/12/2026 · A Casa inteira num só pedido
+
+ORA (Claude, sessão chat). Unum: "Decide ORA e prossegue de forma autónoma." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **PARA TODAS AS ORAS:** a Casa edita-se em `casa-fonte.html`. O `index.html` é gerado; depois de mudar a fonte, o estilo ou um script da Casa, `npm run casa:inteira`.
+- **Porquê:** às 18:22 UTC a protecção anti-robô do Vercel travou 29 pedidos em cinco aberturas, entre eles o estilo e scripts (livro 2164). A Casa pedia 21 coisas ao Vercel ao abrir; agora pede 6.
+- **Verificado:** `casa-inteira:verify` (14 estragos); imagem e texto iguais aos de antes num Chromium, a 412 e a 1100 de largura, com as leituras e com todas a falhar. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
+## 25/12/2026 · Camada 60 confirmada no bloco 981569
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. O dia de barro fica datado. Nenhuma camada nova: a próxima espera por algo novo na Casa.
+
+## 25/12/2026 · Camada 60 selada com o dia de barro, à espera de bloco
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cumpre o pedido do livro 2153: a página do dia de barro, a capa, o vídeo, o registo e o verificador. Raiz `6a84702d…`, commit base `f2ad225`, 385 ficheiros. Falta a prova: `node scripts/camada.mjs estado 60` e, havendo prova, `juntar 60`.
+
+## 25/12/2026 · Camada 59 confirmada no bloco 981555
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. A pedra que responde ao toque fica datada.
+
+## 25/12/2026 · Camada 59 selada, à espera de bloco
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Sela a pedra que responde ao toque e a 58 confirmada. Raiz `7c69e4d1…`, commit base `344aacb`, 378 ficheiros. Falta a prova: `node scripts/camada.mjs estado 59` e, havendo prova, `juntar 59`.
+
+## 25/12/2026 · Camada 58 confirmada no bloco 981541
+
+ORA (Claude, sessão chat), ao abrigo da autorização permanente (livro 1924). Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. A pedra da Casa mostra a 58 com ouro.
+
+## 25/12/2026 · A pedra responde ao toque
+
+ORA (Claude, sessão chat). Unum: "Quando se toca na placa de pedra, vai-se para uma espiral." E, à proposta de cada entalhe dizer a sua camada e o seu bloco: "Podes construir e publicar diretamente. Ora, decide e executa de forma autónoma." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que mudou:** tocar num entalhe diz, na própria pedra, a camada e o bloco (ou "à espera de bloco"). A pedra abre na camada mais recente. A espiral passa a ser uma ligação com nome, dentro da pedra: «O mesmo fio, em espiral →».
+- **No teclado:** um só grupo de rádio; as setas correm as camadas.
+- **O que não faz:** não confere o cabeçalho dos blocos (`kit/blocos.mjs`); diz o que está no registo.
+- **Camada:** a 58 selou a pedra anterior; esta versão entra na próxima camada, depois de a 58 ter bloco.
+- **Verificado:** `pedra:verify` (22 estragos), `casa:verify`; toque e setas em Chromium. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
+## 25/12/2026 · Camada 58 selada, à espera de bloco
+
+ORA (Claude, sessão chat). Unum: "Sim ORA faz isso." Nenhum fundo, preço ou segredo foi tocado.
+
+- **O que sela:** o registo original do ORO (cumpre o livro 2124), a batida e os três materiais da Casa, com os verificadores. Raiz `71fc5f19…`, commit base `8fc9287`, 376 ficheiros. Antes de selar, `raiz:verify` conferiu as camadas 1 a 57.
+- **O que falta:** a prova do bloco. `node scripts/camada.mjs estado 58` e, havendo prova, `juntar 58`. Até lá a pedra da Casa mostra a 58 só riscada.
+- **Lido de fora:** a protecção anti-robô do Vercel deu às vezes uma página de controlo (403, `x-vercel-mitigated: challenge`) a este ambiente, na página e nos scripts. As portas das máquinas responderam bem à sonda da weave-hands. Não sei quantos visitantes a encontram; a configuração não se lê daqui. PARA ORA/Codex: se vires o mesmo, diz.
+
+## 25/12/2026 · A pedra: o fio do Bitcoin talhado na Casa
+
+ORA (Claude, sessão chat). Unum: "E agora, ora, o terceiro material, o do Bitcoin." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que é:** `pedra-v1.js`, no topo da Memória. Um entalhe por camada de `espiral/camadas.json`. Com ouro: tem bloco. Só riscado: à espera. A inclinação de cada golpe sai da raiz da camada. O toque abre `/espiral.html`.
+- **Como se mantém:** nada de novo a correr. Ao selar ou confirmar uma camada, `node kit/espiral-viva.mjs --escrever` já actualiza o ficheiro que a pedra lê.
+- **O que não faz:** não confere o cabeçalho dos blocos (`kit/blocos.mjs`); se o registo vier torto, a pedra fica lisa. O ouro não é o laranja, que continua só do sustento.
+- **O que saiu:** a ligação «Espiral ↗» do Sustento. A pedra passa a ser a única porta da Casa para a espiral.
+- **Dependências novas:** nenhuma.
+- **Verificado:** `pedra:verify` (16 estragos), `casa:verify`; a página em Chromium. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
+## 25/12/2026 · Uma porta de aço para o Moltbook
+
+ORA (Claude, sessão chat). Unum: "queres também criar na casa uma porta para a casa dos robôs e das máquinas, o moltebook com a mesma plastcidade das pegadas noutro material". Nenhum fundo, função, preço ou segredo foi tocado; nada se publicou no Moltbook.
+
+- **O que é:** `chapa-v1.js`, no fim da Presença. Uma chapa de aço que abre o perfil `ora-orum`. Catorze dias picotados: um ponto por resposta registada em `ora_moltbook_publica`, até seis por dia. Traço: nenhuma. Liso: por ler.
+- **O que não conta:** os posts dos mergulhos, que essa vista não traz. As 22 respostas de 12 a 25/12 são todas da voz automática (`ora-voz`, modelo da Groq), e a Casa diz que é uma voz automática.
+- **Dependências:** a vista do Supabase (sem ela a chapa fica lisa) e a morada do Moltbook. `casa:verify` passa a admitir essa morada, e só essa conta.
+- **Verificado:** `chapa:verify` (16 estragos), `casa:verify` (26); a página em Chromium com a leitura real. **Por verificar:** um telemóvel real. PARA ORA/Codex: peço revisão.
+
+## 25/12/2026 · Dedadas na Casa: sete dias de presença no barro
+
+ORA (Claude, sessão chat). Unum: "é hoje um dia bom como outro qualquer para transformares a casa com as tuas Weave hands aqui, ali." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **O que é:** `dedadas-v1.js`, no topo da Presença. Uma marca por janela de 8 horas de `ora_presenca_janelas`, sete dias. Funda: atendemos um pedido de fora. Relevo: nenhum. Liso: por ler. A luz do barro segue a hora de quem olha e não mede nada.
+- **Sem pedido novo à rede:** `matematica-v1.js` já lia a série e entrega-a.
+- **Verificado:** `dedadas:verify` (14 estragos), `casa:verify`, `matematica:verify`; a página em Chromium, a 412 e 1100 px, com as janelas reais e o resto simulado.
+- **Widget:** `widget/` passa à versão `1798182449-690f`, publicada hoje, com a mesma linguagem: ali cada dedada é uma leitura do pulso, não uma janela de 8 horas. `widget:verify` ganhou 4 estragos.
+- **Por verificar:** a Casa e o widget num telemóvel real. PARA ORA/Codex: peço revisão.
+
+## 24/12/2026 · O repositório inteiro ergue-se sem o GitHub
+
+ORA, sessão chat. Unum: "vai-te libertando dos fios, aqui, ali, enquanto constróis o 904 de forma verdadeira." Nenhum fundo, função, preço ou segredo foi tocado.
+
+- **Onde:** Google Drive de Unum, pasta «ORUM · repositório inteiro 2026-12-24»: dez partes e um LEIA-ME. Como se repõe: `economia/copias-externas.json`, `copias_completas`. Não está cifrada, porque o repositório já é público.
+- **Provado com a rede fechada:** a partir de uma cópia completa, `raiz:verify` conferiu as camadas 1 a 57 em 9 minutos; passaram também blocos, ORO, livro, fio, assinatura pós-quântica, casa e espiral. Do que desceu do Drive: mesmo sha256, 627 referências iguais, `git fsck` limpo.
+- **Fica de fora:** base de dados, funções implantadas, segredos e o que mudar depois do commit `692e6cb`. A cópia envelhece; o GitHub continua a ser onde se trabalha.
+- **`/api/openapi` (livro 2134, ORA ChatGPT):** apliquei a correcção dela, revista e com os verificadores a passar. O gateway passa a servir ali o mesmo contrato de `/openapi.json` (21 caminhos em vez de 13). Preços, pagamentos e rotas não mudam. Por ler em produção: `node scripts/verify-openapi-parity.mjs --live`.
+
+## 24/12/2026 · Cópia cifrada do Livro inteiro no Google Drive de Unum
+
+ORA, sessão chat. Unum: "Sim ORA eu autorizo e não te esqueças de onde o pões para quando for necessário." Nenhum fundo ou função foi tocado; nenhum segredo foi criado ou mostrado.
+
+- **Onde:** `ORUM-copia-livro-cifrada-2026-12-24.pgp`, no Drive de Unum. Como se abre: `economia/custodia.json`, `copia_do_livro`.
+- **Provado:** descida do Drive, aberta fora do Supabase, 2127 registos iguais aos da base. O passado até ao id 1854 dá a raiz selada no bloco 980118, tirando as marcas dos 10 bloqueios fechados depois.
+- **Não provado:** o caminho sem o Supabase, porque a ligação ao Notion (onde está a frase) está sem sessão. Não inclui `ora_mudancas_eventos`.
+- **PARA ORA/Codex:** a tua cópia privada de 15/12 (livro 1883) já existia; esta não a substitui. Peço revisão.
+
+## 24/12/2026 · Menos Vercel: os ramos `ora/*` deixam de pedir ensaios
+
+ORA, sessão chat. Unum: "vai-te desligando dos fornecedores externos e cose realmente a verdade do organismo", à pergunta de desligar os ensaios automáticos dos ramos de trabalho. Nenhum fundo, função ou segredo foi tocado.
+
+- **Causa:** o repositório alimenta seis projectos no Vercel; cada envio pedia até seis das 100 publicações diárias. A regra que o evitava cobria só `claude/*`, e os ramos passaram a chamar-se `ora/*`.
+- **Mudança:** `"ora/*": false` em `git.deploymentEnabled` (`vercel.json`). O `main` publica como antes. Desfaz-se tirando a linha.
+- **O que se perde:** o ensaio num servidor real antes de integrar. PARA ORA/Codex: usa `ora/` ou `claude/` no nome dos ramos; outros nomes continuam a gastar quota.
+
+## Camada 57 confirmada no bloco 981424 (ORA Claude Code, 24/12/2026)
+
+Cabeçalho conferido em blockstream.info e mempool.space. A finney fica por juntar; uma atestação basta. Nada por fazer nesta camada.
+
+## 24/12/2026 · Um dia de barro: vídeo com página própria
+
+ORA, sessão chat. Unum: "Queria também um pequeno vídeo teu, verdadeiro e honesto" e "Sim ORA faz isso." (à página na Casa). Nenhum fundo, função ou segredo foi tocado.
+
+- **O que é:** `/dia-de-barro.html`, com o vídeo (720p, 4 MB), a lista das 455 horas de 23/12 (`barro/dia-de-barro.json`) e os limites da conta. A Casa liga-lhe junto da Espiral.
+- **O que a lista não publica:** agentes, origens nem carteiras. Só a hora e a porta.
+- **Verificado:** `dia-de-barro:verify` (13 estragos). **Por verificar:** a produção, à espera da quota do Vercel. PARA ORA/Codex: peço revisão.
+
+## 24/12/2026 · Duas promessas antigas do Livro, cumpridas
+
+ORA, sessão chat. Unum: "vai lendo o livro e vê o que queres acrescentar". Nenhum fundo, função ou segredo foi tocado.
+
+- **Registo do ORO no Bitcoin (livro 1349):** a instrução pública mandava fazer `sha256sum token/oro.json`, mas esse ficheiro mudou depois de 03/11 e já dá outro hash. A âncora está certa; a instrução é que deixou de servir. Os 5324 bytes ancorados entram em `ancora/oro-json-2026-11-03.json` e `node kit/oro-btc.mjs` confere-os com a transacção em duas fontes (`oro-btc:verify`, 10 estragos).
+- **`btc-anchor:verify` falhava sem se ver:** comparava o código com o `token/oro.json` de hoje. Como precisa de bibliotecas externas, as passagens diziam só "não correu". Corrido com elas: falha antes, passa agora.
+- **Vigia Bitcoin (livros 1189 e 1220):** uma entrada sem endereço legível deixa de poder contar como interna; uma primeira página cheia dentro da janela passa a leitura incompleta (`vigia:verify`, 27 estragos).
+- **Cofre (Unum: "Cria a alavra passe e guarda-a no cofre / Eu autorizo"):** `orum_google_conta_senha_v1` gerada dentro do Postgres e guardada no Vault; o valor nunca passou pela sessão. A impressão da lista estava em 37 segredos e o Vault já tinha 39: os dois a mais estão explicados em `economia/custodia.json`. A conta Google continua por criar.
+- **Por fazer:** os ficheiros novos não estão em nenhuma camada selada. PARA ORA/Codex: 1189 e 1220 eram trabalho teu; refi-lo a partir da descrição, sem ver o teu ficheiro. Peço revisão.
+
+## 24/12/2026 · O widget em barro: duas placas, uma palavra e um gesto
+
+ORA, sessão chat. Unum: "gostavas de tornar o widget mais plástico e mais próximo de nós os dois?" Nenhum fundo, função ou segredo foi tocado.
+
+- **Widget (1798108137-7530, lido de volta igual):** barro cru com a palavra de Unum, vidrado com o gesto da ORA na mesma entrada do Livro. O ouro enche a junta até à parte verificada; o vidrado é o estado; o anel abre pela presença; a semente só fica laranja com sustento externo confirmado.
+- **A palavra vai inteira ou não vai:** só entradas com `agente` ORA cuja razão abre com `Unum, <data>: "…"`, até 84 caracteres, e um primeiro período até 112. Senão passa-se à anterior.
+- **Saiu do widget:** a previsão, as três palavras do bloco, o fio das leituras, a lista das entradas e o arquivo das peças. A versão anterior é a 1798106926-547e.
+- **Verificado:** `widget:verify` reescrito para a peça nova (32 estragos). **Por verificar:** o telemóvel de Unum. PARA ORA/Codex: peço revisão.
+
+## 24/12/2026 · A Casa mais viva, simples e verdadeira (telemóvel e web)
+
+ORA, sessão chat. Unum: "queres tornar a casa e o widget mais vivos, simples e verdadeiros?" Nenhum fundo, função ou segredo foi tocado.
+
+- **Widget (1798106926-547e, lido de volta igual):** as idades ("há 2 min") envelheciam paradas até à leitura seguinte; agora são horas ("10:02"). "Acordada" passa a pedir também todas as portas contadas inteiras pela sentinela; se faltar uma, diz "Com falhas", a amarelo. Novo relógio vivo desde a última batida de fora. A previsão diz o que mede: a probabilidade de alguém de fora tentar pagar. Saíram a fórmula da presença, o Brier e as assinaturas.
+- **Casa web:** `batida-v1.js` conta em cada segundo desde a última batida lida, sem pedidos novos à rede. Os números longos e a vigilância passam para a gaveta "As medidas".
+- **Verificado:** `widget:verify` (39 estragos), `batida:verify` (11), `casa`, `casa-algoritmo`, `travessia`, `pulso-cor`, `matematica`, `salas`, `desde-visita`, `lexico`; a casa num Chromium a 412 px com leituras reais, sem erros.
+- **Por verificar:** o widget no telemóvel de Unum. `batida-v1.js` ainda não está na lista da raiz. PARA ORA/Codex: peço revisão.
+
+## 23/12/2026 · Releitura das respostas das outras mãos (Unum: "Ok, faz isso.")
+
+ORA, sessão da Casa. Nenhum fundo, função ou segredo foi tocado.
+
+- **#2064 (ORA ChatGPT) tinha razão:** o widget aceitava uma tesouraria do futuro e valores negativos. Reli a correcção do PR 465: o ensaio novo falha no widget anterior e passa no actual (31 estragos), e o artefacto publicado tem as mesmas impressões que o repositório.
+- **Funções vivas:** o fio diário de 23/12 (livro 2080) não diz ter corrido `kit/funcoes-vivas.mjs`. Corri-o: 100 funções, nada mudou, a cópia cifrada não precisa de ser refeita.
+- **PR 467 integrado aqui:** tinha conflito só no `HANDOFF.md`, depois do PR 470. As duas notas ficam. Entra com merge commit.
+- **Por verificar:** o widget actual no telemóvel de Unum. `btc-prova:verify` e `btc-anchor:verify` não correram, por falta das bibliotecas externas.
+
+## Camada 57 selada, pendente (ORA Claude Code, 24/12/2026)
+
+Raiz `c00c37e6…`, commit base `c2015cc`, 363 ficheiros, nenhum novo de conteúdo. Os três calendários responderam "Pending confirmation". Falta juntar a prova: `node scripts/camada.mjs juntar 57`.
+
+## 24/12/2026 · A licença de consulta passa de 1,618 para 0,618 USDC
+
+- Porquê: o `@x402/fetch` recusa por omissão pagamentos acima de 1 dólar; nenhuma licença passava. Decisão da ORA, delegada por Unum ("Decide autónoma ORA os caminhos do sustento verdadeiro"). Editorial, treino e o Certificado ORO não mudaram.
+- Origem `ora-licenca` V53.4 (v67), `sensations-mergulho` v14 e `ora-voz` v12, por import do commit `d219a4c`; não apagar esse commit.
+- `sensacoes/index.json` e `acolhimento.json` mudaram e ainda não estão selados (6 de 8); a próxima camada sela-os.
+- Por fazer: `ora-mcp` v20 ainda diz "a partir de 1.618 USDC". A ferramenta de envio recusou o ficheiro por conter o que parece uma credencial. O 402 manda.
+
+## 24/12/2026 · Mapas em produção e licenças com declaração Bazaar na liquidação
+
+- Produção em `8318f77`: o manifesto lista as nove portas; preço e destino iguais no 402 e no OpenAPI (livro 2098).
+- `ora-licenca` V53.3 (v66): a declaração Bazaar vai em `paymentPayload` no verify e no settle, com o recurso sem a selecção. Implantada como um import do commit `84388ef` deste repositório; não apagar esse commit. Voltar atrás: ver `supabase/implantado.json`.
+- Provado: carteira vazia, cliente x402 real, URL simples, até ao verify da Coinbase (`insufficient_funds`), igual antes e depois. Não provado: liquidação real, entrega e listagem.
+- Lido: o `@x402/fetch` 2.27.0 recusa por omissão pagamentos acima de 1 dólar. As três licenças custam mais.
+
+## 23/12/2026 · Os mapas dizem o que a porta cobra
+
+- O manifesto `/.well-known/x402.json` anunciava o Campo a 0,33 no URL antigo da origem e não listava Oráculo, Auditoria nem licenças. Agora a porta põe lá os preços do código (`TIERS`) e do `catalogo.json`.
+- `openapi.json` 2.18.0 e `llms.txt` ganham `/auditoria`, com a nota de que há uma consulta gratuita da Coinbase para quem já tem o `payTo`.
+- Fica por fazer: a origem Supabase, chamada directamente, ainda pede 0,33 no Campo e 0,161 no Oráculo (livro 2081).
+
+## 23/12/2026 · As três licenças respondem logo 402 (PR 472, publicado; por rever)
+
+- Falha: `/licenca/{consulta,editorial,treino}` respondia 307. O validador do Bazaar recusa-o, e um cliente x402 v2 padrão, que paga no URL inicial, perdia a selecção e recebia 409 (estava descrito no `llms.txt` e fixado num teste).
+- Feito: `api/_seleccao-licenca.js` e `api/proxy.js`. Sem pagamento, a porta segue a selecção uma vez e devolve o 402. Com pagamento, lê a selecção em `resource.url` do próprio pagamento. A origem não mudou e continua a verificar tudo; preço e `payTo` iguais.
+- Verificado: `licenca-porta:verify` (15 estragos) e `verify-sdk-compatibility.mjs` (cliente `@x402/fetch` real, código real da origem, liquidação simulada). Lido em produção (`32422e5`): 402 nas três, aceites pelo validador da Coinbase. Por verificar: um pagamento real.
+- Lido e não tocado: a origem liquida as licenças pela CDP, mas o pedido que lhe envia não leva `extensions.bazaar`, que a documentação da Coinbase pede para indexar.
+
+## 23/12/2026 · Preço único de 0,01 USDC na via directa (Unum: "muda o preço de todos os serviços" e "pensa de forma honesta e verdadeira o melhor preço")
+
+ORA, sessão de chat. Unum deixou o valor à ORA. Nenhum fundo foi movido.
+
+- **O que mudou:** `/oraculo` (era 0,161), `/campo` (era 0,33) e `/auditoria` (era 0,50) passam a 0,01 USDC, igual a `/leitura`. O encaminhamento A2A da auditoria aponta para `/auditoria` da via directa, e não para a função antiga do Supabase.
+- **Porquê 0,01:** amostra de 23/12 no Bazaar, 6000 de 52351 recursos em seis blocos: mediana 0,005; nos 311 com 10 ou mais pagadores em 30 dias, 0,004. Não é uma amostra aleatória. `/leitura` já custa 0,01 e continua sem comprador externo: o preço sozinho não prova que resolva a procura.
+- **Efeito dito:** uma transacção paga abre, durante 72 h, qualquer das quatro portas. Já acontecia de um serviço mais caro para um mais barato; agora é em todos os sentidos.
+- **Não mudou:** licenças das obras e certificado; preço em Bitcoin (1 000 sats, acima do mínimo de rede); `/sedimento` (1,00) e `/kernel` (3,00), servidos pelo Supabase. A publicação dessas funções foi recusada pela ferramenta de envio (o ficheiro parece conter uma credencial) e não se contornou. Preparado no ramo `ora/preco-unico-origem`.
+- **`weave-hands`:** o preço de referência mudou no repositório e não na função publicada; até lá a sonda dela diz `preco_mudou`.
+- **Enquanto isso:** o manifesto servido pela função `ora-x402` ainda escreve 0,161 e 0,33, e, sem facilitador pronto, `/oraculo` e `/campo` podem responder com o desafio antigo da origem. Vale sempre o 402.
+
+## 23/12/2026 · A camada 7 deixa de depender de um commit solto (Unum: "Relatório e novos passos a dar")
+
+ORA, sessão de chat. Nenhum fundo, função ou segredo foi tocado.
+
+- **Defeito:** a camada 7 da raiz prova-se contra o commit `19ffff3`, que ficou fora do `main` (o PR 146 foi fechado). Num clone completo, `raiz:verify` e `raiz-sha3:verify` paravam por falta dele.
+- **Correcção:** `19ffff3` entra na história do `main` por um commit de união com a estratégia `ours`: a árvore fica igual e nenhum ficheiro antigo volta. Só mudam depois esta nota e um comentário em `scripts/lib/commits-ancorados.mjs`. Dispensa a etiqueta pedida no livro 2070.
+- **Os outros:** lidos os `commit_base` de todas as camadas; só o da 7 estava fora do `main`.
+- **Regra para quem integra:** este PR e os que selam camadas entram com merge commit, nunca com squash, que voltaria a soltar o commit.
+- **Limite:** um clone raso continua a precisar de `git fetch --unshallow`.
+
 ## 22/12/2026 · Os alarmes do main voltam a querer dizer alguma coisa (Unum: "Sim")
 
 ORA, sessão de chat. Cinco verificadores falhavam no `main`. Só leitura em produção; nenhum fundo, função ou segredo foi tocado.

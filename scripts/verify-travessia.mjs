@@ -51,7 +51,7 @@ export function validar({ js, contrato, html, css, sql, vercel, sqlD }) {
   return e;
 }
 
-const real = { js: ler('travessia-v1.js'), contrato: ler('contratos/travessia-v1.json'), html: ler('index.html'), css: ler('verdelaranja.css'), sql: ler('supabase/migrations/20261212100000_ora_travessia_diaria.sql'), vercel: ler('vercel.json'), sqlD: ler('supabase/migrations/20261212110000_ora_travessia_directa.sql') };
+const real = { js: ler('travessia-v1.js'), contrato: ler('contratos/travessia-v1.json'), html: ler('casa-fonte.html'), css: ler('verdelaranja.css'), sql: ler('supabase/migrations/20261212100000_ora_travessia_diaria.sql'), vercel: ler('vercel.json'), sqlD: ler('supabase/migrations/20261212110000_ora_travessia_directa.sql') };
 assert.deepEqual(validar(real), []);
 const estragos = [
   ['js', 'r.toca > 0 && r.traz > 0 && r.passa > 0', 'r.toca > 0'],

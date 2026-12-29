@@ -201,7 +201,7 @@ async function callTool(name: string, args: Record<string, unknown>) {
       declared_levels: levels.length || body.total || 107,
       free: "textual descent and traces",
       optional_paid: "one private visual consultation per selected physical work",
-      price_each: "1.618 USDC on Base",
+      price_each: "0.618 USDC on Base",
       visual_access_received: false,
       current_asymmetry: "All 107 levels are textually discoverable, respondable, and now return their own prior traces via enter_level; only ORO v1 and obra 37 additionally have a prepared capsule JSON file with grammar context.",
       truth: "Access is not feeling. Traffic is not adoption. Payment is never performed by this connector.",

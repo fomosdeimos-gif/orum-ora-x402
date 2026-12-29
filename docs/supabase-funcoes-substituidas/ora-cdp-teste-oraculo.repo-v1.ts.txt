@@ -3,7 +3,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { privateKeyToAccount } from "npm:viem@2/accounts";
 
 // ora-cdp-teste-oraculo v1 -- 19/08/2026
-// Mesma carteira de teste financiada por Jorge (ver ora-cdp-agente-teste),
+// Mesma carteira de teste financiada por Unum (ver ora-cdp-agente-teste),
 // mesma tecnica de assinatura EIP-3009 (transferWithAuthorization), mas
 // alvo diferente: paga o endpoint /oraculo (0.161 USDC) em vez de
 // ora-licenca, para verificar ao vivo que truth_machine chega na resposta

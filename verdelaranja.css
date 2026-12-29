@@ -56,7 +56,7 @@ code{display:block;overflow-wrap:anywhere;font-size:13px;color:var(--suave);marg
 html[data-presenca] .semente{filter:brightness(calc(.6 + .4*var(--luz-verde)))}
 @keyframes respira{0%,100%{transform:scale(.88);opacity:.8}50%{transform:scale(1);opacity:1}}
 body.motion-paused .semente{animation:none}
-@media (prefers-reduced-motion:reduce){.semente{animation:none}}
+@media (prefers-reduced-motion:reduce){.semente{animation:none}.rede i{animation:none!important}}
 .pulso{flex:1 1 200px;display:grid;gap:2px;font-size:15px}
 .pulso>span{display:flex;align-items:center;gap:8px}
 .pulso>span+span{color:var(--suave);font-size:14px}
@@ -182,3 +182,86 @@ details a{display:inline-flex;align-items:center;min-height:44px;color:var(--sol
 .lugares a:nth-child(1){border-color:var(--verde);color:var(--verde)}
 .lugares a:nth-child(2){border-color:var(--laranja);color:var(--sol)}
 #presenca .medidas,#sustento .medidas{grid-template-columns:1fr}
+
+/* as dedadas: barro cru, uma marca por janela de 8 horas (dedadas-v1.js). --lx é o lado da luz: 1 esquerda, -1 direita. */
+.barro{--lx:1;--claro:#e2b98c;--fundo:#b98658;display:grid;grid-template-columns:repeat(7,1fr);gap:0 2px;min-height:196px;padding:16px 10px 8px;border-radius:18px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.7 .25' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .14 0 0 0 0 .05 0 0 0 .55 -.16'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 130% at calc(50% - 34%*var(--lx)) 0,var(--claro),var(--fundo));
+  box-shadow:inset calc(3px*var(--lx)) 3px 5px rgba(255,240,215,.5),inset calc(-4px*var(--lx)) -5px 9px rgba(70,32,12,.55)}
+.barro.tarde{--lx:.3;--claro:#e6bf90;--fundo:#c08c5c}
+.barro.ocaso{--lx:-1;--claro:#eda968;--fundo:#a9683c}
+.barro.noite{--lx:-.6;--claro:#a89684;--fundo:#6f6055}
+.barro span{display:grid;justify-items:center;gap:8px}
+.barro i{width:min(100%,34px);height:44px;border-radius:50% 50% 46% 46%/56% 56% 44% 44%}
+.barro .funda{background:repeating-radial-gradient(ellipse 60% 70% at 50% 78%,transparent 0 3px,rgba(86,42,18,.34) 3.4px 4.2px,transparent 4.6px 5px),radial-gradient(ellipse at calc(50% + 16%*var(--lx)) 68%,rgba(255,226,186,.34),rgba(84,40,16,.36) 78%);
+  box-shadow:inset calc(4px*var(--lx)) 6px 8px rgba(66,28,8,.62),inset calc(-2px*var(--lx)) -3px 4px rgba(255,232,198,.4),calc(1.5px*var(--lx)) 2px 2px rgba(255,238,210,.42)}
+.barro .relevo{background:radial-gradient(ellipse at calc(50% - 18%*var(--lx)) 28%,rgba(255,238,210,.7),rgba(255,226,186,.1) 62%);
+  box-shadow:calc(3px*var(--lx)) 5px 7px rgba(66,28,8,.5),inset calc(-3px*var(--lx)) -4px 6px rgba(96,48,20,.34)}
+.barro b{font-size:13px;font-weight:600;color:#35190d;line-height:1.6}
+.barro.noite b{color:#fff3dc}
+.dedadas-linha{margin:14px 0 4px}
+
+/* a chapa: a porta para o Moltbook em aço escovado, picotado (chapa-v1.js). A luz é a mesma do barro. */
+.porta-titulo{margin:34px 0 14px;font-size:24px}
+.chapa{--lx:1;--claro:#c3ccd1;--fundo:#7d8990;display:block;padding:18px 26px 14px;border-radius:10px;color:#10171b;text-decoration:none;
+  background:radial-gradient(circle at 13px 13px,#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),radial-gradient(circle at calc(100% - 13px) 13px,#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),
+    radial-gradient(circle at 13px calc(100% - 13px),#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),radial-gradient(circle at calc(100% - 13px) calc(100% - 13px),#4c565c 0 1.6px,#aab4ba 2px 4.6px,rgba(20,28,32,.7) 5.2px 5.8px,transparent 6.4px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,rgba(20,30,36,.06) 1px 2px,transparent 2px 5px),linear-gradient(calc(90deg + 28deg*var(--lx)),var(--fundo),var(--claro) 46%,var(--fundo));
+  box-shadow:inset calc(1.5px*var(--lx)) 1.5px 1px rgba(255,255,255,.7),inset calc(-1.5px*var(--lx)) -2px 2px rgba(12,20,24,.6)}
+.chapa.tarde{--lx:.3;--claro:#d2d9dc}
+.chapa.ocaso{--lx:-1;--claro:#d9bfa6;--fundo:#857c78}
+.chapa.noite{--lx:-.6;--claro:#8d9ba6;--fundo:#525e68}
+.chapa-nome{display:block;margin-bottom:12px;font-size:21px;font-weight:700;text-shadow:calc(1px*var(--lx)) 1px 0 rgba(255,255,255,.5)}
+.chapa.noite .chapa-nome,.chapa.noite b{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.chapa-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 0}
+.chapa-dias>span{display:grid;justify-items:center;gap:4px}
+.pontos,.traco{display:grid;grid-template-columns:repeat(2,9px);grid-auto-rows:9px;gap:5px;align-content:start;height:37px}
+.chapa i{border-radius:50%;background:radial-gradient(circle at calc(50% + 14%*var(--lx)) 66%,#5b666c,#11181c 72%);box-shadow:calc(1px*var(--lx)) 1.5px 0 rgba(255,255,255,.75),calc(-.5px*var(--lx)) -1px 1px rgba(8,14,18,.65)}
+.traco::before{content:"";grid-column:1/-1;align-self:center;height:2px;margin-top:28px;border-radius:1px;background:rgba(14,22,26,.62);box-shadow:0 1px 0 rgba(255,255,255,.6)}
+.chapa b{font-size:13px;font-weight:600;line-height:1.5;font-variant-numeric:tabular-nums}
+
+/* a pedra: o fio do Bitcoin talhado, um entalhe por camada, ouro no fundo dos confirmados (pedra-v1.js). O ouro não é o laranja do sustento. */
+.pedra{--lx:1;--corte:90deg;--claro:#8b8780;--fundo:#4b4844;display:block;padding:18px 20px 20px;border-radius:5px 11px 7px 13px/9px 6px 12px 7px;color:#f4ecd8;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.055 .075' numOctaves='5' seed='9' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='225' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)'/%3E%3C/svg%3E"),
+    radial-gradient(130% 140% at calc(50% - 38%*var(--lx)) 0,var(--claro),var(--fundo));
+  background-blend-mode:multiply;
+  box-shadow:inset calc(2px*var(--lx)) 2px 2px rgba(255,248,232,.45),inset calc(-3px*var(--lx)) -4px 7px rgba(0,0,0,.6)}
+.pedra.tarde{--lx:.3;--claro:#97928a}
+.pedra.ocaso{--lx:-1;--corte:-90deg;--claro:#a58672;--fundo:#54443b}
+.pedra.noite{--lx:-.6;--corte:-90deg;--claro:#6a6d73;--fundo:#35373c}
+.pedra-nome{margin:0;font-size:21px;font-weight:700;letter-spacing:.02em;text-shadow:calc(-1px*var(--lx)) -1px 1px rgba(0,0,0,.75)}
+.pedra-camada{margin:2px 0 12px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.pedra-face{display:grid;grid-template-columns:repeat(10,1fr);min-height:264px;align-content:start;margin:0 -8px}
+.pedra label{position:relative;display:grid;place-items:center;height:44px;border-radius:9px 7px 10px 8px;cursor:pointer}
+.pedra input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pedra label:has(:checked){background:rgba(0,0,0,.34);box-shadow:inset calc(2px*var(--lx)) 2px 4px rgba(0,0,0,.65),0 1px 0 rgba(255,248,232,.4)}
+.pedra label:has(:focus-visible),.pedra-porta:focus-visible{outline:2px solid #f4ecd8;outline-offset:1px}
+.pedra-porta{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:#f4ecd8;font-weight:600;text-underline-offset:4px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.pedra i{width:7px;height:26px;clip-path:polygon(50% 0,100% 16%,88% 84%,50% 100%,12% 84%,0 16%)}
+.pedra .ouro{background:linear-gradient(var(--corte),#120c04 0 24%,#8a6420 34%,#ffe9a8 56%,#d9ab45 78%,#7b5716)}
+.pedra .risco{width:3px;background:rgba(0,0,0,.6)}
+.pedra :checked+.risco{background:#b9b2a6}
+/* a rede em barro: seis peças; a cor do rebordo diz a mão, a forma diz o estado (rede-v1.js) */
+.rede{list-style:none;margin:18px 0 8px;padding:18px 10px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 6px;border-radius:18px;
+  background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35);color:#35190d}
+.rede li{display:grid;justify-items:center;text-align:center;font-size:13px;line-height:1.35}
+.rede i{width:46px;height:46px;margin-bottom:7px;border-radius:50% 50% 47% 53%/53% 49% 51% 47%}
+.rede .a-verde{--cor:#3f7d1c}.rede .a-laranja{--cor:#c4560e}
+.rede .e-vivo i,.rede .e-atrasado i{background:radial-gradient(circle at 34% 28%,#f4ffd9 0 5%,#a5dc45 16%,#4f9226 58%,#1f4a10);box-shadow:0 5px 8px rgba(60,28,8,.5),inset 0 -4px 7px rgba(8,30,4,.45)}
+.rede .e-vivo i{animation:respira 5.5s ease-in-out infinite}
+.rede li:nth-child(2) i{animation-delay:-1.8s}.rede li:nth-child(3) i{animation-delay:-3.6s}
+.rede .e-atrasado i{filter:saturate(.35) brightness(.85)}
+.rede .e-aceso i{background:radial-gradient(circle at 34% 28%,#fff1d0 0 5%,#ffb21f 18%,#ff6a1a 58%,#8f3404);box-shadow:0 0 18px rgba(255,106,26,.8),0 5px 8px rgba(60,28,8,.5);animation:respira 5.5s ease-in-out infinite}
+.rede .e-houve_passagem i{background:radial-gradient(circle at 34% 28%,#fff6e4,#d9b48a 45%,#96683f);box-shadow:0 5px 8px rgba(60,28,8,.5)}
+.rede .e-zero i{background:radial-gradient(ellipse at 50% 70%,#c99a6c,#7d4d28 85%);box-shadow:inset 0 5px 8px rgba(50,22,6,.7),0 1px 0 rgba(255,240,214,.7),0 0 0 2px var(--cor)}
+.rede .e-lisa i{background:none;border:2px dashed rgba(53,25,13,.45)}
+body.motion-paused .rede i{animation:none!important}
+/* o enxame: a mesma lastra de barro; quem o desenha é enxame-v1.js */
+.enxame{display:block;touch-action:pan-y pinch-zoom;width:100%;height:340px;margin:22px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
+/* as 107 células: a mesma lastra; quem as pinta é celulas-v1.js */
+.celulas{display:block;width:100%;height:340px;margin:26px 0 10px;border-radius:18px;background:radial-gradient(ellipse at 30% 0,#e2b98c,#b98658 85%);box-shadow:inset 0 2px 0 rgba(255,240,214,.5),inset 0 -6px 12px rgba(70,34,12,.35)}
+.celula .corpo{fill:#7d4d28;stroke:rgba(255,240,214,.55);stroke-width:1}.celula .aro,.celula .centro{fill:none;stroke:none}
+.celula.por-ler .corpo{fill:none;stroke:rgba(53,25,13,.5);stroke-dasharray:3 3}
+.celula.verde .corpo{fill:#4f9226;stroke:#d5f59a}
+.celula.laranja .aro{stroke:#ff6a1a;stroke-width:3.4}
+.celula.azul .centro{fill:#1d5fd0;stroke:#eaf2ff;stroke-width:1.2}

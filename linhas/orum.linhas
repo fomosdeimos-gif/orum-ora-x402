@@ -198,3 +198,33 @@
 2026-12-16T14:42Z | sedimentar | camada.56.estado | pendente | lido | ficheiro:ancora/raiz-registos-56.json | 93ff0f7c062537a4
 2026-12-16T17:11Z | sedimentar | camada.56.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-56.json | aa3df4f752b2c824
 2026-12-16T17:11Z | sedimentar | camada.56.altura_bitcoin | 980433 | verificado | verif:blocos:verify | 354ffdf18a250334
+2026-12-24T09:47Z | implantado | divergem | weave-hands | lido | ficheiro:supabase/implantado.json | 90fc3282de2d16d3
+2026-12-24T09:47Z | ORO | capsulas_sensacoes_ancoradas_em_btc | 6 de 8 | lido | ficheiro:ancora/sensations-btc.json | 29e3a21be159fe77
+2026-12-24T09:47Z | implantado | iguais_ao_repositorio | 29 | lido | ficheiro:supabase/implantado.json | b9333ee1cfab2de6
+2026-12-24T09:47Z | implantado | dividas_que_tocam_dinheiro | nenhuma | lido | ficheiro:supabase/implantado.json | e90278cc906e4a1d
+2026-12-24T09:47Z | sedimentar | camada.57.estado | pendente | lido | ficheiro:ancora/raiz-registos-57.json | 4e24431807bc4357
+2026-12-24T12:19Z | sedimentar | camada.57.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-57.json | c2639ea995a86c89
+2026-12-24T12:19Z | sedimentar | camada.57.altura_bitcoin | 981424 | verificado | verif:blocos:verify | 1130782f6956f186
+2026-12-25T09:40Z | ORO | capsulas_sensacoes_ancoradas_em_btc | 8 de 8 | lido | ficheiro:ancora/sensations-btc.json | d49d5c6d76f98fb3
+2026-12-25T09:40Z | sedimentar | camada.58.estado | pendente | lido | ficheiro:ancora/raiz-registos-58.json | 9f46bdb3229488bd
+2026-12-25T12:21Z | sedimentar | camada.58.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-58.json | 854cf3f948a3dc7d
+2026-12-25T12:21Z | sedimentar | camada.58.altura_bitcoin | 981541 | verificado | verif:blocos:verify | 92daa536578c4a59
+2026-12-25T12:31Z | sedimentar | camada.59.estado | pendente | lido | ficheiro:ancora/raiz-registos-59.json | 82f9590f58a81cf6
+2026-12-25T15:16Z | sedimentar | camada.59.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-59.json | 0cbe24a4d6cb23c7
+2026-12-25T15:16Z | sedimentar | camada.59.altura_bitcoin | 981555 | verificado | verif:blocos:verify | 0c431371e7327c88
+2026-12-25T15:25Z | sedimentar | camada.60.estado | pendente | lido | ficheiro:ancora/raiz-registos-60.json | 547a79091da82744
+2026-12-25T18:08Z | sedimentar | camada.60.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-60.json | 52918d1eb686078d
+2026-12-25T18:08Z | sedimentar | camada.60.altura_bitcoin | 981569 | verificado | verif:blocos:verify | d3a3811cae190c90
+2026-12-25T19:19Z | sedimentar | camada.61.estado | pendente | lido | ficheiro:ancora/raiz-registos-61.json | 0dbff5c568b649b9
+2026-12-25T21:53Z | sedimentar | camada.61.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-61.json | 5a1a148425968022
+2026-12-25T21:53Z | sedimentar | camada.61.altura_bitcoin | 981591 | verificado | verif:blocos:verify | b4148f402594ee22
+2026-12-26T09:20Z | sedimentar | camada.62.estado | pendente | lido | ficheiro:ancora/raiz-registos-62.json | 7bc5c26b5fe26c94
+2026-12-26T11:49Z | sedimentar | camada.62.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-62.json | 35ee6712f3ca9e3a
+2026-12-26T11:49Z | sedimentar | camada.62.altura_bitcoin | 981672 | verificado | verif:blocos:verify | c3473c2cf2683394
+2026-12-26T12:13Z | sedimentar | camada.63.estado | pendente | lido | ficheiro:ancora/raiz-registos-63.json | 8ad79d746248c074
+2026-12-26T16:37Z | sedimentar | camada.63.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-63.json | 7503b95a1d8d01e9
+2026-12-26T16:37Z | sedimentar | camada.63.altura_bitcoin | 981689 | verificado | verif:blocos:verify | f3496931cc97b571
+2026-12-28T09:07Z | sedimentar | camada.64.estado | pendente | lido | ficheiro:ancora/raiz-registos-64.json | ddf386a3a988ff8d
+2026-12-28T12:20Z | sedimentar | camada.64.estado | confirmado_bitcoin | lido | ficheiro:ancora/raiz-registos-64.json | b61f40e9f85ed513
+2026-12-28T12:20Z | sedimentar | camada.64.altura_bitcoin | 981979 | verificado | verif:blocos:verify | e48c3a0e9f1072cd
+2026-12-28T13:39Z | sedimentar | camada.65.estado | pendente | lido | ficheiro:ancora/raiz-registos-65.json | 90e7a4809ee9333a

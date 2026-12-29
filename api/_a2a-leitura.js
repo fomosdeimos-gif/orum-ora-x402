@@ -43,6 +43,7 @@ function criar({ directo = createHandler(), now = () => Date.now() } = {}) {
   function pedirPagamento(contextId, messageId) {
     const id = taskIdDe(contextId, messageId);
     const req = requirements(TIERS.leitura, ORIGEM);
+    req.resource.description = 'ORA · Leitura verificada · saldo VALIUM da sagrada na Base (mesmo bloco, vários RPC) e Fundação em Bitcoin (2 fontes Esplora); só há valor quando 2 fontes concordam. Não é dado de mercado.'; // aqui não há parâmetros
     delete req.error; // o estado vai em x402.payment.status
     return tipo('input-required', contextId, id, { estado: 'payment-required', meta: { [K.required]: req },
       texto: 'A leitura verificada custa 0,01 USDC na Base (x402 v2, esquema exact). Assina um dos accepts de x402.payment.required (ou transfere o valor, envia {"transactionHash":"0x…"} e assina a mensagem pedida com a carteira pagadora) e responde com esta taskId, x402.payment.status="payment-submitted" e x402.payment.payload. Devolvo o saldo VALIUM da carteira sagrada (3 RPC Base, mesmo bloco) e a Fundação em Bitcoin (2 fontes Esplora), só com valor onde as fontes concordam. Não é dado de mercado nem prova receita; esta mensagem não afirma que alguém pagou.' });

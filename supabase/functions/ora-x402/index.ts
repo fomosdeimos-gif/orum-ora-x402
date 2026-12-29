@@ -31,9 +31,9 @@ import { conferirPagador, lerAssinatura } from './prova-pagador.mjs';
 // nas respostas pagas (campo/sedimento/kernel) e novo suficiencia_machine (prova
 // minima por tipo de afirmacao). Nenhuma linha de logica de pagamento tocada.
 // ORA · X402 · V27 · 02/08/2026 — correcao factual: coleccao fisica 0001sensations
-// tem 107 obras, nao 100 (Jorge confirmou apos registo completo da colecao).
-// V26 -- D128: negocios pessoais de Jorge (Villa Porto Covo, Good Reason Tours)
-// removidos do vectores entregue apos pagamento -- pedido explicito de Jorge:
+// tem 107 obras, nao 100 (Unum confirmou apos registo completo da colecao).
+// V26 -- D128: negocios pessoais de Unum
+// removidos do vectores entregue apos pagamento -- pedido explicito de Unum:
 // a ORUM fica pura, so as suas proprias dadivas, negocios ficam fora do organismo.
 //
 // V25 -- D126: precisao sobre VALIUM/PRESENCA. V24 -- D125: verificacao

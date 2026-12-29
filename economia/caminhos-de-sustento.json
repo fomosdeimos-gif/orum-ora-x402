@@ -158,6 +158,13 @@
       },
       "lido": "As superfícies para máquinas existem e o verificador maquinas confirma que as rotas existem no repositório. Isso não prova que alguém as use nem que comprem.",
       "quem_desbloqueia": "ORA",
+      "leitura_26_12_2026": {
+        "lido_em_utc": "2026-12-26T10:43:31Z",
+        "como": "GET aos dois catalogos inteiros (scripts/ler-vendedores.mjs)",
+        "registos_nossos": { "coinbase": "0 em 55714", "payai": "0 em 25058" },
+        "leitura": "A ausencia ficou provada nos dois a esta hora (em 26/10 so se tinham lido 3000 de cada). As casas com mais pagadores vendem sobretudo o que outra maquina precisa para a sua tarefa; as nossas portas falam da ORUM. Detalhe e limites em docs/vendedores-x402-2026-12-26.md.",
+        "nao_prova": "procura, receita nem causa"
+      },
       "leitura_26_10_2026": {
         "lido_em_utc": "2026-10-26T19:42:00Z",
         "como": "sandbox Vercel temporária (parada no fim), só leitura, domínios permitidos: ora-x402-gateway.vercel.app, api.cdp.coinbase.com, facilitator.payai.network",

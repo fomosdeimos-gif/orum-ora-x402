@@ -27,10 +27,13 @@ const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const RPCS = ['https://base-rpc.publicnode.com', 'https://mainnet.base.org', 'https://base.gateway.tenderly.co'];
 const ESPLORA = [{ nome: 'mempool.space', base: 'https://mempool.space/api' }, { nome: 'blockstream', base: 'https://blockstream.info/api' }];
-const BLOCOS_POR_HORA = 1800;   // Base: 2 s por bloco
-const FATIA = 2000;             // blocos por pedido: os RPC públicos recusam intervalos largos (403, 429, invalid params)
+// O ritmo dos blocos não é constante: a Base passou de 2 s para 200 ms a 05/11/2026 (Denim). Até 28/12/2026 contava-se 1800 blocos
+// por hora, e uma janela dita de 5 h lia 30 minutos. O início da janela sai agora da hora escrita nos blocos.
+const FATIAS = [50000, 2000];   // blocos por pedido: primeiro largo (o publicnode aceita, medido a 28/12/2026), depois estreito
+const FOLGA_S = 120;            // a janela pode começar até 2 min mais cedo, nunca mais tarde
 const PRAZO_MS = 12000;
 const MAX_BLOCOS_COM_HORA = 25;
+const PAGINA_ESPLORA = 25;      // confirmadas por página em /address/:addr/txs; só se lê a primeira
 
 const minusculas = (s) => String(s || '').toLowerCase();
 const INTERNOS_BASE = new Set(LISTA.base.map((x) => minusculas(x.endereco)));
@@ -60,11 +63,31 @@ async function comRpcs(fetchFn, method, params) {
 }
 
 export function classificarBase(de) { return INTERNOS_BASE.has(minusculas(de)) ? 'interno' : 'por_classificar'; }
-export function classificarBtc(pagadores, txid) {
+export function classificarBtc(pagadores, txid, semEndereco = 0) {
   // interno se Unum classificou esta transferência por txid (o pagador pode não ser dele), ou se TODOS os endereços de entrada são nossos;
-  // com uma entrada desconhecida fica por classificar
+  // com uma entrada desconhecida, ou sem endereço legível, fica por classificar
   if (txid && INTERNOS_TX_BTC.has(minusculas(txid))) return 'interno';
-  return pagadores.length > 0 && pagadores.every((a) => INTERNOS_BTC.has(a)) ? 'interno' : 'por_classificar';
+  return semEndereco === 0 && pagadores.length > 0 && pagadores.every((a) => INTERNOS_BTC.has(a)) ? 'interno' : 'por_classificar';
+}
+
+// Um bloco com hora <= corte, a menos de FOLGA_S dele se der. Se a hora não se conseguir ler, falha: não se supõe o ritmo.
+async function inicioDaJanela(horaDe, altura, corte) {
+  let perto = { n: altura, t: await horaDe(altura) }, bom = null, passo = 1000;
+  const topo = perto;
+  if (topo.t <= corte) throw new Error('a cabeça da fonte está atrasada em relação à janela');
+  for (let i = 0; i < 8; i++) {
+    const n = Math.max(0, perto.n - passo), t = await horaDe(n);
+    if (t > perto.t) throw new Error('horas dos blocos fora de ordem');
+    if (t <= corte) { bom = { n, t }; if (corte - t <= FOLGA_S) return n; } else perto = { n, t };
+    if (n === 0 && !bom) return 0;
+    if (bom) {
+      const alvo = Math.floor(bom.n + (corte - FOLGA_S / 2 - bom.t) * (perto.n - bom.n) / (perto.t - bom.t));
+      if (alvo <= bom.n) return bom.n;
+      passo = perto.n - Math.min(alvo, perto.n - 1);
+    } else passo = Math.ceil((t - corte + 30) / Math.max((topo.t - t) / (topo.n - n), 0.01));
+  }
+  if (bom) return bom.n;
+  throw new Error('início da janela não encontrado');
 }
 
 async function lerBase(fetchFn, horas, agora) {
@@ -72,14 +95,28 @@ async function lerBase(fetchFn, horas, agora) {
   const head = await comRpcs(fetchFn, 'eth_blockNumber', []);
   if (!head.ok) return { entradas: [], completa: false, lacunas: ['Base: nenhum RPC respondeu (' + head.erros.join('; ') + ')'] };
   const altura = parseInt(head.valor, 16);
-  const de = Math.max(0, altura - Math.ceil(horas * BLOCOS_POR_HORA));
+  let de;
+  try {
+    de = await inicioDaJanela(async (n) => {
+      const r = await comRpcs(fetchFn, 'eth_getBlockByNumber', ['0x' + n.toString(16), false]);
+      const t = r.ok && r.valor ? parseInt(r.valor.timestamp, 16) : NaN;
+      if (!Number.isFinite(t)) throw new Error('hora do bloco ' + n + ' por ler' + (r.ok ? '' : ' (' + r.erros.join('; ') + ')'));
+      return t;
+    }, altura, Math.floor(agora / 1000 - horas * 3600));
+  } catch (e) { return { entradas: [], completa: false, lacunas: ['Base: ' + String(e.message || e).slice(0, 300)] }; }
   const destinos = VIGIADOS.base.map(pad);
   const brutos = [];
-  for (let ini = de; ini <= altura; ini += FATIA) {
-    const fim = Math.min(altura, ini + FATIA - 1);
-    const r = await comRpcs(fetchFn, 'eth_getLogs', [{ fromBlock: '0x' + ini.toString(16), toBlock: '0x' + fim.toString(16), address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', topics: [TRANSFER, null, destinos] }]);
-    if (!r.ok) { lacunas.push(`Base: blocos ${ini}-${fim} sem leitura (${r.erros.join('; ')})`); continue; }
-    for (const l of r.valor) brutos.push(l);
+  const pedir = (ini, fim) => comRpcs(fetchFn, 'eth_getLogs', [{ fromBlock: '0x' + ini.toString(16), toBlock: '0x' + fim.toString(16), address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', topics: [TRANSFER, null, destinos] }]);
+  const [larga, estreita] = FATIAS;
+  for (let ini = de; ini <= altura; ini += larga) {
+    const fim = Math.min(altura, ini + larga - 1);
+    const r = await pedir(ini, fim);
+    if (r.ok) { for (const l of r.valor) brutos.push(l); continue; }
+    for (let a = ini; a <= fim; a += estreita) { // a fatia larga foi recusada: tenta em estreitas
+      const b = Math.min(fim, a + estreita - 1), s = await pedir(a, b);
+      if (!s.ok) { lacunas.push(`Base: blocos ${a}-${b} sem leitura (${s.erros.join('; ')})`); continue; }
+      for (const l of s.valor) brutos.push(l);
+    }
   }
   const vistos = new Set();
   const logs = [];
@@ -101,7 +138,7 @@ async function lerBase(fetchFn, horas, agora) {
   }
   const entradas = logs.map((x) => ({
     rede: 'base', ativo: 'USDC', tx: x.tx, bloco: x.bloco,
-    hora_utc: hora.get(x.bloco) || new Date(agora - (altura - x.bloco) * 2000).toISOString(), hora_estimada: !hora.has(x.bloco),
+    hora_utc: hora.get(x.bloco) || new Date(agora - horas * 3600e3 * (altura - x.bloco) / Math.max(1, altura - de)).toISOString(), hora_estimada: !hora.has(x.bloco),
     de: x.de, para: x.para, valor_usdc: Number(BigInt(x.atomic)) / 1e6, valor_atomic: x.atomic,
     classe: classificarBase(x.de), confirmada: true,
   }));
@@ -119,18 +156,23 @@ async function lerBtc(fetchFn, horas, agora) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const txs = await r.json();
         if (!Array.isArray(txs)) throw new Error('formato inesperado');
+        // página cheia que não chega ao início da janela: pode haver entradas mais antigas por ler
+        const conf = txs.filter((t) => t && t.status && t.status.confirmed);
+        if (conf.length >= PAGINA_ESPLORA && conf.every((t) => Number(t.status.block_time) >= desde)) lacunas.push(`Bitcoin: ${f.nome} para ${addr.slice(0, 10)}…: primeira página cheia dentro da janela, pode haver mais por ler`);
         for (const t of txs) {
           const st = t.status || {};
           if (st.confirmed && Number(st.block_time) < desde) continue;          // fora da janela
           const recebido = (t.vout || []).filter((o) => o && o.scriptpubkey_address === addr).reduce((s, o) => s + Number(o.value || 0), 0);
           if (recebido <= 0) continue;                                           // saída (gasto), não entrada
-          const pagadores = [...new Set((t.vin || []).map((i) => i && i.prevout && i.prevout.scriptpubkey_address).filter(Boolean))];
+          const origens = (t.vin || []).map((i) => (i && i.prevout && i.prevout.scriptpubkey_address) || null);
+          const pagadores = [...new Set(origens.filter(Boolean))];
+          const semEndereco = origens.filter((a) => !a).length;                  // entrada sem endereço legível: não se sabe de quem é
           const chave = t.txid + ':' + addr;
           const ja = porTx.get(chave);
           if (ja) { if (!ja.fontes.includes(f.nome)) ja.fontes.push(f.nome); continue; }
           porTx.set(chave, { rede: 'bitcoin', ativo: 'BTC', tx: t.txid, bloco: st.confirmed ? st.block_height : null,
             hora_utc: st.confirmed ? new Date(Number(st.block_time) * 1000).toISOString() : null, de: pagadores, para: addr, valor_sats: recebido,
-            classe: classificarBtc(pagadores, t.txid), confirmada: Boolean(st.confirmed), fontes: [f.nome] });
+            classe: classificarBtc(pagadores, t.txid, semEndereco), entradas_sem_endereco: semEndereco, confirmada: Boolean(st.confirmed), fontes: [f.nome] });
         }
       } catch (e) { lacunas.push(`Bitcoin: ${f.nome} para ${addr.slice(0, 10)}…: ${curto(e)}`); }
     }

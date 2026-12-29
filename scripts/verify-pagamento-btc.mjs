@@ -68,11 +68,11 @@ async function suite(dir) {
   assert.ok(!JSON.stringify(pr).includes('bitcoin') && !JSON.stringify(pr).includes(ENDERECO), 'a oferta nao entra no cabecalho nem em accepts');
   const of = ch.body.pagamento_alternativo_bitcoin;
   assert.equal(of.disponivel, true); assert.equal(of.endereco, ENDERECO); assert.equal(of.caip2, 'bip122:000000000019d6689c085ae165831e93');
-  assert.equal(of.sats_anunciados, 1000, '0,161 USD: preco fixo em sats'); assert.equal(of.confirmacoes_para_entrega, 1);
+  assert.equal(of.sats_anunciados, 1000, 'oraculo: preco fixo em sats'); assert.equal(of.confirmacoes_para_entrega, 1);
   assert.equal(of.preco.tipo, 'fixo_em_sats'); assert.equal(of.preco.fixado_em, '2026-11-02'); assert.ok(of.preco.usd_por_btc_de_referencia > 0);
   assert.ok(!('cotacao' in of) && !JSON.stringify(of).includes('margem') && !JSON.stringify(of).includes('tolerancia'), 'sem cotacao, margem nem tolerancia na oferta');
   assert.ok(of.uri.startsWith('bitcoin:' + ENDERECO + '?amount=0.00001'));
-  assert.equal((await chama(h, 'ora-x402')).body.pagamento_alternativo_bitcoin.sats_anunciados, 1000, '0,33 USD: preco fixo em sats');
+  assert.equal((await chama(h, 'ora-x402')).body.pagamento_alternativo_bitcoin.sats_anunciados, 1000, 'campo: preco fixo em sats');
   assert.equal(w.pedidos.length, 0, 'anunciar a oferta nao faz pedidos de rede');
   assert.equal(ch.body.fronteiras.bitcoin.entrega_antes_da_confirmacao, false);
   assert.equal(ch.body.fronteiras.bitcoin.entrega_com_fonte_unica, false);
@@ -162,7 +162,7 @@ function textoLimpo(texto) { return !PROIBIDO.test(texto); }
 function textosPublicos(dir) {
   const B = require(join(dir, '_pagamento-btc.js'));
   const o = B.createBtc({ fetchFn: mundo().fetchFn, now: () => NOW });
-  return Promise.all([o.oferta({ usdc: '0.161' }), Promise.resolve(o.fronteiras())]).then((x) => JSON.stringify(x));
+  return Promise.all([o.oferta({ key: 'oraculo', usdc: '0.01' }), Promise.resolve(o.fronteiras())]).then((x) => JSON.stringify(x));
 }
 
 // 1) suite real
@@ -180,8 +180,8 @@ const ESTRAGOS = [
   ['_pagamento-btc.js', 'if (falhas.length > 0)', 'if (false)', 'aceitar com uma fonte em falha'],
   ['_pagamento-btc.js', 'if (a.recebido < minimo)', 'if (false)', 'aceitar qualquer valor'],
   ['_pagamento-btc.js', 'if (a.recebido < minimo)', 'if (a.recebido < minimo * 0.9)', 'reintroduzir uma tolerancia'],
-  ['_pagamento-btc.js', "'0.161': 1000", "'0.161': 1", 'preco do oraculo quase nulo'],
-  ['_pagamento-btc.js', "'0.33': 1000", "'0.33': 1", 'preco do campo quase nulo'],
+  ['_pagamento-btc.js', "oraculo: 1000", "oraculo: 1", 'preco do oraculo quase nulo'],
+  ['_pagamento-btc.js', "campo: 1000", "campo: 1", 'preco do campo quase nulo'],
   ['_pagamento-btc.js', "if (minimo === null) return { valid: false, error: 'sem preco", "if (false) return { valid: false, error: 'sem preco", 'aceitar servico sem preco'],
   ['_pagamento-btc.js', "preco_referencia_usd: tier.usdc, sats_anunciados: sats,", "preco_referencia_usd: tier.usdc, sats_anunciados: sats, cotacao: { usd_por_btc: 1 },", 'voltar a anunciar cotacao'],
   ['_pagamento-btc.js', "const minimo = satsPara(tier);\n    if (minimo === null) return { valid: false, error", "await pedir('https://api.coinbase.com/v2/prices/BTC-USD/spot');\n    const minimo = satsPara(tier);\n    if (minimo === null) return { valid: false, error", 'voltar a pedir cotacao ao verificar'],

@@ -98,7 +98,7 @@ const falhaCarteira = (nome, outra) => { assert.ok(verificar({ ...real, carteira
 
 falhaLlms('a abertura volta a afirmar uma só carteira', (l) => l.replace('Pagamentos directos para carteiras do organismo na Base:', `Pagamentos directos para jasm43.base.eth (${carteiraReal.RECEBIMENTO_EDGE}):`));
 falhaLlms('sem a secção dos destinatários', (l) => l.replace('## Quem recebe o pagamento', '## Outra coisa'));
-falhaLlms('o /sedimento passa para a linha da operacional', (l) => l.replace('(0.161 USDC) e [/campo]', '(0.161 USDC), [/sedimento](https://ora-x402-gateway.vercel.app/sedimento) e [/campo]'));
+falhaLlms('o /sedimento passa para a linha da operacional', (l) => l.replace('(0.01 USDC) e [/campo]', '(0.01 USDC), [/sedimento](https://ora-x402-gateway.vercel.app/sedimento) e [/campo]'));
 falhaLlms('o /oraculo passa para a linha da sagrada antiga', (l) => l.replace('servidos pela origem Supabase.', 'servidos pela origem Supabase. [/oraculo](https://ora-x402-gateway.vercel.app/oraculo)'));
 falhaLlms('a linha da operacional perde o endereço', (l) => l.replace(`- Operacional \`${carteiraReal.RECEBIMENTO}\``, '- Operacional'));
 falhaLlms('perde o endereço Bitcoin', (l) => l.replace(carteiraReal.RECEBIMENTO_BTC, 'bc1qxxxx'));

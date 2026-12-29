@@ -20,7 +20,7 @@ Re-derivar a raiz sem o nosso código (segunda implementação)
   tar xf orum-maquinas-v1.tar -C pasta && cd pasta
   find . -type f | sed 's|^\./||' | LC_ALL=C sort | while read f; do printf '%s\t%s\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)"; done > ../texto.txt
   sha256sum ../texto.txt        (tem de dar o raiz_sha256 do manifesto)
-  Lido a 02/11/2026: 66 linhas, raiz 04a10462424c30ea3432b6af679fdd0238232ee8694323d97fdcc335d198b295, igual ao manifesto.
+  Lido a 28/12/2026: 148 linhas, raiz a4da8fea2102e372af502b8540c4f406321ce4af6d9acc25c74cf6e61334e38c, igual ao manifesto.
   Limite: o verificador e o manifesto vêm no mesmo pacote (confia-se neles na primeira vez); a receita acima não depende de nenhum código nosso.
 
 Âncora

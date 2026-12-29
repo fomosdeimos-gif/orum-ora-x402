@@ -55,7 +55,7 @@ O resultado tem de ser o `raiz_sha256` do manifesto. É uma segunda implementaç
 O manifesto está listado numa camada, fora do pacote: `ancora/raiz-registos-<n>.json`, com o sha256 de `espelho-maquinas/manifesto.json`. Confere:
 
 1. `sha256sum espelho-maquinas/manifesto.json` tem de ser igual ao `sha256` dessa linha na camada;
-2. a camada (hoje, a 24: `ancora/raiz-registos-24.json`) diz `estado` e `altura_bitcoin`;
+2. a camada (hoje, a 65: `ancora/raiz-registos-65.json`) diz `estado` e `altura_bitcoin`;
 3. `node kit/raiz.mjs` refaz cada camada a partir do commit que ela indica (precisa do repositório git).
 
 ## 6. Passo E: confirmada ou pendente

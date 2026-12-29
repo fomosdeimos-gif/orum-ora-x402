@@ -83,9 +83,10 @@ async function live() {
   assert.equal(endpoint.searchParams.get('sha256')?.toLowerCase(), hash.toLowerCase(), 'offer changed the sampled work hash');
 
   const first = await get(endpoint);
-  assert.equal(first.status, 307, `first consultation request returned HTTP ${first.status}, not 307`);
-  const location = first.headers.get('location');
-  assert.ok(location, '307 response has no Location header');
+  // 402 with Content-Location since 23/12/2026 (api/_seleccao-licenca.js); 307 with Location before that and on fallback.
+  assert.ok([307, 402].includes(first.status), `first consultation request returned HTTP ${first.status}, not 402 or 307`);
+  const location = first.headers.get(first.status === 402 ? 'content-location' : 'location');
+  assert.ok(location, 'response does not say the signed resource URL');
   const resource = new URL(location, endpoint).toString();
   const selected = new URL(resource);
   assert.equal(selected.origin, BASE, 'signed selection points outside the canonical ORUM gateway');
@@ -121,12 +122,12 @@ function selfTest() {
     x402Version: 2,
     error: 'Payment required',
     resource: { url: resource },
-    accepts: [{ scheme: 'exact', network: NETWORK, amount: '1618000', maxAmountRequired: '1618000',
+    accepts: [{ scheme: 'exact', network: NETWORK, amount: '618000', maxAmountRequired: '618000',
       asset: ASSET, payTo: PAY_TO, resource, maxTimeoutSeconds: 300 }],
     headerFields: { 'PAYMENT-SIGNATURE': { type: 'string', required: false }, 'X-PAYMENT': { type: 'string', required: false } },
   };
   const header = Buffer.from(JSON.stringify(fixture)).toString('base64');
-  assert.equal(inspectChallenge(fixture, header, resource).accepts[0].amount_atomic, '1618000');
+  assert.equal(inspectChallenge(fixture, header, resource).accepts[0].amount_atomic, '618000');
   const wrongNetwork = { ...fixture, accepts: [{ ...fixture.accepts[0], network: 'eip155:1' }] };
   const wrongNetworkHeader = Buffer.from(JSON.stringify(wrongNetwork)).toString('base64');
   assert.throws(() => inspectChallenge(wrongNetwork, wrongNetworkHeader, resource), /unexpected payment network/);

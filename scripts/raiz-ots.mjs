@@ -1,6 +1,6 @@
 // Gera a âncora da raiz dos registos em duas passagens (o sandbox da ORA não alcança os calendários):
 //   node scripts/raiz-ots.mjs preparar <estado.json> [camada]   calcula a raiz e o compromisso sha256(raiz||nonce) a enviar
-//   node scripts/raiz-ots.mjs montar <estado.json> a.b64 b.b64 c.b64   monta o recibo com as respostas dos três calendários
+//   node scripts/raiz-ots.mjs montar <estado.json> a.b64 b.b64 [c.b64]   monta o recibo com as respostas dos calendários, duas no mínimo; quem faltou fica dito no manifesto
 // A camada 1 é a raiz de 19/10/2026 (não se regenera). Camadas n≥2 vão para ancora/raiz-registos-<n>.* e recusam sobrescrever.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -28,15 +28,18 @@ if (comando === 'preparar') {
   console.log(JSON.stringify({ camada, commit_base: commit, raiz_sha256: r, compromisso: msg, calendarios: CALENDARIOS }, null, 1));
 } else if (comando === 'montar') {
   const e = JSON.parse(fs.readFileSync(estadoPath, 'utf8'));
-  if (respostas.length !== 3) throw new Error('três respostas, pela ordem alice, bob, finney');
+  if (respostas.length < 2 || respostas.length > 3) throw new Error('duas ou três respostas, de calendários diferentes');
   const subs = respostas.map((f) => Buffer.from(fs.readFileSync(f, 'utf8').replace(/\s+/g, ''), 'base64'));
   const caminhos = escolherCaminhos(e.camada, (p) => fs.existsSync(p));
   const nonce = Buffer.from(e.nonce, 'hex');
-  const corpo = Buffer.concat([Buffer.from([0xf0, nonce.length]), nonce, Buffer.from([0x08]), Buffer.from([0xff]), subs[0], Buffer.from([0xff]), subs[1], subs[2]]);
+  const corpo = Buffer.concat([Buffer.from([0xf0, nonce.length]), nonce, Buffer.from([0x08]), ...subs.slice(0, -1).flatMap((s) => [Buffer.from([0xff]), s]), subs.at(-1)]);
   const recibo = Buffer.concat([MAGIC, Buffer.from([0x01, 0x08]), Buffer.from(e.raiz_sha256, 'hex'), corpo]);
   const lido = lerRecibo(recibo);
   if (lido.digest !== e.raiz_sha256) throw new Error('o recibo não sela a raiz');
-  if (lido.atestacoes.length !== 3 || lido.atestacoes.some((a) => a.tipo !== 'pendente' && a.tipo !== 'bitcoin')) throw new Error('esperavam-se três atestações');
+  // acabadas de pedir, todas são promessas de um calendário da lista, uma de cada
+  const aceitaram = lido.atestacoes.map((a) => (a.calendario ?? '').replace('https://', ''));
+  if (aceitaram.length !== respostas.length || new Set(aceitaram).size !== aceitaram.length || aceitaram.some((c) => !CALENDARIOS.includes(c))) throw new Error('esperava-se uma atestação pendente de cada calendário');
+  const faltaram = CALENDARIOS.filter((c) => !aceitaram.includes(c));
   const compromissos = lido.atestacoes.filter((a) => a.tipo === 'pendente').map((a) => a.compromisso);
   fs.writeFileSync(caminhos.recibo, recibo, { flag: 'wx' });
   const manifesto = {
@@ -50,6 +53,7 @@ if (comando === 'preparar') {
     recibo: caminhos.recibo,
     selado_em_utc: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
     calendarios_pedidos: CALENDARIOS,
+    ...(faltaram.length ? { calendarios_que_nao_aceitaram: faltaram } : {}),
     estado: 'pendente',
     altura_bitcoin: null,
     prova: 'Prova que estes ficheiros, com estes hashes, existiam antes de um bloco do Bitcoin. Não prova autoria, valor, procura nem receita, e não faz do ORO um activo.',

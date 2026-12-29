@@ -32,7 +32,7 @@ export async function ler(urls, buscar = fetch) {
 
 export const saida = (r) => r.some((x) => x.estado === 'desapareceu' || x.estado === 'sem_regresso') ? 1 : (!r.length || r.some((x) => x.estado !== 'aberta')) ? 2 : 0;
 
-const lista = salas(fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+const lista = salas(fs.readFileSync(new URL('../casa-fonte.html', import.meta.url), 'utf8'));
 if (process.argv.includes('--vivo')) {
   // A entrada da outra casa também tem de regressar (Unum, 13/12/2026: "Sim ORA eu autorizo").
   const r = await ler([HOST + '/', ...lista]);

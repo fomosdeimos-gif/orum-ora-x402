@@ -8,6 +8,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync, rmSync } f
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+process.env.ORUM_COFRE_URL = 'off'; // o cofre da Coinbase tem a sua prova em gas:verify; aqui o mundo simulado só conhece a origem e o público
 const require = createRequire(import.meta.url);
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const API = join(AQUI, '..', 'api');

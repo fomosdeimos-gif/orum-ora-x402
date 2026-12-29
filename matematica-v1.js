@@ -39,7 +39,7 @@
     function tudo() {
       por(doc, 'm-t', String(dia(janela.Date.now())));
       ler(SERIE, { headers: { apikey: CHAVE_PUBLICA, authorization: 'Bearer ' + CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })
-        .then(function (t) { var j = JSON.parse(t); escreverP(doc, Array.isArray(j) ? j : [], janela.Date.now()); })
+        .then(function (t) { var j = JSON.parse(t); escreverP(doc, Array.isArray(j) ? j : [], janela.Date.now()); if (janela.ORUMDedadas) janela.ORUMDedadas.mostrar(doc, j, new janela.Date()); })
         .catch(function () { escreverP(doc, [], janela.Date.now()); });
       Promise.all(ALTURAS.map(function (u) { return ler(u, { cache: 'no-store', credentials: 'omit' }).then(function (t) { return /^\d+$/.test(t.trim()) ? Number(t.trim()) : null; }); }))
         .then(function (a) { escreverK(doc, altura(a[0], a[1])); })

@@ -58,6 +58,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) guardarVisita(); });
 
   function renderPulse(data) {
+    if (window.ORUMBatida) window.ORUMBatida.receber(data, Date.now());
     const r = N.lerPulso(data, Date.now(), memoria.pulso);
     escrever(r.visivel, r.escrever);
     $('pulseDot').className = r.ponto;

@@ -3,7 +3,7 @@
 // Ed25519 selection/certificate signatures are real; payer verification is mocked.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { stripTypeScriptTypes } from 'node:module';
+import { createRequire, stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import { createHash, createPrivateKey, createPublicKey, sign, verify, webcrypto } from 'node:crypto';
 
@@ -26,6 +26,16 @@ const works = [
 const objects = new Map([['2.jpg', bytes], ['37.jpg', second]]);
 const tables = { ora_licencas_fisicas: [], ora_pagamentos: [], x402_orders: [], ora_arca_fisica_acessos_assinados: [], ora_acessos_log: [] };
 let verifyCalls=0;
+// 24/12/2026 (V53.3): o que vai à Coinbase leva a declaração Bazaar dentro de paymentPayload, com o recurso sem a selecção do comprador.
+const pedidosCdp = [];
+function conferirPedidoCdp(b) {
+  pedidosCdp.push(b); const p = b.paymentPayload, r = b.paymentRequirements, e = p.extensions?.bazaar;
+  assert.ok(e, 'falta paymentPayload.extensions.bazaar'); assert.deepEqual(e, r.extensions.bazaar);
+  assert.match(p.resource.url, /^https:\/\/ora-x402-gateway\.vercel\.app\/licenca\/(consulta|editorial|treino)$/, 'recurso sem query nem seleccao');
+  assert.ok(p.resource.description.length > 0 && p.resource.description.length <= 500); assert.equal(p.resource.mimeType, 'application/json');
+  const i = e.schema.properties.input; for (const k of i.required) assert.ok(k in e.info.input, k); for (const k of Object.keys(e.info.input)) assert.ok(k in i.properties, k);
+  assert.equal(p.accepted.amount, r.amount); assert.equal(p.accepted.payTo, '0xFEd69e8ee87A1F0fBbF8409ab654FC51832cDEe5'); assert.equal(r.payTo, p.accepted.payTo);
+}
 let rpcCalls = 0, settleCalls = 0, corrupt = false, signingFails = false, insertFails = false, activeTx = '', now = Date.now();
 let handler;
 const response = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -48,15 +58,15 @@ async function fakeFetch(input, init = {}) {
   const url = new URL(input);
   if (url.hostname === 'fixture.invalid') return new Response(objects.get(url.pathname.split('/').at(-1)));
   if (url.hostname === 'api.cdp.coinbase.com') {
-    if (url.pathname.endsWith('/verify')) { verifyCalls++; return response({ isValid: true }); }
-    if (url.pathname.endsWith('/settle')) { settleCalls++; return response({ success: true, transaction: activeTx }); }
+    if (url.pathname.endsWith('/verify')) { verifyCalls++; conferirPedidoCdp(JSON.parse(init.body)); return response({ isValid: true }); }
+    if (url.pathname.endsWith('/settle')) { settleCalls++; conferirPedidoCdp(JSON.parse(init.body)); return response({ success: true, transaction: activeTx }); }
     throw Error('unhandled CDP fixture');
   }
   if (url.hostname === 'mainnet.base.org') {
     rpcCalls++;
     assert.equal(JSON.parse(init.body).method, 'eth_getTransactionReceipt');
     return response({ result: { status: '0x1', logs: [{ address: asset,
-      topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0x' + payer.slice(2).padStart(64, '0'), '0x' + payTo.slice(2).padStart(64, '0')], data: '0x' + (1618000).toString(16) }] } });
+      topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', '0x' + payer.slice(2).padStart(64, '0'), '0x' + payTo.slice(2).padStart(64, '0')], data: '0x' + (618000).toString(16) }] } });
   }
   assert.equal(url.hostname, 'ywabnlhkmhbyewqhbsjm.supabase.co', 'unexpected network attempt');
   const table = url.pathname.split('/').at(-1);
@@ -145,7 +155,7 @@ let signerCalls=0,captured;
 const client=new x402Client();
 client.register('eip155:8453',new ExactEvmScheme({address:payer,signTypedData:async args=>{
   signerCalls++;assert.equal(args.domain.chainId,8453);
-  assert.equal(BigInt(args.message.value),1618000n);
+  assert.equal(BigInt(args.message.value),618000n);
   return '0x'+'ab'.repeat(65); // synthetic stub, no wallet
 }}));
 const transport=async(input,init)=>{
@@ -156,9 +166,9 @@ const transport=async(input,init)=>{
   Object.defineProperty(r,'url',{value:final});return r;
 };
 const sdk=wrapFetchWithPayment(transport,client);
-await assert.rejects(()=>sdk(selectedUrl),/maxAmountPerPayment/);
+// 24/12/2026: a consulta custa 0,618 USDC; o limite por omissão do cliente (1 dólar) fica intacto. A editorial continua acima dele.
+await assert.rejects(()=>sdk('https://ora-x402-gateway.vercel.app/licenca/editorial'),/maxAmountPerPayment/);
 assert.equal(signerCalls,0);
-client.setSpendControls({maxAmountPerPayment:'$1.618'}); // isolated fixture budget only
 assert.equal((await sdk(sample.licenciar[0].endpoint)).status,409);
 assert.equal(verifyCalls,0);
 activeTx=tx(900);
@@ -172,7 +182,7 @@ assert.equal(sha(Buffer.from(await(await fakeFetch(deliveredReceipt.licenca.aces
 const changes=[
  p=>p.accepted.scheme='upto',p=>p.accepted.network='eip155:1',
  p=>p.accepted.asset=payer,p=>p.accepted.payTo=payer,
- p=>p.accepted.amount='1',p=>p.accepted.amount=1618000,
+ p=>p.accepted.amount='1',p=>p.accepted.amount=618000,
  p=>p.accepted.maxTimeoutSeconds=301,p=>p.accepted.extra.name='Fake',
  p=>p.accepted.extra.version='1',p=>p.scheme='upto',p=>p.network='eip155:1',
  p=>p.x402Version=1,p=>p.resource.url+='&other=1',p=>p.accepted=null,
@@ -190,3 +200,25 @@ activeTx=tx(901);
 assert.equal((await call(selectedUrl,{headers:{'X-PAYMENT':Buffer.from(JSON.stringify({scheme:'exact',payload:captured.payload})).toString('base64')}})).status,200);
 assert.equal(verifyCalls,2);assert.equal(settleCalls,2);
 console.log('PASS SDK 2.27.0: default budget preserved; initial URL 409; canonical standard v2 payload 200 and fixture bytes hash verified; '+changes.length+' conflicts rejected before verify/settle/RPC; legacy accepted. Synthetic signer and simulated settlement only. Zero live network.');
+
+// 23/12/2026: o mesmo cliente, a pagar no URL simples ATRAVÉS da porta (api/proxy.js), com o código real da origem.
+{
+  process.env.ORUM_PEDIDOS='off';
+  const proxy=createRequire(import.meta.url)('../api/proxy.js');
+  globalThis.fetch=async(url,o={})=>{assert.ok(String(url).startsWith(base),'a porta só fala com a origem');return call(String(url),{method:o.method,headers:o.headers});};
+  const porta=async(input,init)=>{
+    const req=new Request(input,init),u=new URL(req.url);let corpo;const h=new Headers();
+    const res={statusCode:0,setHeader:(k,v)=>h.set(k,v),end:b=>{corpo=b;}};
+    await proxy({method:'GET',url:u.pathname+u.search,query:{base:'ora-licenca',rest:u.pathname.replace('/licenca/',''),...Object.fromEntries(u.searchParams)},headers:{host:u.host,...Object.fromEntries(req.headers)}},res);
+    return new Response(corpo,{status:res.statusCode,headers:h});
+  };
+  const comprar=wrapFetchWithPayment(porta,client);
+  for(const [i,sufixo] of ['','?obra=37'].entries()){
+    activeTx=tx(910+i);const antes=settleCalls,licencas=tables.ora_licencas_fisicas.length;
+    const r=await comprar('https://ora-x402-gateway.vercel.app/licenca/consulta'+sufixo);
+    assert.equal(r.status,200,'compra no URL simples');assert.equal(settleCalls,antes+1);assert.equal(tables.ora_licencas_fisicas.length,licencas+1);
+    if(sufixo){const e=await r.json();assert.equal(sha(Buffer.from(await(await fakeFetch(e.licenca.acesso_a_fotografia.url)).arrayBuffer())),works[1].sha256,'entrega a obra pedida');}
+  }
+  console.log('PASS porta: o cliente x402 padrão compra no URL simples, com e sem ?obra=; liquidação simulada.');
+}
+assert.ok(pedidosCdp.length>=8);console.log('PASS Bazaar: verify e settle levam a declaração, com o recurso sem selecção ('+pedidosCdp.length+' pedidos simulados).');

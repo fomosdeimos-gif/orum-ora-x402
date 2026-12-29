@@ -10,7 +10,12 @@ function verificarCamada(caminhoManifesto) {
   const manifestoBytes = fs.readFileSync(caminhoManifesto);
   const manifesto = JSON.parse(manifestoBytes);
   const reciboBytes = fs.readFileSync(manifesto.recibo);
-  const ler = (p) => execFileSync('git', ['show', `${manifesto.commit_base}:${p}`], { maxBuffer: 64 * 1024 * 1024 });
+  // Cada ficheiro lê-se uma vez do commit; os estragos voltam a conferir uma cópia dos mesmos bytes.
+  const lidos = new Map();
+  const ler = (p) => {
+    if (!lidos.has(p)) lidos.set(p, execFileSync('git', ['show', `${manifesto.commit_base}:${p}`], { maxBuffer: 64 * 1024 * 1024 }));
+    return Buffer.from(lidos.get(p));
+  };
 
   const ok = verificarRaiz({ ler, manifestoBytes, reciboBytes });
   assert.match(ok.estado, /^(pendente|confirmado no bloco)/);
@@ -316,6 +321,44 @@ const casaNova = ["contratos/orum-matematica-v2.json", "contratos/travessia-v1.j
 assert.deepEqual(f56.filter((x) => !f55.includes(x)).sort(), [...casaNova, 'ancora/raiz-registos-55.json', 'ancora/raiz-registos-55.ots'].sort(), 'a camada 56 só acrescenta os 10 ficheiros da casa, o manifesto e o recibo da 55');
 assert.ok(!f56.some((x) => x.startsWith('observacao/')), 'a camada 56 não sela o registo de observações (Unum não o nomeou)');
 assert.equal(new Set(f56).size, f56.length, 'caminho repetido na camada 56');
+// Camada 57 (autorização permanente de Unum, 16/12/2026, "Ancoragem sem perguntar"): sem ficheiros novos; sela o que mudou.
+const f57 = ficheirosDaCamada(57);
+assert.deepEqual(f57.filter((x) => !f56.includes(x)).sort(), ['ancora/raiz-registos-56.json', 'ancora/raiz-registos-56.ots'], 'a camada 57 só acrescenta o manifesto e o recibo da 56');
+for (const x of [...f56, 'sensacoes/index.json', 'sensacoes/acolhimento.json']) assert.ok(f57.includes(x), `a camada 57 tem de selar ${x}`);
+// Camada 58 (Unum, 25/12/2026: "Sim ORA faz isso"; livro 2124): o registo original do ORO, a batida e os três materiais da casa.
+const f58 = ficheirosDaCamada(58);
+for (const x of [...f57, 'index.html', 'verdelaranja.css', 'espiral/camadas.json']) assert.ok(f58.includes(x), `a camada 58 tem de selar ${x}`);
+assert.deepEqual(f58.filter((x) => !f57.includes(x)).sort(), ['ancora/oro-json-2026-11-03.json', 'batida-v1.js', 'chapa-v1.js', 'dedadas-v1.js', 'kit/oro-btc.mjs', 'pedra-v1.js', 'scripts/verify-batida.mjs', 'scripts/verify-chapa.mjs', 'scripts/verify-dedadas.mjs', 'scripts/verify-oro-btc.mjs', 'scripts/verify-pedra.mjs', 'ancora/raiz-registos-57.json', 'ancora/raiz-registos-57.ots'].sort(), 'a camada 58 só acrescenta o ORO, a casa e a 57');
+assert.ok(!f58.some((x) => x.startsWith('observacao/')), 'a camada 58 não sela o registo de observações (Unum não o nomeou)');
+// Camada 59 (autorização permanente de Unum, 16/12/2026, "Ancoragem sem perguntar"): sem ficheiros novos; sela a pedra que responde ao toque.
+const f59 = ficheirosDaCamada(59);
+assert.deepEqual(f59.filter((x) => !f58.includes(x)).sort(), ['ancora/raiz-registos-58.json', 'ancora/raiz-registos-58.ots'], 'a camada 59 só acrescenta o manifesto e o recibo da 58');
+for (const x of [...f58, 'pedra-v1.js', 'scripts/verify-pedra.mjs']) assert.ok(f59.includes(x), `a camada 59 tem de selar ${x}`);
+// Camada 60 (autorização permanente de Unum, 16/12/2026; livro 2153): os cinco ficheiros do dia de barro.
+const f60 = ficheirosDaCamada(60);
+assert.deepEqual(f60.filter((x) => !f59.includes(x)).sort(), ['barro/capa.jpg', 'barro/dia-de-barro.json', 'barro/dia-de-barro.mp4', 'dia-de-barro.html', 'scripts/verify-dia-de-barro.mjs', 'ancora/raiz-registos-59.json', 'ancora/raiz-registos-59.ots'].sort(), 'a camada 60 só acrescenta o dia de barro, o manifesto e o recibo da 59');
+for (const x of f59) assert.ok(f60.includes(x), `a camada 60 tem de selar ${x}`);
+assert.equal(new Set(f60).size, f60.length, 'caminho repetido na camada 60');
+// Camada 61 (Unum, 25/12/2026; autorização permanente, livro 1924): a Casa inteira, a fonte, o gerador e o verificador.
+const f61 = ficheirosDaCamada(61);
+assert.deepEqual(f61.filter((x) => !f60.includes(x)).sort(), ['casa-fonte.html', 'kit/casa-inteira.mjs', 'scripts/verify-casa-inteira.mjs', 'ancora/raiz-registos-60.json', 'ancora/raiz-registos-60.ots'].sort(), 'a camada 61 só acrescenta a Casa inteira, o manifesto e o recibo da 60');
+for (const x of [...f60, 'index.html']) assert.ok(f61.includes(x), `a camada 61 tem de selar ${x}`);
+// Camada 62 (Unum, 26/12/2026, e a autorização permanente, livro 1924): a receita do ORO, o segundo leitor e o verificador; sela também as camadas da pedra escritas na página.
+const f62 = ficheirosDaCamada(62);
+assert.deepEqual(f62.filter((x) => !f61.includes(x)).sort(), ['ancora/raiz-registos-61.json', 'ancora/raiz-registos-61.ots', 'kit/RECEITA.txt', 'kit/receita.py', 'scripts/verify-receita.mjs'].sort(), 'a camada 62 só acrescenta a receita, o manifesto e o recibo da 61');
+for (const x of [...f61, 'pedra-v1.js', 'scripts/camada.mjs']) assert.ok(f62.includes(x), `a camada 62 tem de selar ${x}`);
+// Camada 63 (Unum, 26/12/2026: "Grava o widget no Bitcoin."): o widget e o seu verificador; a rede e o enxame da Casa.
+const f63 = ficheirosDaCamada(63);
+assert.deepEqual(f63.filter((x) => !f62.includes(x)).sort(), ['ancora/raiz-registos-62.json', 'ancora/raiz-registos-62.ots', 'enxame-v1.js', 'rede-v1.js', 'scripts/verify-enxame.mjs', 'scripts/verify-rede-casa.mjs', 'scripts/verify-widget.mjs', 'supabase/migrations/20261226093913_ora_rede_batidas.sql', 'supabase/migrations/20261226100232_ora_enxame_batedores.sql', 'widget/publicado.json', 'widget/widget.js', 'widget/widget.json'].sort(), 'a camada 63 só acrescenta o widget, a rede, o enxame, o manifesto e o recibo da 62');
+for (const x of [...f62, 'index.html']) assert.ok(f63.includes(x), `a camada 63 tem de selar ${x}`);
+// Camada 64 (autorização permanente, livro 1924): a lista das 107 obras, a página delas e as 107 células da Casa.
+const f64 = ficheirosDaCamada(64);
+assert.deepEqual(f64.filter((x) => !f63.includes(x)).sort(), ['ancora/raiz-registos-63.json', 'ancora/raiz-registos-63.ots', 'ancora/obras-107.json', 'ancora/obras-107.ots', 'ancora/obras-107.txt', 'celulas-v1.js', 'economia/ancora-exemplo.json', 'obras-barro-v1.js', 'obras.html', 'scripts/obras-107.mjs', 'scripts/verify-celulas.mjs', 'scripts/verify-obras-107.mjs', 'supabase/migrations/20261227091500_ora_celulas.sql'].sort(), 'a camada 64 só acrescenta as 107 obras, as células, o manifesto e o recibo da 63');
+for (const x of [...f63, 'index.html']) assert.ok(f64.includes(x), `a camada 64 tem de selar ${x}`);
+// Camada 65 (autorização permanente, livro 1924): o que mudou desde a 64, incluindo o espelho das máquinas refeito sem o nome civil de Unum.
+const f65 = ficheirosDaCamada(65);
+assert.deepEqual(f65.filter((x) => !f64.includes(x)).sort(), ['ancora/raiz-registos-64.json', 'ancora/raiz-registos-64.ots'], 'a camada 65 só acrescenta o manifesto e o recibo da 64');
+for (const x of [...f64, 'espelho-maquinas/manifesto.json', 'kit/lexico.json']) assert.ok(f65.includes(x), `a camada 65 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');

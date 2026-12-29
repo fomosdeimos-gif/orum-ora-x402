@@ -197,6 +197,16 @@ const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a
 const AWAITING_PUBLIC_NAME = "0x1c504d51e58309222c27ab8698b82ab1501667e4b1b71b8c570feab0c152bc4f";
 const BLOCKPI_PUBLIC = "https://base.public.blockpi.network/v1/rpc/public";
 const TENDERLY_PUBLIC = "https://base.gateway.tenderly.co";
+// Base went from one block every 2 s to one every 200 ms on 2026-11-05. No rhythm is assumed here any more:
+// 24 h is a distance between two block timestamps, never a number of blocks.
+const SCAN_PUBLIC = "https://base-rpc.publicnode.com";
+const SCAN_CHUNK = 50000;
+const CHECK_PUBLIC = [TENDERLY_PUBLIC, "https://mainnet.base.org", BLOCKPI_PUBLIC];
+const DAY_SECONDS = 86400;
+const EDGE_SLACK_SECONDS = 120;
+const CLAIM_SLACK_SECONDS = 60;
+const HEAD_MAX_AGE_SECONDS = 900;
+const MAX_SEAM_CHUNKS = 40;
 
 async function rpc(url, method, params) {
   try {
@@ -231,6 +241,83 @@ async function rpcRetry(url, method, params) {
   if (first.ok) return first;
   await new Promise((resolve) => setTimeout(resolve, 700));
   return rpc(url, method, params);
+}
+
+// Clock and cross-check. Never the scan source, so an agreed log always has two different providers behind it.
+async function rpcCheck(method, params) {
+  const errors = [];
+  for (const url of CHECK_PUBLIC) {
+    const got = await rpcRetry(url, method, params);
+    if (got.ok && got.result != null) return { ...got, url };
+    errors.push(`${new URL(url).host}: ${got.ok ? "null result" : got.error}`);
+  }
+  return { ok: false, error: errors.join("; ").slice(0, 400) };
+}
+
+async function blockTime(n) {
+  const got = await rpcCheck("eth_getBlockByNumber", ["0x" + n.toString(16), false]);
+  const t = got.ok ? hexToNum(got.result.timestamp) : NaN;
+  if (!Number.isFinite(t)) throw new Error(`time of block ${n} was not read: ${got.error ?? "no timestamp"}`);
+  return t;
+}
+
+// The newest block found whose own timestamp is at or before targetTs, at most EDGE_SLACK_SECONDS older when it converges.
+async function blockAtOrBefore(targetTs, headN, headTs) {
+  if (headTs <= targetTs) throw new Error("the public head is not newer than the 24h edge");
+  let high = { n: headN, t: headTs };
+  let low = null;
+  let step = 1000;
+  for (let i = 0; i < 40 && !low; i += 1) {
+    const n = Math.max(0, headN - step);
+    const at = { n, t: await blockTime(n) };
+    if (at.t > high.t) throw new Error("block times out of order");
+    if (at.t <= targetTs) low = at;
+    else if (n === 0) throw new Error("the chain starts after the 24h edge");
+    else {
+      high = at;
+      step = Math.max(step * 2, Math.ceil((headN - n) * (headTs - targetTs + EDGE_SLACK_SECONDS / 2) / Math.max(headTs - at.t, 1)));
+    }
+  }
+  if (!low) throw new Error("the 24h edge was not found");
+  for (let i = 0; i < 40 && targetTs - low.t > EDGE_SLACK_SECONDS && high.n - low.n > 1; i += 1) {
+    const mid = Math.floor((low.n + high.n) / 2);
+    const at = { n: mid, t: await blockTime(mid) };
+    if (at.t <= targetTs) low = at;
+    else high = at;
+  }
+  return low;
+}
+
+// A gateway that says "24 h, complete" is a claim. Its two blocks carry their own times: those decide.
+async function checkGatewayClock(usdcWindow) {
+  if (usdcWindow.state !== "window_complete") return usdcWindow;
+  const from = usdcWindow.window?.bloco_de;
+  const to = usdcWindow.window?.bloco_a;
+  const refuse = (clock) => ({
+    ...usdcWindow,
+    state: "window_partial",
+    window_complete: false,
+    hours_covered: typeof clock.measured_seconds === "number" ? Math.floor(clock.measured_seconds / 36) / 100 : "unknown",
+    gateway_said_complete: true,
+    clock_check: clock,
+    note: "The gateway called this window complete, but the times written in its own blocks did not prove 24 h up to now. It was not accepted as complete. Zero inside it is not zero for the day.",
+  });
+  if (!Number.isInteger(from) || !Number.isInteger(to) || to <= from) {
+    return refuse({ state: "unreadable", reason: "the gateway did not name a start and an end block" });
+  }
+  try {
+    const [fromTs, toTs] = [await blockTime(from), await blockTime(to)];
+    const measured = {
+      measured_seconds: toTs - fromTs,
+      from_time_utc: new Date(fromTs * 1000).toISOString(),
+      to_time_utc: new Date(toTs * 1000).toISOString(),
+    };
+    if (toTs - fromTs < DAY_SECONDS - CLAIM_SLACK_SECONDS) return refuse({ state: "contradicted", reason: "the blocks span less than 24 h", ...measured });
+    if (Math.abs(Date.now() / 1000 - toTs) > HEAD_MAX_AGE_SECONDS) return refuse({ state: "contradicted", reason: "the last block is not recent", ...measured });
+    return { ...usdcWindow, clock_check: { state: "agreed", ...measured } };
+  } catch (err) {
+    return refuse({ state: "unreadable", reason: String(err?.message || err) });
+  }
 }
 
 function verifiedKeylessHeads() {
@@ -365,8 +452,8 @@ async function scanHoleBeforeCompleteWindow(usdcWindow, base) {
     }
     const fromN = previous.head_block + 1;
     console.error(`hole ${carteira} ${fromN}..${holeEnd}`);
-    const fromBlock = await rpcRetry(TENDERLY_PUBLIC, "eth_getBlockByNumber", ["0x" + fromN.toString(16), false]);
-    const endBlock = await rpcRetry(TENDERLY_PUBLIC, "eth_getBlockByNumber", ["0x" + holeEnd.toString(16), false]);
+    const fromBlock = await rpcCheck("eth_getBlockByNumber", ["0x" + fromN.toString(16), false]);
+    const endBlock = await rpcCheck("eth_getBlockByNumber", ["0x" + holeEnd.toString(16), false]);
     if (!fromBlock.ok || !endBlock.ok) {
       spans.push({
         ...base,
@@ -495,9 +582,9 @@ async function scanAddressRange(wallet, fromN, headN) {
   const topicTo = "0x" + wallet.slice(2).padStart(64, "0");
   const chunks = [];
   const logs = [];
-  for (let a = fromN; a <= headN; a += 4000) {
-    const b = Math.min(headN, a + 3999);
-    const got = await rpcRetry(BLOCKPI_PUBLIC, "eth_getLogs", [{
+  for (let a = fromN; a <= headN; a += SCAN_CHUNK) {
+    const b = Math.min(headN, a + SCAN_CHUNK - 1);
+    const got = await rpcRetry(SCAN_PUBLIC, "eth_getLogs", [{
       address: USDC_BASE,
       fromBlock: "0x" + a.toString(16),
       toBlock: "0x" + b.toString(16),
@@ -522,7 +609,7 @@ async function confirmLogs(wallet, logs) {
   const confirmed = [];
   const conflicts = [];
   for (const log of logs) {
-    const check = await rpcRetry(TENDERLY_PUBLIC, "eth_getLogs", [{
+    const check = await rpcCheck("eth_getLogs", [{
       address: USDC_BASE,
       fromBlock: log.blockNumber,
       toBlock: log.blockNumber,
@@ -548,8 +635,8 @@ async function confirmLogs(wallet, logs) {
       conflicts.push({ ...row, cross_check_error: check.ok ? null : check.error });
       continue;
     }
-    const tx = await rpcRetry(TENDERLY_PUBLIC, "eth_getTransactionByHash", [log.transactionHash]);
-    const ts = await rpcRetry(TENDERLY_PUBLIC, "eth_getBlockByNumber", [log.blockNumber, false]);
+    const tx = await rpcCheck("eth_getTransactionByHash", [log.transactionHash]);
+    const ts = await rpcCheck("eth_getBlockByNumber", [log.blockNumber, false]);
     row.time_utc = ts.ok ? new Date(hexToNum(ts.result.timestamp) * 1000).toISOString() : "unknown";
     row.outer_tx_from = tx.ok ? tx.result.from : "unknown";
     row.outer_tx_to = tx.ok ? tx.result.to : "unknown";
@@ -575,8 +662,8 @@ async function continuePartialUsdcWindow(usdcWindow) {
     relation_to_capsule_or_tool: "not_proved",
     classification: "not_classified",
     sources: [
-      { name: "blockpi-public", url: BLOCKPI_PUBLIC, role: "scan", max_blocks: 4000 },
-      { name: "tenderly-public", url: TENDERLY_PUBLIC, role: "cross_check_and_clock" },
+      { name: "publicnode", url: SCAN_PUBLIC, role: "scan", max_blocks: SCAN_CHUNK },
+      { name: "first_that_answers", urls: CHECK_PUBLIC, role: "cross_check_and_clock" },
     ],
   };
   if (usdcWindow.state === "window_complete") {
@@ -619,45 +706,32 @@ async function continuePartialUsdcWindow(usdcWindow) {
       spans: [],
     };
   }
-  const headRes = await rpc(TENDERLY_PUBLIC, "eth_blockNumber", []);
+  const headRes = await rpcCheck("eth_blockNumber", []);
   if (!headRes.ok) {
     return {
       primary: { ...base, state: "bloqueado", error: headRes.error, note: "Could not read a public head. Unknown was not rewritten as zero." },
       spans: [],
     };
   }
-  const headN = hexToNum(headRes.result);
-  const headBlock = await rpc(TENDERLY_PUBLIC, "eth_getBlockByNumber", [headRes.result, false]);
-  if (!headBlock.ok) {
-    return { primary: { ...base, state: "bloqueado", error: headBlock.error }, spans: [] };
-  }
-  const headTs = hexToNum(headBlock.result.timestamp);
-  const targetTs = headTs - 86400;
-  let edgeFrom = headN - 43200;
-  let edgeBlock = await rpc(TENDERLY_PUBLIC, "eth_getBlockByNumber", ["0x" + edgeFrom.toString(16), false]);
-  if (!edgeBlock.ok) {
+  const scanHead = await rpcRetry(SCAN_PUBLIC, "eth_blockNumber", []);
+  if (!scanHead.ok) {
     return {
-      primary: { ...base, state: "bloqueado", error: edgeBlock.error, note: "Public block lookup for the 24h edge failed. No archive token was opened." },
+      primary: { ...base, state: "bloqueado", error: scanHead.error, note: "The scan source did not name its head. A source behind the clock could miss the newest blocks in silence, so nothing was scanned." },
       spans: [],
     };
   }
-  let edgeTs = hexToNum(edgeBlock.result.timestamp);
-  const drift = Math.ceil((edgeTs - targetTs) / 2);
-  if (drift > 0) {
-    edgeFrom -= drift;
-    edgeBlock = await rpc(TENDERLY_PUBLIC, "eth_getBlockByNumber", ["0x" + edgeFrom.toString(16), false]);
-    if (!edgeBlock.ok) return { primary: { ...base, state: "bloqueado", error: edgeBlock.error }, spans: [] };
-    edgeTs = hexToNum(edgeBlock.result.timestamp);
-  }
-  if (edgeTs > targetTs) {
+  const headN = Math.min(hexToNum(headRes.result), hexToNum(scanHead.result));
+  let headTs;
+  let targetTs;
+  let edgeFrom;
+  try {
+    headTs = await blockTime(headN);
+    if (Math.abs(Date.now() / 1000 - headTs) > HEAD_MAX_AGE_SECONDS) throw new Error("the public head is not recent");
+    targetTs = headTs - DAY_SECONDS;
+    edgeFrom = (await blockAtOrBefore(targetTs, headN, headTs)).n;
+  } catch (err) {
     return {
-      primary: {
-        ...base,
-        state: "bloqueado",
-        from_block: edgeFrom,
-        head_block: headN,
-        note: "Span still shorter than 24h after one correction. Not called complete.",
-      },
+      primary: { ...base, state: "bloqueado", head_block: headN, error: String(err?.message || err), note: "The 24h edge was not proved by block times. No block rhythm was assumed and nothing was called complete." },
       spans: [],
     };
   }
@@ -683,6 +757,10 @@ async function continuePartialUsdcWindow(usdcWindow) {
           note: "Verified head for this address is not behind the public head. No backward scan was invented.",
         },
       });
+      continue;
+    }
+    if (previous.state === "found" && edgeFrom - previous.head_block - 1 > MAX_SEAM_CHUNKS * SCAN_CHUNK) {
+      plans.push({ carteira, fromN: edgeFrom, seamKind: "too_old", previous });
       continue;
     }
     if (previous.state === "found" && previous.head_block + 1 < edgeFrom) {
@@ -727,7 +805,7 @@ async function continuePartialUsdcWindow(usdcWindow) {
       });
       continue;
     }
-    const fromBlock = await rpcRetry(TENDERLY_PUBLIC, "eth_getBlockByNumber", ["0x" + plan.fromN.toString(16), false]);
+    const fromBlock = await rpcCheck("eth_getBlockByNumber", ["0x" + plan.fromN.toString(16), false]);
     if (!fromBlock.ok) {
       spans.push({
         ...base,
@@ -827,6 +905,20 @@ function seamForPlan(plan, edgeFrom, fromTs) {
       twenty_four_hour_edge_block: edgeFrom,
       from_time_utc: new Date(fromTs * 1000).toISOString(),
       note: "This address has no verified head. It was read across a sibling address span. That read is not a continuation of the sibling head. Blocks before the span were not called empty. The read is not classification and is not sustenance.",
+    };
+  }
+  if (plan.seamKind === "too_old") {
+    return {
+      state: "older_hole_left_unscanned",
+      previous_file: plan.previous.file,
+      previous_head_block: plan.previous.head_block,
+      previous_head_time_utc: plan.previous.head_time_utc,
+      previous_carteira: plan.previous.carteira,
+      unscanned_from_block: plan.previous.head_block + 1,
+      unscanned_to_block: edgeFrom - 1,
+      twenty_four_hour_edge_block: edgeFrom,
+      before_window: "unscanned_not_zero",
+      note: "The last verified head for this address is too old for one pass on public RPCs. Only the 24h were read. The older hole was not scanned and was not called empty.",
     };
   }
   if (plan.seamKind === "not_needed") {
@@ -1215,7 +1307,7 @@ const blocks = [
     reason: "observer never pays, signs, mints, swaps or transfers",
   },
 ];
-const usdcWindow = classifyUsdcWindow(raw.recebimentos);
+const usdcWindow = await checkGatewayClock(classifyUsdcWindow(raw.recebimentos));
 const usdcRead = await continuePartialUsdcWindow(usdcWindow);
 const usdcSpan = usdcRead.primary;
 const addressSpans = usdcRead.spans;
@@ -1389,7 +1481,7 @@ const out = {
   format: "weave_presence/observation/v1",
   observed_at: new Date().toISOString(),
   observer: "openclaw/orum-weave-observe/scripts/observe-presence.mjs",
-  observer_revision: "2026-11-03-a-verified-hole-agreement-is-not-still-unconfirmed",
+  observer_revision: "2026-12-29-block-times-decide-the-24h",
   credentials_used: false,
   mutation: false,
   payment: false,

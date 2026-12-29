@@ -96,7 +96,7 @@
   ],
   "optional_visual_consultation": {
     "offered": true,
-    "price_each": "1.618 USDC",
+    "price_each": "0.618 USDC",
     "network": "Base",
     "protocol": "x402",
     "template": "/licenca/consulta?obra={physical_work_id}",

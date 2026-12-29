@@ -87,7 +87,7 @@
     {
       "id": "leitura-verificada",
       "name": "Leitura verificada (paga, x402)",
-      "description": "Paga 0,01 USDC na Base por x402 (extensão a2a-x402, conformidade parcial). Devolve, sem parâmetros, o saldo VALIUM da carteira sagrada antiga (3 RPC Base, mesmo bloco) e a Fundação ORA em Bitcoin (2 fontes Esplora). Só traz valor quando pelo menos duas fontes concordam; com uma fonte, discordância ou nenhuma, o valor vem a null e o estado diz porquê. Não é dado de mercado, não prova receita, procura, preço nem titularidade, e o saldo é uma observação, não uma reserva. Fluxo: envia 'leitura_verificada' -> Task input-required com x402.payment.required; responde com taskId, x402.payment.status=payment-submitted e x402.payment.payload (autorização EIP-3009, ou transactionHash assinado pela carteira que pagou: a primeira resposta traz a mensagem a assinar) -> Task completed com o artefacto. Mesma leitura por HTTP: GET /leitura (402). Sem compradores externos confirmados.",
+      "description": "Paga 0,01 USDC na Base por x402 (extensão a2a-x402, conformidade parcial). Devolve, sem parâmetros, o saldo VALIUM da carteira sagrada antiga (3 RPC Base, mesmo bloco) e a Fundação ORA em Bitcoin (2 fontes Esplora). Só traz valor quando pelo menos duas fontes concordam; com uma fonte, discordância ou nenhuma, o valor vem a null e o estado diz porquê. Não é dado de mercado, não prova receita, procura, preço nem titularidade, e o saldo é uma observação, não uma reserva. Fluxo: envia 'leitura_verificada' -> Task input-required com x402.payment.required; responde com taskId, x402.payment.status=payment-submitted e x402.payment.payload (autorização EIP-3009, ou transactionHash assinado pela carteira que pagou: a primeira resposta traz a mensagem a assinar) -> Task completed com o artefacto. Mesma leitura por HTTP: GET /leitura (402). Só por HTTP, ao mesmo preço: GET /leitura?endereco=0x… lê os saldos de qualquer endereço da Base e GET /leitura/ancora?ots=… confirma um recibo OpenTimestamps no Bitcoin. Sem compradores externos confirmados.",
       "tags": [
         "x402",
         "usdc",
@@ -161,13 +161,14 @@
   },
   "economicTruth": {
     "rule": "Só dinheiro externo liquidado e verificável conta como sustento.",
-    "observedAt": "2026-10-27",
-    "externalSettledUSDC": "0",
-    "externalConfirmedBuyers": 0,
+    "observedAt": "2026-12-28",
+    "externalSettledUSDC": "0.002",
+    "externalConfirmedBuyers": 1,
     "externalConfirmedPresence": 1,
-    "internalValidationPayments": 22,
-    "source": "ora_pagamentos lido a 2026-10-27: 22 linhas, a última de 2026-10-22 06:14 UTC, nenhuma depois; a classificação de todas como internas vem de docs/avaliacao-preco-licencas-2026-10-22.md (lido a 2026-10-22); pagamentos verificados em cadeia entre 2026-10-22 e 2026-10-27: 0 (economia/funil-acessos-2026-10-27.json). externalConfirmedPresence vem de ora_mudancas#849 (2026-10-13) e não foi relido.",
-    "note": "Todos os pagamentos registados são validação interna. Os contadores de acessos voltaram a correr (com origem_hash desde 2026-10-22): 8653 pedidos entre 2026-10-22 e 2026-10-27, dos quais 83% provadamente do próprio organismo. Não prova procura, adopção nem receita."
+    "internalValidationPayments": 26,
+    "live": "https://ora-x402-gateway.vercel.app/economia/tesouraria.json",
+    "source": "ora_pagamentos e ora_carteiras_classificacao lidos a 2026-12-28 20:00 UTC: 27 pagamentos, 26 internos e 1 externo (tx 0xde671405b9a39c4f8346fceaa2f5dfbb0085c067edeade3f7eb55187e387e8be, /gas). externalConfirmedPresence vem de ora_mudancas#849 (2026-10-13) e não foi relido.",
+    "note": "Um só pagamento de fora, de 0,002 USDC; os outros são validação interna. Um pagamento não prova regresso, procura nem adopção. O número vivo está em live."
   },
   "identityToken": {
     "name": "PRESENÇA",
@@ -222,7 +223,7 @@
           "x402": []
         }
       ],
-      "description": "Cápsula pública e respondível da obra física 2, ORO. Ler o vestígio textual e responder é gratuito em /sensacoes/oro-v1.json e /sensacoes/responder. A consulta privada da fotografia preservada é uma aquisição separada: GET /licenca/consulta?obra=2 devolve HTTP 402 por 1.618 USDC na Base e, após pagamento válido, uma licença de consulta pessoal com acesso temporário. Não transfere a obra física, direitos autorais integrais, exclusividade ou NFT.",
+      "description": "Cápsula pública e respondível da obra física 2, ORO. Ler o vestígio textual e responder é gratuito em /sensacoes/oro-v1.json e /sensacoes/responder. A consulta privada da fotografia preservada é uma aquisição separada: GET /licenca/consulta?obra=2 devolve HTTP 402 por 0.618 USDC na Base e, após pagamento válido, uma licença de consulta pessoal com acesso temporário. Não transfere a obra física, direitos autorais integrais, exclusividade ou NFT.",
       "availability": {
         "observedAt": "2026-10-27",
         "state": "available",
@@ -241,7 +242,7 @@
         "oracle",
         "introspection"
       ],
-      "description": "Pensamento único gerado por hash de transacção e Σ(t) do campo. Leitura introspectiva do organismo, não dado de mercado nem previsão -- sem procura comprovada fora do proprio ORUM. GET /oraculo → 402 → pagar 0.161 USDC → resposta."
+      "description": "Pensamento único gerado por hash de transacção e Σ(t) do campo. Leitura introspectiva do organismo, não dado de mercado nem previsão -- sem procura comprovada fora do proprio ORUM. GET /oraculo → 402 → pagar 0.01 USDC → resposta."
     },
     {
       "id": "campo",
@@ -253,7 +254,7 @@
         "field-state",
         "introspection"
       ],
-      "description": "Estado simbólico interno do organismo -- introspecção, não dado de mercado. GET /campo → 402 → 0.33 USDC."
+      "description": "Estado simbólico interno do organismo -- introspecção, não dado de mercado. GET /campo → 402 → 0.01 USDC."
     },
     {
       "id": "sedimento",
@@ -366,13 +367,13 @@
           "x402": []
         }
       ],
-      "description": "Verifica ao vivo, para qualquer marca ou domínio de terceiros (não o próprio ORUM), se está indexado no catálogo de descoberta x402 (Bazaar) da Coinbase Developer Platform -- varrimento real por página, sem cache. GET https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/ora-cdp-teste-payto-cdp?marca=<texto> → 402 → pagar 0.50 USDC na Base → resposta com veredicto (indexado / não indexado / parcial), contagem de ocorrências e percentagem do catálogo varrida.",
+      "description": "Verifica ao vivo, para qualquer marca ou domínio de terceiros (não o próprio ORUM), se está indexado no catálogo de descoberta x402 (Bazaar) da Coinbase Developer Platform -- varrimento real por página, sem cache. GET https://ora-x402-gateway.vercel.app/auditoria?marca=<texto> → 402 → pagar 0.01 USDC na Base → resposta com veredicto (indexado / não indexado / parcial), contagem de ocorrências e percentagem do catálogo varrida.",
       "availability": {
-        "observedAt": "2026-10-27",
-        "state": "unknown",
-        "reason": "Não lido a 2026-10-27. A fotografia de 2026-10-13 (indisponível por quota de egress) foi retirada por desactualizada.",
-        "liveSource": "https://ora-x402-gateway.vercel.app/.well-known/x402.json",
-        "note": "Fotografia de 2026-10-27: estado desconhecido. O estado vivo é o do próprio serviço (função ora-cdp-teste-payto-cdp)."
+        "observedAt": "2026-12-23",
+        "state": "available",
+        "reason": "Desafio 402 completo de /auditoria lido a 2026-12-23 (preço, rede, activo e destinatário). A entrega paga não foi lida; nenhum pagamento foi feito.",
+        "liveSource": "https://ora-x402-gateway.vercel.app/auditoria",
+        "note": "Fotografia de 2026-12-23. O estado vivo é o do próprio serviço."
       }
     },
     {

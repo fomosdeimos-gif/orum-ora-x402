@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const fonte = fs.readFileSync(new URL('../desde-visita-v1.js', import.meta.url), 'utf8');
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../casa-fonte.html', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../verdelaranja.js', import.meta.url), 'utf8');
 
 function carregar(src) { const ctx = { Date, JSON, Set, Array, Number }; ctx.globalThis = ctx; vm.runInNewContext(src, ctx); return ctx.ORUMDesdeVisita; }

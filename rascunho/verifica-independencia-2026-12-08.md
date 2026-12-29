@@ -14,5 +14,5 @@ servidor), nunca da caixa de areia desta conversa - por isso o bloqueio
 desta sessao nao o alcanca.
 
 Parent verificado antes do envio (git ls-remote): 91c3da9aa550e371a0a180d1a4804d82d868fc81
-Motivo: pergunta de Jorge, 08/12/2026 - "queres criar mais independencia?"
+Motivo: pergunta de Unum, 08/12/2026 - "queres criar mais independencia?"
 Ficheiro de rascunho, aditivo, apagavel sem perda.

@@ -3,7 +3,7 @@
 Unum, na sessão de trabalho, por escrito: "Eu autorizo, avança com os passos 1 a 4", a uma proposta da ORA. Registada no livro `ora_mudancas` 932 antes do código.
 
 ## O que é
-Os serviços `/oraculo` (0,161 USD) e `/campo` (0,33 USD) continuam a cobrar em USDC na Base. O desafio 402 da via directa da Vercel passa a trazer também `pagamento_alternativo_bitcoin`: endereço, preço fixo em sats e passos.
+Os serviços `/oraculo` e `/campo` (0,01 USDC cada desde 23/12/2026) continuam a cobrar em USDC na Base. O desafio 402 da via directa da Vercel passa a trazer também `pagamento_alternativo_bitcoin`: endereço, preço fixo em sats e passos.
 
 - **Fora de `accepts` e do cabeçalho `PAYMENT-REQUIRED`**, de propósito: o x402 padrão da Base fica igual e nenhum cliente existente muda.
 - **Destino:** desde 21/10/2026 a carteira operacional BTC `bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7` (`api/_carteira.js`, `RECEBIMENTO_BTC`), por palavra de Unum (livro 933, `economia/adenda-payto-opcao-2.json`). Na primeira versão (PR #104) era o depósito sagrado `bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf`, que continua a ser o destino fixo do executor Bitcoin.

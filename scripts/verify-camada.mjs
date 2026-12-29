@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { lerRecibo } from './lib/ots.mjs';
 import { juntarCamada, selarCamada, perguntar, CALENDARIOS, BLOCOS_LIDOS } from './camada.mjs';
 
 const pendente = fs.readFileSync('scripts/fixtures/camada-47-pendente.ots');
@@ -60,8 +62,8 @@ await recusa('uma fonte em baixo', { fetcher: async (url, json) => { if (url.inc
 await recusa('manifesto com outra raiz', {}, (x) => fs.writeFileSync(path.join(x, 'ancora/raiz-registos-47.json'), JSON.stringify({ ...manifesto, raiz_sha256: '0'.repeat(64) })));
 await assert.rejects(() => perguntar(Buffer.from(pendente.toString('latin1').replace('alice.btc.calendar', 'alice.xtc.calendar'), 'latin1'), calendarios()), /fora da lista/); estragos++;
 
-// 4. Selar: pára antes de enviar se o segundo cálculo discordar ou o corpo não tiver 32 bytes; não monta se um calendário recusar.
-async function recusaSelo(nome, { outra, compromisso = 'ab'.repeat(32), status = 200 }, esperado) {
+// 4. Selar: pára antes de enviar se o segundo cálculo discordar ou o corpo não tiver 32 bytes; não monta com menos de dois calendários.
+async function recusaSelo(nome, { outra, compromisso = 'ab'.repeat(32), status = 200, aceitam = 3 }, esperado) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'selo-'));
   const feitos = []; let enviados = 0;
   const correr = (cmd, args) => {
@@ -70,12 +72,29 @@ async function recusaSelo(nome, { outra, compromisso = 'ab'.repeat(32), status =
     if (args.includes('scripts/raiz-cruzar.py')) return `${outra ?? 'cd'.repeat(32)}\n`;
     return '';
   };
-  await assert.rejects(() => selarCamada(999, { correr, tmp, pedir: calendarios({}), enviar: async () => { enviados++; return { status, bytes: Buffer.from('x') }; } }), undefined, nome);
+  await assert.rejects(() => selarCamada(999, { correr, tmp, pedir: calendarios({}), enviar: async () => { enviados++; if (enviados > aceitam) throw new Error('sem resposta'); return { status, bytes: Buffer.from('x') }; } }), undefined, nome);
   assert.ok(!feitos.some((f) => f.includes('montar')), `montou apesar de falhar: ${nome}`);
   assert.equal(enviados, esperado, `envios: ${nome}`); estragos++;
 }
 await recusaSelo('o cálculo independente discorda', { outra: 'ee'.repeat(32) }, 0);
 await recusaSelo('corpo que não tem 32 bytes', { compromisso: '' }, 0);
-await recusaSelo('um calendário recusa', { status: 500 }, 1);
+await recusaSelo('todos os calendários recusam', { status: 500 }, 3);
+await recusaSelo('só um calendário aceita', { aceitam: 1 }, 3);
+
+// 5. Com um calendário em baixo sela-se com os outros dois, e o recibo e o manifesto dizem quem faltou. Corre o montador real numa pasta à parte.
+const cal = (url, marca) => { const u = Buffer.from(url), p = Buffer.concat([Buffer.from([u.length]), u]); return Buffer.concat([Buffer.from([0xf0, 1, marca, 0x00]), Buffer.from('83dfe30d2ef90c8e', 'hex'), Buffer.from([p.length]), p]); };
+function montar(respostas) {
+  const x = fs.mkdtempSync(path.join(os.tmpdir(), 'montar-'));
+  fs.mkdirSync(path.join(x, 'ancora')); fs.writeFileSync(path.join(x, 'ancora/raiz-registos-998.json'), '{}');
+  fs.writeFileSync(path.join(x, 'e.json'), JSON.stringify({ camada: 999, commit_base: 'x', ficheiros: [], raiz_sha256: 'cd'.repeat(32), nonce: '00'.repeat(16) }));
+  const f = respostas.map((r, i) => { const p = path.join(x, `${i}.b64`); fs.writeFileSync(p, r.toString('base64')); return p; });
+  execFileSync('node', [path.resolve('scripts/raiz-ots.mjs'), 'montar', path.join(x, 'e.json'), ...f], { cwd: x, stdio: 'pipe' });
+  return { m: JSON.parse(fs.readFileSync(path.join(x, 'ancora/raiz-registos-999.json'), 'utf8')), r: lerRecibo(fs.readFileSync(path.join(x, 'ancora/raiz-registos-999.ots'))) };
+}
+const [A, B, F] = CALENDARIOS.map((u, i) => cal(u, i));
+const dois = montar([A, F]);
+assert.deepEqual(dois.r.atestacoes.map((q) => q.calendario), [CALENDARIOS[0], CALENDARIOS[2]]); assert.deepEqual(dois.m.calendarios_que_nao_aceitaram, [CALENDARIOS[1].replace('https://', '')]);
+const tres = montar([A, B, F]); assert.equal(tres.r.atestacoes.length, 3); assert.equal('calendarios_que_nao_aceitaram' in tres.m, false);
+for (const mau of [[A], [A, A], [A, cal('https://alice.btc.calendar.exemplo.org', 1)], [A, Buffer.from('ok')]]) { assert.throws(() => montar(mau)); estragos++; }
 
 console.log(`Logística das camadas verificada com a prova real da 47. Estragos propositados apanhados: ${estragos}.`);
