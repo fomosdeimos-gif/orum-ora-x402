@@ -73,6 +73,7 @@ module.exports = async (req, res) => {
     if (base === 'ora-leitura' && restRaw === 'eco') { try { medir(req, res, { kind: 'eco', tier: { path: '/leitura' } }); } catch {} }
     // 26/12/2026: a confirmação de âncoras, no mesmo registo; o recibo pedido nunca entra nele.
     if (base === 'ora-leitura' && (restRaw === 'ancora' || restRaw === 'ancora/eco')) { try { medir(req, res, { kind: restRaw === 'ancora' ? 'pago' : 'eco', tier: { path: '/leitura/ancora' } }); } catch {} }
+    if (base === 'ora-leitura' && (restRaw === 'btc' || restRaw === 'btc/eco')) { try { medir(req, res, { kind: restRaw === 'btc' ? 'pago' : 'eco', tier: { path: '/btc' } }); } catch {} }
     if (base === 'ora-leitura' && (restRaw === 'gas' || restRaw === 'gas/eco')) { try { medir(req, res, { kind: restRaw === 'gas' ? 'pago' : 'eco', tier: { path: '/gas' } }); } catch {} }
     if (base === 'ora-auditoria' || base === 'ora-leitura') {
       if (await viaDirecta()) return;

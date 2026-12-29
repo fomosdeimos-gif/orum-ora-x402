@@ -1,0 +1,61 @@
+{
+  "format": "orum-btc-payment/v1",
+  "read_at": "2026-12-29T12:38:21.301Z",
+  "network": "bitcoin-mainnet",
+  "verificado": true,
+  "sources_agreeing": 2,
+  "sources": [
+    "blockstream.info",
+    "mempool.space"
+  ],
+  "rule": "two independent sources must give the same state and the same block header; otherwise nothing is delivered",
+  "does_not_claim": [
+    "who sent the payment or why",
+    "that the block can never be reorganised: more confirmations mean less risk",
+    "that this payment was not already used for another order",
+    "market data or a price forecast"
+  ],
+  "verdict": "paid",
+  "paid": true,
+  "meaning": "in a block, to this address, for at least this amount, with the confirmations you asked for",
+  "asked": {
+    "txid": "b8a2bd6e3f0d36d110cf7b7399161ceed2d978fee26895a1eb1e6439f5ce2065",
+    "address": "bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7",
+    "min_sats": "10000",
+    "min_confirmations": 6
+  },
+  "received_sats": "10072",
+  "confirmations": 7774,
+  "outputs_to_address": [
+    {
+      "vout": 1,
+      "sats": "10072"
+    }
+  ],
+  "block": {
+    "height": 974393,
+    "hash": "000000000000000000003571cce136319005e44e8b8a87895c739e135456ea8a",
+    "time": "2026-11-03T14:18:58.000Z"
+  },
+  "check_it_yourself": {
+    "script_pubkey": "00144c0e5d78c5d8aeebe219a8bd69739786ccfb6c54",
+    "tx_without_witness": "0200000001a61ac848784eca7480792abb330c5b5dae97eed8ac521eb2a6efa2b7e5024d000000000000ffffffff0200000000000000002d6a2b4f52554d2d4f524f2d76310c6d5d086f2bf3483116c3c50f12765381514448bec80345f2fe68daec31e99358270000000000001600144c0e5d78c5d8aeebe219a8bd69739786ccfb6c5400000000",
+    "merkle_branch": [
+      "2c601b0f083696d6aad5184cf5786c4e0584c30e092f189e91757a349f3eb69f",
+      "41993ec18a391fe11353e63233f66985ad4cce38e454408263c90d937f1c5e85",
+      "05a9a100a1e9ecd74bc3848022ee700189ee52b60015dda1e53ef843631c74a7",
+      "032b422af1aa946df37a1df4a7b27f5f82b931e70d393cb50868dfc69f783fc6",
+      "fefd7674bb0ccd46e1cc851940b6395c6d12e47d88dbc4019438c426f84464c0",
+      "440295d18711cf2685fb60a1a1ebed44fee3c088b0cd95f5c2cad2e996a325f8",
+      "e31c3a40a94a500ca9712bd858b102481785eb96b0c17d1e4f5f446d5b8a421c",
+      "ce69aab71dfafb5bbca3954e3135dadfddcdccce0b2511a69674652e3d648809",
+      "8a35c2b7c6e9011a1e3f355d56dada0fbc10aea256cb4578b18e390fd2323ef7",
+      "28e6d240e1d73a1399f31b0d467383babdb2f090df16798578d19d4f9bfac8fb",
+      "79056e36a8def1e5218abada2f4626cacf881fe42faa7d6ed9921d53c00c3eff",
+      "06f27744828a0496571ca5c0e0b6fc64b2bccd00b008ffaac50ee69901531af9"
+    ],
+    "position": 2540,
+    "block_header": "0000ee285b31a00afc9aa121cc6bc335a7048fa8e3f39e31a01800000000000000000000b92875693ad020eaa91f01d10734f446e397ee90caf951c92775bfea2231597052ede96aace501177e21f935",
+    "steps": "sha256 twice over tx_without_witness gives the txid (byte-reversed); fold it with merkle_branch to reach the merkle root inside block_header; sha256 twice over block_header gives the block hash (byte-reversed)"
+  }
+}

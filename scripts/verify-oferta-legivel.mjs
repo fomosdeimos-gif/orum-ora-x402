@@ -27,7 +27,7 @@ const S = 'https://s.example/functions/v1/ora-x402'; const velho = (u, a) => ({ 
 const comOrigem = JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify({ resources: [velho(S, '330000'), velho(S + '/kernel', '3000000')] }), orig));
 assert.ok(!comOrigem.resources.some((r) => r.accepts[0].amount === '330000'), 'o preço antigo do Campo não se anuncia');
 assert.ok(comOrigem.resources.some((r) => r.resource === S + '/kernel'), 'o que só a origem serve fica');
-assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 9, 'nao duplica');
+assert.equal(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify(man), orig)).resources.length, 10, 'nao duplica');
 // /.well-known/x402: kind, e um url deste domínio por recurso.
 assert.equal(comOrigem.kind, 'resource-server');
 assert.ok(comOrigem.resources.every((r) => r.url.startsWith(orig + '/')), 'todos os recursos têm url deste domínio');

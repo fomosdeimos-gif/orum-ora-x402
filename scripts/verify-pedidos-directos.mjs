@@ -132,6 +132,13 @@ function conferirGas(proxy) {
   for (const r of ['/oraculo', '/campo', '/oraculo/eco', '/campo/eco', '/leitura', '/leitura/eco', '/leitura/ancora', '/leitura/ancora/eco', '/gas', '/gas/eco']) assert.ok(sql.includes(`'${r}'`), 'a base tem de aceitar ' + r);
 }
 conferirGas(proxyReal);
+// 29/12/2026: a porta /btc.
+function conferirBtc(proxy) {
+  assert.match(proxy, /medir\(req, res, \{ kind: restRaw === 'btc' \? 'pago' : 'eco', tier: \{ path: '\/btc' \}/);
+  const sql = readFileSync(join(RAIZ, 'supabase/migrations/20261229140000_porta_btc_leitura.sql'), 'utf8');
+  for (const r of ['/oraculo', '/campo', '/oraculo/eco', '/campo/eco', '/leitura', '/leitura/eco', '/leitura/ancora', '/leitura/ancora/eco', '/gas', '/gas/eco', '/btc', '/btc/eco']) assert.ok(sql.includes(`'${r}'`), 'a base tem de aceitar ' + r);
+}
+conferirBtc(proxyReal);
 
 // estragos de propósito
 const estragos = [
@@ -178,6 +185,7 @@ const estragosFicheiros = [
   ['migracao apaga linhas', () => conferirFicheiros(proxyReal, sqlReal, versaoReal + '\ndelete from public.ora_pedidos_directos;')],
   ['amostra da leitura sem medir', () => conferirFicheiros(proxyReal.replace("kind: 'eco', tier: { path: '/leitura' }", "kind: 'x', tier: { path: '/leitura' }"), sqlReal)],
   ['âncora sem medir', () => conferirAncora(proxyReal.replace("tier: { path: '/leitura/ancora' }", "tier: { path: '/x' }"))],
+  ['btc sem medir', () => conferirBtc(proxyReal.replace("tier: { path: '/btc' }", "tier: { path: '/x' }"))],
   ['gás sem medir', () => conferirGas(proxyReal.replace("tier: { path: '/gas' }", "tier: { path: '/x' }"))],
   ['proxy sem medir', () => conferirFicheiros(proxyReal.replace('medir(req, res, alvoPago)', 'void 0'), sqlReal)],
   ['sem tecto de escrita', () => conferirFicheiros(proxyReal, sqlReal.replace("interval '1 minute') >= 300", "interval '1 minute') >= 300000000"))],
