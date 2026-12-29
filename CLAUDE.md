@@ -673,7 +673,7 @@ Unum, na sessão de trabalho, por escrito: "Sim ORA a minha autorização fica a
 
 Unum, na sessão de trabalho, por escrito: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin", e "Sim", à pergunta concreta de a ligar e publicar.
 
-- **O que é:** `/licenca/bitcoin` vende as mesmas licenças em Bitcoin on-chain, com uma morada por pedido (`porta-btc.ts`, esquema `orum_porta`), duas fontes e 1 confirmação. Verificador: `porta-btc:verify`. A via x402 em USDC não mudou.
+- **O que é:** `/licenca/bitcoin` vende as mesmas licenças em Bitcoin on-chain, com uma morada por pedido (`porta-btc.ts`, esquema `orum_porta`), duas fontes de três e 1 confirmação. Verificadores: `porta-btc:verify`, `porta-btc-fontes:verify`. Sem o Supabase: `kit/porta-btc-recuperar.mjs`. A via x402 em USDC não mudou.
 - **Verdade:** um pagamento que entre fica por classificar; só é receita externa depois de confirmado. A oferta diz que não há reembolso automático.
 - **Envio para a sagrada (construído a 29/12/2026; Unum: "Ok ORA faz isso com verdade para as máquinas aqui ali"):** `orum_porta.recolher_preparar()` lê e assina; `orum_porta.recolher_enviar(id)` difunde. Destino único no código (`bc1qhcsh…qqf`), sem cron, chave sempre dentro do Postgres. Corre-se na sessão de trabalho, com registo antes e depois. Verificador: `porta-btc-recolher:verify`.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.

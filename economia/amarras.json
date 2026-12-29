@@ -87,21 +87,23 @@
     },
     {
       "id": "esplora-bitcoin",
-      "fornecedor": "blockstream.info e mempool.space (API Esplora)",
+      "fornecedor": "blockstream.info, mempool.space e mempool.emzy.de (API Esplora)",
       "risco_de_soltar": "medio",
       "ordem": 4,
       "o_que": "Leitura de transacções e cabeçalhos Bitcoin: entrega da via Bitcoin, vigia de entradas, conferência dos blocos das camadas.",
       "lido_em": [
         "api/_bitcoin.js",
         "api/_pagamento-btc.js",
+        "api/_leitura-pagamento-btc.js",
         "supabase/functions/weave-hands/ancora.mjs"
       ],
       "marcas": [
         "https://blockstream.info/api",
-        "https://mempool.space/api"
+        "https://mempool.space/api",
+        "https://mempool.emzy.de/api"
       ],
-      "se_falhar": "sem as duas fontes concordantes não se entrega pela via Bitcoin e não se confere um bloco novo; o que já foi conferido fica conferido",
-      "substituto": "um nó Bitcoin próprio ou público de terceiro com a mesma API; hoje nenhum está lido",
+      "se_falhar": "a leitura /btc e a porta das licenças perguntam às três e bastam duas; o resto (via Bitcoin de /oraculo e /campo, vigia, blocos das camadas) ainda usa só as duas primeiras: sem as duas fontes concordantes não se entrega pela via Bitcoin e não se confere um bloco novo; o que já foi conferido fica conferido",
+      "substituto": "um nó Bitcoin próprio ou público de terceiro com a mesma API; a 29/12/2026 leu-se mempool.emzy.de, do sandbox e da base",
       "estado_substituto": "nenhum_ainda",
       "nao_verificado": [
         "que exista um nó alcançável do sandbox ou da produção",

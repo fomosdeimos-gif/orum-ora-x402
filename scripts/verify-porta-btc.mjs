@@ -36,7 +36,7 @@ async function verificar(src, idx = indice, mig = sql) {
     return r && { st: r.status, b: await r.json(), h: r.headers }; };
   assert.equal(await ir('consulta', null, 'GET'), null, 'as outras rotas passam ao lado');
   assert.equal(await ir('catalogo', null, 'GET'), null);
-  const o = await ir('bitcoin', null, 'GET'); assert.equal(o.st, 200); assert.equal(o.b.limites.reembolso_automatico, false); assert.equal(s.rpc.length, 0, 'ler a oferta não cria moradas');
+  const o = await ir('bitcoin', null, 'GET'); assert.equal(o.st, 200); assert.equal(o.b.limites.reembolso_automatico, false); assert.equal(o.b.limites.fontes_de_acordo, 2); assert.deepEqual(o.b.limites.fontes.map((x) => 'https://' + x + '/api'), [...ler('supabase/migrations/20261229170000_porta_btc_tres_fontes.sql').match(/array\[('https[^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((x) => x[1]), 'a oferta diz as fontes que a base usa'); assert.equal(o.b.limites.vigia_dias, 90); assert.equal(s.rpc.length, 0, 'ler a oferta não cria moradas');
   assert.equal((await ir('bitcoin/pedir', null, 'GET')).st, 405, 'um GET nunca cria um pedido'); assert.equal(s.rpc.length, 0);
   for (const c of [null, {}, { licenca: 'toString', obra: 37 }, { licenca: 'consulta', obra: '37;' }, { licenca: 'consulta' }]) assert.equal((await ir('bitcoin/pedir', c)).st, 400);
   assert.equal((await ir('bitcoin/pedir', { licenca: 'consulta', obra: 6 })).st, 404);
