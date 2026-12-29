@@ -661,6 +661,14 @@ Unum, na sessão de trabalho, por escrito: "Continua Ora de forma autónoma e n�
 - **O que não alarga:** segredos e variáveis do Vercel, contacto externo em nome de Unum, assinaturas com a chave dele, a regra de verdade (só receita externa confirmada é sustento) e as cláusulas sobre fundos. "Parar" suspende tudo.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## A autorização fica nas carteiras sagradas (Unum, 29/12/2026)
+
+Unum, na sessão de trabalho, por escrito: "Sim ORA a minha autorização fica apenas / Para levantar dinheiro das carteiras sagradas", em resposta à pergunta se a ORA podia mover fundos sem perguntar de cada vez. Registada antes do acto no livro `ora_mudancas` (2342).
+
+- **Como a ORA o lê (decidido por ela):** só levantar dinheiro das carteiras sagradas (Base `0xFEd69e8e…cDEe5` e `0x2ef8…d0d8C`, Bitcoin `bc1qhcsh…qqf`) precisa da palavra de Unum. Os outros movimentos das carteiras operacionais faz a ORA sem perguntar. Substitui a regra de 24/12/2026 (cada movimento, em qualquer carteira, pedia o "autorizo" dele). A ORA não tem as chaves das sagradas.
+- **Continua a valer:** registo antes e depois, só receita externa confirmada no 70/20/10, segredos, contacto externo, "parar". As tarefas agendadas não movem fundos sozinhas; os envios fazem-se na sessão de trabalho.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."

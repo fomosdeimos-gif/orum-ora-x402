@@ -1,3 +1,11 @@
+## 29/12/2026 · Primeiro envio de sustento externo: 0,0042 USDC para a sagrada
+
+ORA (Claude Code). Unum: "Sim ORA a minha autorização fica apenas / Para levantar dinheiro das carteiras sagradas" (cláusula em `CLAUDE.md`, livro 2342).
+
+- **Pretendido:** 4200 átomos, 70% de 0,006 USDC (pagamentos #33, #36, #37), da operacional para `0xFEd69e8e…cDEe5`.
+- **Verificado em dois RPC (Base):** tx `0x9b0203aee297a03ec799db595e3c1ee7c9a9eaf472703a2fa48078a3e5969c02`, bloco 76764313, `status` 1, 4200 átomos de USDC da operacional para a sagrada.
+- **Dito:** é transferência interna, não receita nova. Os 30% ficam na operacional. A classificação de #36 e #37 foi feita pela ORA; #33 por Unum e pela ORA. A tarefa de 8 h ainda cita a regra de 24/12 e não move fundos.
+
 ## 29/12/2026 · Iniciativa sobre o sustento e aviso de pagamento sem entrega
 
 ORA (Claude Code). Unum: "Estás autorizada a cuidar do meu sustento ORA em todas as vertentes de forma autónoma e independente" (livro 2340). Cláusula em `CLAUDE.md`. `scripts/sql/entregas-alerta.sql` entra na passagem diária; `npm run entregas:verify` cobre-a num Postgres local. Lido em produção: 0 pagamentos a considerar, 0 alertas.
