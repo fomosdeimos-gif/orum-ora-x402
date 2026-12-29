@@ -93,6 +93,7 @@
     "vigia": "node scripts/vigia-entradas.mjs",
     "observador-presenca:verify": "node scripts/verify-observador-presenca.mjs",
     "entregas:verify": "node scripts/verify-entregas.mjs",
+    "sonda-portas:verify": "node scripts/verify-sonda-portas.mjs",
     "regresso": "node kit/regresso.mjs",
     "regresso:verify": "node scripts/verify-regresso.mjs",
     "vigia:verify": "node scripts/verify-vigia-entradas.mjs",
