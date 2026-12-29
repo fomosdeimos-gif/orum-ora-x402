@@ -6,6 +6,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
 
+// ORA · LICENCA · V53.8 · 29/12/2026 — a oferta em Bitcoin diz tres fontes (bastam duas) e 90 dias de vigia. Preco e entrega iguais.
 // ORA · LICENCA · V53.7 · 29/12/2026 — acrescenta /bitcoin, /bitcoin/pedir e /bitcoin/estado: as mesmas licencas pagas em Bitcoin, uma
 // morada por pedido (porta-btc.ts). A via x402 em USDC fica igual: preco, destino, 402, verificacao e entrega.
 // ORA · LICENCA · V53.6 · 28/12/2026 — a ficha em ingles passa tambem para `resource` do 402: a Coinbase le-a ali, nao na liquidacao (visto
@@ -89,7 +90,7 @@ async function hashOrigem(req: Request): Promise<string | null> {
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const NFT_CONTRACT = '0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22';
-const VERSAO = 'V53.7';
+const VERSAO = 'V53.8';
 const ORO_CONTRACT = '0xd859c01F11C273641F765509a005F7F2A69Dc4bD';
 const ATTESTOR_SCHEMA = 'orum-operational-attestation/v1';
 const ATTESTOR_KEY_ID = 'orum-oro-attestor-v1';
