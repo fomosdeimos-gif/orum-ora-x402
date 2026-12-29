@@ -36,7 +36,8 @@ function sozinho(v, txid, bloco) {
 sozinho(V, TXID, E.block.hash);
 
 const FA = 'https://a.t', FB = 'https://b.t';
-const mundo = (cfg = {}) => async (u) => {
+const mundo = (cfg = {}) => async (u, o) => {
+  if (!/^ORUM-/.test(o?.headers?.['user-agent'] || '')) throw new Error('sem nome');
   const f = u.slice(0, 11), c = { topo: E.block.height + 5, hex: V.tx_without_witness, conf: true, altura: E.block.height, hash: E.block.hash, ramo: V.merkle_branch, pos: V.position, cab: V.block_header, ...(cfg[f] || {}) };
   if (c.baixo) throw new Error('baixo');
   const r = (b) => (b === null ? { status: 404, ok: false } : { status: 200, ok: true, text: async () => String(b), json: async () => b });
@@ -59,7 +60,7 @@ async function fontes(m) {
     l = await ler(cfg); assert.equal(l.verificado, false, nome); assert.ok(!('paid' in l) && !('verdict' in l), nome + ': sem veredicto');
   }
   // três fontes: bastam duas, uma má não pára nem engana, e não se espera pela lenta
-  const FC = 'https://c.t', tres = (cfg, demora = {}) => Promise.race([new Promise((_, x) => setTimeout(x, 1500, new Error('preso'))), m.createLeitorBtc({ fetchFn: async (u) => { if (demora[u.slice(0, 11)]) await new Promise(() => {}); return mundo(cfg)(u); }, fontes: [FA, FB, FC], now: () => 0 }).ler(m.lerPedido(q({})).pedido)]);
+  const FC = 'https://c.t', tres = (cfg, demora = {}) => Promise.race([new Promise((_, x) => setTimeout(x, 1500, new Error('preso'))), m.createLeitorBtc({ fetchFn: async (u, o) => { if (demora[u.slice(0, 11)]) await new Promise(() => {}); return mundo(cfg)(u, o); }, fontes: [FA, FB, FC], now: () => 0 }).ler(m.lerPedido(q({})).pedido)]);
   for (const f of [FA, FB, FC]) { for (const mau of [{ baixo: 1 }, { hex: null }, { conf: false }, { ramo: ramoMau }, { hex: hexMau }]) { l = await tres({ [f]: mau }); assert.equal(l.verdict, 'paid', JSON.stringify(mau).slice(0, 30)); assert.equal(l.sources_agreeing, 2); assert.ok(!l.sources.includes(new URL(f).host)); }
     l = await tres({}, { [f]: 1 }); assert.equal(l.verdict, 'paid', 'a fonte que não responde não prende a resposta');
     l = await tres({ [FA]: { hex: null }, [FB]: { hex: null }, [FC]: { hex: null }, [f]: {} }); assert.equal(l.verificado, false, 'se uma a viu, não se diz que ninguém a viu');
@@ -105,6 +106,7 @@ const leitor = async (m) => { enderecos(m); pedidos(m); bytes(m); await fontes(m
 await leitor(B); await porta(D);
 const L = '_leitura-pagamento-btc.js', P = '_x402-directo.js';
 const estragos = [
+  [L, "headers: { 'user-agent': AGENTE }, ", ''],
   [L, 'pm !== (versao === 0 ? 1 : 0x2bc830a3)', 'false'], [L, "if (!dsha(b.subarray(0, 21)).subarray(0, 4).equals(b.subarray(21))) return null;", ''], [L, "if (i !== b.length) throw new Error('bytes a mais');", ''], [L, "if (tx.txid !== p.txid) throw new Error('os bytes não dão este txid');", ''],
   [L, ' || raizDe(p.txid, prova.merkle, prova.pos) !== c.raiz', ''], [L, "if (p !== 0) throw new Error('posição fora da árvore');", ''], [L, " || BigInt('0x' + hash) > alvo", ''], [L, ' || alvo > ALVO_MAXIMO', ''], [L, 'g.length >= 2 && ', ''], [L, 'x.chave === l.chave', 'true'], [L, '(faltam === 0 && g.length === todas.length)', 'true'], [L, 'if (par || faltam === 0)', 'if (faltam === 0)'],
   [L, "if (altura < estado.block_height) throw new Error('topo antes do bloco');", ''], [L, 'Math.min(...lidas', 'Math.max(...lidas'], [L, '- l.bloco.altura + 1', '- l.bloco.altura'], [L, 'recebido < BigInt(p.sats)', 'false'], [L, "recebido === 0n ? 'wrong_address'", "false ? 'wrong_address'"], [L, "conf < p.confirmations ? 'confirming'", "false ? 'confirming'"], [L, "conf === 0 ? 'unconfirmed'", "false ? 'unconfirmed'"],

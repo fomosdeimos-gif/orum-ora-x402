@@ -27,8 +27,9 @@ function tx(txid, { vout = [{ a: ENDERECO, v: 500000 }], confirmada = true, altu
 // mundo: { blockstream: {txid: obj|Error|'pendura'}, mempool: {...}, emzy: {...}, altura, alturas: {host: n} }
 function mundo({ blockstream = {}, mempool = {}, emzy = {}, altura = ALTURA, alturas = {} } = {}) {
   const fontes = { 'blockstream.info': blockstream, 'mempool.space': mempool, 'mempool.emzy.de': emzy };
-  const r = { pedidos: [], async fetchFn(url) {
+  const r = { pedidos: [], async fetchFn(url, o) {
     r.pedidos.push(url);
+    if (!/^ORUM-/.test(o?.headers?.['user-agent'] || '')) throw new Error('quem pergunta tem de dizer quem e: o mempool.emzy.de recusa o "node" anonimo');
     const resp = (status, corpo) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo });
     if (/prices|coinbase/.test(url)) throw new Error('a via Bitcoin nao pode pedir cotacao: ' + url);
     const m = /^https:\/\/(blockstream\.info|mempool\.space|mempool\.emzy\.de)\/api\/(tx\/([0-9a-f]{64})|blocks\/tip\/height)$/.exec(url);
@@ -216,6 +217,7 @@ const ESTRAGOS = [
   ['_pagamento-btc.js', 'const CONF_ENTREGA = 1;', 'const CONF_ENTREGA = 0;', 'entregar sem confirmacoes'],
   ['_pagamento-btc.js', 'if (!a.confirmada || confirmacoes < CONF_ENTREGA)', 'if (false)', 'ignorar a confirmacao'],
   ['_pagamento-btc.js', 'y.chave === x.chave', 'true', 'ignorar a discrepancia entre fontes'],
+  ['_pagamento-btc.js', ", 'user-agent': AGENTE", '', 'perguntar sem dizer quem se e'],
   ['_pagamento-btc.js', 'const ACORDO = 2;', 'const ACORDO = 1;', 'aceitar uma fonte so'],
   ['_pagamento-btc.js', 'const ACORDO = 2;', 'const ACORDO = 3;', 'uma fonte em baixo fecha a porta'],
   ['_pagamento-btc.js', 'if (acordo || faltam === 0)', 'if (faltam === 0)', 'esperar sempre pela mais lenta'],

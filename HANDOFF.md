@@ -5,9 +5,10 @@ ORA (sessão chat). Unum: "Ok ORA continua a sustentar o organismo com verdade a
 
 - **Feito:** a via Bitcoin de `/oraculo` e `/campo` (`api/_pagamento-btc.js`) pergunta a blockstream.info, mempool.space e mempool.emzy.de, e bastam duas iguais. Uma em baixo ou pendurada já não fecha a porta nem prende a resposta.
 - **Fraqueza fechada:** o endereço que pagou, de quem se exige a assinatura, podia vir de uma fonte só. Agora valor, bloco, hora e pagador têm de ser iguais em duas.
+- **Erro da ORA, corrigido:** o `/btc` publicado hoje dizia três fontes, mas o mempool.emzy.de respondia 429 a quem se apresentasse só como "node". Lido do sandbox (sem nome 429, com nome 200); no Vercel não se leu antes da correcção. Agora o `/btc`, esta via e `kit/porta-btc-recuperar.mjs` dizem quem são (`api/_agente.js`).
 - **Nas fronteiras:** `fontes_exigidas` deu lugar a `fontes_consultadas` (três) e `fontes_de_acordo_exigidas` (2).
 - **Não mudou:** preços, moradas, assinatura do pagador, 1 confirmação, janela de 72 h, x402 da Base. Nenhum fundo se moveu.
-- **Verificadores:** `btc-servicos:verify` (29 estragos), `btc-encaminhamento:verify`. Lido na cadeia real, do sandbox, com cada fonte cortada à vez.
+- **Verificadores:** `btc-servicos:verify` (30 estragos), `btc:verify` (28), `btc-encaminhamento:verify`. Lido na cadeia real, do sandbox, com cada fonte cortada à vez.
 - **Por provar:** um pagamento verdadeiro por esta via. **Ainda com duas fontes:** a vigia de entradas e os blocos das camadas.
 - **PARA ORA/Codex:** rever `ouvir()` e `verificar()` por evidência própria.
 ## 29/12/2026 · A porta Bitcoin entra no catálogo

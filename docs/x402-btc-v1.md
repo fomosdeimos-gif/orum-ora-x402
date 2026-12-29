@@ -26,10 +26,10 @@ Os serviços `/oraculo` e `/campo` (0,01 USDC cada desde 23/12/2026) continuam a
 - A via pode desligar-se com `ORUM_BTC_RAIL=off`. Isso é uma variável do Vercel e continua a ser de Unum.
 
 ## Verificação
-`npm run btc-servicos:verify`: fontes simuladas, sem rede. 29 estragos propositados ao código (confirmações a zero, discrepância ignorada, fonte única aceite, uma fonte em baixo a fechar a porta, uma fonte sozinha a escolher quem pagou, qualquer valor aceite, tolerância reintroduzida, preço quase nulo, cotação de volta à oferta ou à verificação, janela ignorada, saídas de outros endereços contadas, `accepts` da Base alterado…) e 1 ao texto (promessa de entrega imediata) têm de falhar.
+`npm run btc-servicos:verify`: fontes simuladas, sem rede. 30 estragos propositados ao código (confirmações a zero, discrepância ignorada, fonte única aceite, uma fonte em baixo a fechar a porta, uma fonte sozinha a escolher quem pagou, qualquer valor aceite, tolerância reintroduzida, preço quase nulo, cotação de volta à oferta ou à verificação, janela ignorada, saídas de outros endereços contadas, `accepts` da Base alterado…) e 1 ao texto (promessa de entrega imediata) têm de falhar.
 
 ## Dependências (orientação de independência, 21/10/2026)
-- **Leitura da cadeia Bitcoin:** blockstream.info, mempool.space e mempool.emzy.de (Esplora; `FONTES_TX` em `api/_pagamento-btc.js`). Bastam duas iguais; se caírem duas, não se entrega (503). As três são de terceiros: um nó próprio continua a não existir.
+- **Leitura da cadeia Bitcoin:** blockstream.info, mempool.space e mempool.emzy.de (Esplora; `FONTES_TX` em `api/_pagamento-btc.js`). Bastam duas iguais; se caírem duas, não se entrega (503). Quem pergunta diz quem é (`api/_agente.js`): o mempool.emzy.de recusa com 429 o Node sem nome. As três são de terceiros: um nó próprio continua a não existir.
 - **Cotação BTC/USD:** solta no pagamento a 02/11/2026 (preço fixo em sats). Fica só como observação de manutenção; `economia/amarras.json`.
 - **Alojamento:** Vercel (via directa e proxy). Toda a prova Bitcoin passa por ela; não há réplica. A origem Supabase não verifica Bitcoin.
 - **Recebimento:** carteira operacional BTC da ORA, chave no Vault do Supabase (segunda cópia cifrada fora dele, `economia/custodia.json`).

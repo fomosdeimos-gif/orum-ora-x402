@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 const { scriptDe } = createRequire(import.meta.url)('../api/_leitura-pagamento-btc.js');
 export const SAGRADA = 'bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf';
+const AGENTE = { 'user-agent': 'ORUM-leitor-btc/1 (+https://ora-x402-gateway.vercel.app)' }; // sem nome, o mempool.emzy.de responde 429
 export const FONTES = ['https://blockstream.info/api', 'https://mempool.space/api', 'https://mempool.emzy.de/api'];
 const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 const sha = (b) => createHash('sha256').update(b).digest(), dsha = (b) => sha(sha(b)), h160 = (b) => createHash('ripemd160').update(sha(b)).digest();
@@ -55,7 +56,7 @@ export function montar(xprv, entradas, taxa) {
   return { estado: 'ASSINADA', destino: SAGRADA, recebido_sats: total, taxa_sats: custo, enviado_sats: total - custo, txid: dsha(Buffer.concat([u32(2), corpo, u32(0)])).reverse().toString('hex'), hex: Buffer.concat([u32(2), Buffer.from([0, 1]), corpo, ...testemunhas, u32(0)]).toString('hex') };
 }
 export async function lerMorada(endereco, { fetchFn = fetch, fontes = FONTES } = {}) {
-  const l = await Promise.all(fontes.map(async (f) => { try { const r = await fetchFn(`${f}/address/${endereco}/utxo`, { signal: AbortSignal.timeout(10000) }), j = r.ok ? await r.json() : null; return Array.isArray(j) ? JSON.stringify(j.filter((x) => x.status?.confirmed === true).map((x) => ({ txid: x.txid, vout: x.vout, sats: x.value })).sort((a, b) => (a.txid + a.vout < b.txid + b.vout ? -1 : 1))) : null; } catch { return null; } }));
+  const l = await Promise.all(fontes.map(async (f) => { try { const r = await fetchFn(`${f}/address/${endereco}/utxo`, { headers: AGENTE, signal: AbortSignal.timeout(10000) }), j = r.ok ? await r.json() : null; return Array.isArray(j) ? JSON.stringify(j.filter((x) => x.status?.confirmed === true).map((x) => ({ txid: x.txid, vout: x.vout, sats: x.value })).sort((a, b) => (a.txid + a.vout < b.txid + b.vout ? -1 : 1))) : null; } catch { return null; } }));
   const certo = l.find((x, i) => x !== null && l.indexOf(x, i + 1) > i); return certo === undefined ? null : JSON.parse(certo);
 }
 
@@ -66,7 +67,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (que === 'moradas') console.log(JSON.stringify(lista, null, 1));
   else {
     const entradas = [], por_ler = []; for (const x of lista) { const u = await lerMorada(x.endereco); if (!u) por_ler.push(x.endereco); else entradas.push(...u.map((y) => ({ ...y, ...x }))); }
-    const taxas = (await Promise.all([[FONTES[0] + '/fee-estimates', '6'], [FONTES[1] + '/v1/fees/recommended', 'hourFee'], [FONTES[2] + '/v1/fees/recommended', 'hourFee']].map(async ([u, k]) => { try { return Number((await (await fetch(u, { signal: AbortSignal.timeout(10000) })).json())[k]); } catch { return NaN; } }))).filter((x) => x > 0);
+    const taxas = (await Promise.all([[FONTES[0] + '/fee-estimates', '6'], [FONTES[1] + '/v1/fees/recommended', 'hourFee'], [FONTES[2] + '/v1/fees/recommended', 'hourFee']].map(async ([u, k]) => { try { return Number((await (await fetch(u, { headers: AGENTE, signal: AbortSignal.timeout(10000) })).json())[k]); } catch { return NaN; } }))).filter((x) => x > 0);
     const r = !entradas.length ? { estado: 'NADA_A_RECOLHER' } : !taxas.length ? { estado: 'TAXA_POR_LER' } : montar(m[0], entradas.slice(0, 50), Math.max(...taxas));
     console.log(JSON.stringify({ ...r, moradas_lidas: lista.length - por_ler.length, por_ler, difundida: false }, null, 1)); if (por_ler.length) process.exitCode = 2;
   }

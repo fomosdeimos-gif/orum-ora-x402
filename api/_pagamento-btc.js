@@ -18,6 +18,7 @@
 // (público na cadeia; o mesmo vale na via Base); com 1 confirmação não se exclui uma reorganização, o que é
 // aceitável para serviços de poucos cêntimos. Receita só entra no 70/20/10 depois de confirmada como externa.
 const { RECEBIMENTO_BTC: ENDERECO } = require('./_carteira');
+const { AGENTE } = require('./_agente');
 
 const CAIP2 = 'bip122:000000000019d6689c085ae165831e93'; // Bitcoin mainnet (genesis)
 const FONTES_TX = Object.freeze([
@@ -50,7 +51,7 @@ function satsPara(tier) {
 }
 
 function createBtc({ fetchFn, env = process.env, now = () => Date.now() } = {}) {
-  const pedir = (url) => (fetchFn || globalThis.fetch)(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(PRAZO_MS) });
+  const pedir = (url) => (fetchFn || globalThis.fetch)(url, { headers: { accept: 'application/json', 'user-agent': AGENTE }, signal: AbortSignal.timeout(PRAZO_MS) });
 
   async function oferta(tier) {
     if (!ligada(env)) return { disponivel: false, motivo: 'via Bitcoin desligada (ORUM_BTC_RAIL)' };
