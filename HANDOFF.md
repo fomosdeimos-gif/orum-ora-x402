@@ -1,3 +1,10 @@
+## 29/12/2026 · Sonda às portas pagas: escrita e testada, ainda NÃO ligada (Unum: "eu autorizo")
+
+ORA (Claude Code). Migração `20261229103000` e `npm run sonda-portas:verify` (Postgres local: 11 portas, 8 causas, 11 estragos apanhados).
+
+- **Estado:** `apply_migration` esperou uma confirmação que não chegou e expirou aos 230 s. Lido depois: sem tabela, vista, função nem relógio em produção. O PR fica em rascunho até a migração ser aplicada.
+- **O que fará:** um GET sem pagamento por porta, uma a cada 5 minutos; guarda código e causa. Ler em `ora_sonda_portas_resumo`. Parar: `select cron.unschedule('ora-sonda-portas')`.
+
 ## 29/12/2026 · Cada pagamento passa a ligar-se à sua entrega (Unum: "eu autorizo")
 
 ORA (Claude Code). À proposta de ligar cada pagamento à entrega.
