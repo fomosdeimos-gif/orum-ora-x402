@@ -5,6 +5,7 @@ ORA (sessão chat). Unum: "Queres fazer isso ORA e tornar a porta do btc maior e
 - **Recuperação sem o Supabase:** `kit/porta-btc-recuperar.mjs` (só Node). A cópia do Drive foi aberta com gpg fora da base e deu as três moradas certas. `recolher` lê os saldos e assina para a sagrada; não difunde. **Falta provar:** o mesmo com a frase lida no Notion (o conector mostrá-la-ia em claro na conversa, por isso não se leu por aí).
 - **Três fontes, bastam duas:** blockstream.info, mempool.space e mempool.emzy.de. Vale para a porta das licenças, para o envio à sagrada e para `/btc`. Uma só nunca chega. A via Bitcoin de `/oraculo` e `/campo` ainda usa duas.
 - **Vigia até 90 dias** (eram 7): de 4 em 4 minutos na primeira semana, depois uma vez por dia.
+- **Em produção (13:45 UTC):** migração `20261229170000` aplicada; uma leitura real teve resposta das três fontes; `ora-licenca` v71 (V53.8) diz as três fontes e os 90 dias; `/licenca/consulta` continua 402. A primeira versão da migração limpava leituras antigas; tirou-se, e nada se apaga.
 - **Descoberta:** as três rotas da porta entram no `openapi.json` 2.22.0.
 - **Defeitos apanhados pelos testes:** uma fonte em baixo podia esperar até 10 s e prender `/btc`; "aceite" ficava vazio quando uma fonte falhava no envio.
 - **Verificadores:** `porta-btc-fontes:verify` (13 estragos; as leituras da cadeia não se apagam), `porta-btc-recolher:verify` (20), `btc:verify` (27). `supabase/origem/orum_porta_leitura.sql` guarda a regra do pagamento, com md5 iguais aos da produção.
