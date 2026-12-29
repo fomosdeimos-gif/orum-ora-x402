@@ -35,7 +35,7 @@ function txBtc(txid, { vout = [{ a: ENDERECO, v: 500000 }], confirmada = true, i
     status: confirmada ? { confirmed: true, block_height: ALTURA, block_time: Math.floor((Date.now() - idadeS * 1000) / 1000) } : { confirmed: false } };
 }
 // origem: (url) => { status, body?, header? } | Error ; blockstream/mempool: { txid: obj|Error } ; preco: { mempool, coinbase }
-function mundo({ origem, blockstream = {}, mempool = {}, preco = { mempool: 100000, coinbase: 100000 }, pendurar = false } = {}) {
+function mundo({ origem, blockstream = {}, mempool = {}, emzy = {}, preco = { mempool: 100000, coinbase: 100000 }, pendurar = false } = {}) {
   const w = { pedidos: [], origem: 0 };
   const resp = (status, corpo) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo });
   w.fetch = async (url) => {
@@ -50,10 +50,10 @@ function mundo({ origem, blockstream = {}, mempool = {}, preco = { mempool: 1000
     if (pendurar && url.includes('/prices')) return new Promise(() => {});
     if (url === 'https://mempool.space/api/v1/prices') { if (preco.mempool instanceof Error) throw preco.mempool; return resp(200, { USD: preco.mempool }); }
     if (url === 'https://api.coinbase.com/v2/prices/BTC-USD/spot') { if (preco.coinbase instanceof Error) throw preco.coinbase; return resp(200, { data: { amount: String(preco.coinbase) } }); }
-    const m = /^https:\/\/(blockstream\.info|mempool\.space)\/api\/(tx\/([0-9a-f]{64})|blocks\/tip\/height)$/.exec(url);
+    const m = /^https:\/\/(blockstream\.info|mempool\.space|mempool\.emzy\.de)\/api\/(tx\/([0-9a-f]{64})|blocks\/tip\/height)$/.exec(url);
     if (!m) throw new Error('sem rota ' + url);
     if (m[2] === 'blocks/tip/height') return resp(200, ALTURA);
-    const t = (m[1] === 'blockstream.info' ? blockstream : mempool)[m[3]];
+    const t = ({ 'blockstream.info': blockstream, 'mempool.space': mempool, 'mempool.emzy.de': emzy })[m[1]][m[3]];
     if (t instanceof Error) throw t;
     return t ? resp(200, t) : resp(404, null);
   };
@@ -152,12 +152,16 @@ async function suite(dir) {
     assert.equal(r.body.x402, 'pending');
     assert.equal(w.origem, 0);
 
-    // 4. Uma fonte Esplora em falha: nunca entrega (503), origem nao tocada.
+    // 4. So uma fonte viu a tx e outra falhou: nunca entrega (503), origem nao tocada.
     const t4 = id(3);
     w = mundo({ origem: origem402, blockstream: { [t4]: new Error('fora') }, mempool: { [t4]: txBtc(t4) } });
     r = await chama(w, { header: prova({ bitcoin: { txid: t4 } }) });
     assert.equal(r.status, 503);
     assert.equal(r.body.error, 'bitcoin_indisponivel');
+    assert.equal(w.origem, 0);
+    // Com uma em falha e as outras duas iguais, entrega.
+    w = mundo({ origem: origem402, blockstream: { [t4]: new Error('fora') }, mempool: { [t4]: txBtc(t4) }, emzy: { [t4]: txBtc(t4) } });
+    assert.equal((await chama(w, { header: prova({ bitcoin: { txid: t4 } }) })).status, 200);
     assert.equal(w.origem, 0);
 
     // 5. Valor insuficiente: nao entrega.
@@ -288,5 +292,5 @@ for (const [nome, t] of [
 }
 
 console.log(JSON.stringify({ verified: true, estragos_apanhados: estragos,
-  prova: 'prova Bitcoin a /oraculo ou /campo vai para a via directa (duas fontes, 1 confirmacao) e nunca toca na origem; o 402 da origem ganha a oferta Bitcoin com o URL da prova; accepts, payTo e montante da Base intactos; sem oferta e sem partir quando a cotacao falha ou demora',
+  prova: 'prova Bitcoin a /oraculo ou /campo vai para a via directa (duas fontes de tres, 1 confirmacao) e nunca toca na origem; o 402 da origem ganha a oferta Bitcoin com o URL da prova; accepts, payTo e montante da Base intactos; sem oferta e sem partir quando a cotacao falha ou demora',
   nao_prova: 'que a Vercel alcance as fontes Esplora e de cotacao em producao, nem que alguem pague; nao ha receita externa' }));

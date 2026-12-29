@@ -24,19 +24,20 @@ function tx(txid, { vout = [{ a: ENDERECO, v: 500000 }], confirmada = true, altu
   return { txid, vin: [{ prevout: { scriptpubkey_address: de } }], vout: vout.map((o) => ({ scriptpubkey_address: o.a, value: o.v })),
     status: confirmada ? { confirmed: true, block_height: altura, block_time: Math.floor((NOW - idadeS * 1000) / 1000) } : { confirmed: false } };
 }
-// mundo: { blockstream: {txid: obj|Error}, mempool: {...}, altura }
-function mundo({ blockstream = {}, mempool = {}, altura = ALTURA } = {}) {
-  const fontes = { 'blockstream.info': blockstream, 'mempool.space': mempool };
+// mundo: { blockstream: {txid: obj|Error|'pendura'}, mempool: {...}, emzy: {...}, altura, alturas: {host: n} }
+function mundo({ blockstream = {}, mempool = {}, emzy = {}, altura = ALTURA, alturas = {} } = {}) {
+  const fontes = { 'blockstream.info': blockstream, 'mempool.space': mempool, 'mempool.emzy.de': emzy };
   const r = { pedidos: [], async fetchFn(url) {
     r.pedidos.push(url);
     const resp = (status, corpo) => ({ ok: status >= 200 && status < 300, status, json: async () => corpo });
     if (/prices|coinbase/.test(url)) throw new Error('a via Bitcoin nao pode pedir cotacao: ' + url);
-    const m = /^https:\/\/(blockstream\.info|mempool\.space)\/api\/(tx\/([0-9a-f]{64})|blocks\/tip\/height)$/.exec(url);
+    const m = /^https:\/\/(blockstream\.info|mempool\.space|mempool\.emzy\.de)\/api\/(tx\/([0-9a-f]{64})|blocks\/tip\/height)$/.exec(url);
     if (!m) throw new Error('sem rota ' + url);
     const f = fontes[m[1]];
-    if (m[2] === 'blocks/tip/height') return resp(200, altura);
+    if (m[2] === 'blocks/tip/height') return resp(200, alturas[m[1]] ?? altura);
     const t = f[m[3]];
     if (t instanceof Error) throw t;
+    if (t === 'pendura') return new Promise(() => {});
     if (!t) return resp(404, null);
     return resp(200, t);
   } };
@@ -57,7 +58,8 @@ async function suite(dir) {
     return { status: res.statusCode, body: res.body, h: res.h };
   };
   const btc = (n) => ({ bitcoin: { txid: id(n) } });
-  const dois = (n, t) => mundo({ blockstream: { [id(n)]: t }, mempool: { [id(n)]: t } });
+  const dois = (n, t) => mundo({ blockstream: { [id(n)]: t }, mempool: { [id(n)]: t }, emzy: { [id(n)]: t } });
+  const aTempo = (p, nome) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('sem resposta a tempo: ' + nome)), 1500); })]).finally(() => clearTimeout(t)); };
 
   // ---- oferta no desafio: fora de accepts e do cabeçalho; sats certos ----
   let w = mundo(); let h = cria(w);
@@ -89,7 +91,7 @@ async function suite(dir) {
   assert.equal(JSON.parse(Buffer.from(ok.h['payment-response'], 'base64').toString()).network, 'bip122:000000000019d6689c085ae165831e93');
   assert.deepEqual((await chama(h, 'ora-oraculo', btc(1))).body, ok.body, 'reacesso: mesma leitura');
   assert.equal((await chama(h, 'ora-oraculo', { network: 'bitcoin', txid: id(1) })).status, 200, 'forma alternativa da prova');
-  assert.ok(w.pedidos.every((u) => /blockstream\.info|mempool\.space/.test(u) && !/prices/.test(u)), 'so se pedem as fontes Esplora, nunca cotacao');
+  assert.ok(w.pedidos.every((u) => /blockstream\.info|mempool\.space|mempool\.emzy\.de/.test(u) && !/prices/.test(u)), 'so se pedem as fontes Esplora, nunca cotacao');
   // os dois servicos custam 1000: 999 sats nao compram nenhum, 1000 compram ambos
   w = dois(14, tx(id(14), { vout: [{ a: ENDERECO, v: 999 }] })); h = cria(w);
   assert.match((await chama(h, 'ora-oraculo', btc(14))).body.detalhe, /valor insuficiente: 999 < 1000/);
@@ -130,6 +132,44 @@ async function suite(dir) {
   w = mundo({ blockstream: { [id(10)]: tx(id(10), { vout: [{ a: ENDERECO, v: 200 }] }) }, mempool: { [id(10)]: tx(id(10), { vout: [{ a: ENDERECO, v: 900 }] }) } }); h = cria(w);
   r = await chama(h, 'ora-oraculo', btc(10));
   assert.equal(r.status, 503); assert.match(r.body.detalhe, /DISCREPANCIA/);
+  // ---- tres fontes, bastam duas iguais; uma sozinha nunca decide nada ----
+  const nomes = ['blockstream', 'mempool', 'emzy'];
+  const entregue = tx(id(16)), fora = new Error('offline');
+  const com = (n, ...t) => mundo(Object.fromEntries(nomes.map((k, i) => [k, t[i] ? { [id(n)]: t[i] } : {}])));
+  for (let k = 0; k < 3; k++) {
+    const t = [entregue, entregue, entregue]; t[k] = fora;
+    r = await chama(cria(com(16, ...t)), 'ora-oraculo', btc(16));
+    assert.equal(r.status, 200, `${nomes[k]} em baixo nao fecha a porta`);
+    t[k] = 'pendura';
+    assert.equal((await aTempo(chama(cria(com(16, ...t)), 'ora-oraculo', btc(16)), nomes[k])).status, 200, `${nomes[k]} pendurada nao prende a resposta`);
+    t[k] = null;
+    assert.equal((await chama(cria(com(16, ...t)), 'ora-oraculo', btc(16))).status, 200, `${nomes[k]} atrasada nao fecha a porta`);
+    // uma fonte a mentir perde para as outras duas, no valor e em quem pagou
+    t[k] = tx(id(16), { vout: [{ a: ENDERECO, v: 900000 }], de: OUTRO });
+    r = await chama(cria(com(16, ...t)), 'ora-oraculo', btc(16));
+    assert.equal(r.status, 200); assert.equal(r.body.valor_sats, 500000); assert.equal(r.body.payer, PAGADOR.endereco);
+    // e sozinha nao entrega, com as outras em baixo ou sem verem a tx
+    const so = [fora, fora, fora]; so[k] = entregue;
+    r = await chama(cria(com(16, ...so)), 'ora-oraculo', btc(16)); assert.equal(r.status, 503); assert.ok(!r.body.acesso);
+    const so2 = [null, null, null]; so2[k] = entregue;
+    r = await chama(cria(com(16, ...so2)), 'ora-oraculo', btc(16)); assert.equal(r.status, 402); assert.equal(r.body.x402, 'pending'); assert.ok(!r.body.acesso);
+  }
+  // quem pagou, o bloco e a hora tambem tem de ser iguais em duas
+  for (const [outra, nome] of [[tx(id(16), { de: OUTRO }), 'pagador'], [tx(id(16), { altura: ALTURA - 1 }), 'bloco'], [tx(id(16), { idadeS: 1200 }), 'hora']]) {
+    r = await chama(cria(com(16, entregue, outra, fora)), 'ora-oraculo', btc(16));
+    assert.equal(r.status, 503, `desacordo sobre ${nome}`); assert.match(r.body.detalhe, /DISCREPANCIA/); assert.ok(!r.body.acesso);
+  }
+  r = await chama(cria(com(16, entregue, tx(id(16), { vout: [{ a: ENDERECO, v: 2000 }] }), tx(id(16), { vout: [{ a: ENDERECO, v: 3000 }] }))), 'ora-oraculo', btc(16));
+  assert.equal(r.status, 503, 'tres respostas diferentes'); assert.ok(!r.body.acesso);
+  // duas ainda a veem por confirmar: espera, mesmo que a terceira a diga num bloco
+  r = await chama(cria(com(16, tx(id(16), { confirmada: false }), tx(id(16), { confirmada: false }), entregue)), 'ora-oraculo', btc(16));
+  assert.equal(r.status, 402); assert.equal(r.body.x402, 'pending');
+  // conta-se a menor das confirmacoes
+  w = com(16, entregue, entregue, fora); const w9 = mundo({ blockstream: { [id(16)]: entregue }, mempool: { [id(16)]: entregue }, emzy: { [id(16)]: fora }, alturas: { 'blockstream.info': ALTURA + 5, 'mempool.space': ALTURA + 2 } });
+  assert.equal((await chama(cria(w9), 'ora-oraculo', btc(16))).body.confirmacoes, 3);
+  const fr = B.createBtc({ fetchFn: w.fetchFn }).fronteiras();
+  assert.deepEqual(fr.fontes_consultadas, ['blockstream', 'mempool.space', 'mempool.emzy.de']); assert.equal(fr.fontes_de_acordo_exigidas, 2);
+
   // sem cotacao no caminho: mesmo que as paginas de preco estivessem em baixo, nada muda (nao se pedem)
   w = dois(11, tx(id(11))); h = cria(w);
   r = await chama(h, 'ora-oraculo', btc(11));
@@ -175,9 +215,18 @@ for (const frase of ['entrega imediata do serviço', 'pagamento instantaneo', 'g
 const ESTRAGOS = [
   ['_pagamento-btc.js', 'const CONF_ENTREGA = 1;', 'const CONF_ENTREGA = 0;', 'entregar sem confirmacoes'],
   ['_pagamento-btc.js', 'if (!a.confirmada || confirmacoes < CONF_ENTREGA)', 'if (false)', 'ignorar a confirmacao'],
-  ['_pagamento-btc.js', "if (a.recebido !== b.recebido || a.confirmada !== b.confirmada)", 'if (false)', 'ignorar a discrepancia entre fontes'],
-  ['_pagamento-btc.js', 'if (vistas.length === 1)', 'if (false)', 'aceitar uma fonte so a ver a tx'],
-  ['_pagamento-btc.js', 'if (falhas.length > 0)', 'if (false)', 'aceitar com uma fonte em falha'],
+  ['_pagamento-btc.js', 'y.chave === x.chave', 'true', 'ignorar a discrepancia entre fontes'],
+  ['_pagamento-btc.js', 'const ACORDO = 2;', 'const ACORDO = 1;', 'aceitar uma fonte so'],
+  ['_pagamento-btc.js', 'const ACORDO = 2;', 'const ACORDO = 3;', 'uma fonte em baixo fecha a porta'],
+  ['_pagamento-btc.js', 'if (acordo || faltam === 0)', 'if (faltam === 0)', 'esperar sempre pela mais lenta'],
+  ['_pagamento-btc.js', 'if (acordo || faltam === 0)', 'if (acordo || lidas.length === 2)', 'desistir antes de ouvir a terceira'],
+  ['_pagamento-btc.js', 'blockTime, pagador]),', 'blockTime]),', 'uma fonte sozinha escolhe quem pagou'],
+  ['_pagamento-btc.js', '[recebido, confirmada,', '[confirmada,', 'uma fonte sozinha escolhe o valor'],
+  ['_pagamento-btc.js', 'confirmada, bloco, blockTime', 'confirmada, blockTime', 'ignorar o bloco no acordo'],
+  ['_pagamento-btc.js', 'bloco, blockTime, pagador]', 'bloco, pagador]', 'ignorar a hora no acordo'],
+  ['_pagamento-btc.js', 'Math.min(...acordo', 'Math.max(...acordo', 'contar a maior das confirmacoes'],
+  ['_pagamento-btc.js', 'if (vistas >= ACORDO)', 'if (false)', 'calar a discrepancia'],
+  ['_pagamento-btc.js', "  Object.freeze({ nome: 'mempool.emzy.de', base: 'https://mempool.emzy.de/api' }),\n", '', 'voltar a duas fontes'],
   ['_pagamento-btc.js', 'if (a.recebido < minimo)', 'if (false)', 'aceitar qualquer valor'],
   ['_pagamento-btc.js', 'if (a.recebido < minimo)', 'if (a.recebido < minimo * 0.9)', 'reintroduzir uma tolerancia'],
   ['_pagamento-btc.js', "oraculo: 1000", "oraculo: 1", 'preco do oraculo quase nulo'],
@@ -187,7 +236,7 @@ const ESTRAGOS = [
   ['_pagamento-btc.js', "const minimo = satsPara(tier);\n    if (minimo === null) return { valid: false, error", "await pedir('https://api.coinbase.com/v2/prices/BTC-USD/spot');\n    const minimo = satsPara(tier);\n    if (minimo === null) return { valid: false, error", 'voltar a pedir cotacao ao verificar'],
   ['_pagamento-btc.js', "fixado_em: PRECO_REFERENCIA.fixado_em, usd_por_btc_de_referencia", "usd_por_btc_de_referencia", 'preco sem data de referencia'],
   ['_pagamento-btc.js', 'o.scriptpubkey_address === ENDERECO', 'o.scriptpubkey_address !== ENDERECO', 'contar saidas de outros enderecos'],
-  ['_pagamento-btc.js', 'if (nowMs - blockTime * 1000 > JANELA_S * 1000)', 'if (false)', 'ignorar a janela'],
+  ['_pagamento-btc.js', 'if (nowMs - a.blockTime * 1000 > JANELA_S * 1000)', 'if (false)', 'ignorar a janela'],
   ['_x402-directo.js', 'if (b.pending) return send(402', 'if (false) return send(402', 'pending a entregar'],
   ['_x402-directo.js', 'if (b.unavailable) return send(503', 'if (false) return send(503', 'indisponivel a entregar'],
   ['_x402-directo.js', 'if (!b.valid) return challenge', 'if (false) return challenge', 'invalido a entregar'],
@@ -219,4 +268,4 @@ for (const [ficheiro, de, para, nome] of ESTRAGOS) {
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
-console.log(`via Bitcoin dos serviços: oferta fora de accepts, entrega só com duas fontes concordantes e confirmação, preço fixo em sats sem cotação, janela, via desligável; ${ESTRAGOS.length} estragos propositados + 1 de texto apanhados.`);
+console.log(`via Bitcoin dos serviços: oferta fora de accepts, entrega só com duas de três fontes concordantes (valor, bloco e pagador) e confirmação, preço fixo em sats sem cotação, janela, via desligável; ${ESTRAGOS.length} estragos propositados + 1 de texto apanhados.`);

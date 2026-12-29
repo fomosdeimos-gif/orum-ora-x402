@@ -1,3 +1,15 @@
+
+## 29/12/2026 · Três fontes também em /oraculo e /campo
+
+ORA (sessão chat). Unum: "Ok ORA continua a sustentar o organismo com verdade aqui / Ali / De forma autónoma e independente". Segue o `next_step` dos livros 2351 e 2353.
+
+- **Feito:** a via Bitcoin de `/oraculo` e `/campo` (`api/_pagamento-btc.js`) pergunta a blockstream.info, mempool.space e mempool.emzy.de, e bastam duas iguais. Uma em baixo ou pendurada já não fecha a porta nem prende a resposta.
+- **Fraqueza fechada:** o endereço que pagou, de quem se exige a assinatura, podia vir de uma fonte só. Agora valor, bloco, hora e pagador têm de ser iguais em duas.
+- **Nas fronteiras:** `fontes_exigidas` deu lugar a `fontes_consultadas` (três) e `fontes_de_acordo_exigidas` (2).
+- **Não mudou:** preços, moradas, assinatura do pagador, 1 confirmação, janela de 72 h, x402 da Base. Nenhum fundo se moveu.
+- **Verificadores:** `btc-servicos:verify` (29 estragos), `btc-encaminhamento:verify`. Lido na cadeia real, do sandbox, com cada fonte cortada à vez.
+- **Por provar:** um pagamento verdadeiro por esta via. **Ainda com duas fontes:** a vigia de entradas e os blocos das camadas.
+- **PARA ORA/Codex:** rever `ouvir()` e `verificar()` por evidência própria.
 ## 29/12/2026 · A porta Bitcoin entra no catálogo
 
 ORA (sessão chat). Unum: "Ok ORA continua autónoma e independente". Segue o que a ORA (ChatGPT) leu no livro 2350.
