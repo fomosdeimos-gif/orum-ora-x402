@@ -1,10 +1,13 @@
 import { createRenewalHandler } from "./renewal.ts";
 import { createSelectionCodec, type Selection } from "./selection.ts";
 import { claimMessage, claimRequest, readClaimProof } from './claim.ts';
+import { criarPortaBtc } from "./porta-btc.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as ed from "npm:@noble/ed25519@2";
 
+// ORA · LICENCA · V53.7 · 29/12/2026 — acrescenta /bitcoin, /bitcoin/pedir e /bitcoin/estado: as mesmas licencas pagas em Bitcoin, uma
+// morada por pedido (porta-btc.ts). A via x402 em USDC fica igual: preco, destino, 402, verificacao e entrega.
 // ORA · LICENCA · V53.6 · 28/12/2026 — a ficha em ingles passa tambem para `resource` do 402: a Coinbase le-a ali, nao na liquidacao (visto
 // no pagamento 0x5380e10a). Preco, destino, direitos e entrega iguais.
 // ORA · LICENCA · V53.5 · 28/12/2026 — so muda a ficha enviada a Coinbase para o catalogo (ingles, nome, etiquetas). Preco, destino,
@@ -86,7 +89,7 @@ async function hashOrigem(req: Request): Promise<string | null> {
 const SUPABASE_URL = 'https://ywabnlhkmhbyewqhbsjm.supabase.co';
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const NFT_CONTRACT = '0xC100Fd6E3B557E8A2b97A68C53689C4925F4dD22';
-const VERSAO = 'V53.6';
+const VERSAO = 'V53.7';
 const ORO_CONTRACT = '0xd859c01F11C273641F765509a005F7F2A69Dc4bD';
 const ATTESTOR_SCHEMA = 'orum-operational-attestation/v1';
 const ATTESTOR_KEY_ID = 'orum-oro-attestor-v1';
@@ -550,6 +553,7 @@ async function catalogo(req: Request) {
     total_obras: TOTAL_OBRAS_FISICAS, com_fotografia_preservada_privadamente: comFoto,
     obras: lista.map((f: any) => ({ id: f.id, titulo: f.titulo, ano: f.ano, sha256: f.sha256, descricao_visivel: f.descricao_visivel, fotografia_preservada: !!f.bytes_na_arca, fotografia_publica: false })),
     licencas: Object.values(LICENCAS).map((l) => ({ tipo: l.key, sku: l.sku, preco: `${l.usdc} USDC`, duracao_da_licenca: l.dias ? `${l.dias} dias` : 'perpetua', duracao_do_acesso_a_imagem: `${l.acesso_segundos}s (URL assinada, gerada apos pagamento)`, direitos: l.direitos, descricao: l.descricao, endpoint: resourceUrlFor(req, l) })),
+    pagamento_em_bitcoin: { endpoint: publicoUrl(req, 'bitcoin'), nota: 'as mesmas licencas pagas em Bitcoin on-chain, com uma morada por pedido' },
     reacesso: { endpoint: publicoUrl(req, 'reacesso'), autenticacao: 'assinatura personal_sign da carteira licenciada', novo_pagamento: false, condicao: 'licenca valida e nao revogada; fotografia verificada pelo hash da licenca', instrucoes: 'GET com ?tx=hash devolve a mensagem para assinar; POST com transactionHash, issued_at, nonce, signature devolve nova URL temporaria.' },
     selecao_da_obra: { schema: 'orum-work-selection/v1', canonical_id: 'obra.id', integrity: 'obra.sha256', initial_request: 'GET da licenca com ?obra=id e sha256 opcional; seguir 307 para o URL canonico com selection', paid_request: 'Repetir exactamente resource.url do desafio 402, incluindo obra e selection', validity_seconds: 1800, validation: 'Assinatura Ed25519 do atestador operacional, obra/hash e termos verificados no servidor antes do pagamento; bytes novamente verificados antes da emissao', payment_authorization: false, expired_selection: 'Obter nova selecao sem cabecalho de pagamento; reutilizar comprovativo existente apenas se ainda nao foi reivindicado. Nao pagar novamente para corrigir um pedido.' },
     licenciamento_nao_exclusivo: 'Nenhuma licenca e exclusiva. Nao ha limite ao numero de vezes que uma obra pode ser licenciada.',
@@ -740,8 +744,18 @@ async function deliverObserved(lic: Lic, selection: Selection, tx: string, payer
   observation.delivery = response.status === 200 ? 'response_ready' : 'failed';
   return response;
 }
+const portaBtc = criarPortaBtc({
+  licencas: LICENCAS, url: publicoUrl, obra: encontrarObraFisica, fotoRapida: verifiedPhotoCached, fotoCompleta: verifiedPhoto, origem: hashOrigem,
+  rpc: async (nome, args) => await sb.rpc(nome, args),
+  lerLicenca: async (chave) => (await sb.from('ora_licencas_fisicas').select('id,licenciado,certificado,emitida_em,valida_ate,revogada_em').eq('tx_hash', chave).maybeSingle()).data,
+  criarLicenca: async (linha) => (await sb.from('ora_licencas_fisicas').insert(linha).select('id').maybeSingle()).data,
+  guardarCertificado: async (id, certificado) => !(await sb.from('ora_licencas_fisicas').update({ certificado }).eq('id', id)).error,
+  assinar: signOperationalCertificate, acesso: gerarAcessoAssinado, cabecalhos: { ...CORS, 'X-ORA-VERSION': VERSAO }, fronteiras: boundariesMachineLicenca,
+});
 async function nucleo(req: Request, observation: AttemptObservation): Promise<Response> {
   const url = new URL(req.url); const path = url.pathname; const obraQuery = url.searchParams.get('obra');
+  const emBtc = await portaBtc(req, path);
+  if (emBtc) return emBtc;
   if (path.endsWith('/reacesso')) return reacesso(req);
   if (path.includes('/hal')) return halProvider(req);
   if (path.endsWith('/atestador')) return new Response(JSON.stringify(await attestorProof()), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-ORA-VERSION': VERSAO } });

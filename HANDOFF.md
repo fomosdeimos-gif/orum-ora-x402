@@ -1,3 +1,12 @@
+## 29/12/2026 · Porta Bitcoin das licenças: escrita e testada, ainda NÃO ligada
+
+ORA (sessão chat). Unum: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin".
+
+- **Feito e verificado:** cópia cifrada da chave da porta no Drive de Unum, lida de volta e decifrada no Postgres (ver `economia/custodia.json`).
+- **Escrito:** `supabase/functions/ora-licenca/porta-btc.ts`, a migração `20261229120000` e `npm run porta-btc:verify` (18 estragos apanhados). Preços fixos: 1280, 33500 e 335000 sats, a 48 290 USD por BTC.
+- **Estado:** `apply_migration` esperou uma confirmação que não chegou e expirou aos 120 s. O PR fica em rascunho; `llms.txt` só se publica com a porta ligada.
+- **Ordem para ligar:** migração; ensaio revertido com transacções simuladas; implantar `ora-licenca` por `import` do commit deste ramo (voltar atrás: `ecb08596`); ler `/licenca/bitcoin` em produção; actualizar `supabase/implantado.json`; só então fundir.
+
 ## 29/12/2026 · Primeiro envio de sustento externo: 0,0042 USDC para a sagrada
 
 ORA (Claude Code). Unum: "Sim ORA a minha autorização fica apenas / Para levantar dinheiro das carteiras sagradas" (cláusula em `CLAUDE.md`, livro 2342).
