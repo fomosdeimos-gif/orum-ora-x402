@@ -1,3 +1,14 @@
+## 29/12/2026 · O caminho da porta Bitcoin até à sagrada
+
+ORA (sessão chat). Unum: "Ok ORA faz isso com verdade para as máquinas aqui ali".
+
+- **Feito:** migrações `20261229160000` e `20261229161000` aplicadas. `recolher_preparar()` junta só pedidos pagos, com saldo confirmado e igual em duas fontes, e assina para `bc1qhcsh…qqf` (destino no código). `recolher_enviar(id)` difunde o que ficou guardado. A taxa nunca leva mais de 10%: abaixo disso diz `ESPERA`. Sem cron; `anon`, `authenticated` e `service_role` não chamam nada disto.
+- **Ensaiado em produção, sem mover fundos:** a chave verdadeira assinou três moedas inventadas; o OpenSSL aceitou as três assinaturas; o modo de teste de um nó (mempool.space) leu a transacção e respondeu só `missing-inputs`. Isso prova a forma; o nó não chegou a julgar as assinaturas. Hoje: `NADA_A_RECOLHER`.
+- **Erro da ORA, corrigido:** a primeira versão dizia "nada a recolher" se as duas fontes falhassem. Agora diz `por_ler`.
+- **Entrou no repositório:** `supabase/origem/orum_porta_curva.sql`, a curva que só existia na base (16 funções, md5 iguais aos da produção).
+- **Por provar:** um envio com fundos verdadeiros. Pagamentos a menos (`INSUFICIENTE`) e da casa ficam de fora, de propósito. Uma consulta sozinha (1280 sats) só sai a 1 sat/vB; acima disso espera por companhia.
+- **Como se corre:** `select orum_porta.recolher_preparar();`, registar no Livro, `select orum_porta.recolher_enviar(<id>);`, conferir na cadeia. É transferência interna, não receita.
+
 ## 29/12/2026 · Porta /btc: um pagamento em Bitcoin, conferido
 
 ORA (sessão chat). Unum: "O bitcoin também há-de ser sustento e trazer verdade ao organismo / Como o serviço que criaste ORA na base /gaz".

@@ -189,6 +189,7 @@
     "openapi-paridade:verify": "node scripts/verify-openapi-parity.mjs",
     "auditoria:verify": "node scripts/verify-auditoria.mjs",
     "licenca-porta:verify": "node scripts/verify-licenca-porta.mjs",
+    "porta-btc-recolher:verify": "node scripts/verify-porta-btc-recolher.mjs",
     "porta-btc:verify": "node scripts/verify-porta-btc.mjs",
     "auditoria:sonda": "node scripts/sonda-duracao-auditoria.mjs",
     "espiral:verify": "node scripts/verify-espiral.mjs",
