@@ -63,15 +63,16 @@ function suite(db, sql) {
   velho(1, 0); velho(2, 6); velho(3, 30); velho(4, 89); velho(5, 91); velho(6, 1, 'PAGO'); velho(7, 1, 'SEM_PAGAMENTO', 'ensaio');
   const vela = () => psql(db, 'select orum_porta.velar()'), recua = (t) => psql(db, `update orum_porta.leituras set pedida_em = pedida_em - interval '${t}'`);
   assert.equal(vela(), '4', 'os quatro até 90 dias'); assert.equal(vela(), '0', 'não repete logo'); recua('5 minutes'); assert.equal(vela(), '2', 'só os da semana voltam depressa'); recua('25 hours'); assert.equal(vela(), '4');
-  psql(db, "insert into orum_porta.leituras (pedido, req) values ('00000000-0000-0000-0001-000000000006', '{}')"); recua('4 days'); vela(); assert.equal(psql(db, "select count(*) from orum_porta.leituras where pedido='00000000-0000-0000-0001-000000000006'"), '1', 'a última leitura de um pago fica'); assert.equal(psql(db, 'select max(c) from (select count(*) c from orum_porta.leituras group by pedido) x'), '1', 'leituras velhas saem, a última fica');
+  const antes = Number(psql(db, 'select count(*) from orum_porta.leituras')); recua('4 days'); vela(); assert.ok(Number(psql(db, 'select count(*) from orum_porta.leituras')) > antes, 'nada se apaga: só se acrescenta');
   for (let k = 10; k < 30; k++) velho(k, 1); assert.equal(vela(), '8', 'no máximo oito por passagem');
 }
 const estragos = [["not in ('DISCORDAM','INCOMPLETO')", "not in ('INCOMPLETO')"], ['array_remove(orum_porta.casa(),p.endereco),txs[i],tips[i],txs[k],tips[k]', 'array_remove(orum_porta.casa(),p.endereco),txs[i],tips[i],txs[i],tips[i]'], ["exception when others then return null; end $f$", 'end $f$'],
   ["case when a.status_code=200 then a.content end", 'a.content'], ["or not (select bool_and(x) from unnest(chegou) x)", ''], ["if l.pedida_em<now()-interval '10 minutes' then return jsonb_build_object('estado','INCOMPLETO'); end if;", ''], [",'https://mempool.emzy.de/api'", ''], ["interval '90 days'", "interval '7 days'"], ["else interval '1 day' end", "else interval '4 minutes' end"], ['limit 8', 'limit 80'],
-  [' and exists (select 1 from orum_porta.leituras y where y.pedido = le.pedido and y.id > le.id)', ''], ["btrim(t) ~ '^[0-9]{6,8}$'", 'true'], ['for i in 1..m-1 loop for k in i+1..m loop', 'for i in 1..1 loop for k in 2..2 loop'], ['a.id is not null and b.id is not null', 'true']];
+  ["btrim(t) ~ '^[0-9]{6,8}$'", 'true'], ['for i in 1..m-1 loop for k in i+1..m loop', 'for i in 1..1 loop for k in 2..2 loop'], ['a.id is not null and b.id is not null', 'true']];
 // os revoke vivem no fim da migração; aqui só os das funções desta parte
 const comRevoke = (s) => s + "\nrevoke all on function orum_porta.fontes(), orum_porta.lista_de(text), orum_porta.altura_de(text) from public, anon, authenticated, service_role;";
 assert.match(TODA, /revoke all on function orum_porta\.fontes\(\), orum_porta\.lista_de\(text\), orum_porta\.altura_de\(text\), orum_porta\.saldo_de\(integer,text\) from public, anon, authenticated, service_role;/);
+assert.ok(!/\b(delete|drop|truncate)\b/i.test(TODA), 'a migração não apaga nada');
 let apanhados = 0;
 try {
   pg('initdb', ['-D', join(dir, 'd'), '-A', 'trust', '-U', 'postgres', '-E', 'UTF8']); pg('pg_ctl', ['-D', join(dir, 'd'), '-w', '-l', join(dir, 'log'), '-o', `-p 5497 -k ${dir} -c listen_addresses=''`, 'start']);

@@ -48,7 +48,6 @@ declare x record; n integer := 0; begin
     order by (p.criado_em <= now() - interval '7 days'), u.t nulls first limit 8 loop
     perform orum_porta.olhar(x.id); n := n + 1;
   end loop;
-  delete from orum_porta.leituras le where le.pedida_em < now() - interval '3 days' and exists (select 1 from orum_porta.leituras y where y.pedido = le.pedido and y.id > le.id);
   return n;
 end $$;
 
