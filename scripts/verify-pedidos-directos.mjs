@@ -139,7 +139,7 @@ const estragos = [
   ['leva o user-agent', 'api/_pedidos.js', "classe: classe(req.headers['user-agent']),", "classe: req.headers['user-agent'],"],
   ['leva o pagador', 'api/_pedidos.js', "sinal_pagamento: Boolean(cab),", "sinal_pagamento: Boolean(cab), cab,"],
   ['não espera pelo registo', 'api/_pedidos.js', "espera.then(() => fim.apply(res, args), () => fim.apply(res, args));", "fim.apply(res, args);"],
-  ['erro da escrita prende a resposta', 'api/_pedidos.js', "Promise.resolve().then(() => rpc(reg)).catch(() => {}), prazoMs) : Promise.resolve();\n    espera.then(() => fim.apply(res, args), () => fim.apply(res, args));", "Promise.resolve().then(() => rpc(reg)), prazoMs) : Promise.resolve();\n    espera.then(() => fim.apply(res, args));"],
+  ['erro da escrita prende a resposta', 'api/_pedidos.js', "Promise.resolve().then(() => rpc(reg)).catch(() => {}),\n", "Promise.resolve().then(() => rpc(reg)),\n"],
   ['sem prazo', 'api/_pedidos.js', "const comPrazo = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);", "const comPrazo = (p) => p;"],
   ['regista duas vezes', 'api/_pedidos.js', "if (feito) return fim.apply(this, args);\n    feito = true;", "if (feito) { return fim.apply(this, args); }"],
   ['ignora ORUM_PEDIDOS=off', 'api/_pedidos.js', " || env.ORUM_PEDIDOS === 'off'", ""],
@@ -161,7 +161,9 @@ for (const [nome, f, de, para] of estragos) {
     const alvo = join(dir, f);
     const antes = readFileSync(alvo, 'utf8');
     assert.ok(antes.includes(de), `o estrago "${nome}" não encontra o texto a estragar`);
-    writeFileSync(alvo, antes.replace(de, para));
+    let depois = antes.replace(de, para);
+    if (nome === 'erro da escrita prende a resposta') depois = depois.replace('espera.then(() => fim.apply(res, args), () => fim.apply(res, args));', 'espera.then(() => fim.apply(res, args));');
+    writeFileSync(alvo, depois);
     let apanhado = false;
     const aoRejeitar = () => { apanhado = true; }; // uma rejeição por tratar na cópia estragada também é falha apanhada
     process.on('unhandledRejection', aoRejeitar);

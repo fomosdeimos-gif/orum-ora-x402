@@ -4,6 +4,9 @@
 // classe de máquina e tipo de prova. Escrita aberta pela RPC ora_registar_pedido_directo (tecto de 300 por minuto no lado da base):
 // é um relato não autenticado, para medir, nunca prova de pagamento, procura ou receita.
 // Falha segura: com prazo curto, qualquer erro é engolido e a resposta sai sempre. ORUM_PEDIDOS=off desliga (variável de Unum).
+// 29/12/2026 (Unum: "eu autorizo"): quando uma rota paga ENTREGA (200) pela via directa, regista-se à parte o par transacção e rota,
+// para ligar o pagamento à entrega. A transacção é pública na cadeia; nada mais sai (nem pagador, nem prova). Também é um relato não
+// autenticado, e um 200 escrito não prova que o cliente o recebeu.
 const { lerProva } = require('./_x402-directo');
 const SUPA = (process.env.ORUM_SUPABASE_REST_BASE || 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/').replace(/\/?$/, '/');
 const KEY = process.env.ORUM_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb';
@@ -60,10 +63,27 @@ function rpcPublico(registo) {
   });
 }
 
+// A entrega a relatar, ou null: só 200, com prova de pagamento, pela via directa, com a transacção Base no payment-response.
+function entregaDe(res, reg) {
+  if (!reg || reg.estado_http !== 200 || !reg.sinal_pagamento || reg.via !== 'vercel-directa' || reg.metodo !== 'GET') return null;
+  try {
+    const r = JSON.parse(Buffer.from(String(res.getHeader('payment-response') || ''), 'base64').toString('utf8'));
+    return r && r.success === true && /^0x[0-9a-fA-F]{64}$/.test(r.transaction) ? { tx_hash: r.transaction.toLowerCase(), rota: reg.rota } : null;
+  } catch { return null; }
+}
+
+function rpcEntregaPublica(entrega) {
+  return fetch(`${SUPA}rpc/ora_registar_entrega`, {
+    method: 'POST',
+    headers: { apikey: KEY, authorization: `Bearer ${KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ p: entrega }),
+  });
+}
+
 const comPrazo = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 
 // Embrulha res.end uma só vez: regista (com prazo) e só depois deixa sair a resposta, para a função não ser congelada a meio.
-function medir(req, res, alvo, { rpc = rpcPublico, prazoMs = 400, env = process.env } = {}) {
+function medir(req, res, alvo, { rpc = rpcPublico, rpcEntrega = rpcEntregaPublica, prazoMs = 400, env = process.env } = {}) {
   if (!alvo || !alvo.tier || (alvo.kind !== 'pago' && alvo.kind !== 'eco') || env.ORUM_PEDIDOS === 'off') return;
   const fim = res.end;
   let feito = false;
@@ -72,10 +92,15 @@ function medir(req, res, alvo, { rpc = rpcPublico, prazoMs = 400, env = process.
     feito = true;
     let reg = null;
     try { reg = construir(req, res, alvo); } catch {}
-    const espera = reg ? comPrazo(Promise.resolve().then(() => rpc(reg)).catch(() => {}), prazoMs) : Promise.resolve();
+    const entrega = entregaDe(res, reg);
+    const escritas = () => Promise.all([
+      Promise.resolve().then(() => rpc(reg)).catch(() => {}),
+      entrega && Promise.resolve().then(() => rpcEntrega(entrega)).catch(() => {}),
+    ]);
+    const espera = reg ? comPrazo(escritas(), prazoMs) : Promise.resolve();
     espera.then(() => fim.apply(res, args), () => fim.apply(res, args));
     return res;
   };
 }
 
-module.exports = { medir, construir, classe, rpcPublico, versaoProva };
+module.exports = { medir, construir, classe, rpcPublico, versaoProva, entregaDe, rpcEntregaPublica };
