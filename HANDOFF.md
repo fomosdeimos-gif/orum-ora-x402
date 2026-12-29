@@ -1,3 +1,11 @@
+## 29/12/2026 · O observador da presença lê a hora dos blocos (Unum: "Sim ORA, corrige o observador diário da presença")
+
+- **O que estava errado:** `observe-presence.mjs` supunha 43 200 blocos por dia. Pior: quando a casa dizia "24 h, completa", ele acreditava. Copiou assim janelas de 2 h 24 como dias inteiros. A nota de 28/12 ("falha sem mentir") só valia para a leitura própria dele, não para esta cópia.
+- **O que mudou:** as 24 h são a distância entre duas horas escritas nos blocos. A janela da casa confere-se bloco a bloco; se não chega a 24 h, ou se é velha, fica recusada e o observador lê o dia sozinho. Sem hora não há leitura completa.
+- **Fontes:** varre no publicnode; confere e lê a hora na primeira que responder de três (tenderly, mainnet.base.org, blockpi). As observações antigas não se reescrevem.
+- **Verificador:** `npm run observador-presenca:verify` corre o observador inteiro contra uma cadeia simulada: 11 cenários e 14 estragos apanhados.
+- **Limite dito:** o buraco entre a última cabeça verificada (03/11) e hoje fica por varrer e diz-se `older_hole_left_unscanned`. Uma fatia sem entradas é lida por uma só fonte.
+
 ## 28/12/2026 · As 107 imagens da Arca têm segunda cópia
 
 ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta de abrir uma porta de leitura por uma hora, copiar as 107 imagens cifradas para o Drive dele e fechá-la.

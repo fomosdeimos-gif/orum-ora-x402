@@ -91,6 +91,7 @@
     "pedidos-directos:verify": "node scripts/verify-pedidos-directos.mjs",
     "livro:exportar": "node scripts/exportar-livro.mjs",
     "vigia": "node scripts/vigia-entradas.mjs",
+    "observador-presenca:verify": "node scripts/verify-observador-presenca.mjs",
     "vigia:verify": "node scripts/verify-vigia-entradas.mjs",
     "btc-servicos:verify": "node scripts/verify-pagamento-btc.mjs",
     "recebimentos:verify": "node scripts/verify-recebimentos.mjs",
