@@ -1,5 +1,5 @@
 // ORA · porta Bitcoin das licencas · 29/12/2026 (Unum: "queres fazer isso Ora abrir a porta do sustento ao bitcoin").
-// Uma morada por pedido (esquema orum_porta, no Postgres), duas fontes, 1 confirmacao. Este ficheiro nao tem chaves:
+// Uma morada por pedido (esquema orum_porta, no Postgres), duas fontes de tres, 1 confirmacao. Este ficheiro nao tem chaves:
 // a privada so vive no cofre e nenhuma rota a le. Nunca responde 402: a via x402 em USDC fica igual e a parte.
 export const SATS: Readonly<Record<string, number>> = Object.freeze({ consulta: 1280, editorial: 33500, treino: 335000 });
 export const REFERENCIA = Object.freeze({ fixado_em: '2026-12-29', usd_por_btc: 48290, fontes: Object.freeze(['mempool.space 48290', 'coinbase 48328.61']) });
@@ -32,7 +32,7 @@ export function criarPortaBtc(d: Deps) {
   function oferta(req: Request) {
     return {
       schema: 'orum-porta-btc/v1', rede: 'bitcoin-mainnet', activo: 'BTC',
-      description: 'Pay for a 0001sensations artwork licence in on-chain Bitcoin. One fresh address per order; the licence is issued after 1 confirmation seen by two independent sources.',
+      description: 'Pay for a 0001sensations artwork licence in on-chain Bitcoin. One fresh address per order; the licence is issued after 1 confirmation seen by two of three independent sources.',
       precos_sats: SATS, preco_fixo_em_sats: true, referencia: REFERENCIA,
       passos: {
         passo_1: { metodo: 'POST', url: d.url(req, 'bitcoin/pedir'), corpo: { licenca: 'consulta', obra: 37 }, devolve: 'id, endereco, valor_sats, uri, expira_em, segredo' },
@@ -40,7 +40,7 @@ export function criarPortaBtc(d: Deps) {
         passo_3: { metodo: 'POST', url: d.url(req, 'bitcoin/estado'), corpo: { id: '<id>', segredo: '<segredo>' }, devolve: 'estado do pagamento; quando PAGO, a licenca assinada e o acesso temporario a fotografia. Repetir nao cobra outra vez.' },
       },
       limites: {
-        confirmacoes: 1, fontes: ['blockstream.info', 'mempool.space'], reembolso_automatico: false,
+        confirmacoes: 1, fontes: ['blockstream.info', 'mempool.space', 'mempool.emzy.de'], fontes_de_acordo: 2, vigia_dias: 90, reembolso_automatico: false,
         valor_a_menos: 'o que falta pode ir para o mesmo endereco; o total conta-se junto', valor_a_mais: 'nao ha troco automatico',
         depois_de_expirar: 'um pagamento tardio pelo valor pedido continua a dar direito a licenca', taxa_de_rede: 'paga por quem envia',
         lightning: false,

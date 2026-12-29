@@ -2,12 +2,12 @@
 // ORA · /btc (29/12/2026; Unum: "O bitcoin também há-de ser sustento e trazer verdade ao organismo / Como o serviço que criaste ORA na
 // base /gaz"). Uma pergunta: este pagamento em Bitcoin chegou mesmo a este endereço, com este valor? A resposta não se acredita, refaz-se:
 // os bytes da transacção dão o txid, o caminho de Merkle leva-o ao cabeçalho do bloco, e o cabeçalho traz o seu próprio trabalho.
-// As duas fontes têm de dar o mesmo cabeçalho. Só lê: sem chave, sem assinatura, sem segredos. Resposta em inglês: os clientes são máquinas.
+// Pergunta-se a três fontes e duas têm de dar o mesmo cabeçalho; uma em baixo não fecha a porta. Só lê: sem chave, sem assinatura, sem segredos. Resposta em inglês: os clientes são máquinas.
 const { createHash } = require('node:crypto');
 
 const FORMATO = 'orum-btc-payment/v1';
-const PRAZO_MS = 5000;
-const FONTES = Object.freeze(['https://blockstream.info/api', 'https://mempool.space/api']);
+const PRAZO_MS = 4000;
+const FONTES = Object.freeze(['https://blockstream.info/api', 'https://mempool.space/api', 'https://mempool.emzy.de/api']);
 const MAX_HEX = 800000; // 400 kB: o limite de uma transacção padrão
 const MAX_HEX_NA_RESPOSTA = 20000;
 const MAX_CONF = 1000;
@@ -118,13 +118,21 @@ function createLeitorBtc({ fetchFn, now = () => Date.now(), fontes = FONTES } = 
     return { chave: `bloco|${estado.block_height}|${cab}`, altura, tx, bloco: { altura: estado.block_height, cab, ...c }, prova };
   }
   async function ler(p) {
-    const lidas = (await Promise.all(fontes.map(async (u) => { try { return { u, ...(await daFonte(u, p)) }; } catch { return null; } }))).filter(Boolean);
-    const acordo = lidas.length >= 2 && lidas.every((l) => l.chave === lidas[0].chave);
-    const cabeca = { format: FORMATO, read_at: new Date(now()).toISOString(), network: 'bitcoin-mainnet', verificado: acordo, sources_agreeing: acordo ? lidas.length : 0, sources: lidas.map((l) => new URL(l.u).host).sort(),
-      rule: 'two independent sources must give the same state and the same block header; otherwise nothing is delivered', does_not_claim: [...NAO_AFIRMA] };
+    // Duas que concordem bastam, sem esperar pela mais lenta. "Ninguém a viu" só se diz depois de ouvir todas, e se nenhuma a tiver visto.
+    const todas = []; let faltam = fontes.length;
+    const lidas = await new Promise((fim) => {
+      const ver = () => {
+        const par = todas.map((l) => todas.filter((x) => x.chave === l.chave)).find((g) => g.length >= 2 && (g[0].chave !== 'nao_vista' || (faltam === 0 && g.length === todas.length)));
+        if (par || faltam === 0) fim(par || []);
+      };
+      for (const u of fontes) daFonte(u, p).then((l) => { todas.push({ u, ...l }); }, () => {}).then(() => { faltam--; ver(); });
+    });
+    const acordo = lidas.length >= 2;
+    const cabeca = { format: FORMATO, read_at: new Date(now()).toISOString(), network: 'bitcoin-mainnet', verificado: acordo, sources_agreeing: acordo ? lidas.length : 0, sources: (acordo ? lidas : todas).map((l) => new URL(l.u).host).sort(),
+      rule: 'three independent sources are asked; two must give the same state and the same block header, otherwise nothing is delivered', does_not_claim: [...NAO_AFIRMA] };
     if (!acordo) return cabeca;
     const l = lidas[0], asked = { txid: p.txid, address: p.address, min_sats: p.sats, min_confirmations: p.confirmations };
-    if (l.chave === 'nao_vista') return { ...cabeca, verdict: 'not_seen', paid: false, meaning: 'neither source knows this transaction', asked, received_sats: '0', confirmations: 0, block: null };
+    if (l.chave === 'nao_vista') return { ...cabeca, verdict: 'not_seen', paid: false, meaning: 'none of the sources that answered knows this transaction', asked, received_sats: '0', confirmations: 0, block: null };
     const script = scriptDe(p.address), recebido = l.tx.saidas.filter((s) => s.script === script).reduce((t, s) => t + s.sats, 0n);
     const conf = l.bloco ? Math.min(...lidas.map((x) => x.altura)) - l.bloco.altura + 1 : 0;
     const verdict = recebido === 0n ? 'wrong_address' : recebido < BigInt(p.sats) ? 'underpaid' : conf === 0 ? 'unconfirmed' : conf < p.confirmations ? 'confirming' : 'paid';

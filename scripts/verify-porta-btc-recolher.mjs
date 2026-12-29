@@ -10,7 +10,7 @@ import { createHash, createHmac, createECDH, createPublicKey, pbkdf2Sync, verify
 import { createRequire } from 'node:module';
 const { scriptDe, lerTx } = createRequire(import.meta.url)('../api/_leitura-pagamento-btc.js');
 const ler = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const CURVA = ler('supabase/origem/orum_porta_curva.sql'), SQL = ler('supabase/migrations/20261229160000_porta_btc_recolher.sql') + '\n' + ler('supabase/migrations/20261229161000_porta_btc_recolher_por_ler.sql');
+const CURVA = ler('supabase/origem/orum_porta_curva.sql'), SQL = ler('supabase/migrations/20261229160000_porta_btc_recolher.sql') + '\n' + ler('supabase/migrations/20261229161000_porta_btc_recolher_por_ler.sql') + '\n' + ler('supabase/migrations/20261229170000_porta_btc_tres_fontes.sql').replace(/create or replace function orum_porta\.(olhar|colher|velar)\([\s\S]*?end \$(function)?\$;/g, ''); // a leitura dos pedidos tem o seu verificador
 const BIN = process.env.PG_BIN || '/usr/lib/postgresql/16/bin';
 if (!existsSync(join(BIN, 'pg_ctl'))) { console.error('não verificado: sem Postgres local (PG_BIN)'); process.exit(2); }
 const SAGRADA = 'bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf';
@@ -56,8 +56,9 @@ function julga(hex, entradas) {
   const peso = lerTx(hex).nua.length / 2 * 3 + b.length; return { sats, vb: Math.ceil(peso / 4), txid: lerTx(hex).txid };
 }
 
+const K = await import('../kit/porta-btc-recuperar.mjs');
 let xprv, xpub, moradas;
-function suite(db, sql, completo) {
+async function suite(db, sql, completo) {
   psql('postgres', `create database ${db}`); psql(db, BASE + CURVA + sql);
   if (!xprv) {
     const zero = J(db, `select to_jsonb(orum_porta.conta('\\x${semente}', 0))`);
@@ -76,36 +77,45 @@ function suite(db, sql, completo) {
   assert.equal(monta([e(0, 1280)], 0).taxa_sats, 110, 'nunca abaixo de 1 sat/vB');
   for (const mau of [[], [e(0, 1280), e(0, 1280)], [e(0, 1280, { endereco: moradas[1] })], [e(0, 1280, { endereco: SAGRADA })], [e(0, -5)], [e(0, 1280, { txid: 'ab' })], [e(0, 1280, { vout: -1 })], Array.from({ length: 51 }, (_, k) => e(0, 1280, { vout: k }))]) assert.throws(() => monta(mau), /ERROR/, JSON.stringify(mau).slice(0, 80));
   // a leitura da cadeia: só pedidos pagos, saldo confirmado e igual nas duas fontes
-  const [A, M] = ['https://blockstream.info/api', 'https://mempool.space/api'];
+  const [A, M, Z] = ['https://blockstream.info/api', 'https://mempool.space/api', 'https://mempool.emzy.de/api'];
   const utxo = (i, sats, conf = true) => ({ txid: e(i, 0).txid, vout: i * 300, value: sats, status: { confirmed: conf } });
   const cadeia = (m) => psql(db, 'truncate extensions.cadeia; ' + Object.entries(m).map(([u, c]) => `insert into extensions.cadeia values ('${u}', 200, '${typeof c === 'string' ? c : JSON.stringify(c)}');`).join('\n'));
-  const mundo = (o = {}) => { const m = { [A + '/fee-estimates']: { 6: 1.2 }, [M + '/v1/fees/recommended']: { hourFee: 2 } }; for (const f of [A, M]) [[utxo(0, 40000)], [utxo(1, 33500), { ...utxo(1, 700, false), vout: 9 }], [utxo(2, 99999)], [utxo(3, 5000)]].forEach((x, i) => { m[`${f}/address/${moradas[i]}/utxo`] = x; }); cadeia({ ...m, ...o }); };
+  const mundo = (o = {}) => { const m = { [A + '/fee-estimates']: { 6: 1.2 }, [M + '/v1/fees/recommended']: { hourFee: 2 }, [Z + '/v1/fees/recommended']: { hourFee: 1 } }; for (const f of [A, M, Z]) [[utxo(0, 40000)], [utxo(1, 33500), { ...utxo(1, 700, false), vout: 9 }], [utxo(2, 99999)], [utxo(3, 5000)]].forEach((x, i) => { m[`${f}/address/${moradas[i]}/utxo`] = x; }); cadeia({ ...m, ...o }); };
   psql(db, `insert into vault.decrypted_secrets values ('orum_porta_btc_xprv_v1', '${xprv}'); insert into orum_porta.pedidos values ` + ['PAGO', 'PAGO_TARDE', 'INSUFICIENTE', 'DA_CASA'].map((s, i) => `(${i}, '${moradas[i]}', '${s}')`).join(','));
   const prepara = () => J(db, 'select orum_porta.recolher_preparar()');
   mundo(); r = prepara(); assert.equal(r.estado, 'ASSINADA'); assert.equal(r.recebido_sats, 73500, 'só pagos e confirmados'); assert.equal(r.taxa_sats, 2 * (42 + 136), 'usa a taxa mais alta das duas'); assert.ok(!('hex' in r)); assert.deepEqual(r.por_ler, []);
   const guardada = J(db, 'select to_jsonb(c) from orum_porta.recolhas c'); assert.equal(julga(guardada.hex, guardada.entradas).txid, r.txid); assert.equal(guardada.enviada_em, null); assert.equal(psql(db, 'select count(*) from extensions.difundido'), '0', 'preparar não envia');
-  mundo({ [`${M}/address/${moradas[0]}/utxo`]: [utxo(0, 39999)] }); r = prepara(); assert.equal(r.recebido_sats, 33500); assert.deepEqual(r.por_ler, [moradas[0]], 'fontes que discordam ficam de fora e dizem-se');
-  mundo({ [`${A}/address/${moradas[0]}/utxo`]: '<html>' }); assert.deepEqual(prepara().por_ler, [moradas[0]]);
-  mundo({ [M + '/v1/fees/recommended']: {} }); assert.equal(prepara().estado, 'TAXA_POR_LER');
+  const u0 = (f) => `${f}/address/${moradas[0]}/utxo`;
+  for (const mau of [[utxo(0, 39999)], '<html>', { erro: 'limite' }, []]) for (const f of [A, M, Z]) { mundo({ [u0(f)]: mau }); r = prepara(); assert.equal(r.recebido_sats, 73500, 'uma fonte só não pára nem engana'); assert.deepEqual(r.por_ler, []); }
+  mundo({ [u0(A)]: [utxo(0, 39999)], [u0(M)]: [utxo(0, 39998)] }); r = prepara(); assert.equal(r.recebido_sats, 33500); assert.deepEqual(r.por_ler, [moradas[0]], 'sem duas iguais fica de fora e diz-se');
+  mundo({ [u0(A)]: '<html>', [u0(M)]: { erro: 'limite' } }); assert.deepEqual(prepara().por_ler, [moradas[0]], 'uma só não chega');
+  mundo({ [M + '/v1/fees/recommended']: {} }); assert.equal(prepara().taxa_sats, Math.ceil(1.2 * 178), 'usa as taxas que se leram');
+  mundo({ [M + '/v1/fees/recommended']: {}, [Z + '/v1/fees/recommended']: '<html>', [A + '/fee-estimates']: {} }); assert.equal(prepara().estado, 'TAXA_POR_LER');
   cadeia({}); r = prepara(); assert.equal(r.estado, 'NADA_A_RECOLHER'); assert.deepEqual(r.por_ler, moradas.slice(0, 2), 'por ler não é zero');
-  mundo({ [`${A}/address/${moradas[0]}/utxo`]: { erro: 'limite' } }); assert.deepEqual(prepara().por_ler, [moradas[0]]);
-  const vazio = {}; for (const f of [A, M]) for (const x of moradas) vazio[`${f}/address/${x}/utxo`] = []; cadeia(vazio); r = prepara(); assert.equal(r.estado, 'NADA_A_RECOLHER'); assert.deepEqual(r.por_ler, []);
+  const vazio = {}; for (const f of [A, M, Z]) for (const x of moradas) vazio[`${f}/address/${x}/utxo`] = []; cadeia(vazio); r = prepara(); assert.equal(r.estado, 'NADA_A_RECOLHER'); assert.deepEqual(r.por_ler, []);
   // o envio: difunde o que ficou guardado, e só diz aceite com o mesmo txid
   cadeia({ [A + '/tx']: 'sendrawtransaction RPC error', [M + '/tx']: 'f'.repeat(64) }); r = J(db, 'select orum_porta.recolher_enviar(1)'); assert.equal(r.aceite, false); assert.equal(psql(db, 'select enviada_em is null from orum_porta.recolhas where id=1'), 't');
   cadeia({ [M + '/tx']: guardada.txid }); r = J(db, 'select orum_porta.recolher_enviar(1)'); assert.equal(r.aceite, true); assert.equal(psql(db, 'select enviada_em is not null from orum_porta.recolhas where id=1'), 't'); assert.equal(psql(db, 'select count(distinct corpo) from extensions.difundido'), '1'); assert.equal(psql(db, 'select corpo from extensions.difundido limit 1'), guardada.hex);
   assert.throws(() => psql(db, 'select orum_porta.recolher_enviar(999)'));
   assert.throws(() => psql(db, `update orum_porta.recolhas set destino='${moradas[0]}'`), /check/);
   for (const papel of ['anon', 'authenticated', 'service_role']) for (const f of ['recolher_preparar()', 'recolher_enviar(bigint)', 'recolher_montar(text,jsonb,numeric)', 'assinar(bytea,numeric)', 'filho_priv(numeric,bytea,integer)']) assert.equal(psql(db, `select has_function_privilege('${papel}', 'orum_porta.${f}', 'execute')`), 'f', papel + ' ' + f);
+  if (completo) {
+    // a recuperação sem o Supabase: as mesmas moradas, a mesma transacção, assinaturas aceites pelo mesmo juiz
+    assert.deepEqual(moradas.map((_, i) => K.moradaDe(xprv, i)), moradas); l = [e(0, 1280), e(1, 33500), e(2, 335000)]; r = monta(l, 2); const q = K.montar(xprv, l, 2); julga(q.hex, l); assert.equal(q.txid, r.txid); assert.equal(q.taxa_sats, r.taxa_sats); assert.equal(K.montar(xprv, [e(0, 1280)], 2).estado, 'ESPERA');
+    assert.throws(() => K.montar(xprv, [e(0, 1280, { endereco: moradas[1] })], 1)); assert.throws(() => K.abrirXprv(xprv.slice(0, -1) + (xprv.endsWith('1') ? '2' : '1'))); assert.throws(() => K.abrirXprv(xpub));
+    const rede = (m) => async (u) => { const x = m[K.FONTES.findIndex((f) => u.startsWith(f))]; if (!x) throw new Error('baixo'); return { ok: true, json: async () => x }; };
+    const U = [utxo(0, 700), utxo(1, 5, false)]; assert.deepEqual(await K.lerMorada('x', { fetchFn: rede([U, null, U]) }), [{ txid: U[0].txid, vout: 0, sats: 700 }]); assert.equal(await K.lerMorada('x', { fetchFn: rede([U, null, []]) }), null); assert.equal(await K.lerMorada('x', { fetchFn: rede([U]) }), null); assert.deepEqual(await K.lerMorada('x', { fetchFn: rede([[], [], U]) }), []);
+  }
   if (completo) for (let k = 1; k <= 12; k++) { l = [e(k % 4, 100000 + k)]; julga(monta(l, k).hex, l); }
 }
 assert.ok(!/cron\.schedule/.test(SQL), 'nada corre sozinho');
 const estragos = [["h20 constant bytea:='\\xbe21", "h20 constant bytea:='\\xbf21"], ["if orum_porta.bc1q(h) is distinct from u->>'endereco' then", 'if false then'], ['if s>div(n,2) then s:=n-s; end if;', ''], ["'\\x1976a914'::bytea||h", "'\\x1976a914'::bytea||h20"],
-  ["taxa*10>total or total-taxa<546", 'false'], ['greatest(p_taxa,1)', 'p_taxa'], ["raise exception 'entrada repetida'", 'null'], ["if get_byte(b,0)>127 then b:='\\x00'::bytea||b; end if;", ''], ['x||e,k', 'e||x,k'], ["where p.estado in ('PAGO','PAGO_TARDE') and", 'where'], ['if a is distinct from b then', 'if false then'],
-  ["where (x->'status'->>'confirmed')::boolean;", ';'], ['greatest(t1,t2)', 'least(t1,t2)'], ['s=200 and btrim(t)=c.txid', 's=200'], ["return (r-'hex')", 'return r'], ['revoke all on function %s from public, anon', 'revoke all on function %s from anon'], ["check (destino = 'bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf')", ''], ['m<1 or m>50', 'm<1'], ["if jsonb_typeof(r) is distinct from 'array' then raise exception 'fonte por ler'; end if;", '']];
+  ["taxa*10>total or total-taxa<546", 'false'], ['greatest(p_taxa,1)', 'p_taxa'], ["raise exception 'entrada repetida'", 'null'], ["if get_byte(b,0)>127 then b:='\\x00'::bytea||b; end if;", ''], ['x||e,k', 'e||x,k'], ["where p.estado in ('PAGO','PAGO_TARDE') and", 'where'], ['if s = any(vistos) then return s; end if;', 'return s;'],
+  ["where (x->'status'->>'confirmed')::boolean;", ';'], ['if a is null then fora:=fora||q.endereco; elsif', 'if a is null then null; elsif'], ['taxa:=greatest(taxa,t);', 'taxa:=least(taxa,t);'], ['s=200 and btrim(t)=c.txid', 's=200'], ["return (r-'hex')", 'return r'], ['revoke all on function %s from public, anon', 'revoke all on function %s from anon'], ["check (destino = 'bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf')", ''], ['m<1 or m>50', 'm<1'], ["if jsonb_typeof(r) is distinct from 'array' then raise exception 'fonte por ler'; end if;", '']];
 let apanhados = 0;
 try {
   pg('initdb', ['-D', join(dir, 'd'), '-A', 'trust', '-U', 'postgres', '-E', 'UTF8']); pg('pg_ctl', ['-D', join(dir, 'd'), '-w', '-l', join(dir, 'log'), '-o', `-p 5498 -k ${dir} -c listen_addresses=''`, 'start']);
-  suite('bom', SQL, true);
-  for (const [k, [de, para]] of estragos.entries()) { assert.ok(SQL.includes(de), 'estrago sem alvo: ' + de); let ok = false; try { suite('mau' + k, SQL.replaceAll(de, para)); } catch { ok = true; } assert.ok(ok, 'estrago não apanhado: ' + de); apanhados++; }
+  await suite('bom', SQL, true);
+  for (const [k, [de, para]] of estragos.entries()) { assert.ok(SQL.includes(de), 'estrago sem alvo: ' + de); let ok = false; try { await suite('mau' + k, SQL.replaceAll(de, para)); } catch { ok = true; } assert.ok(ok, 'estrago não apanhado: ' + de); apanhados++; }
 } finally { try { pg('pg_ctl', ['-D', join(dir, 'd'), '-m', 'immediate', 'stop']); } catch {} rmSync(dir, { recursive: true, force: true }); }
-console.log(`PASS porta-btc-recolher: assinaturas feitas em SQL e conferidas pelo OpenSSL, destino único, duas fontes, taxa até 10%; ${apanhados} estragos apanhados; nada difundido`);
+console.log(`PASS porta-btc-recolher: assinaturas feitas em SQL e conferidas pelo OpenSSL, destino único, duas fontes de três, taxa até 10%; ${apanhados} estragos apanhados; nada difundido`);

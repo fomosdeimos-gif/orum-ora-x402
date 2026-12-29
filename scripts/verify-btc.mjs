@@ -58,6 +58,15 @@ async function fontes(m) {
     ['valor mudado nos bytes', ambas({ hex: hexMau })], ['cabeçalho mudado', ambas({ cab: outro })], ['cabeçalho mudado e hash a condizer', ambas({ cab: outro, hash: dsha(Buffer.from(outro, 'hex')).reverse().toString('hex') })], ['altura da prova diferente', { [FA]: { altura: E.block.height - 1 } }], ['topo antes do bloco', ambas({ topo: E.block.height - 1 })], ['bytes a mais', ambas({ hex: V.tx_without_witness + '00' })], ['erro em texto', ambas({ hex: 'Transaction not found' })]]) {
     l = await ler(cfg); assert.equal(l.verificado, false, nome); assert.ok(!('paid' in l) && !('verdict' in l), nome + ': sem veredicto');
   }
+  // três fontes: bastam duas, uma má não pára nem engana, e não se espera pela lenta
+  const FC = 'https://c.t', tres = (cfg, demora = {}) => Promise.race([new Promise((_, x) => setTimeout(x, 1500, new Error('preso'))), m.createLeitorBtc({ fetchFn: async (u) => { if (demora[u.slice(0, 11)]) await new Promise(() => {}); return mundo(cfg)(u); }, fontes: [FA, FB, FC], now: () => 0 }).ler(m.lerPedido(q({})).pedido)]);
+  for (const f of [FA, FB, FC]) { for (const mau of [{ baixo: 1 }, { hex: null }, { conf: false }, { ramo: ramoMau }, { hex: hexMau }]) { l = await tres({ [f]: mau }); assert.equal(l.verdict, 'paid', JSON.stringify(mau).slice(0, 30)); assert.equal(l.sources_agreeing, 2); assert.ok(!l.sources.includes(new URL(f).host)); }
+    l = await tres({}, { [f]: 1 }); assert.equal(l.verdict, 'paid', 'a fonte que não responde não prende a resposta');
+    l = await tres({ [FA]: { hex: null }, [FB]: { hex: null }, [FC]: { hex: null }, [f]: {} }); assert.equal(l.verificado, false, 'se uma a viu, não se diz que ninguém a viu');
+    l = await tres({ [FA]: { baixo: 1 }, [FB]: { baixo: 1 }, [FC]: { baixo: 1 }, [f]: {} }); assert.equal(l.verificado, false, 'uma só não chega'); }
+  l = await tres({ [FA]: { hex: null }, [FB]: { hex: null }, [FC]: { baixo: 1 } }); assert.equal(l.verdict, 'not_seen');
+  l = await tres({ [FA]: { conf: false }, [FB]: { hex: null } }); assert.equal(l.verificado, false);
+  assert.equal(m.FONTES.length, 3); assert.equal(new Set(m.FONTES.map((x) => new URL(x).host)).size, 3);
   // um cabeçalho inventado, coerente consigo mesmo mas com dificuldade ridícula, não passa
   const facil = Buffer.from(V.block_header, 'hex'); facil.writeUInt32LE(0x207fffff, 72); for (let n = 0; ; n++) { facil.writeUInt32LE(n, 76); if (dsha(facil)[31] < 0x7f) break; }
   l = await ler(ambas({ cab: facil.toString('hex'), hash: dsha(facil).reverse().toString('hex') })); assert.equal(l.verificado, false, 'sem trabalho não há bloco');
@@ -97,7 +106,7 @@ await leitor(B); await porta(D);
 const L = '_leitura-pagamento-btc.js', P = '_x402-directo.js';
 const estragos = [
   [L, 'pm !== (versao === 0 ? 1 : 0x2bc830a3)', 'false'], [L, "if (!dsha(b.subarray(0, 21)).subarray(0, 4).equals(b.subarray(21))) return null;", ''], [L, "if (i !== b.length) throw new Error('bytes a mais');", ''], [L, "if (tx.txid !== p.txid) throw new Error('os bytes não dão este txid');", ''],
-  [L, ' || raizDe(p.txid, prova.merkle, prova.pos) !== c.raiz', ''], [L, "if (p !== 0) throw new Error('posição fora da árvore');", ''], [L, " || BigInt('0x' + hash) > alvo", ''], [L, ' || alvo > ALVO_MAXIMO', ''], [L, 'lidas.length >= 2 && ', ''], [L, 'lidas.every((l) => l.chave === lidas[0].chave)', 'true'],
+  [L, ' || raizDe(p.txid, prova.merkle, prova.pos) !== c.raiz', ''], [L, "if (p !== 0) throw new Error('posição fora da árvore');", ''], [L, " || BigInt('0x' + hash) > alvo", ''], [L, ' || alvo > ALVO_MAXIMO', ''], [L, 'g.length >= 2 && ', ''], [L, 'x.chave === l.chave', 'true'], [L, '(faltam === 0 && g.length === todas.length)', 'true'], [L, 'if (par || faltam === 0)', 'if (faltam === 0)'],
   [L, "if (altura < estado.block_height) throw new Error('topo antes do bloco');", ''], [L, 'Math.min(...lidas', 'Math.max(...lidas'], [L, '- l.bloco.altura + 1', '- l.bloco.altura'], [L, 'recebido < BigInt(p.sats)', 'false'], [L, "recebido === 0n ? 'wrong_address'", "false ? 'wrong_address'"], [L, "conf < p.confirmations ? 'confirming'", "false ? 'confirming'"], [L, "conf === 0 ? 'unconfirmed'", "false ? 'unconfirmed'"],
   [L, "return l.length > 1 ? undefined : ", 'return '], [L, 'b.subarray(corpo, fim)', 'b.subarray(4, fim)'], [L, "p & 1 ? Buffer.concat([o, h]) : ", ''],
   [P, "path: '/btc', usdc: '0.005', atomic: 5000n", "path: '/btc', usdc: '0.005', atomic: 1n"], [P, "if (tier.key === 'btc' && !pedido) return", 'if (false) return'], [P, "tier.key === 'btc' ? pagBtc : ", ''], [P, "tier.key === 'btc' ? leitorBtc : ", ''], [P, "if (pedido && !leitura.verificado)", 'if (false)'],
@@ -105,3 +114,4 @@ const estragos = [
 for (const [f, a, b] of estragos) { let ok = false; try { const m = carrega(f, [[a, b]]); await (f === L ? leitor(m) : porta(m)); } catch (e) { if (/estrago sem alvo/.test(e.message)) throw e; ok = true; } assert.ok(ok, 'estrago não apanhado: ' + a); }
 const cod = readFileSync(new URL('../api/' + L, import.meta.url), 'utf8'); assert.ok(!/process\.env|privateKey|method:\s*'POST'/.test(cod), 'só lê');
 console.log(`PASS btc: 5 endereços bons e 9 maus, um pagamento real refeito dos bytes ao bloco ${E.block.height}, 6 veredictos, a porta; ${estragos.length} estragos apanhados`);
+process.exit(0); // os relógios de guarda ainda correm
