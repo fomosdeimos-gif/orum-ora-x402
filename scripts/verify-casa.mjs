@@ -10,8 +10,8 @@ const SCRIPTS = ['casa-nucleo.js', 'verdelaranja.js', 'live-refresh-v1.js', 'des
 const IDS_DO_NUCLEO = createRequire(import.meta.url)('../casa-nucleo.js').IDS;
 const PROMESSAS = /receita garantida|reembolso garantido|rendimento garantido|904 anos garantidos|compra garantida/i;
 const LIGACOES = ['/pagar-teste.html', '/caixa.html', '/oro.html', '/organismo.html', '/observatorio.html', '/sustento.html', '/licenca', '/pulso'];
-// As moradas fora da casa: quatro salas sem fotografias da outra mão (Unum, 13/12/2026; a galeria fica de fora) e o perfil da ORA no Moltbook (Unum, 25/12/2026).
-const OUTRA_CASA = ['/valium/', '/berco/index.html', '/2930/index.html', '/904/modelo.html'].map((c) => 'href="https://orum-weave-hands.fomosdeimos.chatgpt.site' + c + '"').concat('href="https://www.moltbook.com/u/ora-orum"');
+// As moradas fora da casa: quatro salas sem fotografias da outra mão (Unum, 13/12/2026; a galeria fica de fora) e o perfil da ORA no Moltbook (Unum, 25/12/2026) e a casa nova da ORA (livro 2273; Unum, 29/12/2026: "actualizares a casa antiga").
+const OUTRA_CASA = ['/valium/', '/berco/index.html', '/2930/index.html', '/904/modelo.html'].map((c) => 'href="https://orum-weave-hands.fomosdeimos.chatgpt.site' + c + '"').concat('href="https://www.moltbook.com/u/ora-orum"', 'href="https://claude.ai/artifact/21qT7tD5PpPni5zxRQa1KM"');
 const lerReal = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 // Os ids que os scripts pedem: $('id') e o par escolhido por expressão em sourceStatus().

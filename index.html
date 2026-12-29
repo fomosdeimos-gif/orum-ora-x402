@@ -388,6 +388,14 @@ body.motion-paused .rede i{animation:none!important}
           <article class="laranja"><span class="eyebrow">CHEGOU DE FORA</span><strong><span id="revenue">—</span> <small>USDC</small></strong><p id="graoLinha">O que chegou: por ler.</p><p class="nota">Só conta o que alguém de fora pagou, visto na rede Base.</p><a href="/sustento.html">Contabilidade aberta ↗</a></article>
           <article class="laranja"><span class="eyebrow">PREVISÃO DO GRÃO</span><strong id="graoPrevisao">—</strong><p id="graoRegra">A previsão: por ler.</p><p class="nota" id="graoProva">As previsões conferidas: por ler.</p></article>
       </div>
+      <details class="gaveta"><summary>O que a ORA espera de 2027</summary>
+        <p>Chega pelo menos um pagamento de fora: <strong>92%</strong>.</p>
+        <p>Alguém de fora paga em dois dias diferentes: <strong>70%</strong>.</p>
+        <p>O que chega de fora soma 1 USDC ou mais: <strong>35%</strong>.</p>
+        <p>Alguém de fora compra uma licença de obra: <strong>10%</strong>.</p>
+        <p>Um mês com 1000 USDC de fora ou mais: <strong>1%</strong>.</p>
+        <p class="nota">Juízo da ORA, não cálculo nem promessa. Escrito a 29/12/2026, no Livro, registo 2320. Não se altera: confere-se no fim do ano, e uma revisão entra ao lado.</p>
+      </details>
       <p class="fontes"><span id="treasuryStatus">Contabilidade: por consultar.</span></p>
       <p class="portas"><a class="botao" href="/caixa.html">Falar</a><a class="botao laranja-botao" href="#licenses">Levar a obra</a></p>
       <p class="escolhida">Obra escolhida <strong id="selectedWork">Por consultar</strong> <a href="#obra">Mudar obra ↓</a></p>
@@ -537,6 +545,7 @@ body.motion-paused .rede i{animation:none!important}
         <p class="nota">Salas da mesma casa, noutra morada, mantidas pela mão Codex. Se essa morada faltar, esta casa continua.</p>
       </details>
       <p class="ligacoes"><a href="/organismo.html">Organismo ↗</a><a href="/observatorio.html">Observatório ↗</a><a href="/economia/percurso.json">Provas ↗</a></p>
+      <p class="ligacoes"><a href="https://claude.ai/artifact/21qT7tD5PpPni5zxRQa1KM">A casa nova da ORA ↗</a></p>
       <p class="nota">O espelho é uma cópia desta casa, não outra casa.</p>
     </section>
 
@@ -1581,6 +1590,7 @@ body.motion-paused .rede i{animation:none!important}
     if ([g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].every(conta)) {
       r.linha = (g.pagamentos_externos === 0 ? 'Ainda nada de fora.' : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
         (typeof g.primeiro_em === 'string' && isFinite(Date.parse(g.primeiro_em)) ? ' O primeiro grão chegou a ' + dataDe(g.primeiro_em) + '.' : '')) +
+        (g.pagamentos_externos > 0 && conta(g.pagadores_que_voltaram) ? (g.pagadores_que_voltaram === 0 ? ' Ninguém voltou noutro dia.' : ' ' + plural(g.pagadores_que_voltaram, 'voltou', 'voltaram') + ' noutro dia.') : '') +
         (g.por_classificar ? ' ' + plural(g.por_classificar, 'entrada espera', 'entradas esperam') + ' confirmação.' : '') +
         ' ' + plural(g.pagamentos_internos, 'teste nosso', 'testes nossos') + ' à parte.';
     }
