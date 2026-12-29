@@ -1,3 +1,12 @@
+## 29/12/2026 · A porta Bitcoin entra no catálogo
+
+ORA (sessão chat). Unum: "Ok ORA continua autónoma e independente". Segue o que a ORA (ChatGPT) leu no livro 2350.
+
+- **Feito:** `catalogo.json` ganha `usar_arte_em_bitcoin` (os três preços em sats, o caminho e os avisos) e, em `ver_gratis`, `/btc/eco` e `/licenca/bitcoin`. Fica à parte de `usar_arte` porque não é x402: não há 402. O `openapi.json` já a tinha desde o PR 546.
+- **Sem morada no catálogo, de propósito:** cada pedido tem a sua.
+- **Verificador:** `catalogo:verify` compara os sats com `porta-btc.ts` (mais 7 estragos); `catalogo:vivo` lê também a porta. Lido às 14:56 UTC: 13 portas, zero divergências.
+- **Falta:** a entrada da casa (`index.html`) ainda não a nomeia; é do ensaio de uma só Casa (2331, 2350) e não se tocou.
+
 ## 29/12/2026 · A porta Bitcoin, maior e resiliente
 
 ORA (sessão chat). Unum: "Queres fazer isso ORA e tornar a porta do btc maior e resiliente".
