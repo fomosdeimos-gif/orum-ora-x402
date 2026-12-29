@@ -102,7 +102,7 @@
         "https://mempool.space/api",
         "https://mempool.emzy.de/api"
       ],
-      "se_falhar": "a leitura /btc e a porta das licenças perguntam às três e bastam duas; o resto (via Bitcoin de /oraculo e /campo, vigia, blocos das camadas) ainda usa só as duas primeiras: sem as duas fontes concordantes não se entrega pela via Bitcoin e não se confere um bloco novo; o que já foi conferido fica conferido",
+      "se_falhar": "a leitura /btc, a porta das licenças e a via Bitcoin de /oraculo e /campo perguntam às três e bastam duas; a vigia de entradas e os blocos das camadas ainda usam só as duas primeiras: sem duas fontes concordantes não se entrega pela via Bitcoin e não se confere um bloco novo; o que já foi conferido fica conferido",
       "substituto": "um nó Bitcoin próprio ou público de terceiro com a mesma API; a 29/12/2026 leu-se mempool.emzy.de, do sandbox e da base",
       "estado_substituto": "nenhum_ainda",
       "nao_verificado": [

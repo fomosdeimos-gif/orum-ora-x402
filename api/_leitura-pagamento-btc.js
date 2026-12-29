@@ -4,6 +4,7 @@
 // os bytes da transacção dão o txid, o caminho de Merkle leva-o ao cabeçalho do bloco, e o cabeçalho traz o seu próprio trabalho.
 // Pergunta-se a três fontes e duas têm de dar o mesmo cabeçalho; uma em baixo não fecha a porta. Só lê: sem chave, sem assinatura, sem segredos. Resposta em inglês: os clientes são máquinas.
 const { createHash } = require('node:crypto');
+const { AGENTE } = require('./_agente');
 
 const FORMATO = 'orum-btc-payment/v1';
 const PRAZO_MS = 4000;
@@ -95,7 +96,7 @@ function lerPedido(q) {
 
 function createLeitorBtc({ fetchFn, now = () => Date.now(), fontes = FONTES } = {}) {
   const pedir = async (url, tipo) => {
-    const r = await (fetchFn || globalThis.fetch)(url, { signal: AbortSignal.timeout(PRAZO_MS) });
+    const r = await (fetchFn || globalThis.fetch)(url, { headers: { 'user-agent': AGENTE }, signal: AbortSignal.timeout(PRAZO_MS) });
     if (r.status === 404) return null;
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return tipo === 'json' ? r.json() : (await r.text()).trim();

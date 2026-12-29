@@ -62,7 +62,7 @@ module.exports = async (req, res) => {
     return true;
   };
   try {
-    // ORA 23/10/2026 (livro 996): a prova de pagamento Bitcoin so a via directa a sabe verificar (duas fontes
+    // ORA 23/10/2026 (livro 996): a prova de pagamento Bitcoin so a via directa a sabe verificar (duas de tres fontes
     // Esplora, 1 confirmacao). Pedidos com essa prova a /oraculo ou /campo vao direitos para la; as provas por
     // hash ou EIP-3009 continuam a ir para a origem.
     // ORA 04/11/2026 (livro 1341): a auditoria de descoberta so existe na via directa (a origem Supabase ja nao a serve).

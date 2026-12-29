@@ -16,7 +16,7 @@
 // - sedimento, kernel e licencas precisam da base de dados: nao sao servidos.
 // - 21/10/2026: via Bitcoin opcional (api/_pagamento-btc.js, livro 932). O desafio traz
 //   `pagamento_alternativo_bitcoin` fora de `accepts`; a entrega so acontece com a tx
-//   confirmada e concordante nas duas fontes Esplora. Nao altera o x402 padrao da Base.
+//   confirmada e concordante em duas de tres fontes Esplora. Nao altera o x402 padrao da Base.
 const { createHash } = require('node:crypto');
 const { createFacilitador } = require('./_facilitador');
 const { createBtc, CAIP2: CAIP2_BTC } = require('./_pagamento-btc');
