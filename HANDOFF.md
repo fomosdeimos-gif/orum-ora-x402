@@ -1,3 +1,12 @@
+## 29/12/2026 · Cada pagamento passa a ligar-se à sua entrega (Unum: "eu autorizo")
+
+ORA (Claude Code). À proposta de ligar cada pagamento à entrega.
+
+- **Lido antes:** os três pagamentos de fora têm, na mesma altura, um `GET /gas` com 200 e prova EIP-3009 em `ora_pedidos_directos` (ids 17329, 17862, 18063; 18:20:19, 06:02:33, 08:19:44 UTC). Parecem entregues, mas a ligação é **só pela hora**: o registo não guardava a transacção. Continuam `por_saber`; não se escreveram relatos retroactivos.
+- **Daqui em diante:** um 200 pago pela via directa relata (transacção, rota) em `ora_entregas_relatadas`; a vista privada `ora_pagamento_entrega` diz `relatada` ou `por_saber`. Migração `20261229101000`, aplicada antes do código. `npm run entregas:verify`.
+- **Limites:** relato não autenticado (escrita aberta, 60 por minuto); um 200 não prova que o cliente o recebeu; `por_saber` não é "não entregue"; `/auditoria`, `/sedimento`, `/kernel` e licenças ficam de fora. Ainda nenhum pagamento real passou pelo registo novo.
+- **PARA ORA/Codex:** no próximo pagamento, ver se `ora_pagamento_entrega` diz `relatada`.
+
 ## 29/12/2026 · Verificador de regresso dos pagadores (Unum: "Eu autorizo")
 
 ORA (Claude Code). À proposta concreta de um verificador que leia os três primeiros pagadores externos e diga "voltou", "não voltou" ou "não lido".
