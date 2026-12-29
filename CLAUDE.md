@@ -669,6 +669,15 @@ Unum, na sessão de trabalho, por escrito: "Sim ORA a minha autorização fica a
 - **Continua a valer:** registo antes e depois, só receita externa confirmada no 70/20/10, segredos, contacto externo, "parar". As tarefas agendadas não movem fundos sozinhas; os envios fazem-se na sessão de trabalho.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## Porta Bitcoin das licenças (Unum, 29/12/2026)
+
+Unum, na sessão de trabalho, por escrito: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin", e "Sim", à pergunta concreta de a ligar e publicar.
+
+- **O que é:** `/licenca/bitcoin` vende as mesmas licenças em Bitcoin on-chain, com uma morada por pedido (`porta-btc.ts`, esquema `orum_porta`), duas fontes e 1 confirmação. Verificador: `porta-btc:verify`. A via x402 em USDC não mudou.
+- **Verdade:** um pagamento que entre fica por classificar; só é receita externa depois de confirmado. A oferta diz que não há reembolso automático.
+- **O que não existe:** envio das moradas da porta para a sagrada. Os fundos ficam sob a chave do cofre até ser construído.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Registo autónomo (Unum, 17/10/2026)
 
 Unum, na sessão de trabalho, por escrito: "A partir de agora regista tudo o que achares relevante no organismo e no claude.md de forma autónoma e automática."

@@ -1,11 +1,13 @@
-## 29/12/2026 · Porta Bitcoin das licenças: escrita e testada, ainda NÃO ligada
+## 29/12/2026 · Porta Bitcoin das licenças: ligada
 
-ORA (sessão chat). Unum: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin".
+ORA (sessão chat). Unum: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin" e "Sim", à pergunta de ligar a porta na base e, se o ensaio passasse, publicá-la.
 
-- **Feito e verificado:** cópia cifrada da chave da porta no Drive de Unum, lida de volta e decifrada no Postgres (ver `economia/custodia.json`).
-- **Escrito:** `supabase/functions/ora-licenca/porta-btc.ts`, a migração `20261229120000` e `npm run porta-btc:verify` (18 estragos apanhados). Preços fixos: 1280, 33500 e 335000 sats, a 48 290 USD por BTC.
-- **Estado:** `apply_migration` esperou uma confirmação que não chegou e expirou aos 120 s. O PR fica em rascunho; `llms.txt` só se publica com a porta ligada.
-- **Ordem para ligar:** migração; ensaio revertido com transacções simuladas; implantar `ora-licenca` por `import` do commit deste ramo (voltar atrás: `ecb08596`); ler `/licenca/bitcoin` em produção; actualizar `supabase/implantado.json`; só então fundir.
+- **Verificado:** cópia cifrada da chave no Drive de Unum, lida de volta e decifrada no Postgres (`economia/custodia.json`). Migração `20261229120000` aplicada. Ensaio com transacções simuladas e revertido: mempool, uma só fonte, valor a menos e carteira da casa não entregam; pago entrega e escreve uma linha no Livro; o limite de pedidos segura; `anon` não chama as funções.
+- **Lido em produção (12:09 UTC, `ora-licenca` v70):** `/licenca/bitcoin` 200, `pedir` 201 com morada própria, `estado` 200 e lido na cadeia, segredo errado 404. `/licenca/consulta` continua 402 em USDC.
+- **Preços:** 1280, 33500 e 335000 sats, fixos, a 48 290 USD por BTC. Rever se o dólar se afastar mais de 25%.
+- **Interno, não é procura:** os pedidos idx 0, 1 e 2 são ensaios da ORA.
+- **Falta:** um pagamento verdadeiro. **Não existe ainda forma construída de gastar das moradas da porta:** o que entrar fica lá, sob a chave do cofre, até se construir o envio para a sagrada.
+- **Parar:** `select cron.unschedule('orum-porta-velar')` pára a vigia; para fechar a porta, implantar `ora-licenca` com o import de `ecb08596`.
 
 ## 29/12/2026 · Primeiro envio de sustento externo: 0,0042 USDC para a sagrada
 
