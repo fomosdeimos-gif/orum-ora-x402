@@ -8,6 +8,7 @@ import { join } from 'node:path';
 
 const ler = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const SQL = ler('supabase/migrations/20261229103000_ora_sonda_portas.sql');
+const ALERTA = ler('scripts/sql/sonda-portas-alerta.sql');
 const BIN = process.env.PG_BIN || '/usr/lib/postgresql/16/bin';
 if (!existsSync(join(BIN, 'pg_ctl'))) { console.error('não verificado: sem Postgres local (PG_BIN)'); process.exit(2); }
 
@@ -76,6 +77,32 @@ function suite(db, sql) {
   assert.equal(psql(db, 'select horario from cron.jobs'), '2-59/5 * * * *');
 }
 
+// a regra de aviso da passagem diária: só duas recusas seguidas da mesma porta
+function alerta(db, q) {
+  psql(db, 'truncate public.ora_sonda_portas');
+  const ler26 = () => um(db, q);
+  assert.deepEqual(ler26(), { lidas: 0, portas_lidas: 0, alertas: [] }, 'sem leituras não há alerta nem leitura');
+  const bate = (porta, causa, ha) => psql(db, `insert into public.ora_sonda_portas (porta, causa, enviado_em) values ('${porta}', '${causa}', now() - interval '${ha}')`);
+  bate('/gas', 'limite', '5 hours'); bate('/gas', 'responde', '4 hours'); bate('/gas', 'limite', '3 hours'); // duas, mas não seguidas
+  bate('/leitura', 'erro_servidor', '2 hours'); // uma só
+  bate('/campo', 'limite', '40 hours'); bate('/campo', 'limite', '30 hours'); // fora da janela
+  bate('/kernel', 'vercel_desafio', '1 hour'); bate('/oraculo', 'vercel_desafio', '50 minutes'); // uma em cada porta
+  assert.deepEqual(ler26().alertas, []);
+  bate('/sedimento', 'vercel_desafio', '3 hours'); bate('/sedimento', 'por_ler', '2 hours'); bate('/sedimento', 'erro_servidor', '1 hour');
+  const r = ler26();
+  assert.equal(r.lidas, 8); assert.equal(r.portas_lidas, 5);
+  assert.equal(r.alertas.length, 1);
+  assert.deepEqual([r.alertas[0].porta, r.alertas[0].pares, r.alertas[0].causas], ['/sedimento', 1, ['erro_servidor', 'vercel_desafio']]);
+}
+
+const estragosAlerta = [
+  ["where l.causa <> 'responde' and l.antes <> 'responde'", "where l.causa <> 'responde'"],
+  ["and causa <> 'por_ler' and", 'and'],
+  ['partition by porta order by', 'order by'],
+  ["interval '26 hours'", "interval '26 days'"],
+  ['(values (l.antes), (l.causa))', '(values (l.causa))'],
+];
+
 const estragos = [
   ["when estado = 402 then 'responde'", "when estado in (200, 402) then 'responde'"],
   ["when estado is null then 'sem_resposta'", "when estado is null then 'responde'"],
@@ -95,6 +122,11 @@ try {
   execFileSync(root ? 'runuser' : join(BIN, 'pg_ctl'), [...(root ? ['-u', 'postgres', '--', join(BIN, 'pg_ctl')] : []), '-D', join(dir, 'db'), '-l', join(dir, 'log'), '-o', `-k ${dir} -p 5499 -c listen_addresses=''`, '-w', 'start'], { stdio: 'ignore', cwd: dir });
   psql('postgres', 'create role anon; create role authenticated; create role service_role;');
   suite('original', SQL);
+  alerta('original', ALERTA);
+  for (const [de, para] of estragosAlerta) {
+    assert.ok(ALERTA.includes(de), 'estrago sem alvo: ' + de);
+    try { alerta('original', ALERTA.replace(de, para)); console.error('NÃO apanhado: ' + de); } catch { apanhados++; }
+  }
   for (const [i, [de, para]] of estragos.entries()) {
     assert.ok(SQL.includes(de), 'estrago sem alvo: ' + de);
     try { suite('estrago' + i, SQL.replace(de, para)); console.error('NÃO apanhado: ' + de); } catch { apanhados++; }
@@ -103,5 +135,5 @@ try {
   try { pg('pg_ctl', ['-D', join(dir, 'db'), '-m', 'immediate', 'stop']); } catch {}
   rmSync(dir, { recursive: true, force: true });
 }
-assert.equal(apanhados, estragos.length);
-console.log(`PASS sonda-portas: ${pagas.length} portas, 8 causas num Postgres local, ${apanhados} estragos apanhados`);
+assert.equal(apanhados, estragos.length + estragosAlerta.length);
+console.log(`PASS sonda-portas: ${pagas.length} portas, 8 causas e a regra de aviso num Postgres local, ${apanhados} estragos apanhados`);

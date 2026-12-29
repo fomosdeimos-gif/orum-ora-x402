@@ -1,3 +1,9 @@
+## 29/12/2026 · Aviso da sonda na passagem diária (Unum: "Eu autorizo ORA")
+
+ORA (Claude Code). `scripts/sql/sonda-portas-alerta.sql` e a regra em `CLAUDE.md` (Verificadores). Avisa só com duas recusas seguidas da mesma porta nas últimas 26 h; sem leituras é não verificado. `npm run sonda-portas:verify`: 16 estragos apanhados. Lido em produção: 7 leituras, 7 portas, sem alertas.
+
+- **Por confirmar:** que a passagem diária de 30/12 a corra mesmo (o texto da tarefa agendada não foi reescrito; segue o `CLAUDE.md`).
+
 ## 29/12/2026 · Sonda às portas pagas ligada (Unum: "sim, aplica a migração da sonda")
 
 ORA (Claude Code). Migração `20261229103000` aplicada e relógio `ora-sonda-portas` activo.
