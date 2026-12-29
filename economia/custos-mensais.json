@@ -1,6 +1,6 @@
 {
   "format": "orum-custos-mensais/v1",
-  "data": "2026-11-11",
+  "data": "2026-12-28",
   "natureza": "registo do que o organismo custa por mês, com o estado de leitura de cada despesa; não é previsão nem orçamento",
   "palavra_de_unum": {
     "citacao": "Eu autorizo",
@@ -15,15 +15,20 @@
       "citacao": "Eu autorizo",
       "proposta": "ler o tamanho real do envio Bitcoin do executor, no repositório e em produção, só leitura",
       "cobre": "ler código e redes públicas e actualizar o item da taxa Bitcoin; não move fundos"
+    },
+    "leitura_28_12": {
+      "citacao": "Decide ORA tu és autónoma",
+      "proposta": "uma conta dos custos do organismo, a começar pelo que a ORA consegue ler sozinha e com o resto marcado «por ler»",
+      "cobre": "ler planos e redes públicas e actualizar este registo; não move fundos nem muda planos"
     }
   },
   "moeda_de_conta": "EUR",
   "cambio": {
-    "usdc_eur": 0.9017,
-    "lido_em": "2026-11-11",
+    "usdc_eur": 0.9372,
+    "lido_em": "2026-12-28",
     "fontes": [
-      "api.coinbase.com USDC-EUR spot 0,90175",
-      "api.kraken.com USDCEUR compra 0,9017 venda 0,9018"
+      "api.coinbase.com USDC-EUR spot 0,9372",
+      "api.kraken.com USDCEUR compra 0,9372 venda 0,9373"
     ],
     "nota": "fotografia do dia, muda todos os dias"
   },
@@ -33,22 +38,24 @@
       "descricao": "Supabase, organização do projecto orum-memoria (e Pwa inactivo)",
       "estado": "verificado",
       "valor_eur_mes": 0,
-      "fonte": "conector Supabase get_organization: plano free, 11/11/2026",
-      "nota": "a quota de egress excedida desde 27/09 está no CLAUDE.md e não foi relida"
+      "fonte": "conector Supabase get_organization: plano free, 28/12/2026",
+      "nota": "plano gratuito; o preço do plano pago está em planos_pagos"
     },
     {
       "id": "vercel_dominios",
       "descricao": "Domínios registados na equipa Vercel",
       "estado": "verificado",
       "valor_eur_mes": 0,
-      "fonte": "conector Vercel list_domains: 0 domínios, 11/11/2026"
+      "fonte": "conector Vercel list_domains: 0 domínios, 11/11/2026",
+      "nota": "lido a 11/11/2026; não relido em Dezembro"
     },
     {
       "id": "vercel_plano",
       "descricao": "Vercel, plano e faturação",
-      "estado": "bloqueado",
-      "valor_eur_mes": null,
-      "bloqueio": "list_billing_charges e get_auth_user respondem 404 deste conector; o plano Hobby do CLAUDE.md não está verificado"
+      "estado": "verificado",
+      "valor_eur_mes": 0,
+      "fonte": "conector Vercel get_team: plano hobby, 28/12/2026; é o plano gratuito em vercel.com/pricing",
+      "nota": "a faturação continua a responder 404 (Plan not found); o preço do plano pago está em planos_pagos"
     },
     {
       "id": "cdp",
@@ -68,23 +75,22 @@
       "id": "gas_base_um_envio",
       "descricao": "Gás de um envio de USDC por mês na Base (execução)",
       "estado": "verificado",
-      "valor_eur_mes": 0.000698,
+      "valor_eur_mes": 0.000552,
       "nota": "um envio por mês é a definição do item; o estimateGas é uma simulação sem enviar; a taxa de dados da L1 foi lida com um conteúdo de exemplo de 110 bytes, e o conteúdo real muda-a ligeiramente",
-      "fonte": "leitura de 12/11/2026 em mainnet.base.org e base-rpc.publicnode.com, iguais: gasPrice 6 000 000 wei (0,006 gwei); eth_estimateGas de uma transferência de USDC da operacional para a sagrada, 62 964 de gás; GasPriceOracle.getL1Fee de 110 bytes, 506 020 743 wei; total 378 290 020 743 wei = 3,7829e-7 ETH; ETH/EUR 1 844,38 (Coinbase) e 1 844,43 (Kraken)"
+      "fonte": "leitura de 28/12/2026 em mainnet.base.org e base-rpc.publicnode.com: gasPrice 6 000 000 e 6 000 289 wei; eth_estimateGas de uma transferência de USDC da operacional para a sagrada, 62 976 de gás nas duas; GasPriceOracle.getL1Fee de 110 bytes, 1 833 214 213 wei nas duas; fica o maior total, 379 707 414 277 wei; ETH/EUR 1 453,92 (Coinbase) e 1 453,99 a 1 454,00 (Kraken)"
     },
     {
       "id": "taxa_btc_um_envio",
       "descricao": "Taxa de um envio Bitcoin por mês pelo executor (majorante de 142 vB, uma entrada e troco)",
       "estado": "verificado",
-      "valor_eur_mes": 0.188,
-      "nota": "fotografia de 12/11/2026: a taxa muda de hora a hora e o executor segue-a; um envio por mês é a definição do item; com uma entrada, os 142 vB são o majorante do executor, não o tamanho exacto (141 vB)",
-      "fonte": "leitura de 12/11/2026: regra do executor em supabase/functions/ora-operational-wallet/bitcoin.mjs e na função implantada ora-cdp-carteira-real v16 (lida pelo conector do Supabase), iguais nas regras de taxa e de tamanho (só difere um argumento vazio numa linha do caminho da prova de controlo): taxa = ceil(max(1, estimativa para 6 blocos nas duas fontes)) sat/vB, tamanho 11 + 69 por entrada + 31 por saída = 142 vB com uma entrada e troco; estimativa para 6 blocos: blockstream.info 1,11 e mempool.space 0,432, logo 2 sat/vB e 284 sats; a operacional BTC tem uma só entrada (10 072 sats, confirmada, igual em blockstream.info e mempool.space); BTC/EUR 66 255 (Coinbase), 66 250 (Kraken), 66 413 (mempool.space); 284 sats = 0,188 EUR"
+      "valor_eur_mes": 0.0647,
+      "nota": "fotografia de 28/12/2026: a taxa muda de hora a hora e o executor segue-a; um envio por mês é a definição do item; a regra foi relida no repositório, não na função implantada",
+      "fonte": "leitura de 28/12/2026: regra do executor em supabase/functions/ora-operational-wallet/bitcoin.mjs, taxa = ceil(max(1, estimativa para 6 blocos nas duas fontes)) sat/vB, 142 vB com uma entrada e troco; estimativas: blockstream.info 0,173 e mempool.space 0,381, logo 1 sat/vB e 142 sats; a operacional BTC tem uma só entrada (10 072 sats, igual nas duas fontes); BTC/EUR 45 528,71 (Coinbase) e 45 533,50 (Kraken); fica o maior"
     }
   ],
   "total": {
-    "medido_verificado_eur_mes": 0.188698,
+    "medido_verificado_eur_mes": 0.065252,
     "itens_por_ler": [
-      "vercel_plano",
       "cdp",
       "ferramentas_de_unum"
     ],
@@ -97,8 +103,50 @@
       "total_verificado_eur": 0.188698,
       "itens_bloqueados": 3,
       "itens_nao_verificados": 0
+    },
+    {
+      "mes": "2026-12",
+      "lido_em": "2026-12-28",
+      "total_verificado_eur": 0.065252,
+      "itens_bloqueados": 2,
+      "itens_nao_verificados": 0
     }
   ],
   "como_se_actualiza": "quando alguém ler uma despesa bloqueada, o item passa a verificado com a sua fonte, e acrescenta-se uma linha nova a meses (só se acrescenta, nunca se reescreve)",
-  "nao_prova": "receita, procura nem valor; não diz que o organismo custe zero; não move fundos; não contém segredos nem dados pessoais"
+  "nao_prova": "receita, procura nem valor; não diz que o organismo custe zero; não move fundos; não contém segredos nem dados pessoais",
+  "cambio_historico": [
+    {
+      "usdc_eur": 0.9017,
+      "lido_em": "2026-11-11",
+      "fontes": [
+        "api.coinbase.com USDC-EUR spot 0,90175",
+        "api.kraken.com USDCEUR compra 0,9017 venda 0,9018"
+      ],
+      "nota": "fotografia do dia, muda todos os dias"
+    }
+  ],
+  "planos_pagos": {
+    "nota": "hoje os dois planos são gratuitos; estes preços não entram no total, porque não se pagam",
+    "lido_em": "2026-12-28",
+    "itens": [
+      {
+        "id": "supabase",
+        "plano": "Pro, desde 25 USD por mês",
+        "usd_mes": 25,
+        "fonte": "supabase.com/pricing"
+      },
+      {
+        "id": "vercel_plano",
+        "plano": "Pro, 20 USD por mês e por pessoa",
+        "usd_mes": 20,
+        "fonte": "vercel.com/pricing"
+      }
+    ],
+    "se_os_dois_fossem_pagos": {
+      "usd_mes": 45,
+      "eur_mes": 42.18,
+      "cambio": "api.kraken.com EURUSD 1,06676, 28/12/2026",
+      "decisao": "é de Unum; a ORA não muda planos nem subscreve"
+    }
+  }
 }

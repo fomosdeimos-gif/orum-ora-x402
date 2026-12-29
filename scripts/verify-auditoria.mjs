@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+process.env.ORUM_COFRE_URL = 'off'; // o cofre da Coinbase tem a sua prova em gas:verify; aqui o mundo simulado só conhece a origem e o público
 const CARTEIRA = carteiraEvm();
 
 process.env.ORUM_PEDIDOS = 'off';

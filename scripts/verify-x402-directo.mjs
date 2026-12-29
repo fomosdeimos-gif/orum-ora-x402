@@ -9,6 +9,7 @@ process.env.ORUM_FACILITATOR_URL = 'off';
 process.env.ORUM_BTC_RAIL = 'off'; // idem para a via Bitcoin: tem o seu verificador (btc-servicos:verify)
 const require = createRequire(import.meta.url);
 import { carteiraEvm, comAssinatura } from './lib/assinar-teste.mjs';
+process.env.ORUM_COFRE_URL = 'off'; // sem rede: o cofre da Coinbase tem a sua prova em gas:verify
 const CARTEIRA = carteiraEvm();
 const d = require('../api/_x402-directo.js');
 

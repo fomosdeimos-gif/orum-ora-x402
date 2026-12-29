@@ -86,7 +86,7 @@
         return { classe: 's-' + x.estado, texto: x.nome + ' · ' + (x.estado === 'desconhecido' ? 'não lido' : PALAVRA[x.estado] + ', há ' + idadeHumana(x.idade) + ' (limite ' + limiteHumano(x.limite_atraso) + ')') };
       });
     }
-    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + s.usdc + ' USDC de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
+    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
     return { presenca: linhaP, sinais: itens, sustento: linhaS, sustento_classe: s && s.estado === 'externo' ? 's-externo' : 's-neutro' };
   }
   function escrever(raiz, t) {

@@ -334,7 +334,6 @@ body.motion-paused .rede i{animation:none!important}
       <h2 id="presenca-titulo">A <em>presença.</em></h2>
       <div class="barro" id="dedadas" aria-hidden="true"></div>
       <p class="dedadas-linha" id="dedadasLinha">Dedadas: por ler.</p>
-      <p class="nota">Funda: pelo menos um. Relevo: nenhum. Liso: por ler. Cada dia começa em cima, às 0h, 8h e 16h UTC. Robôs conhecidos não contam.</p>
       <div class="vivo">
         <i class="semente" aria-hidden="true"></i>
         <div class="pulso">
@@ -351,17 +350,20 @@ body.motion-paused .rede i{animation:none!important}
       </div>
       <ul class="rede" id="rede" aria-label="A rede: três agentes verdes e três laranja"></ul>
       <p class="dedadas-linha" id="redeLinha">A rede: por ler.</p>
-      <p class="nota">Verdes leem a presença; laranja leem o sustento. A respirar: vivo. Cova: zero. Liso: por ler. O laranja só acende com receita externa confirmada.</p>
       <canvas class="enxame" id="enxame" role="img" aria-labelledby="enxameLinha"></canvas>
       <p class="dedadas-linha" id="enxameLinha">O enxame: por ler.</p>
       <p class="nota" id="batedoresLinha">Os batedores: por ler.</p>
-      <p class="nota">Cada átomo é uma origem, não uma pessoa. Verde: passou. Aro laranja: chegou à porta paga, sem pagar. O centro só acende com um pagamento de fora confirmado. O número e a cor são lidos; o movimento é desenho. Carrega no barro: os átomos cedem ao dedo e voltam, e a conta não muda.</p>
       <svg class="celulas" id="celulas" viewBox="-190 -190 380 380" role="img" aria-labelledby="celulasLinha"></svg>
       <p class="dedadas-linha" id="celulasLinha">As células: por ler.</p>
-      <p class="nota">Cada célula é uma obra da 0001sensations; o ORO está ao centro. Os átomos passam, as células ficam. Verde: já recebeu resposta, quase sempre da ORA. Aro laranja: alguém de fora a pagou. Centro azul: alguém de fora a aplicou, com prova aceite por outra mão. Cova: ainda nada.</p>
       <ol class="gestos" aria-label="A travessia"><li id="g-toca" class="g-silencio">toca<b id="g-toca-n">—</b></li><li id="g-pede" class="g-silencio">pede<b id="g-pede-n">—</b></li><li id="g-traz" class="g-silencio">traz<b id="g-traz-n">—</b></li><li id="g-passa" class="g-silencio">passa<b id="g-passa-n">—</b></li></ol>
       <p class="nota travessia-nota" id="travessiaLinha">Travessia: por ler.</p>
       <p class="nota travessia-nota" id="travessiaQuem">Quem pede: por ler.</p>
+      <details class="gaveta"><summary>Como se lê o barro</summary>
+        <p class="nota"><strong>As dedadas.</strong> Funda: pelo menos um. Relevo: nenhum. Liso: por ler. Cada dia começa em cima, às 0h, 8h e 16h UTC. Robôs conhecidos não contam.</p>
+        <p class="nota"><strong>A rede.</strong> Verdes leem a presença; laranja leem o sustento. A respirar: vivo. Cova: zero. Liso: por ler. O laranja só acende com receita externa confirmada.</p>
+        <p class="nota"><strong>O enxame.</strong> Cada átomo é uma origem, não uma pessoa. Verde: passou. Aro laranja: chegou à porta paga, sem pagar. O centro só acende com um pagamento de fora confirmado. O número e a cor são lidos; o movimento é desenho. Carrega no barro: os átomos cedem ao dedo e voltam, e a conta não muda.</p>
+        <p class="nota"><strong>As células.</strong> Cada célula é uma obra da 0001sensations; o ORO está ao centro. Os átomos passam, as células ficam. Verde: já recebeu resposta, quase sempre da ORA. Aro laranja: alguém de fora a pagou. Centro azul: alguém de fora a aplicou, com prova aceite por outra mão. Cova: ainda nada.</p>
+      </details>
       <details class="gaveta"><summary>As medidas</summary>
       <p class="nota travessia-nota" id="travessiaDirecta">Porta directa: por ler.</p>
       <div class="medidas">
@@ -383,15 +385,16 @@ body.motion-paused .rede i{animation:none!important}
     <section class="wrap secao" id="sustento" aria-labelledby="sustento-titulo">
       <h2 id="sustento-titulo">O <em>sustento.</em></h2>
       <div class="medidas">
-          <article class="laranja"><span class="eyebrow">RECEITA EXTERNA REPORTADA</span><strong><span id="revenue">—</span> <small>USDC</small></strong><p>Segundo a contabilidade pública. O património e os testes ficam separados.</p><a href="/sustento.html">Contabilidade aberta ↗</a></article>
+          <article class="laranja"><span class="eyebrow">CHEGOU DE FORA</span><strong><span id="revenue">—</span> <small>USDC</small></strong><p id="graoLinha">O que chegou: por ler.</p><p class="nota">Só conta o que alguém de fora pagou, visto na rede Base.</p><a href="/sustento.html">Contabilidade aberta ↗</a></article>
+          <article class="laranja"><span class="eyebrow">PREVISÃO DO GRÃO</span><strong id="graoPrevisao">—</strong><p id="graoRegra">A previsão: por ler.</p><p class="nota" id="graoProva">As previsões conferidas: por ler.</p></article>
       </div>
       <p class="fontes"><span id="treasuryStatus">Contabilidade: por consultar.</span></p>
-      <p>O sustento ganha prova.</p>
       <p class="portas"><a class="botao" href="/caixa.html">Falar</a><a class="botao laranja-botao" href="#licenses">Levar a obra</a></p>
       <p class="escolhida">Obra escolhida <strong id="selectedWork">Por consultar</strong> <a href="#obra">Mudar obra ↓</a></p>
       <div class="licencas" id="licenses"><p>Os preços e os direitos aparecerão depois de consultar o catálogo. <a href="/licenca">Ler o catálogo público ↗</a></p></div>
       <p class="nota larga">As licenças usam USDC na rede Base e o protocolo x402. “Abrir pedido x402” apresenta o pedido técnico a uma carteira ou agente compatível; não efetua uma compra nesta página. A fotografia é entregue por uma ligação temporária; o reacesso exige uma licença válida e autenticação da carteira. A licença não transfere a obra física nem um NFT.</p>
       <div class="campo"><div><h3>Campo</h3><p>Pagamento com carteira e confirmação antes de pagar.</p></div><a class="botao" href="/pagar-teste.html">Ver a oferta Campo ↗</a></div>
+      <p class="ligacoes"><a href="/gas/eco">Gás da Base, amostra grátis ↗</a><a href="/comprar.html">Como pagar uma leitura ↗</a></p>
       <p class="ligacoes"><a href="/oro.html">ORO ↗</a><a href="/dia-de-barro.html">Um dia de barro ↗</a><a href="/obras.html">As 107 no barro ↗</a></p>
     </section>
 
@@ -1099,7 +1102,7 @@ body.motion-paused .rede i{animation:none!important}
         return { classe: 's-' + x.estado, texto: x.nome + ' · ' + (x.estado === 'desconhecido' ? 'não lido' : PALAVRA[x.estado] + ', há ' + idadeHumana(x.idade) + ' (limite ' + limiteHumano(x.limite_atraso) + ')') };
       });
     }
-    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + s.usdc + ' USDC de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
+    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
     return { presenca: linhaP, sinais: itens, sustento: linhaS, sustento_classe: s && s.estado === 'externo' ? 's-externo' : 's-neutro' };
   }
   function escrever(raiz, t) {
@@ -1516,7 +1519,7 @@ body.motion-paused .rede i{animation:none!important}
     else if (!fresca) linha = 'A rede dorme: a última batida é antiga.';
     else {
       var vivos = pecas.filter(function (p) { return p.estado === 'vivo'; }).length, min = Math.max(0, Math.floor(idade / 60000));
-      linha = vivos + ' de 3 verdes acordados. Calor: ' + (usdc === null ? 'por ler' : usdc > 0 ? 'aceso, ' + usdc + ' USDC de fora' : 'por acender') + '. Batida ' + (min ? 'há ' + min + ' min.' : 'agora mesmo.');
+      linha = vivos + ' de 3 verdes acordados. Calor: ' + (usdc === null ? 'por ler' : usdc > 0 ? 'aceso, ' + String(usdc).replace('.', ',') + ' USDC de fora' : 'por acender') + '. Batida ' + (min ? 'há ' + min + ' min.' : 'agora mesmo.');
     }
     return { pecas: pecas, linha: linha };
   }
@@ -1550,6 +1553,71 @@ body.motion-paused .rede i{animation:none!important}
     doc.addEventListener('visibilitychange', ler);
   }
   return { rede: rede, mostrar: mostrar, ligar: ligar, VISTA: VISTA };
+});
+</script>
+<script>
+/* ORUM · o grão: o que veio de fora e a previsão do dia, lidos da vista pública ora_grao_publico.
+   Conta só pagamentos externos confirmados na cadeia, em todas as portas. Zero lido é zero; sem leitura é «por ler»; por classificar não é sustento.
+   A previsão é escrita antes de o dia começar e não se altera. Não paga, não guarda nada, não prova procura.
+   Verificador: scripts/verify-grao.mjs. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api; else { root.ORUMGrao = api; if (typeof document !== 'undefined') api.ligar(root); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  var VISTA = 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_grao_publico?limit=1';
+  var CHAVE_PUBLICA = 'sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb'; // a chave publicável do projecto; só lê vistas públicas
+  var VELHA = 15 * 60000, DIA = 86400000;
+  function conta(x) { return typeof x === 'number' && isFinite(x) && x >= 0 && Math.floor(x) === x; }
+  function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+  function dataDe(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
+  function percento(p) { var v = Math.round(p * 1000) / 10; return String(v).replace('.', ',') + '%'; }
+  var POR_LER = { valor: '—', linha: 'O que chegou: por ler.', previsao: '—', regra: 'A previsão: por ler.', prova: 'As previsões conferidas: por ler.' };
+
+  function grao(g, agoraMs) {
+    var t = g ? Date.parse(g.lido_em) : NaN;
+    if (!(agoraMs - t <= VELHA && agoraMs - t >= -VELHA)) return POR_LER;
+    var r = { valor: POR_LER.valor, linha: POR_LER.linha, previsao: POR_LER.previsao, regra: POR_LER.regra, prova: POR_LER.prova };
+    if ([g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].every(conta)) {
+      r.linha = (g.pagamentos_externos === 0 ? 'Ainda nada de fora.' : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
+        (typeof g.primeiro_em === 'string' && isFinite(Date.parse(g.primeiro_em)) ? ' O primeiro grão chegou a ' + dataDe(g.primeiro_em) + '.' : '')) +
+        (g.por_classificar ? ' ' + plural(g.por_classificar, 'entrada espera', 'entradas esperam') + ' confirmação.' : '') +
+        ' ' + plural(g.pagamentos_internos, 'teste nosso', 'testes nossos') + ' à parte.';
+    }
+    if (typeof g.usdc_externo === 'number' && isFinite(g.usdc_externo) && g.usdc_externo >= 0) r.valor = String(Math.round(g.usdc_externo * 1e6) / 1e6).replace('.', ',');
+    var p = g.previsao, inicio = p ? Date.parse(p.dia + 'T00:00:00Z') : NaN;
+    // só vale a previsão do dia que corre ou do seguinte, escrita antes de ele começar
+    if (p && isFinite(inicio) && p.probabilidade > 0 && p.probabilidade < 1 && Date.parse(p.registado_em) < inicio && agoraMs < inicio + DIA && inicio - agoraMs <= DIA && conta(p.dias_lidos) && conta(p.dias_com_grao)) {
+      r.previsao = percento(p.probabilidade);
+      r.regra = (inicio > agoraMs ? 'Amanhã, ' : 'Hoje, ') + dataDe(p.dia) + ': a hipótese de chegar um pagamento de fora. Houve grão em ' + p.dias_com_grao + ' dos últimos ' + p.dias_lidos + ' dias.';
+    }
+    var c = g.prova;
+    if (c && conta(c.conferidas) && conta(c.com_grao)) {
+      r.prova = c.conferidas === 0 ? 'Nenhuma previsão conferida ainda.' : plural(c.conferidas, 'previsão conferida', 'previsões conferidas') + ', ' + c.com_grao + ' com grão.' +
+        (typeof c.brier === 'number' && typeof c.brier_sempre_zero === 'number' ? ' Erro ' + String(c.brier).replace('.', ',') + '; dizer sempre «nada» daria ' + String(c.brier_sempre_zero).replace('.', ',') + '.' : '');
+    }
+    return r;
+  }
+  function mostrar(doc, r) {
+    [['graoValor', r.valor], ['graoLinha', r.linha], ['graoPrevisao', r.previsao], ['graoRegra', r.regra], ['graoProva', r.prova]].forEach(function (x) {
+      var e = doc.getElementById(x[0]); if (e && e.textContent !== x[1]) e.textContent = x[1];
+    });
+  }
+  function ligar(janela) {
+    var doc = janela.document, ultimo = null;
+    function pintar() { mostrar(doc, grao(ultimo, janela.Date.now())); }
+    function ler() {
+      if (doc.hidden) return;
+      janela.fetch(VISTA, { headers: { apikey: CHAVE_PUBLICA }, cache: 'no-store', credentials: 'omit' })
+        .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+        .then(function (j) { if (Array.isArray(j) && j[0]) ultimo = j[0]; pintar(); })
+        .catch(pintar);
+    }
+    pintar(); ler();
+    janela.setInterval(ler, 120000); janela.setInterval(pintar, 60000);
+    doc.addEventListener('visibilitychange', ler);
+  }
+  return { grao: grao, mostrar: mostrar, ligar: ligar, VISTA: VISTA };
 });
 </script>
 <script>

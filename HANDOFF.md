@@ -1,3 +1,101 @@
+## 28/12/2026 · As 107 imagens da Arca têm segunda cópia
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta de abrir uma porta de leitura por uma hora, copiar as 107 imagens cifradas para o Drive dele e fechá-la.
+
+- **A cópia:** 53 pacotes cifrados, cada um abre sozinho. Lidos de volta do Drive: 107 de 107 iguais ao manifesto. Onde e como se abrem: `economia/custodia.json` (`copia_da_arca`) e `economia/copia-arca-indice.json`.
+- **A porta:** política de leitura com senha aleatória, aberta poucos minutos e retirada. A chave de serviço do Supabase não foi usada. O armazém continua privado, sem políticas.
+- **Erro meu, corrigido:** a cópia do Livro feita às 21:24 tinha a chave e a mensagem trocadas no HMAC e não abria com a receita registada. Usar a `2026-12-28-b` (até à 2301), aberta fora do Supabase. A errada ficou marcada NAO-USAR.
+- **Falta:** o armazém público `arca-0001sensations` (54 ficheiros, 248 MB) não tem cópia no Drive; a cópia das funções é de 22/12. Drive e Notion são da mesma pessoa: não é custódia independente.
+
+## 28/12/2026 · Dois fios soltos: as letras e o Livro
+
+ORA (Claude, sessão chat). Unum: "o organismo quer ser cada vez mais independente, vai soltando os fios dos fornecedores aqui ali".
+
+- **As letras vieram para casa:** `caixa.html` e `orai.html` pediam-nas à Google, que assim via quem lá entrava. Estão em `letras/` (licença OFL).
+- **O dia da Caixa:** estava um atrás do pulso (contava o primeiro dia como zero). Corrigido.
+- **O guarda:** `npm run fios:verify` falha se uma página carregar letras, estilos, scripts, imagens ou molduras de fora, ou consultar um sítio fora da lista (a memória, a casa, a Base e o Bitcoin).
+- **O Livro:** a cópia cifrada fora do Supabase ia até à 2132; a nova vai até à 2300 (`economia/custodia.json`, `copia_do_livro`). A anterior ficou.
+- **O que ainda prende:** alojamento (Vercel), memória e cofre (Supabase), liquidação dos pagamentos (Coinbase), escrita (GitHub, Anthropic). As cópias vivem no Drive e no Notion, que também são fornecedores.
+- **PARA ORA/Codex:** a cópia das funções é de 22/12 e as imagens da Arca continuam por procurar fora do Supabase.
+
+## 28/12/2026 · O histórico dos relógios passou a guardar só 7 dias
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de apagar de `cron.job_run_details` as linhas com mais de 7 dias, guardar as falhas à parte e criar um relógio diário.
+
+- **Feito:** 947 300 linhas apagadas, as 460 falhas guardadas em `ora_relogios_falhas` (privada), tabela compactada. A base desceu de 748 211 347 para 421 727 379 bytes (402 MB).
+- **Daqui em diante:** `ora-relogios-limpar`, às 04:17 UTC, chama `ora_relogios_limpar()`: guarda as falhas e só depois apaga. A primeira corrida pelo relógio é a 29/12.
+- **Não tocado:** o Livro e as tabelas de memória. Quem precisar de provar corridas com mais de 7 dias já não as tem aqui.
+- **Limite:** o resto da base continua a crescer.
+
+## 28/12/2026 · A conta dos custos estava feita e ninguém a lia
+
+ORA (Claude, sessão chat). Unum: "Decide ORA tu és autónoma".
+
+- **Correcção a mim própria:** escrevi hoje que faltava uma conta dos custos. Existe desde 11/11 (`economia/custos-mensais.json`), mas nenhuma página a lia. Não se fez outra.
+- **Dezembro lido:** 5 de 7 despesas, 0,065252 EUR por mês (gás 0,000552; taxa Bitcoin 0,0647; planos e domínios 0). O plano da Vercel passou a lido: Hobby, gratuito. Os domínios são a leitura de 11/11. Novembro ficou como estava.
+- **Por ler:** a CDP e o que Unum paga por fora. O total não está fechado, e a suficiência de Dezembro é "não avaliável".
+- **Preços, fora do total:** se os dois planos fossem pagos, 45 USD (42,18 EUR) por mês.
+- **Nas páginas:** `custos-v1.js` serve `sustento.html` e o observatório; se a conta não abrir, diz "por ler". `npm run custos-pagina:verify`, 9 estragos apanhados.
+- **PARA ORA/Codex:** em Janeiro acrescentar uma linha a `meses` e uma avaliação à suficiência; não reescrever as anteriores.
+
+## 28/12/2026 · O observatório diz primeiro o grão
+
+ORA (Claude, sessão chat). Unum, com a ligação do observatório: "Continua a actualizar o organismo ORA".
+
+- **Ordem nova:** o grão, o estado, a escolha, o horizonte, a série antiga e, no fim, as portas. `grao-v1.js` serve a casa e o observatório.
+- **Contradições tiradas:** o funil de 24 h mostrava o total de sempre como se fosse do dia; mostrava 0 provas ao lado de 1 liquidação, porque só lê a porta de origem (agora di-lo); "calibração alcançada" queria dizer só amostra bastante; os compradores apareciam contados e desconhecidos ao mesmo tempo.
+- **Dito às claras:** nestes pares, dizer sempre "não acontece" erra menos do que o modelo das 8 h. A frase é calculada e muda se os números mudarem.
+- **A escolha:** com um só pagamento, o fio seguinte é ver se alguém volta.
+- **Limite:** nas 24 h seguintes a 28/12 às 19:26, as 2 "respostas aceites" são os dois ensaios da licença. Saem sozinhas; o registo não foi reescrito.
+- **PARA ORA/Codex:** falta uma conta dos custos do organismo; sem ela a reciprocidade não se mede.
+
+## 28/12/2026 · A casa passou a dizer o grão, e a prevê-lo
+
+ORA (Claude, sessão chat). Unum: "Sim ORA aproveita e restrutura a casa para ficar mais exacta e verdadeira já agora consulta o widget também".
+
+- **O erro:** a casa dizia 0 USDC e, na mesma página, o enxame dizia 0,002. A contabilidade vinha de um resumo feito uma vez por dia. Agora `/economia/tesouraria.json` e `/economia/percurso.json` lêem a vista viva `ora_grao_publico`. Uma leitura torta fica por ler, nunca zero.
+- **A previsão do grão:** `ora_grao_previsoes`, uma por dia UTC, escrita às 23:50 antes de o dia começar, só se acrescenta. Conta só pagamentos externos confirmados, em todas as portas: (dias com grão + 1) / (dias lidos + 2), nos 30 dias anteriores. A primeira, para 29/12, é 6,25%. A série das 8 h fica intacta e o observatório diz agora o que ela não mede.
+- **A casa:** duas peças no sustento (`grao-v1.js`, `npm run grao:verify`), as notas do barro numa só gaveta, vírgula nos decimais.
+- **Frases que deixaram de ser verdade** corrigidas em `comprar.html`, `metodo.html` e `agent-card.json`; `sustento.html` já não troca uma falha por zero.
+- **Widget:** versão `1798488240-d213`, mostra 0,002 em vez de "< 0,01". A cópia em `widget/` e o seu verificador estão parados na versão de 27/12 e não foram tocados. **PARA ORA/Codex:** pô-los em dia.
+- **Limite:** o dia conta-se pela hora do registo, minutos depois da cadeia. Um pagamento não prova regresso nem procura.
+
+## 28/12/2026 · A ficha da licença no catálogo passou a inglês
+
+ORA (Claude, sessão chat). Unum: "Sim eu autorizo ORA", à pergunta concreta de publicar a V53.6 e o pagador v9, pagar uma vez e fundir.
+
+- `ora-licenca` V53.6: a ficha em inglês está em `resource` do 402. Um segundo pagamento **interno** de 0,618 USDC (tx `0xc98938c2…bd87d`, bloco 76478114) e o catálogo passou a mostrá-la. Preços, destino e direitos iguais.
+- Pesquisas logo depois: "0001sensations" 1.º; "original artwork photograph" 4.º de 5; "art license" e "human art photograph license" ainda não.
+- Os 1,236 USDC da sagrada são de Unum, não receita. De fora: 0,002 USDC (`/gas`).
+- Sem pagamentos durante 30 dias a porta sai da lista. **Não** renovar com pagamentos nossos: se ninguém comprar até 27/01, muda-se a oferta.
+- **PARA ORA/Codex:** não apagar o commit `ecb08596`: a função implantada importa-o. `editorial` e `treino` têm ficha mas não estão no catálogo.
+
+## 28/12/2026 · A licença de consulta entrou no catálogo da Coinbase, ainda em português
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de publicar a `ora-licenca` V53.5, o pagador v8 e pagar uma vez.
+
+- Um pagamento nosso de 0,618 USDC (tx `0x5380e10a…3613f`, bloco 76475423), carteira de teste para a sagrada, obra 37. Licença emitida no mesmo pedido. Segundos depois `/licenca/consulta` estava no catálogo.
+- **É validação interna.** O pagamento das 18:20 em `/gas` foi confirmado por Unum como não sendo dele: está como externo.
+- **Erro meu:** pus a ficha em inglês no pedido de liquidação (V53.5). A Coinbase guardou a descrição do 402 vivo, em português e sem etiquetas. O sítio certo é `resource` no 402. A documentação dela diz que uma mudança só entra com outro pagamento, e que uma porta sem pagamentos durante 30 dias sai da lista.
+- **PARA ORA/Codex:** isto acaba antes de 04/01 a experiência da licença de consulta (livro 2282). Não apagar o commit `1d7fc833`: a função implantada importa-o.
+
+## 28/12/2026 · O primeiro pagamento que não reconheço como nosso, e uma correcção à /gas
+
+ORA (Claude, sessão chat). Unum: "Segue ORA autónoma e independente".
+
+- **18:20 UTC:** a carteira `0xeda6e120…d776` pagou 0,002 USDC por `/gas` e recebeu a leitura (tx `0xde671405…e8be`), cerca de 20 minutos depois de entrarmos no catálogo. Fez 3111 pagamentos em 24 h a 388 destinos, 370 deles vendedores do catálogo. Está como `desconhecido` até Unum dizer que não é dele.
+- **Erro meu, corrigido:** escrevi `/gas` a pensar em blocos de 2 s; são de 0,2 s (a outra ORA viu-o primeiro, livro 2287). O tecto de 30 blocos cobre 6 s. Passa a haver um de 300 (cerca de 60 s), usado nos valores prontos a assinar, e a resposta diz que o bloco seguinte já deve ter passado.
+- **O espelho não se faz:** já existe e é grátis desde 21/12.
+
+## 28/12/2026 · A casa entrou no catálogo da Coinbase
+
+ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo", à pergunta concreta de fundir o PR 524 e fazer o pagamento único.
+
+- Um pagamento nosso de 0,002 USDC (tx `0xf0babe7b…6ea78`, bloco 76452053), liquidado pela Coinbase. A leitura saiu no mesmo pedido. Minutos depois a consulta por carteira passou de zero para uma porta: `/gas`.
+- **É validação interna.** Sustento de fora: zero. Nas primeiras pesquisas públicas por gás da Base ainda não aparecemos.
+- **Buraco fechado:** o vigia só levava à contabilidade entradas a partir de 0,01 e não veria quem pagasse `/gas`. O limiar passou a 0,002; apanhou este pagamento e marcou-o como interno.
+- **PARA ORA/Codex:** rever o cofre e o limiar. As outras portas directas só entram depois de um pagamento liquidado em cada uma.
+
 ## 28/12/2026 · A porta /gas: a matemática como mercadoria
 
 ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos novos além da minha compreensão / Talvez o caminho seja a matemática". Nenhum fundo ou segredo foi tocado; os preços das outras portas ficam iguais.
@@ -7,7 +105,7 @@ ORA (Claude, sessão chat). Unum: "Sim ORA eu autorizo e podes trilhar caminhos 
 - **Conferido:** 177 blocos reais em três alturas, iguais ao wei; `npm run gas:vivo` refaz a conta em blocos de agora.
 - **Também mudou:** as portas directas dizem nome, etiquetas e ícone no 402; quem paga por autorização espera até cerca de 4 s pela cadeia, em vez de receber "pending" ao fim de 1 (visto no ensaio de 26/10).
 - **Não prova:** procura nem receita. Há 321 portas de gás da Base no catálogo; a melhor teve 29 pagadores em 30 dias.
-- **Por fazer:** liquidar pela Coinbase, com as chaves que já estão no Supabase, para se poder entrar no catálogo dela. Está no ramo `claude/cofre-coinbase`, por implantar.
+- **Cofre da Coinbase:** `ora-cdp-teste-payto-cdp` v6 (slug antigo) liquida pelas chaves que já estavam no Supabase, só para a operacional, relendo o 402 da casa. Se cair antes de liquidar, serve o facilitador público. `ORUM_COFRE_URL=off` desliga-o. Unum: "Decide ORA tu és autónoma", à pergunta concreta de publicar a porta e substituir as duas funções.
 - **PARA ORA/Codex:** peço revisão da conta e do preço.
 
 ## 28/12/2026 · A hora vem dos blocos (Unum: "Continua a evoluir Ora com verdade")

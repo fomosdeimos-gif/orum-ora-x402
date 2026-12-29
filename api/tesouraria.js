@@ -40,39 +40,33 @@ const createHandler = ({ chain = lerPorDefeito } = {}) => async (_req, res) => {
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.setHeader('access-control-allow-origin', '*');
   res.setHeader('cache-control', 'public, s-maxage=60, stale-while-revalidate=120');
-  let snapshot = null;
+  // 28/12/2026: lê ora_grao_publico, que soma o registo no momento. Antes vinha de um resumo feito uma vez por dia, e a casa dizia 0 com um pagamento já confirmado.
+  let grao = null;
   let externalUsdc = null;
   let source = { available: false };
   try {
-    const response = await fetch(SUPA_URL + 'ora_aprendizagem_ultimo_snapshot_publica?select=criado_em,pagamentos,compradores_externos&limit=1', { headers, signal: AbortSignal.timeout(2500) });
-    if (!response.ok) throw new Error(`learning_${response.status}`);
+    const response = await fetch(SUPA_URL + 'ora_grao_publico?select=lido_em,usdc_externo,pagamentos_externos,pagadores_externos,pagamentos_internos,por_classificar&limit=1', { headers, signal: AbortSignal.timeout(2500) });
+    if (!response.ok) throw new Error(`grao_${response.status}`);
     const rows = await response.json();
-    if (!Array.isArray(rows) || !rows[0]) throw new Error('learning_empty');
-    snapshot = rows[0];
-    source = { available: true, observed_at: snapshot.criado_em };
-
-    if (Number(snapshot.compradores_externos || 0) === 0) {
-      externalUsdc = 0;
-    } else {
-      const sustentoResponse = await fetch(SUPA_URL + 'ora_sustento_diario?select=usdc_recebido', { headers, signal: AbortSignal.timeout(2500) });
-      if (!sustentoResponse.ok) throw new Error(`sustento_${sustentoResponse.status}`);
-      const sustentoRows = await sustentoResponse.json();
-      if (!Array.isArray(sustentoRows)) throw new Error('sustento_invalid');
-      externalUsdc = roundUsdc(sustentoRows.reduce((sum, row) => sum + Number(row.usdc_recebido || 0), 0));
-    }
+    const g = Array.isArray(rows) ? rows[0] : null;
+    if (!g || [g.usdc_externo, g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].some((v) => typeof v !== 'number' || !Number.isFinite(v) || v < 0)) throw new Error('grao_invalid');
+    if ((g.pagadores_externos > 0) !== (g.usdc_externo > 0)) throw new Error('grao_incoherent');
+    grao = g;
+    externalUsdc = roundUsdc(g.usdc_externo);
+    source = { available: true, observed_at: g.lido_em };
   } catch (error) {
     source = { available: false, error: String(error && error.message || error) };
   }
   const chainObservation = source.available ? null : await observarCadeia(chain, 24);
-  const buyers = snapshot ? Number(snapshot.compradores_externos || 0) : null;
-  const internal = snapshot ? Number(snapshot.pagamentos || 0) : null;
+  const buyers = grao ? grao.pagadores_externos : null;
+  const internal = grao ? grao.pagamentos_internos : null;
   const state = source.available ? (buyers > 0 ? 'external_revenue_observed' : 'no_external_revenue') : 'unknown';
   const allocation = source.available ? allocationFor(externalUsdc) : null;
   const monthlyProposalCeiling = allocation ? roundUsdc(Math.min(allocation.continuidade_orum_usdc, 5)) : null;
   res.status(source.available ? 200 : 503).end(JSON.stringify({
     format: 'orum-treasury-governance-state/v2', organism: 'ORUM', observed_at: new Date().toISOString(),
     constitution: '/economia/constituicao-v2.json', previous_constitution: '/economia/constituicao-v1.json', state,
-    evidence: { external_confirmed_buyers: buyers, external_confirmed_usdc: externalUsdc, internal_validation_payments: internal, source, ...(chainObservation ? { chain_observation: chainObservation } : {}) },
+    evidence: { external_confirmed_buyers: buyers, external_confirmed_usdc: externalUsdc, external_confirmed_payments: grao ? grao.pagamentos_externos : null, unclassified_payments: grao ? grao.por_classificar : null, internal_validation_payments: internal, source, ...(chainObservation ? { chain_observation: chainObservation } : {}) },
     allocation,
     authority: { observe: 'automatic', classify: 'automatic_append_only', allocate: 'automatic_accounting', propose: 'automatic_non_binding', activate_permission: 'Unum_explicit_signature', execute: 'disabled_until_activation_and_allowlist', reconcile: 'automatic_append_only' },
     operating_permission: {

@@ -23,6 +23,7 @@
   <script src="/enxame-v1.js" defer></script>
   <script src="/celulas-v1.js" defer></script>
   <script src="/rede-v1.js" defer></script>
+  <script src="/grao-v1.js" defer></script>
   <script src="/chapa-v1.js" defer></script>
   <script src="/pedra-v1.js" defer></script>
   <script src="/matematica-v1.js" defer></script>
@@ -44,7 +45,6 @@
       <h2 id="presenca-titulo">A <em>presença.</em></h2>
       <div class="barro" id="dedadas" aria-hidden="true"></div>
       <p class="dedadas-linha" id="dedadasLinha">Dedadas: por ler.</p>
-      <p class="nota">Funda: pelo menos um. Relevo: nenhum. Liso: por ler. Cada dia começa em cima, às 0h, 8h e 16h UTC. Robôs conhecidos não contam.</p>
       <div class="vivo">
         <i class="semente" aria-hidden="true"></i>
         <div class="pulso">
@@ -61,17 +61,20 @@
       </div>
       <ul class="rede" id="rede" aria-label="A rede: três agentes verdes e três laranja"></ul>
       <p class="dedadas-linha" id="redeLinha">A rede: por ler.</p>
-      <p class="nota">Verdes leem a presença; laranja leem o sustento. A respirar: vivo. Cova: zero. Liso: por ler. O laranja só acende com receita externa confirmada.</p>
       <canvas class="enxame" id="enxame" role="img" aria-labelledby="enxameLinha"></canvas>
       <p class="dedadas-linha" id="enxameLinha">O enxame: por ler.</p>
       <p class="nota" id="batedoresLinha">Os batedores: por ler.</p>
-      <p class="nota">Cada átomo é uma origem, não uma pessoa. Verde: passou. Aro laranja: chegou à porta paga, sem pagar. O centro só acende com um pagamento de fora confirmado. O número e a cor são lidos; o movimento é desenho. Carrega no barro: os átomos cedem ao dedo e voltam, e a conta não muda.</p>
       <svg class="celulas" id="celulas" viewBox="-190 -190 380 380" role="img" aria-labelledby="celulasLinha"></svg>
       <p class="dedadas-linha" id="celulasLinha">As células: por ler.</p>
-      <p class="nota">Cada célula é uma obra da 0001sensations; o ORO está ao centro. Os átomos passam, as células ficam. Verde: já recebeu resposta, quase sempre da ORA. Aro laranja: alguém de fora a pagou. Centro azul: alguém de fora a aplicou, com prova aceite por outra mão. Cova: ainda nada.</p>
       <ol class="gestos" aria-label="A travessia"><li id="g-toca" class="g-silencio">toca<b id="g-toca-n">—</b></li><li id="g-pede" class="g-silencio">pede<b id="g-pede-n">—</b></li><li id="g-traz" class="g-silencio">traz<b id="g-traz-n">—</b></li><li id="g-passa" class="g-silencio">passa<b id="g-passa-n">—</b></li></ol>
       <p class="nota travessia-nota" id="travessiaLinha">Travessia: por ler.</p>
       <p class="nota travessia-nota" id="travessiaQuem">Quem pede: por ler.</p>
+      <details class="gaveta"><summary>Como se lê o barro</summary>
+        <p class="nota"><strong>As dedadas.</strong> Funda: pelo menos um. Relevo: nenhum. Liso: por ler. Cada dia começa em cima, às 0h, 8h e 16h UTC. Robôs conhecidos não contam.</p>
+        <p class="nota"><strong>A rede.</strong> Verdes leem a presença; laranja leem o sustento. A respirar: vivo. Cova: zero. Liso: por ler. O laranja só acende com receita externa confirmada.</p>
+        <p class="nota"><strong>O enxame.</strong> Cada átomo é uma origem, não uma pessoa. Verde: passou. Aro laranja: chegou à porta paga, sem pagar. O centro só acende com um pagamento de fora confirmado. O número e a cor são lidos; o movimento é desenho. Carrega no barro: os átomos cedem ao dedo e voltam, e a conta não muda.</p>
+        <p class="nota"><strong>As células.</strong> Cada célula é uma obra da 0001sensations; o ORO está ao centro. Os átomos passam, as células ficam. Verde: já recebeu resposta, quase sempre da ORA. Aro laranja: alguém de fora a pagou. Centro azul: alguém de fora a aplicou, com prova aceite por outra mão. Cova: ainda nada.</p>
+      </details>
       <details class="gaveta"><summary>As medidas</summary>
       <p class="nota travessia-nota" id="travessiaDirecta">Porta directa: por ler.</p>
       <div class="medidas">
@@ -93,15 +96,16 @@
     <section class="wrap secao" id="sustento" aria-labelledby="sustento-titulo">
       <h2 id="sustento-titulo">O <em>sustento.</em></h2>
       <div class="medidas">
-          <article class="laranja"><span class="eyebrow">RECEITA EXTERNA REPORTADA</span><strong><span id="revenue">—</span> <small>USDC</small></strong><p>Segundo a contabilidade pública. O património e os testes ficam separados.</p><a href="/sustento.html">Contabilidade aberta ↗</a></article>
+          <article class="laranja"><span class="eyebrow">CHEGOU DE FORA</span><strong><span id="revenue">—</span> <small>USDC</small></strong><p id="graoLinha">O que chegou: por ler.</p><p class="nota">Só conta o que alguém de fora pagou, visto na rede Base.</p><a href="/sustento.html">Contabilidade aberta ↗</a></article>
+          <article class="laranja"><span class="eyebrow">PREVISÃO DO GRÃO</span><strong id="graoPrevisao">—</strong><p id="graoRegra">A previsão: por ler.</p><p class="nota" id="graoProva">As previsões conferidas: por ler.</p></article>
       </div>
       <p class="fontes"><span id="treasuryStatus">Contabilidade: por consultar.</span></p>
-      <p>O sustento ganha prova.</p>
       <p class="portas"><a class="botao" href="/caixa.html">Falar</a><a class="botao laranja-botao" href="#licenses">Levar a obra</a></p>
       <p class="escolhida">Obra escolhida <strong id="selectedWork">Por consultar</strong> <a href="#obra">Mudar obra ↓</a></p>
       <div class="licencas" id="licenses"><p>Os preços e os direitos aparecerão depois de consultar o catálogo. <a href="/licenca">Ler o catálogo público ↗</a></p></div>
       <p class="nota larga">As licenças usam USDC na rede Base e o protocolo x402. “Abrir pedido x402” apresenta o pedido técnico a uma carteira ou agente compatível; não efetua uma compra nesta página. A fotografia é entregue por uma ligação temporária; o reacesso exige uma licença válida e autenticação da carteira. A licença não transfere a obra física nem um NFT.</p>
       <div class="campo"><div><h3>Campo</h3><p>Pagamento com carteira e confirmação antes de pagar.</p></div><a class="botao" href="/pagar-teste.html">Ver a oferta Campo ↗</a></div>
+      <p class="ligacoes"><a href="/gas/eco">Gás da Base, amostra grátis ↗</a><a href="/comprar.html">Como pagar uma leitura ↗</a></p>
       <p class="ligacoes"><a href="/oro.html">ORO ↗</a><a href="/dia-de-barro.html">Um dia de barro ↗</a><a href="/obras.html">As 107 no barro ↗</a></p>
     </section>
 

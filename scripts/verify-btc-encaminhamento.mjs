@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 process.env.ORUM_PEDIDOS = 'off'; // o registo de pedidos (api/_pedidos.js) adia res.end; tem o seu verificador (verify-pedidos-directos.mjs)
 const require = createRequire(import.meta.url);
 import { carteiraBtc } from './lib/assinar-teste.mjs';
+process.env.ORUM_COFRE_URL = 'off'; // o cofre da Coinbase tem a sua prova em gas:verify; aqui o mundo simulado só conhece a origem e o público
 const PAGADOR = carteiraBtc();
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const API = join(AQUI, '..', 'api');
