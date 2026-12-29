@@ -34,7 +34,7 @@
       {
         "nome": "orum_porta_btc_xprv_v1",
         "criado_em": "2026-12-28",
-        "porque": "chave da conta 1 da porta BTC, nascida no Postgres (livro 2264). Ainda não está na segunda cópia."
+        "porque": "chave da conta 1 da porta BTC, nascida no Postgres (livro 2264). Tem cópia cifrada própria desde 29/12/2026 no Google Drive de Unum, ORUM-porta-btc-chave-cifrada-2026-12-29.asc (sha256 52d54a4cd8235be00da5feb1b18e177db4983a486e3b320f60cfe57ea9446300, só o dono), com a frase-passe da segunda cópia. Lida de volta e decifrada no Postgres: igual ao cofre e dá a mesma xpub. Abri-la sem o Supabase não foi ensaiado."
       },
       {
         "nome": "orum_segunda_copia_frase_2026_10_20",

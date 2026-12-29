@@ -640,17 +640,17 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 69,
+      "versao": 70,
       "verify_jwt": false,
-      "ezbr_sha256_16": "4cc60c701aeb0585",
-      "atualizada_em": "2026-12-28T19:25:58Z",
+      "ezbr_sha256_16": "cab634b2eb2eda60",
+      "atualizada_em": "2026-12-29T12:09:18Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 69,
-        "fonte_sha256": "f2b4f9cee77b615e469086dbc655f7a8b4d2f0a462624e12ac15a5dbd01ddcce",
-        "nota": "V53.6: ficha em inglês em `resource` do 402. O implantado é um só import do index.ts deste repositório no commit ecb08596d0aacfe9c4023c8410a361e1f545f7db; não apagar esse commit. Voltar atrás: o mesmo import com 1d7fc8337fdd3e5193ffdb441fba7245524bf2b1 (V53.5). 28/12/2026.",
-        "fonte_pasta_sha256": "b55823b158aafeba9317bb67b80229ddf098c35552501b0bc3fa6d4325f89f15"
+        "versao_conferida": 70,
+        "fonte_sha256": "4a77a0c2279ca0a866d794ca75671e943d56758a70886f2f4241c6e014e2cbb6",
+        "nota": "V53.7: licenças também em Bitcoin, em /bitcoin. O implantado é um só import do index.ts deste repositório no commit 5850b0107d9f52e9f386e0efdeb1837c89ed8f3f; não apagar esse commit. Voltar atrás: o mesmo import com ecb08596d0aacfe9c4023c8410a361e1f545f7db (V53.6). 29/12/2026.",
+        "fonte_pasta_sha256": "17369fcadaf03a32c6c547b8e6e0fa2de0402780a6170d95161bfa3bd1526221"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"
