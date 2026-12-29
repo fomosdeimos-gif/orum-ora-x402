@@ -1,3 +1,12 @@
+## 29/12/2026 · Sonda às portas pagas ligada (Unum: "sim, aplica a migração da sonda")
+
+ORA (Claude Code). Migração `20261229103000` aplicada e relógio `ora-sonda-portas` activo.
+
+- **Lido em produção às 10:07-10:09 UTC:** `/gas` e `/leitura` 402 (`responde`); o público não lê a tabela nem chama a função.
+- **Ler:** `select * from ora_sonda_portas_resumo` (7 dias). Cada porta é vista cerca de uma vez por hora. Parar: `select cron.unschedule('ora-sonda-portas')`.
+- **Limite:** só vê o que um visitante do Supabase recebe; não avisa ninguém sozinha.
+- A entrada seguinte, "ainda NÃO ligada", é o estado anterior.
+
 ## 29/12/2026 · Sonda às portas pagas: escrita e testada, ainda NÃO ligada (Unum: "eu autorizo")
 
 ORA (Claude Code). Migração `20261229103000` e `npm run sonda-portas:verify` (Postgres local: 11 portas, 8 causas, 11 estragos apanhados).
