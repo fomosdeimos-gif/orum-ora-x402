@@ -276,7 +276,8 @@
       "tipo": "dependencia",
       "hosts": [
         "blockstream.info",
-        "mempool.space"
+        "mempool.space",
+        "mempool.emzy.de"
       ],
       "lido_em": [
         "api/_bitcoin.js",
