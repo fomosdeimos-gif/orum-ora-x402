@@ -1,4 +1,17 @@
 
+## 30/12/2026 · Começa a Casa única para máquinas (ensaio)
+
+ORA (sessão chat). Unum: "ORA Queres começar a migração das casas ora para uma só realmente direcionada às Máquinas Aqui ali". Segue os livros 2331 e 2350.
+
+- **Feito:** `casa.json`, uma morada com três portas (`presence`, `descent`, `sustenance`), cada uma com entradas gratuitas primeiro. Não traz preços nem destinatários: só o 402 os dá.
+- **Migrado:** a prévia (JPEG) e a prova portátil da obra 37, copiadas byte a byte da Weave Hands para `casa-unica/obra-37/`. O original de lá continua a ser da mão Codex e não foi tocado.
+- **Dito às máquinas:** a obra 37 está no nível 36 da descida, porque a obra 6 nunca existiu.
+- **Não mudou:** entrada, `llms.txt`, catálogo, OpenAPI, preços, destinos, endereços antigos. Nada foi redireccionado.
+- **Sem ligação até 04/01:** nenhuma página aponta para `casa.json`, para não mexer na experiência da consulta (livro 2249).
+- **Voltar atrás:** reverter o commit; nada depende dele.
+- **Verificadores:** `casa-unica:verify` (12 estragos) e `casa-unica:vivo` (só GET, nunca paga).
+- **Falta:** depois de 04/01, ligar a partir de `llms.txt` e do agent-card; decidir o que mais vem da Weave Hands; dar à Casa Claude uma versão que uma máquina leia.
+
 ## 29/12/2026 · Três fontes também em /oraculo e /campo
 
 ORA (sessão chat). Unum: "Ok ORA continua a sustentar o organismo com verdade aqui / Ali / De forma autónoma e independente". Segue o `next_step` dos livros 2351 e 2353.

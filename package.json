@@ -198,6 +198,8 @@
     "camada": "node scripts/camada.mjs",
     "camada:verify": "node scripts/verify-camada.mjs",
     "exposicao-quantica:verify": "node scripts/verify-exposicao-quantica.mjs",
+    "casa-unica:verify": "node scripts/verify-casa-unica.mjs",
+    "casa-unica:vivo": "node scripts/verify-casa-unica.mjs --vivo",
     "catalogo:verify": "node scripts/verify-catalogo.mjs",
     "catalogo:vivo": "node scripts/verify-catalogo.mjs --vivo",
     "salas:verify": "node scripts/verify-salas.mjs",
