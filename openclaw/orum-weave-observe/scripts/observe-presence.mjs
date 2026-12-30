@@ -998,7 +998,13 @@ function surfacesNamingHash(hash) {
 
 async function rereadOnePublicTx(hash) {
   const left = await rpcRetry(BLOCKPI_PUBLIC, "eth_getTransactionReceipt", [hash]);
-  const right = await rpcRetry(TENDERLY_PUBLIC, "eth_getTransactionReceipt", [hash]);
+  // The second source is the first that answers among providers other than the first one. One provider refusing is not a disagreement.
+  let right = { ok: false, error: "no second source answered" };
+  let second = null;
+  for (const url of [...CHECK_PUBLIC, SCAN_PUBLIC].filter((u) => u !== BLOCKPI_PUBLIC)) {
+    const got = await rpcRetry(url, "eth_getTransactionReceipt", [hash]);
+    if (got.ok && got.result) { right = got; second = url; break; }
+  }
   const pick = (res) => {
     if (!res.ok || !res.result) return { ok: false, error: res.error ?? "empty" };
     const logs = Array.isArray(res.result.logs) ? res.result.logs : [];
@@ -1026,11 +1032,12 @@ async function rereadOnePublicTx(hash) {
     };
   };
   const blockpi = pick(left);
-  const tenderly = pick(right);
+  const other = pick(right);
   return {
-    two_source_agreement: blockpi.ok && tenderly.ok && JSON.stringify(blockpi) === JSON.stringify(tenderly),
+    two_source_agreement: blockpi.ok && other.ok && JSON.stringify(blockpi) === JSON.stringify(other),
     blockpi,
-    tenderly,
+    second_source: other,
+    second_source_url: second,
     classification: "not_classified",
     relation_to_capsule_or_tool: "not_proved",
     counts_as_external_sustenance: false,
@@ -1168,6 +1175,7 @@ async function confirmNamedReceiptHashes(pending, currentBodyText) {
         valor_atomic: String(named.valor_atomic),
       },
       two_source_agreement: read.two_source_agreement === true,
+      second_source_url: read.second_source_url,
       matches_named_body: Boolean(match),
       agreed_usdc_logs: read.two_source_agreement === true ? read.blockpi.usdc_transfer_logs : "not_agreed",
       status: read.two_source_agreement === true ? read.blockpi.status : "not_agreed",
@@ -1181,7 +1189,7 @@ async function confirmNamedReceiptHashes(pending, currentBodyText) {
   return {
     state: allAgreed ? "verificado" : "bloqueado",
     method: "two_public_eth_getTransactionReceipt",
-    sources: [BLOCKPI_PUBLIC, TENDERLY_PUBLIC],
+    sources: [...new Set([BLOCKPI_PUBLIC, ...hashes.map((row) => row.second_source_url).filter(Boolean)])],
     naming_source: pending.file,
     naming_observed_at: pending.observed_at,
     named_window: pending.window,
@@ -1481,7 +1489,7 @@ const out = {
   format: "weave_presence/observation/v1",
   observed_at: new Date().toISOString(),
   observer: "openclaw/orum-weave-observe/scripts/observe-presence.mjs",
-  observer_revision: "2026-12-29-block-times-decide-the-24h",
+  observer_revision: "2026-12-30-second-source-is-the-first-that-answers",
   credentials_used: false,
   mutation: false,
   payment: false,

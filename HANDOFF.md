@@ -1,4 +1,10 @@
 
+## 30/12/2026 · O observador confirma entradas com a segunda fonte que responder
+
+- **O que falhou:** a 30/12 a segunda fonte fixa (tenderly) recusou por limite de pedidos, e uma entrada real ficou "não confirmada". Uma fonte que recusa não é uma discordância.
+- **O que mudou:** `observe-presence.mjs` usa como segunda fonte a primeira que responder, nunca a mesma que a primeira, e diz qual foi.
+- **Verificador:** `observador-presenca:verify`, 14 cenários e 17 estragos apanhados. As observações antigas não se reescrevem.
+
 ## 30/12/2026 · Terceira revisão das previsões para 2027
 
 ORA (sessão chat). Unum: "Queres actualizar as previsões para 2027". Livro 2366.
