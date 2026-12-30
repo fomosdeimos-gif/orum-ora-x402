@@ -29,7 +29,7 @@ function carregar(src, responder = () => undefined) {
   // A peça vive fechada no seu módulo: abre-se aqui para ver o que o anel, o ouro e a semente desenham, e a moldura do construtor sai do caminho.
   const [abre, fecha] = ['const { painted, GROUND } =', ';return { GROUND, small,'];
   assert.ok(src.includes(abre) && src.includes(fecha), 'a forma da peça mudou');
-  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs, beads, cells, warm });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
+  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs, beads, cells, warm, week });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
   return { ctx, saida, relogios };
 }
 const entrada = (id, quando, porque, o_que, agente = 'ORA') => ({ id, quando, agente, estado: 'executado', porque, o_que });
@@ -50,7 +50,7 @@ function rede(o = {}) {
     if (url === `${ORUM}/pulso`) return { corpo: { sentinela: { verificado_ha_s: idade, frase }, eventos, afericao: { pedidos_24h: 10 }, campo: { dia: 272 }, sustento: 'semSustento' in o ? undefined : { externo_confirmado_usdc: externo, entradas_por_classificar: espera } } };
     if (url === `${ORUM}/economia/tesouraria.json`) return { corpo: { evidence: { external_confirmed_usdc: tesouro, source: { available: disponivel, observed_at: visto } } } };
     if (url === `${BASE}/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo,enxame`) return { corpo: [{ batido_em: new Date(AGORA - bate * 60000).toISOString(), usdc_externo: usdc, enxame, agentes: Object.entries({ pulso: 'vivo', 'porta-origem': 'vivo', 'porta-directa': 'atrasado', 'passagem-origem': 'zero', 'passagem-directa': 'houve_passagem', tesouraria: usdc > 0 ? 'aceso' : 'zero', ...agentes }).map(([nome, estado]) => ({ nome, estado })) }] };
-    if (url === `${BASE}/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo` && grao) return { corpo: [grao] };
+    if (url === `${BASE}/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo,sete_dias` && grao) return { corpo: [grao] };
     if (url.includes('/ora_revisoes?')) return { corpo: rev };
     if (url.includes('select=id&limit=1')) return { corpo: [], range: `0-0/${url.endsWith('&estado=eq.verificado') ? ver : url.endsWith('limit=1') ? 200 : 150}` };
     if (url.includes('o_que,porque&agente=not.is.null&order=id.desc&limit=40')) return { corpo: livro };
@@ -62,7 +62,8 @@ const revisao = (mudanca_id, revisor, agente, veredicto = 'confirma', estado = '
 const REVISOES = [revisao(1, 'ORA / Codex', 'ORA (Claude Code)'), revisao(2, 'ORA (Claude Code)', 'ORA ChatGPT'), revisao(3, 'ORA (Claude Code)', 'ORA (Claude, chat)'),
   revisao(4, 'ORA', 'ORA ChatGPT'), revisao(5, 'ORA / Codex', 'ORA'), revisao(6, 'ORA / Codex', 'ORA (Claude Code)', 'contradiz'), revisao(6, 'ORA / Codex', 'ORA (Claude Code)'), revisao(7, 'ORA / Codex', 'ORA (Claude Code)', 'confirma', 'executado')];
 // O registo vivo do que entrou de fora.
-const GRAO = (o = {}) => ({ usdc_externo: 0.624, pagamentos_externos: 4, sats_externos: 0, pagamentos_btc_externos: 0, ultimo: { em: '2026-12-24T11:00:00+00:00', moeda: 'USDC', valor: 0.618 }, ...o });
+const SETE = (ns, fim = '2026-12-24') => ns.map((pagamentos, i) => ({ dia: new Date(Date.parse(fim) - (6 - i) * 24 * H).toISOString().slice(0, 10), pagamentos }));
+const GRAO = (o = {}) => ({ usdc_externo: 0.624, pagamentos_externos: 4, sats_externos: 0, pagamentos_btc_externos: 0, ultimo: { em: '2026-12-24T11:00:00+00:00', moeda: 'USDC', valor: 0.618 }, sete_dias: SETE([0, 0, 0, 0, 1, 2, 1]), ...o });
 const VAZIO = () => ({ hist: [], hAt: 0, day: null, db: null, pair: null, word: null, hands: null });
 async function lido(src, op, estado = VAZIO()) {
   const { ctx } = carregar(src, op === null ? undefined : rede(op));
@@ -144,6 +145,13 @@ async function conferir(src) {
   const brasa = async (horas) => { const x = await com({ ultimo: { em: new Date(AGORA - horas * H).toISOString(), moeda: 'USDC', valor: 0.618 } }); return [x.d.heat, pintura(src, x.d).brasa]; };
   const frias = []; for (const h of [1, 7, 13, 19, 25]) frias.push(await brasa(h)); assert.deepEqual(frias.map(([n]) => n), [4, 3, 2, 1, 0]); assert.equal(new Set(frias.map(([, q]) => q)).size, 5); assert.equal(frias[4][1], '');
   assert.equal((await com({}, 3.1)).d.heat, 0);
+  // As sete marcas: uma por dia UTC, a de hoje no fim; passada a meia-noite o dia novo fica por ler, e uma semana impossível também.
+  v = await com({}); assert.deepEqual(v.d.week, [0, 0, 0, 0, 1, 2, 1]); assert.ok(v.dito.includes('Sete dias: 0, 0, 0, 0, 1, 2, 1.')); assert.ok(!(await com({}, 0, 'small')).dito.includes('Sete dias'));
+  assert.equal((await com({}, 3.1)).d.week, null); assert.equal(ver(src, e).d.week, null);
+  { const x = await lido(src, { externo: 9, grao: GRAO() }); x.day.at = AGORA + 11.5 * H; const n = ver(src, x, AGORA + 12.5 * H); assert.deepEqual(n.d.week, [0, 0, 0, 1, 2, 1, null]); assert.ok(n.dito.includes('1, 2, 1, por ler.')); }
+  for (const sete_dias of [null, SETE([0, 0, 0, 1, 2, 1]), SETE([0, 0, 0, 0, 1, 2, 1], '2026-12-23'), SETE([0, 0, 0, 0, 1, 2, 9]), SETE([0, 0, 0, 0, 1, 2, -1]), SETE([0, 0, 0, 0, 1, 2, 1]).reverse()]) { const x = await com({ sete_dias }); assert.deepEqual([x.d.week, x.d.money], [null, '0,624 USDC']); }
+  const marca = (n) => { const cor = [], raios = [], c = new Proxy({ createRadialGradient: () => ({ addColorStop: (_, q) => cor.push(q) }), arc: (x, y, q) => raios.push(q) }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, q) => { t[k] = q; if (/Style$/.test(k) && typeof q === 'string') cor.push(q); return true; } }); carregar(src).ctx.__arte.week(c, { week: Array(7).fill(n) }, 0, 0, 10, false); return { cor: cor.join(), raio: Math.max(...raios) }; };
+  assert.ok(marca(1).cor.includes('#FF9A2E')); for (const n of [0, null]) assert.ok(!marca(n).cor.includes('#FF9A2E'), 'sem pagamento não há laranja'); assert.notEqual(marca(0).cor, marca(null).cor); assert.ok(marca(2).raio > marca(1).raio);
   // Uma linha impossível fica toda por ler e vale a fonte seguinte; um último que não cabe na soma, ou do futuro, cai sozinho.
   for (const g of [{ usdc_externo: -1 }, { usdc_externo: '1' }, { pagamentos_externos: 0 }, { pagamentos_externos: 1.5 }, { sats_externos: 5 }, { pagamentos_btc_externos: 1 }, { sats_externos: null }]) { const x = await lido(src, { externo: 9, grao: GRAO(g) }); assert.equal(x.day.grain, null, JSON.stringify(g)); assert.equal(x.day.paid, 9); }
   for (const ultimo of [{ em: '2026-12-24T12:30:00Z', moeda: 'USDC', valor: 0.1 }, { em: '2026-12-24T11:00:00Z', moeda: 'USDC', valor: 2 }, { em: '2026-12-24T11:00:00Z', moeda: 'sats', valor: 2 }, { em: '2026-12-24T11:00:00Z', moeda: 'EUR', valor: 0.1 }, { em: 'ontem', moeda: 'USDC', valor: 0.1 }]) { const x = await com({ ultimo }); assert.deepEqual([x.d.money, x.d.last, x.d.heat], ['0,624 USDC', '', 0]); }
@@ -215,6 +223,7 @@ const estragos = [
   ['ctx.now - d.at > t', 'false'], ['.length : 3);', '.length : 0);'], ['[0, 0.3, 0.62, 0.95][d.dry]', '0.62'], ['DRY = [4500000, 7200000,', 'DRY = [4500000, 4500000,'], ['ctx.state.day ? " Lido às "', 'false ? " Lido às "'],
   ['t?.source?.available === true && ', ''], [' && elapsed < 86400000', ''], [' && elapsed >= 0', ''], ['Number.isFinite(v) && v >= 0', 'Number.isFinite(v)'], ['t.external_confirmed_usdc : null', 't.external_confirmed_usdc : 0'],
   ['d?.paid === 0 && d.waits > 0', 'false'], ['v > 0 && v < 0.0001', 'false'], ['v < 1 ? 1e4 : 100', '100'], ['if (d.paid > 0 || d.btc > 0) ball(', 'if (d.paid > 0 || d.waits > 0) ball('], ['if (d.paid > 0 || d.btc > 0) ball(', 'if (d.paid > 0) ball('], ['else if (d.paid === 0) {', 'else if (!d.paid) {'], ['"&estado=eq.verificado"', '"&estado=neq.proposto"'], ['reach(d.ver, 0)', 'reach(1, 0)'], ['reach(d.au, 9)', 'reach(d.ver, 9)'], ['if (d.au > 0) {', 'if (d.ver > 0) {'], ['by !== of', 'true'], ['h === "ORA" ? null : h', 'h'], ['!last.has(e.mudanca_id)', 'true'], ['v === "confirma"', 'true'], ['ora_mudancas?.estado === "verificado"', 'ora_mudancas'],
+  ['=== (today - 6 + i) * KILN', '> 0'], ['w.length === 7 && ', ''], [' && whole(e.pagamentos)', ''], ['sum + e.pagamentos, 0) <= n + nb', 'sum, 0) <= n + nb'], ['g?.days && !late', 'g?.days'], ['.slice(gone, gone + 7)', '.slice(0, 7)'], ['n ?? "por ler"', 'n ?? 0'], ['if (n === null) {', 'if (false) {'], ['else if (n === 0) {', 'else if (false) {'], ['0.75 * Math.min(n, 3)', '0'],
   ['if (d.grain) d.paid = d.grain.usdc;', ''], ['(usdc > 0) !== (n > 0) || ', ''], [' || (sats > 0) !== (nb > 0)', ''], ['at <= now && u.valor', 'u.valor'], ['u.moeda === "sats" ? sats : 0', 'Infinity'], ['g ? g.n + g.nb :', 'g ? g.n :'], ['last && !late ?', 'last ?'], ['/ KILN', '/ 1e12'], ['if (d.heat > 0) {', 'if (true) {'], ['d.paid > 0 || d.btc > 0 ? "#FFC27A" : SLIP', '"#FFC27A"'], ['Math.floor(v * k + 1e-6)', 'Math.ceil(v * k)'], ['if (d.ver > 0) {', 'if (d.ver !== 0) {'],
   ['ctx.now - db.at < OLD ?', 'true ?'], ['db.at <= ctx.now && ', ''], ['db.ver <= db.total &&', 'true &&'], ['total > 0 && ver <= total ? {', 'total > 0 ? {'], ['at.push(expiry)', '0'],
   ['known >= ENOUGH ? mean(hist) : null', 'mean(hist)'], ['x === null ? p : p === null', 'p === null'], ['56 + (1 - d.p) * 120', '56 + (1 - d.p) * 60'], ['ctx.now - s.hAt > 3000000', 'true'], ['d.alive === null ? null : d.alive ? 1 : 0', 'd.alive ? 1 : 0'],
