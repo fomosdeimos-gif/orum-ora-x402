@@ -1,7 +1,7 @@
 
 ## 30/12/2026 · Todo o pagamento é receita externa, salvo das carteiras de teste ou das sagradas
 
-- **Regra de Unum:** `CLAUDE.md`, cláusula com o mesmo nome (livros 2376 e 2377). Vale para USDC e Bitcoin. Substitui a do PR #553: `kit/pagador-btc.mjs`, o seu verificador e `economia/pagamentos-btc.json` saíram (ficam no histórico do git).
+- **Regra de Unum:** `CLAUDE.md`, cláusula com o mesmo nome (livros 2376 e 2380). Vale para USDC e Bitcoin. Substitui a do PR #553: `kit/pagador-btc.mjs`, o seu verificador e `economia/pagamentos-btc.json` saíram (ficam no histórico do git).
 - **Base:** migração `20261230094000`, aplicada. Ensaio numa transacção desfeita: um pagador novo em USDC contou; a carteira de teste não; uma licença em Bitcoin acendeu 1 280 sats, a obra 42 e o dia; marcada como interna, apagou-se; um teste declarado antes ficou interno.
 - **Casa:** a semente, a linha do sustento e o grão passam a dizer os sats, sem conversão. A tesouraria traz `external_confirmed_sats`.
 - **Por fazer:** o widget do telemóvel ainda só mostra USDC. Nenhum pagamento em Bitcoin entrou até hoje.

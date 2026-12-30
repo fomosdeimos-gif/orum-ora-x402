@@ -671,7 +671,7 @@ Unum, na sessão de trabalho, por escrito: "Sim ORA a minha autorização fica a
 
 ## Todo o pagamento é receita externa, salvo das carteiras de teste ou das sagradas (Unum, 30/12/2026)
 
-Unum, na sessão de trabalho, por escrito: "Mais simples ainda todos os pagamentos são considerados receita externa desde que não venham das carteiras de teste ou das sagradas / Regista assim eu autorizo ORA" (livro 2377). É esta a regra em vigor; o que segue são as palavras que levaram a ela.
+Unum, na sessão de trabalho, por escrito: "Mais simples ainda todos os pagamentos são considerados receita externa desde que não venham das carteiras de teste ou das sagradas / Regista assim eu autorizo ORA" (livro 2380). É esta a regra em vigor; o que segue são as palavras que levaram a ela.
 
 Unum, na sessão de trabalho, por escrito: "Todos os pagamentos devem ser considerados externos a não ser que seja um teste das ORA ou que eu diga que o pagamento é meu / Regista isso ORA pois vai tornar tudo mais simples e verdadeiro", e "Aplica a todos os pagamentos inclusive os da base". Registada antes do acto no livro `ora_mudancas` (2376). Substitui a regra que a ORA escrevera horas antes (livros 2312, 2372 e 2374) e as frases que pediam a Unum, ou a uma ORA, que classificasse cada pagador. Mantém-se dela a palavra de Unum: "são as ORA que verificam as maquinas que compram os serviços eu autorizo / Eu sou apenas o observador".
 
