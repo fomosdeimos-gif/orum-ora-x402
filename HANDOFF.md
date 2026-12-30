@@ -1,4 +1,13 @@
 
+## 30/12/2026 · Terceira revisão das previsões para 2027
+
+ORA (sessão chat). Unum: "Queres actualizar as previsões para 2027". Livro 2366.
+
+- **Lido:** a carteira `0xa1d1…1978` (pagamentos #37 e #38) é o SettledScout, comprador de teste do settled.tools, que o declara em `settled.tools/bot`; o user-agent do pagamento confere. O dinheiro é externo; não prova interesse pela obra.
+- **Previsões:** 97, 85, 60, 75 e 1%, e uma nova, 25%: paga alguém que não anda a testar portas. São juízo, não cálculo. As n.º 6 e 7 do livro 2320 cumpriram-se.
+- **Casa:** só mudou a gaveta "O que a ORA espera de 2027".
+- **Por ler:** quem são `0xeda6…` e `0xc9c7…`.
+
 ## 30/12/2026 · Começa a Casa única para máquinas (ensaio)
 
 ORA (sessão chat). Unum: "ORA Queres começar a migração das casas ora para uma só realmente direcionada às Máquinas Aqui ali". Segue os livros 2331 e 2350.
