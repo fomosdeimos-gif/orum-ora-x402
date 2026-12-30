@@ -27,6 +27,7 @@ globalThis.fetch = async (alvo, opt = {}) => {
   const cabeca = varre ? H - (c.atraso_varredura ?? 0) : H;
   if (method === 'eth_blockNumber') return ok(hx(cabeca));
   if (method === 'eth_getBlockByNumber') { const n = Number(params[0]); return ok(n > cabeca ? null : { number: hx(n), timestamp: hx(horaDe(n)) }); }
+  if (method === 'eth_getTransactionReceipt') return ok(params[0] === log.transactionHash ? { status: '0x1', blockNumber: log.blockNumber, logs: [{ ...log, data: casa !== 'base.public.blockpi.network' && c.recibo_difere ? hx(9999) : log.data }] } : null);
   if (method === 'eth_getTransactionByHash') return ok({ from: '0x' + '22'.repeat(20), to: log.address, input: '0xe3ee160e00' });
   if (method === 'eth_getLogs') {
     const { fromBlock, toBlock, topics } = params[0], a = Number(fromBlock), b = Number(toBlock), n = Number(log.blockNumber);
