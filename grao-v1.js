@@ -20,10 +20,12 @@
     var t = g ? Date.parse(g.lido_em) : NaN;
     if (!(agoraMs - t <= VELHA && agoraMs - t >= -VELHA)) return POR_LER;
     var r = { valor: POR_LER.valor, linha: POR_LER.linha, previsao: POR_LER.previsao, regra: POR_LER.regra, prova: POR_LER.prova };
+    var btc = conta(g.pagamentos_btc_externos) && conta(g.sats_externos) && g.pagamentos_btc_externos > 0 && g.sats_externos > 0;
     if ([g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].every(conta)) {
-      r.linha = (g.pagamentos_externos === 0 ? 'Ainda nada de fora.' : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
+      r.linha = (g.pagamentos_externos === 0 ? (btc ? 'Nada de fora em USDC.' : 'Ainda nada de fora.') : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
         (typeof g.primeiro_em === 'string' && isFinite(Date.parse(g.primeiro_em)) ? ' O primeiro grão chegou a ' + dataDe(g.primeiro_em) + '.' : '')) +
         (g.pagamentos_externos > 0 && conta(g.pagadores_que_voltaram) ? (g.pagadores_que_voltaram === 0 ? ' Ninguém voltou noutro dia.' : ' ' + plural(g.pagadores_que_voltaram, 'voltou', 'voltaram') + ' noutro dia.') : '') +
+        (btc ? ' Em Bitcoin: ' + plural(g.pagamentos_btc_externos, 'pagamento', 'pagamentos') + ', ' + g.sats_externos + ' sats.' : '') +
         (g.por_classificar ? ' ' + plural(g.por_classificar, 'entrada espera', 'entradas esperam') + ' confirmação.' : '') +
         ' ' + plural(g.pagamentos_internos, 'teste nosso', 'testes nossos') + ' à parte.';
     }

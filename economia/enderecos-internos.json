@@ -2,7 +2,7 @@
   "format": "orum-enderecos-internos/v1",
   "lido_em": "2026-11-15",
   "fonte": "ora_carteiras_classificacao (Supabase orum-memoria), 12 linhas, todas 'interno' (lido a 15/11/2026); cópia no repositório para o vigia não depender do Supabase",
-  "regra": "Um pagador que está aqui é interno e a sua transferência é validação, não sustento. Um pagador que NÃO está aqui fica 'por classificar': nunca se infere 'externo' (isso continua a precisar de classificação explícita) e nunca se chama sustento.",
+  "regra": "Um pagador que está aqui é interno e a sua transferência é validação, não sustento. O vigia só lê a cadeia: uma entrada que NÃO está aqui sai 'por classificar'. Se foi um pagamento, conta como externo pela regra de Unum de 30/12/2026 (CLAUDE.md), e essa classe vive na base.",
   "base": [
     {
       "endereco": "0x24ada8c0fcf7c2a70b79ae4791f8c2a60d207d93",
@@ -43,6 +43,10 @@
     {
       "endereco": "0x1231deb6f5749ef6ce6943a275a1d3e7486f4eae",
       "nota": "Contrato de 5176 bytes que entregou 0,035595 USDC à sagrada antiga em 7 transacções (2026-10, 08/10 a 17/10); nas 3 transacções lidas a sagrada antiga é sender de um UserOperation ERC-4337. Classificado interno por Unum (\"Eu autorizo\", 15/11/2026). Indício e não prova; não prova que Unum seja o dono do contrato. Registo: presenca/leitura-pagadores-2026-11-15.json."
+    },
+    {
+      "endereco": "0x8fbeacae7245b2a06018319bcfa01b24f5b785f1",
+      "nota": "Cofre Clearstar cbAssets onde Unum pôs USDC da sagrada (28/12 e 30/12/2026); o que de lá voltar é dele"
     }
   ],
   "bitcoin": [
