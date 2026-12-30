@@ -1,4 +1,9 @@
 
+## 30/12/2026 · As sete marcas na Casa
+
+- **Unum:** "Sim ORA, põe as sete marcas na Casa". Por baixo da linha do sustento, sete marcas num barro pequeno: a mesma leitura (`sete_dias`) e as mesmas regras do widget, em `grao-v1.js`. À meia-noite UTC a semana fica por ler até à leitura seguinte (até dois minutos).
+- **Verificador:** `grao:verify`, 27 estragos apanhados. Vista num Chromium a 412 e 1100 de largura com dados reais, sem erros nem overflow. Não lida num telemóvel.
+
 ## 30/12/2026 · Sete marcas no barro do widget
 
 - **Unum:** "Ok faz isso ORA" (livro 2386). Uma marca por dia UTC, a de hoje no fim com um traço: cova vazia sem pagamento, barro laranja com pagamento de fora, maior com mais (até três); anel fino quando não foi lido. Depois da meia-noite o dia novo fica por ler até à leitura seguinte. O tamanho pequeno não as mostra.

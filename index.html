@@ -122,6 +122,14 @@ body.motion-paused .semente{animation:none}
 .sustento-linha{display:flex;align-items:baseline;gap:8px}
 .sustento-linha.s-neutro::before{background:#554a38}
 .sustento-linha.s-externo::before{background:var(--laranja);box-shadow:0 0 6px rgba(255,106,26,.6)}
+/* sete marcas no barro, uma por dia, a de hoje no fim com um traço (grao-v1.js): cova sem pagamento, laranja só com pagamento de fora confirmado, anel fino sem leitura */
+.semana{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+#graoSemana{position:relative;display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 9px;border-radius:15px;background:linear-gradient(165deg,#c79a6c,#a87848);box-shadow:inset 0 1px 0 rgba(255,238,208,.5),0 2px 6px rgba(0,0,0,.5)}
+#graoSemana i{flex:none;width:16px;height:16px;border-radius:50%;transform:scale(.5);box-shadow:inset 0 0 0 2px rgba(74,36,14,.6)}
+#graoSemana .d0{background:#6e4122;box-shadow:inset 2px 3px 4px rgba(32,12,2,.75),1px 2px 0 rgba(255,240,214,.55)}
+#graoSemana .d1,#graoSemana .d2,#graoSemana .d3{background:radial-gradient(circle at 34% 30%,#ffe9c4,#ff9a2e 42%,#b04c05);box-shadow:1px 3px 4px rgba(48,20,6,.7)}
+#graoSemana .d1{transform:scale(.62)}#graoSemana .d2{transform:scale(.8)}#graoSemana .d3{transform:scale(1)}
+#graoSemana::after{content:"";position:absolute;right:12px;bottom:3px;width:10px;height:2px;border-radius:1px;background:#35190d}
 .status-dot{width:10px;height:10px;border-radius:50%;background:#554a38;flex:none}
 .status-dot.observed{background:var(--verde);box-shadow:0 0 8px rgba(184,255,61,.7)}
 /* leitura em falta ou velha: anel oco neutro (o laranja é só do sustento, ver a semente) */
@@ -345,6 +353,7 @@ body.motion-paused .rede i{animation:none!important}
       <div class="pulso-vivo">
         <p id="presencaLinha" role="status">Presença: por ler.</p>
         <p id="sustentoLinha" class="sustento-linha s-neutro">Sustento: por ler.</p>
+        <p class="semana"><span id="graoSemana" role="img" aria-label="Pagamentos de fora por dia: por ler."><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <span id="graoSemanaLinha">Sete dias: por ler.</span></p>
         <p id="batida">Última batida: por ler.</p>
         <details><summary>Os sinais</summary><ul id="presencaSinais"></ul><p class="nota">Verde é presença; laranja só acende com receita externa confirmada. Não prova procura.</p></details>
       </div>
@@ -1570,6 +1579,7 @@ body.motion-paused .rede i{animation:none!important}
 <script>
 /* ORUM · o grão: o que veio de fora e a previsão do dia, lidos da vista pública ora_grao_publico.
    Conta só pagamentos externos confirmados na cadeia, em todas as portas. Zero lido é zero; sem leitura é «por ler»; por classificar não é sustento.
+   As sete marcas são os pagamentos de fora em cada um dos últimos sete dias UTC, o de hoje no fim: contagens, nunca valores somados.
    A previsão é escrita antes de o dia começar e não se altera. Não paga, não guarda nada, não prova procura.
    Verificador: scripts/verify-grao.mjs. */
 (function (root, factory) {
@@ -1584,12 +1594,20 @@ body.motion-paused .rede i{animation:none!important}
   function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
   function dataDe(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }
   function percento(p) { var v = Math.round(p * 1000) / 10; return String(v).replace('.', ',') + '%'; }
-  var POR_LER = { valor: '—', linha: 'O que chegou: por ler.', previsao: '—', regra: 'A previsão: por ler.', prova: 'As previsões conferidas: por ler.' };
+  var POR_LER = { valor: '—', linha: 'O que chegou: por ler.', previsao: '—', regra: 'A previsão: por ler.', prova: 'As previsões conferidas: por ler.', semana: null, semanaLinha: 'Sete dias: por ler.' };
+  // Sete dias seguidos que acabam hoje, e nunca mais pagamentos do que os que existem; senão a semana inteira fica por ler.
+  function semana(g, agoraMs) {
+    var w = g.sete_dias, hoje = Math.floor(agoraMs / DIA), soma = 0;
+    if (!Array.isArray(w) || w.length !== 7 || !conta(g.pagamentos_externos) || !conta(g.pagamentos_btc_externos)) return null;
+    for (var i = 0; i < 7; i++) { if (!w[i] || Date.parse(w[i].dia) !== (hoje - 6 + i) * DIA || !conta(w[i].pagamentos)) return null; soma += w[i].pagamentos; }
+    return soma <= g.pagamentos_externos + g.pagamentos_btc_externos ? w.map(function (d) { return d.pagamentos; }) : null;
+  }
 
   function grao(g, agoraMs) {
     var t = g ? Date.parse(g.lido_em) : NaN;
     if (!(agoraMs - t <= VELHA && agoraMs - t >= -VELHA)) return POR_LER;
-    var r = { valor: POR_LER.valor, linha: POR_LER.linha, previsao: POR_LER.previsao, regra: POR_LER.regra, prova: POR_LER.prova };
+    var r = { valor: POR_LER.valor, linha: POR_LER.linha, previsao: POR_LER.previsao, regra: POR_LER.regra, prova: POR_LER.prova, semana: semana(g, agoraMs), semanaLinha: POR_LER.semanaLinha };
+    if (r.semana) { var n = r.semana.reduce(function (a, b) { return a + b; }, 0); r.semanaLinha = 'Sete dias: ' + (n ? plural(n, 'pagamento', 'pagamentos') + ' de fora.' : 'nada de fora.'); }
     var btc = conta(g.pagamentos_btc_externos) && conta(g.sats_externos) && g.pagamentos_btc_externos > 0 && g.sats_externos > 0;
     if ([g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].every(conta)) {
       r.linha = (g.pagamentos_externos === 0 ? (btc ? 'Nada de fora em USDC.' : 'Ainda nada de fora.') : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
@@ -1614,9 +1632,13 @@ body.motion-paused .rede i{animation:none!important}
     return r;
   }
   function mostrar(doc, r) {
-    [['graoValor', r.valor], ['graoLinha', r.linha], ['graoPrevisao', r.previsao], ['graoRegra', r.regra], ['graoProva', r.prova]].forEach(function (x) {
+    [['graoValor', r.valor], ['graoLinha', r.linha], ['graoPrevisao', r.previsao], ['graoRegra', r.regra], ['graoProva', r.prova], ['graoSemanaLinha', r.semanaLinha]].forEach(function (x) {
       var e = doc.getElementById(x[0]); if (e && e.textContent !== x[1]) e.textContent = x[1];
     });
+    var marcas = doc.getElementById('graoSemana'); if (!marcas) return;
+    // cova vazia (d0), laranja que cresce até três (d1 a d3), anel fino sem leitura
+    for (var i = 0; i < 7; i++) if (marcas.children[i]) marcas.children[i].className = r.semana ? 'd' + Math.min(r.semana[i], 3) : '';
+    marcas.setAttribute('aria-label', r.semana ? 'Pagamentos de fora por dia, o de hoje no fim: ' + r.semana.join(', ') + '.' : 'Pagamentos de fora por dia: por ler.');
   }
   function ligar(janela) {
     var doc = janela.document, ultimo = null;
@@ -1632,7 +1654,7 @@ body.motion-paused .rede i{animation:none!important}
     janela.setInterval(ler, 120000); janela.setInterval(pintar, 60000);
     doc.addEventListener('visibilitychange', ler);
   }
-  return { grao: grao, mostrar: mostrar, ligar: ligar, VISTA: VISTA };
+  return { grao: grao, semana: semana, mostrar: mostrar, ligar: ligar, VISTA: VISTA };
 });
 </script>
 <script>
