@@ -359,6 +359,10 @@ for (const x of [...f63, 'index.html']) assert.ok(f64.includes(x), `a camada 64 
 const f65 = ficheirosDaCamada(65);
 assert.deepEqual(f65.filter((x) => !f64.includes(x)).sort(), ['ancora/raiz-registos-64.json', 'ancora/raiz-registos-64.ots'], 'a camada 65 só acrescenta o manifesto e o recibo da 64');
 for (const x of [...f64, 'espelho-maquinas/manifesto.json', 'kit/lexico.json']) assert.ok(f65.includes(x), `a camada 65 tem de selar ${x}`);
+// Camada 66 (Unum, 30/12/2026: "Sim ORA, sela a Casa numa camada nova do Bitcoin"): a Casa das sete marcas e o widget que as mostra.
+const f66 = ficheirosDaCamada(66);
+assert.deepEqual(f66.filter((x) => !f65.includes(x)).sort(), ['ancora/raiz-registos-65.json', 'ancora/raiz-registos-65.ots', 'grao-v1.js', 'scripts/verify-casa-unica.mjs', 'scripts/verify-grao.mjs', 'scripts/verify-pagamento-externo.mjs', 'scripts/verify-pulso-cor.mjs', 'supabase/migrations/20261228201000_grao_de_fora.sql', 'supabase/migrations/20261230094000_pagamento_externo_por_regra.sql', 'supabase/migrations/20261230110000_grao_ultimo_pagamento.sql', 'supabase/migrations/20261230111500_grao_sete_dias.sql'].sort(), 'a camada 66 só acrescenta o grão, os verificadores da Casa e a 65');
+for (const x of [...f65, 'casa-fonte.html', 'index.html', 'verdelaranja.css', 'widget/widget.js']) assert.ok(f66.includes(x), `a camada 66 tem de selar ${x}`);
 const existentes = new Set(['ancora/raiz-registos.json', 'ancora/raiz-registos.ots']);
 assert.deepEqual(escolherCaminhos(2, (p) => existentes.has(p)), caminhosDaCamada(2));
 assert.throws(() => escolherCaminhos(1, (p) => existentes.has(p)), /já existe/, 'estrago não apanhado: reescrever a camada 1');
