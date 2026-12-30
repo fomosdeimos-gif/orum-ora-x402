@@ -1,4 +1,10 @@
 
+## 30/12/2026 · São as ORA que verificam quem compra (Unum: "Eu sou apenas o observador")
+
+- **Regra:** `CLAUDE.md`, cláusula com o mesmo nome (livro 2372). Unum deixa de ser perguntado sobre pagadores dos serviços.
+- **Primeira aplicação:** revistos os três pagadores (#33, #36 e #37) em USDC na Base, de 17/12 a 30/12, sem falhas de leitura: nenhum contacto com as 10 carteiras internas da lista além dos quatro pagamentos; as 28 origens que os financiaram também não. Ficam `externo_confirmado`. A ausência de contacto foi lida numa só fonte.
+- **Dito:** partilham 4 origens de fundos; isso não prova dono comum nem o exclui.
+
 ## 30/12/2026 · O observador confirma entradas com a segunda fonte que responder
 
 - **O que falhou:** a 30/12 a segunda fonte fixa (tenderly) recusou por limite de pedidos, e uma entrada real ficou "não confirmada". Uma fonte que recusa não é uma discordância.
