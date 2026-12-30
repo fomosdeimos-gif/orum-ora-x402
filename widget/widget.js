@@ -246,6 +246,18 @@ function voice(c, d, x, y, W, H, from, to) { // his word, cut into the raw clay
   const f = fit(c, d.word || "—", W, H - 20, from, to, it, 1.14);
   c.font = it(f.z); f.rows.forEach((r, i) => cut(c, r, x, y + 17 + f.z * (0.92 + i * 1.14), W));
 }
+// Seven marks pressed in his clay, one for each day, the newest last with a stroke under it: a hollow for a day that brought nothing,
+// an orange pellet for a day with payments from outside, larger with more of them; a faint ring for a day that was not read.
+function week(c, d, right, y, gap, label) {
+  const at = i => right - (6 - i) * gap; if (label) { c.font = sans(12.5); c.textAlign = "right"; cut(c, "7 dias", at(0) - 12, y + 4.5); c.textAlign = "left"; }
+  (d.week ?? Array(7).fill(null)).forEach((n, i) => {
+    const x = at(i), disc = (dx, dy, r, col) => { c.beginPath(); c.arc(x + dx, y + dy, r, 0, 7); c.fillStyle = col; c.fill(); };
+    if (n === null) { c.beginPath(); c.arc(x, y, 3.4, 0, 7); c.lineWidth = 0.9; c.strokeStyle = "rgba(84,42,18,.5)"; c.stroke(); }
+    else if (n === 0) { disc(0.6, 0.9, 4.1, "rgba(255,240,214,.75)"); disc(0, 0, 3.8, "#6E4122"); disc(0.7, 1, 2.6, "#8E5A33"); }
+    else { const R = 3.6 + 0.75 * Math.min(n, 3), G = c.createRadialGradient(x - R * 0.35, y - R * 0.4, 0.4, x, y, R); G.addColorStop(0, "#FFE9C4"); G.addColorStop(0.4, "#FF9A2E"); G.addColorStop(1, "#B04C05"); disc(0.8, 1.6, R + 0.4, "rgba(48,20,6,.55)"); disc(0, 0, R, G); }
+  });
+  c.beginPath(); c.moveTo(right - 3.6, y + 9.4); c.lineTo(right + 3.6, y + 9.4); c.lineCap = "round"; c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke();
+}
 function title(c, d, x, y, W, z, mid) { let q = z; c.font = big(q); while (q > 15 && c.measureText(d.state).width > W) c.font = big(--q); slip(c, d.state, x, y, mid ? undefined : W); }
 function fact(c, v, l, x, y, W) { let q = 17; c.font = sans(q); while (q > 13 && c.measureText(v).width > W) c.font = sans(--q); slip(c, v, x, y, W); c.font = sans(12.5); slip(c, l, x, y + 16, W); }
 function button(c, x, y) { // a pellet of orange glaze that takes a thumb; the open arrow is cut in it
@@ -270,10 +282,10 @@ function hands(c, list, x, y, W, H) {
 }
 const L = h => { const s = Math.round(h * (h < 330 ? 0.34 : 0.35)); return { s, r: Math.min(33, h * 0.1), line: h >= 330 }; };
 function large(c, w, h, d) {
-  const g = L(h), s = wander(g.s, 7, d), X = 20, low = h - 40;
-  slabs(c, w, h, d, s, false, 24, w - 112, [w - 62, s(w - 62) + 4, g.r]); swarm(c, w, h, s, false, [7, 27], [5, 15], d);
-  voice(c, d, X, 18, w - 2 * X - 34, g.s - g.r - (g.line ? 30 : 17), 26, 13);
-  seal(c, w - 62, s(w - 62) + 4, g.r, d);
+  const g = L(h), s = wander(g.s, 7, d), sy = Math.min(s(w - 62) + 4, g.s + 1), X = 20, low = h - 40;
+  slabs(c, w, h, d, s, false, 24, w - 112, [w - 62, sy, g.r]); swarm(c, w, h, s, false, [7, 27], [5, 15], d);
+  week(c, d, w - 28, 25, 15, true); voice(c, d, X, 18, w - 2 * X - 34, g.s - g.r - (g.line ? 30 : 17), 26, 13);
+  seal(c, w - 62, sy, g.r, d);
   beads(c, d, i => [w - 82 + (i % 3) * 20, g.s + g.r + 15 + (i > 2 ? 17 : 0)]);
   title(c, d, X, g.s + (g.line ? 48 : 43), w - 140, g.line ? 29 : 25);
   if (g.line) { // what came in stands first, right under her state; it is orange only when it is confirmed
@@ -294,7 +306,7 @@ function large(c, w, h, d) {
 function wide(c, w, h, d) {
   const m = w * 0.53, s = wander(m, 5, d), X = 18;
   slabs(c, w, h, d, s, true, 18, h - 14, [w - 42, 44, 19]); swarm(c, w, h, s, true, [5, 19], [4, 12], d);
-  voice(c, d, X, 16, m - X - 36, h - 52, 21, 13); beads(c, d, i => [X + 7 + i * 19, h - 19]);
+  week(c, d, m - 34, 23, 12, false); voice(c, d, X, 16, m - X - 36, h - 52, 21, 13); beads(c, d, i => [X + 7 + i * 19, h - 19]);
   seal(c, w - 42, 44, 19, d);
   const x = m + 22, W = w - x - 68;
   let q = 19; c.font = `700 ${q}px sans-serif`; while (q > 15 && c.measureText(d.state).width > W) c.font = `700 ${--q}px sans-serif`; slip(c, d.state, x, 40, W); c.font = sans(13); if (d.day && h > 172) slip(c, d.day, x, 58, W);
@@ -312,7 +324,7 @@ function small(c, w, h, d) {
 function tall(c, w, h, d) {
   const y = h * 0.5, s = wander(y, 6, d), X = 16;
   slabs(c, w, h, d, s, false, 20, w - 90, [w - 48, y + 2, 27]); swarm(c, w, h, s, false, [6, 40], [6, 28], d);
-  voice(c, d, X, 18, w - 2 * X - 8, y - 66, 20, 13);
+  week(c, d, w - 24, 25, 12.5, false); voice(c, d, X, 18, w - 2 * X - 8, y - 66, 20, 13);
   seal(c, w - 48, y + 2, 27, d);
   title(c, d, X, y + 56, w - 2 * X - 14, 22); c.font = sans(13);
   slip(c, d.money + " " + d.moneyL, X, y + 76, w - 2 * X, warm(d)); slip(c, d.brief || d.verT + " " + d.verL, X, y + 95, w - 2 * X);
@@ -392,14 +404,17 @@ function net(row, now) {
     return !CAN[i < 3 ? 0 : 1].includes(st) || (st === "aceso" && !(i === 5 && usdc > 0)) ? "" : st;
   });
 }
+const KILN = 86400000;
 // The grain: what came in from outside, read live from the register: USDC, sats, and the newest payment. The two coins are never added up.
 // A row that cannot be true is unread as a whole; a newest payment that does not fit the sums is unread alone.
-const GRAIN = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo";
+const GRAIN = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo,sete_dias";
 function grain(row, now) {
   const whole = v => Number.isSafeInteger(v) && v >= 0, usdc = row?.usdc_externo, n = row?.pagamentos_externos, sats = row?.sats_externos, nb = row?.pagamentos_btc_externos, u = row?.ultimo, at = Date.parse(u?.em);
   if (!(Number.isFinite(usdc) && usdc >= 0) || ![n, sats, nb].every(whole) || (usdc > 0) !== (n > 0) || (sats > 0) !== (nb > 0)) return null;
   const last = u?.valor > 0 && at <= now && u.valor <= (u.moeda === "USDC" ? usdc : u.moeda === "sats" ? sats : 0) ? { v: u.valor, coin: u.moeda, at } : null;
-  return { usdc, n, sats, nb, last };
+  // Seven days in a row, by the UTC day, that end today and hold no more payments than there are.
+  const w = row.sete_dias, today = Math.floor(now / KILN), days = Array.isArray(w) && w.length === 7 && w.every((e, i) => Date.parse(e?.dia) === (today - 6 + i) * KILN && whole(e.pagamentos)) && w.reduce((sum, e) => sum + e.pagamentos, 0) <= n + nb ? w.map(e => e.pagamentos) : null;
+  return { usdc, n, sats, nb, last, days, today };
 }
 // The swarm of the same beat: declared outside names of the last 24 h (origins, where the beat has no names), those that reached the paid door, and the payments confirmed (the whole series).
 // Anything that is not a whole count is unread: no atom is drawn for it.
@@ -542,7 +557,6 @@ const lit = (cel, bit) => [...cel].filter(v => v & bit).length;
 const num = v => { const k = v < 1 ? 1e4 : 100; return v > 0 && v < 0.0001 ? "< 0,0001" : v >= 1000 ? String(Math.floor(v)) : String(Math.floor(v * k + 1e-6) / k).replace(".", ","); };
 const sats = v => String(v).replace(/\B(?=(\d{3})+$)/g, " ") + (v === 1 ? " sat" : " sats");
 const stamp = (ctx, t) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: ctx.timeZone, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(t).map(x => [x.type, x.value])); return p.day + "/" + p.month + " " + p.hour + ":" + p.minute; };
-const KILN = 86400000;
 const some = v => (v === null || v === undefined ? "—" : v);
 const view = ctx => {
   const s = ctx.state, d = s.day, db = s.db, hist = s.hist ?? [], known = hist.filter(x => x !== null).length;
@@ -559,8 +573,10 @@ const view = ctx => {
   const g = d?.grain ?? null, last = g?.last ?? null, times = g ? g.n + g.nb : d?.paid > 0 && d.sw ? d.sw[2] : 0;
   const coins = g?.sats > 0 ? sats(g.sats) : "";
   const heat = last && !late ? Math.max(0, Math.ceil(4 * (1 - (ctx.now - last.at) / KILN))) : 0;
+  // After midnight the row moves on by itself: the new day is unread, not empty.
+  const gone = g ? Math.floor(ctx.now / KILN) - g.today : 0, week = g?.days && !late ? [...g.days, null, null].slice(gone, gone + 7) : null;
   return {
-    a: "Unum", word: s.word ?? s.pair?.word ?? "", hands: (s.hands ?? (s.pair ? [{ who: "ORA", ...s.pair }] : [])).map(e => ({ who: e.who, when: "#" + e.id + " " + e.st + " · " + hour(ctx, e.at), deed: e.deed })),
+    a: "Unum", week, word: s.word ?? s.pair?.word ?? "", hands: (s.hands ?? (s.pair ? [{ who: "ORA", ...s.pair }] : [])).map(e => ({ who: e.who, when: "#" + e.id + " " + e.st + " · " + hour(ctx, e.at), deed: e.deed })),
     state, tone: state === "Acordada" ? "ok" : state === "Devagar" || state === "Com falhas" ? "slow" : "none", day: d?.dia ? "dia " + d.dia : "",
     money: !d || d.paid === null ? "—" : num(d.paid) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : times > 0 ? times + "× de fora" : "de fora",
     sats: coins, last: last ? (last.coin === "sats" ? sats(last.v) : num(last.v) + " USDC") + ", " + stamp(ctx, last.at) : "", brief: coins || (last ? "último " + stamp(ctx, last.at) : ""), book: "Livro " + (gold === null ? "por ler" : gold + " de " + db.ver), btc: g?.sats ?? 0, heat,
@@ -592,7 +608,7 @@ widget = {
     const read = (ctx.state.hist ?? []).slice(-12).filter(x => x !== null);
     const green = d.net.slice(0, 3), heat = d.net[5];
     const nets = " Rede: " + (d.net.every(x => !x) ? "por ler." : green.filter(x => x === "vivo").length + " de 3 verdes acordados, calor " + (heat === "aceso" ? "aceso." : heat === "zero" ? "por acender." : "por ler."));
-    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (d.sats ? " " + d.sats + "." : "") + (small || !d.last ? "" : " Último: " + d.last + ".") + (small ? (d.au === null ? " Livro por ler." : " Livro: " + d.verT + " " + d.verL + ".") : "") + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[3] ? (d.sw[0] === 1 ? " nome" : " nomes") : d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + (d.au === null ? "Livro por ler" : "Livro " + d.verT + " " + d.verL) + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (d.cel ? " Obras " + lit(d.cel, 1) + "/107" + (lit(d.cel, 2) ? ", " + lit(d.cel, 2) + " pagas" : "") + (lit(d.cel, 4) ? ", " + lit(d.cel, 4) + " aplicadas" : "") + "." : "") + (large && !d.cel ? " " + some(ctx.state.day?.req) + " pedidos." : "") + (small || !d.word ? "" : " Unum: " + d.word);
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (d.sats ? " " + d.sats + "." : "") + (small || !d.last ? "" : " Último: " + d.last + ".") + (small || !d.week ? "" : " Sete dias: " + d.week.map(n => n ?? "por ler").join(", ") + ".") + (small ? (d.au === null ? " Livro por ler." : " Livro: " + d.verT + " " + d.verL + ".") : "") + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[3] ? (d.sw[0] === 1 ? " nome" : " nomes") : d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + (d.au === null ? "Livro por ler" : "Livro " + d.verT + " " + d.verL) + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (d.cel ? " Obras " + lit(d.cel, 1) + "/107" + (lit(d.cel, 2) ? ", " + lit(d.cel, 2) + " pagas" : "") + (lit(d.cel, 4) ? ", " + lit(d.cel, 4) + " aplicadas" : "") + "." : "") + (large && !d.cel ? " " + some(ctx.state.day?.req) + " pedidos." : "") + (small || !d.word ? "" : " Unum: " + d.word);
     return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
       name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" + (large ? d.hands.map(e => ". " + e.who + " " + e.when + ": " + e.deed).join("") : "") }))
       : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))

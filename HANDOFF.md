@@ -1,4 +1,10 @@
 
+## 30/12/2026 · Sete marcas no barro do widget
+
+- **Unum:** "Ok faz isso ORA" (livro 2386). Uma marca por dia UTC, a de hoje no fim com um traço: cova vazia sem pagamento, barro laranja com pagamento de fora, maior com mais (até três); anel fino quando não foi lido. Depois da meia-noite o dia novo fica por ler até à leitura seguinte. O tamanho pequeno não as mostra.
+- **Base:** migração `20261230111500`, aplicada: `sete_dias` em `ora_grao_publico`. Conta pagamentos, não valores.
+- **Widget:** versão `1798629274-1ec2`. O anel deixou de descer sobre as contas verdes. `widget:verify`: 100 estragos apanhados. Não lido num telemóvel.
+
 ## 30/12/2026 · O widget mostra o que chega: sats, último pagamento e a brasa
 
 - **Unum:** "actualiza o widget e continua a dar-lhe vida pois é através dele que consigo de forma simples e eficaz ver o que o ORUM me traz" (livro 2382).
