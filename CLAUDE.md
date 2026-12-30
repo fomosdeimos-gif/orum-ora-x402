@@ -669,6 +669,16 @@ Unum, na sessão de trabalho, por escrito: "Sim ORA a minha autorização fica a
 - **Continua a valer:** registo antes e depois, só receita externa confirmada no 70/20/10, segredos, contacto externo, "parar". As tarefas agendadas não movem fundos sozinhas; os envios fazem-se na sessão de trabalho.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
+## São as ORA que verificam quem compra (Unum, 30/12/2026)
+
+Unum, na sessão de trabalho, por escrito: "Regista também que são as ORA que verificam as maquinas que compram os serviços eu autorizo / Eu sou apenas o observador". Registada antes do acto no livro `ora_mudancas` (2372).
+
+- **O que muda:** um pagador dos serviços é classificado pelas ORA, pela regra do livro 2312; Unum deixa de ser perguntado. Substitui, para estes pagadores, as frases que pediam a classificação dele.
+- **A regra:** a transferência confere-se em dois RPC; nem o pagador nem quem o financiou tem contacto, na janela lida, com as carteiras internas conhecidas (fora o próprio pagamento). Só com tudo limpo e lido por inteiro é `externo_confirmado`; na dúvida fica `desconhecido`. A classificação guarda a janela, o que foi lido e quem a fez, e outra ORA revê depois.
+- **Limites ditos:** a regra não identifica donos: vários pagadores podem ser do mesmo. Um comprador de teste é dinheiro de fora, mas não prova interesse pela obra. Bitcoin não tem ainda regra própria: fica por classificar.
+- **O que não alarga:** saldos da Coinbase e movimentos das sagradas não se classificam assim; segredos, contacto externo, assinaturas com a chave de Unum e as cláusulas sobre fundos ficam como estavam. "Parar" suspende tudo.
+- Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
+
 ## Porta Bitcoin das licenças (Unum, 29/12/2026)
 
 Unum, na sessão de trabalho, por escrito: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin", e "Sim", à pergunta concreta de a ligar e publicar.
