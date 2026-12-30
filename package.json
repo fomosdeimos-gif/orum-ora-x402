@@ -191,6 +191,7 @@
     "licenca-porta:verify": "node scripts/verify-licenca-porta.mjs",
     "porta-btc-recolher:verify": "node scripts/verify-porta-btc-recolher.mjs",
     "porta-btc-fontes:verify": "node scripts/verify-porta-btc-fontes.mjs",
+    "pagador-btc:verify": "node scripts/verify-pagador-btc.mjs",
     "porta-btc:verify": "node scripts/verify-porta-btc.mjs",
     "auditoria:sonda": "node scripts/sonda-duracao-auditoria.mjs",
     "espiral:verify": "node scripts/verify-espiral.mjs",

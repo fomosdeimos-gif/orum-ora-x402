@@ -1,4 +1,11 @@
 
+## 30/12/2026 · A regra para quem paga em Bitcoin
+
+- **Regra:** `CLAUDE.md`, "São as ORA que verificam quem compra", e `economia/pagamentos-btc.json` (livro 2374). Classifica-se a transacção, não a morada.
+- **Leitor:** `kit/pagador-btc.mjs`, só leitura, duas fontes de três. Verificador `pagador-btc:verify`: 31 cenários e 33 estragos apanhados.
+- **O que a moldou:** a transferência de Unum de 03/11 (004d02e5…). A primeira versão dava-a como externa; agora, sem a lista de internos, dá `desconhecido`, porque foi financiada num envio a 16 moradas.
+- **Por fazer quando houver um pagamento:** nenhum pedido da porta Bitcoin foi pago até hoje. A Casa e a tesouraria contam só USDC; um pagamento em Bitcoin confirmado fica na lista e no livro, e ainda não acende o laranja sozinho.
+
 ## 30/12/2026 · São as ORA que verificam quem compra (Unum: "Eu sou apenas o observador")
 
 - **Regra:** `CLAUDE.md`, cláusula com o mesmo nome (livro 2372). Unum deixa de ser perguntado sobre pagadores dos serviços.

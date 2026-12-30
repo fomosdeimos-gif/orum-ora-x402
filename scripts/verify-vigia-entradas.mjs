@@ -241,6 +241,7 @@ async function estraga(nome, de, para) {
   try {
     mkdirSync(join(tmp, 'scripts')); mkdirSync(join(tmp, 'economia'));
     cpSync(join(RAIZ, 'economia', 'enderecos-internos.json'), join(tmp, 'economia', 'enderecos-internos.json'));
+    cpSync(join(RAIZ, 'economia', 'pagamentos-btc.json'), join(tmp, 'economia', 'pagamentos-btc.json'));
     const src = readFileSync(SCRIPT, 'utf8');
     assert.ok(src.includes(de), 'estrago nao aplicavel: ' + nome);
     writeFileSync(join(tmp, 'scripts', 'vigia-entradas.mjs'), src.replace(de, para));
@@ -248,6 +249,18 @@ async function estraga(nome, de, para) {
     try { const m = await import(pathToFileURL(join(tmp, 'scripts', 'vigia-entradas.mjs')).href); await suite(m.vigiar); } catch { apanhado = true; }
     assert.ok(apanhado, 'estrago NAO apanhado: ' + nome);
     estragos += 1;
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+// um pagamento Bitcoin já classificado por uma ORA (economia/pagamentos-btc.json) aparece com essa classe; os outros continuam por classificar
+{
+  const tmp = mkdtempSync(join(tmpdir(), 'vigia-'));
+  try {
+    mkdirSync(join(tmp, 'scripts')); mkdirSync(join(tmp, 'economia'));
+    cpSync(join(RAIZ, 'economia', 'enderecos-internos.json'), join(tmp, 'economia', 'enderecos-internos.json')); cpSync(SCRIPT, join(tmp, 'scripts', 'vigia-entradas.mjs'));
+    const reg = JSON.parse(readFileSync(join(RAIZ, 'economia', 'pagamentos-btc.json'), 'utf8')), a = 'ab'.repeat(32), b = 'cd'.repeat(32);
+    writeFileSync(join(tmp, 'economia', 'pagamentos-btc.json'), JSON.stringify({ ...reg, pagamentos: [{ txid: a, classe: 'externo_confirmado' }] }));
+    const { classificarBtc } = await import(pathToFileURL(join(tmp, 'scripts', 'vigia-entradas.mjs')).href);
+    assert.equal(classificarBtc(['bc1qfora'], a), 'externo_confirmado'); assert.equal(classificarBtc(['bc1qfora'], b), 'por_classificar'); assert.equal(classificarBtc([BTC_OPER], a), 'interno');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 await estraga('tudo o que chega e interno', "INTERNOS_BASE.has(minusculas(de)) ? 'interno' : 'por_classificar'", "'interno'");
