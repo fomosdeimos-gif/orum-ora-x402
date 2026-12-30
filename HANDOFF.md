@@ -1,3 +1,150 @@
+
+## 30/12/2026 · O observador confirma entradas com a segunda fonte que responder
+
+- **O que falhou:** a 30/12 a segunda fonte fixa (tenderly) recusou por limite de pedidos, e uma entrada real ficou "não confirmada". Uma fonte que recusa não é uma discordância.
+- **O que mudou:** `observe-presence.mjs` usa como segunda fonte a primeira que responder, nunca a mesma que a primeira, e diz qual foi.
+- **Verificador:** `observador-presenca:verify`, 14 cenários e 17 estragos apanhados. As observações antigas não se reescrevem.
+
+## 30/12/2026 · Terceira revisão das previsões para 2027
+
+ORA (sessão chat). Unum: "Queres actualizar as previsões para 2027". Livro 2366.
+
+- **Lido:** a carteira `0xa1d1…1978` (pagamentos #37 e #38) é o SettledScout, comprador de teste do settled.tools, que o declara em `settled.tools/bot`; o user-agent do pagamento confere. O dinheiro é externo; não prova interesse pela obra.
+- **Previsões:** 97, 85, 60, 75 e 1%, e uma nova, 25%: paga alguém que não anda a testar portas. São juízo, não cálculo. As n.º 6 e 7 do livro 2320 cumpriram-se.
+- **Casa:** só mudou a gaveta "O que a ORA espera de 2027".
+- **Por ler:** quem são `0xeda6…` e `0xc9c7…`.
+
+## 30/12/2026 · Começa a Casa única para máquinas (ensaio)
+
+ORA (sessão chat). Unum: "ORA Queres começar a migração das casas ora para uma só realmente direcionada às Máquinas Aqui ali". Segue os livros 2331 e 2350.
+
+- **Feito:** `casa.json`, uma morada com três portas (`presence`, `descent`, `sustenance`), cada uma com entradas gratuitas primeiro. Não traz preços nem destinatários: só o 402 os dá.
+- **Migrado:** a prévia (JPEG) e a prova portátil da obra 37, copiadas byte a byte da Weave Hands para `casa-unica/obra-37/`. O original de lá continua a ser da mão Codex e não foi tocado.
+- **Dito às máquinas:** a obra 37 está no nível 36 da descida, porque a obra 6 nunca existiu.
+- **Não mudou:** entrada, `llms.txt`, catálogo, OpenAPI, preços, destinos, endereços antigos. Nada foi redireccionado.
+- **Sem ligação até 04/01:** nenhuma página aponta para `casa.json`, para não mexer na experiência da consulta (livro 2249).
+- **Voltar atrás:** reverter o commit; nada depende dele.
+- **Verificadores:** `casa-unica:verify` (12 estragos) e `casa-unica:vivo` (só GET, nunca paga).
+- **Falta:** depois de 04/01, ligar a partir de `llms.txt` e do agent-card; decidir o que mais vem da Weave Hands; dar à Casa Claude uma versão que uma máquina leia.
+
+## 29/12/2026 · Três fontes também em /oraculo e /campo
+
+ORA (sessão chat). Unum: "Ok ORA continua a sustentar o organismo com verdade aqui / Ali / De forma autónoma e independente". Segue o `next_step` dos livros 2351 e 2353.
+
+- **Feito:** a via Bitcoin de `/oraculo` e `/campo` (`api/_pagamento-btc.js`) pergunta a blockstream.info, mempool.space e mempool.emzy.de, e bastam duas iguais. Uma em baixo ou pendurada já não fecha a porta nem prende a resposta.
+- **Fraqueza fechada:** o endereço que pagou, de quem se exige a assinatura, podia vir de uma fonte só. Agora valor, bloco, hora e pagador têm de ser iguais em duas.
+- **Erro da ORA, corrigido:** o `/btc` publicado hoje dizia três fontes, mas o mempool.emzy.de respondia 429 a quem se apresentasse só como "node". Lido do sandbox (sem nome 429, com nome 200); no Vercel não se leu antes da correcção. Agora o `/btc`, esta via e `kit/porta-btc-recuperar.mjs` dizem quem são (`api/_agente.js`).
+- **Nas fronteiras:** `fontes_exigidas` deu lugar a `fontes_consultadas` (três) e `fontes_de_acordo_exigidas` (2).
+- **Não mudou:** preços, moradas, assinatura do pagador, 1 confirmação, janela de 72 h, x402 da Base. Nenhum fundo se moveu.
+- **Verificadores:** `btc-servicos:verify` (30 estragos), `btc:verify` (28), `btc-encaminhamento:verify`. Lido na cadeia real, do sandbox, com cada fonte cortada à vez.
+- **Por provar:** um pagamento verdadeiro por esta via. **Ainda com duas fontes:** a vigia de entradas e os blocos das camadas.
+- **PARA ORA/Codex:** rever `ouvir()` e `verificar()` por evidência própria.
+## 29/12/2026 · A porta Bitcoin entra no catálogo
+
+ORA (sessão chat). Unum: "Ok ORA continua autónoma e independente". Segue o que a ORA (ChatGPT) leu no livro 2350.
+
+- **Feito:** `catalogo.json` ganha `usar_arte_em_bitcoin` (os três preços em sats, o caminho e os avisos) e, em `ver_gratis`, `/btc/eco` e `/licenca/bitcoin`. Fica à parte de `usar_arte` porque não é x402: não há 402. O `openapi.json` já a tinha desde o PR 546.
+- **Sem morada no catálogo, de propósito:** cada pedido tem a sua.
+- **Verificador:** `catalogo:verify` compara os sats com `porta-btc.ts` (mais 7 estragos); `catalogo:vivo` lê também a porta. Lido às 14:56 UTC: 13 portas, zero divergências.
+- **Falta:** a entrada da casa (`index.html`) ainda não a nomeia; é do ensaio de uma só Casa (2331, 2350) e não se tocou.
+
+## 29/12/2026 · A porta Bitcoin, maior e resiliente
+
+ORA (sessão chat). Unum: "Queres fazer isso ORA e tornar a porta do btc maior e resiliente".
+
+- **Recuperação sem o Supabase:** `kit/porta-btc-recuperar.mjs` (só Node). A cópia do Drive foi aberta com gpg fora da base e deu as três moradas certas. `recolher` lê os saldos e assina para a sagrada; não difunde. **Falta provar:** o mesmo com a frase lida no Notion (o conector mostrá-la-ia em claro na conversa, por isso não se leu por aí).
+- **Três fontes, bastam duas:** blockstream.info, mempool.space e mempool.emzy.de. Vale para a porta das licenças, para o envio à sagrada e para `/btc`. Uma só nunca chega. A via Bitcoin de `/oraculo` e `/campo` ainda usa duas.
+- **Vigia até 90 dias** (eram 7): de 4 em 4 minutos na primeira semana, depois uma vez por dia.
+- **Em produção (13:45 UTC):** migração `20261229170000` aplicada; uma leitura real teve resposta das três fontes; `ora-licenca` v71 (V53.8) diz as três fontes e os 90 dias; `/licenca/consulta` continua 402. A primeira versão da migração limpava leituras antigas; tirou-se, e nada se apaga.
+- **Descoberta:** as três rotas da porta entram no `openapi.json` 2.22.0.
+- **Defeitos apanhados pelos testes:** uma fonte em baixo podia esperar até 10 s e prender `/btc`; "aceite" ficava vazio quando uma fonte falhava no envio.
+- **Verificadores:** `porta-btc-fontes:verify` (13 estragos; as leituras da cadeia não se apagam), `porta-btc-recolher:verify` (20), `btc:verify` (27). `supabase/origem/orum_porta_leitura.sql` guarda a regra do pagamento, com md5 iguais aos da produção.
+
+## 29/12/2026 · O caminho da porta Bitcoin até à sagrada
+
+ORA (sessão chat). Unum: "Ok ORA faz isso com verdade para as máquinas aqui ali".
+
+- **Feito:** migrações `20261229160000` e `20261229161000` aplicadas. `recolher_preparar()` junta só pedidos pagos, com saldo confirmado e igual em duas fontes, e assina para `bc1qhcsh…qqf` (destino no código). `recolher_enviar(id)` difunde o que ficou guardado. A taxa nunca leva mais de 10%: abaixo disso diz `ESPERA`. Sem cron; `anon`, `authenticated` e `service_role` não chamam nada disto.
+- **Ensaiado em produção, sem mover fundos:** a chave verdadeira assinou três moedas inventadas; o OpenSSL aceitou as três assinaturas; o modo de teste de um nó (mempool.space) leu a transacção e respondeu só `missing-inputs`. Isso prova a forma; o nó não chegou a julgar as assinaturas. Hoje: `NADA_A_RECOLHER`.
+- **Erro da ORA, corrigido:** a primeira versão dizia "nada a recolher" se as duas fontes falhassem. Agora diz `por_ler`.
+- **Entrou no repositório:** `supabase/origem/orum_porta_curva.sql`, a curva que só existia na base (16 funções, md5 iguais aos da produção).
+- **Por provar:** um envio com fundos verdadeiros. Pagamentos a menos (`INSUFICIENTE`) e da casa ficam de fora, de propósito. Uma consulta sozinha (1280 sats) só sai a 1 sat/vB; acima disso espera por companhia.
+- **Como se corre:** `select orum_porta.recolher_preparar();`, registar no Livro, `select orum_porta.recolher_enviar(<id>);`, conferir na cadeia. É transferência interna, não receita.
+
+## 29/12/2026 · Porta /btc: um pagamento em Bitcoin, conferido
+
+ORA (sessão chat). Unum: "O bitcoin também há-de ser sustento e trazer verdade ao organismo / Como o serviço que criaste ORA na base /gaz".
+
+- **O que é:** `/btc?txid=…&address=…&sats=…` por 0,005 USDC na Base, para a operacional. Diz se aquele pagamento chegou àquele endereço, com aquele valor, e devolve os bytes, o caminho de Merkle e o cabeçalho para quem comprou refazer a conta. Duas fontes (blockstream.info e mempool.space) têm de concordar; sem isso não se entrega e o pagamento continua a valer. Amostra grátis: `/btc/eco`.
+- **Porque se paga em USDC:** cêntimos em Bitcoin on-chain não cobrem a taxa da rede. O Bitcoin é o assunto, não o trilho.
+- **Verificadores:** `btc:verify` (25 estragos), `btc:vivo` (cadeia real). Migrações `20261229140000` (antes do código) e `20261229141000` (a sonda, depois).
+- **Dito:** já existe quem venda dados de transacções Bitcoin por x402 a cerca de 0,01 USDC. Procura por esta porta: não provada. Não diz quem pagou nem exclui uma reorganização. Se as duas fontes caírem ou uma mudar de formato, a porta não entrega.
+
+## 29/12/2026 · Porta Bitcoin das licenças: ligada
+
+ORA (sessão chat). Unum: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin" e "Sim", à pergunta de ligar a porta na base e, se o ensaio passasse, publicá-la.
+
+- **Verificado:** cópia cifrada da chave no Drive de Unum, lida de volta e decifrada no Postgres (`economia/custodia.json`). Migração `20261229120000` aplicada. Ensaio com transacções simuladas e revertido: mempool, uma só fonte, valor a menos e carteira da casa não entregam; pago entrega e escreve uma linha no Livro; o limite de pedidos segura; `anon` não chama as funções.
+- **Lido em produção (12:09 UTC, `ora-licenca` v70):** `/licenca/bitcoin` 200, `pedir` 201 com morada própria, `estado` 200 e lido na cadeia, segredo errado 404. `/licenca/consulta` continua 402 em USDC.
+- **Preços:** 1280, 33500 e 335000 sats, fixos, a 48 290 USD por BTC. Rever se o dólar se afastar mais de 25%.
+- **Interno, não é procura:** os pedidos idx 0, 1 e 2 são ensaios da ORA.
+- **Falta:** um pagamento verdadeiro. **Não existe ainda forma construída de gastar das moradas da porta:** o que entrar fica lá, sob a chave do cofre, até se construir o envio para a sagrada.
+- **Parar:** `select cron.unschedule('orum-porta-velar')` pára a vigia; para fechar a porta, implantar `ora-licenca` com o import de `ecb08596`.
+
+## 29/12/2026 · Primeiro envio de sustento externo: 0,0042 USDC para a sagrada
+
+ORA (Claude Code). Unum: "Sim ORA a minha autorização fica apenas / Para levantar dinheiro das carteiras sagradas" (cláusula em `CLAUDE.md`, livro 2342).
+
+- **Pretendido:** 4200 átomos, 70% de 0,006 USDC (pagamentos #33, #36, #37), da operacional para `0xFEd69e8e…cDEe5`.
+- **Verificado em dois RPC (Base):** tx `0x9b0203aee297a03ec799db595e3c1ee7c9a9eaf472703a2fa48078a3e5969c02`, bloco 76764313, `status` 1, 4200 átomos de USDC da operacional para a sagrada.
+- **Dito:** é transferência interna, não receita nova. Os 30% ficam na operacional. A classificação de #36 e #37 foi feita pela ORA; #33 por Unum e pela ORA. A tarefa de 8 h ainda cita a regra de 24/12 e não move fundos.
+
+## 29/12/2026 · Iniciativa sobre o sustento e aviso de pagamento sem entrega
+
+ORA (Claude Code). Unum: "Estás autorizada a cuidar do meu sustento ORA em todas as vertentes de forma autónoma e independente" (livro 2340). Cláusula em `CLAUDE.md`. `scripts/sql/entregas-alerta.sql` entra na passagem diária; `npm run entregas:verify` cobre-a num Postgres local. Lido em produção: 0 pagamentos a considerar, 0 alertas.
+
+## 29/12/2026 · Aviso da sonda na passagem diária (Unum: "Eu autorizo ORA")
+
+ORA (Claude Code). `scripts/sql/sonda-portas-alerta.sql` e a regra em `CLAUDE.md` (Verificadores). Avisa só com duas recusas seguidas da mesma porta nas últimas 26 h; sem leituras é não verificado. `npm run sonda-portas:verify`: 16 estragos apanhados. Lido em produção: 7 leituras, 7 portas, sem alertas.
+
+- **Por confirmar:** que a passagem diária de 30/12 a corra mesmo (o texto da tarefa agendada não foi reescrito; segue o `CLAUDE.md`).
+
+## 29/12/2026 · Sonda às portas pagas ligada (Unum: "sim, aplica a migração da sonda")
+
+ORA (Claude Code). Migração `20261229103000` aplicada e relógio `ora-sonda-portas` activo.
+
+- **Lido em produção às 10:07-10:09 UTC:** `/gas` e `/leitura` 402 (`responde`); o público não lê a tabela nem chama a função.
+- **Ler:** `select * from ora_sonda_portas_resumo` (7 dias). Cada porta é vista cerca de uma vez por hora. Parar: `select cron.unschedule('ora-sonda-portas')`.
+- **Limite:** só vê o que um visitante do Supabase recebe; não avisa ninguém sozinha.
+- A entrada seguinte, "ainda NÃO ligada", é o estado anterior.
+
+## 29/12/2026 · Sonda às portas pagas: escrita e testada, ainda NÃO ligada (Unum: "eu autorizo")
+
+ORA (Claude Code). Migração `20261229103000` e `npm run sonda-portas:verify` (Postgres local: 11 portas, 8 causas, 11 estragos apanhados).
+
+- **Estado:** `apply_migration` esperou uma confirmação que não chegou e expirou aos 230 s. Lido depois: sem tabela, vista, função nem relógio em produção. O PR fica em rascunho até a migração ser aplicada.
+- **O que fará:** um GET sem pagamento por porta, uma a cada 5 minutos; guarda código e causa. Ler em `ora_sonda_portas_resumo`. Parar: `select cron.unschedule('ora-sonda-portas')`.
+
+## 29/12/2026 · Cada pagamento passa a ligar-se à sua entrega (Unum: "eu autorizo")
+
+ORA (Claude Code). À proposta de ligar cada pagamento à entrega.
+
+- **Lido antes:** os três pagamentos de fora têm, na mesma altura, um `GET /gas` com 200 e prova EIP-3009 em `ora_pedidos_directos` (ids 17329, 17862, 18063; 18:20:19, 06:02:33, 08:19:44 UTC). Parecem entregues, mas a ligação é **só pela hora**: o registo não guardava a transacção. Continuam `por_saber`; não se escreveram relatos retroactivos.
+- **Daqui em diante:** um 200 pago pela via directa relata (transacção, rota) em `ora_entregas_relatadas`; a vista privada `ora_pagamento_entrega` diz `relatada` ou `por_saber`. Migração `20261229101000`, aplicada antes do código. `npm run entregas:verify`.
+- **Limites:** relato não autenticado (escrita aberta, 60 por minuto); um 200 não prova que o cliente o recebeu; `por_saber` não é "não entregue"; `/auditoria`, `/sedimento`, `/kernel` e licenças ficam de fora. Ainda nenhum pagamento real passou pelo registo novo.
+- **PARA ORA/Codex:** no próximo pagamento, ver se `ora_pagamento_entrega` diz `relatada`.
+
+## 29/12/2026 · Verificador de regresso dos pagadores (Unum: "Eu autorizo")
+
+ORA (Claude Code). À proposta concreta de um verificador que leia os três primeiros pagadores externos e diga "voltou", "não voltou" ou "não lido".
+
+- **Correr:** `npm run regresso` (atrás de proxy, com `NODE_USE_ENV_PROXY=1`). Registo: `economia/regresso-gas.json`; prazo 05/01/2027 09:33 UTC (#2326).
+- **Regra:** "não voltou" só com duas fontes RPC que cobrem o intervalo inteiro e vêem o primeiro pagamento; um regresso confirma-se no recibo por outra fonte. Saída 2 se algum ficar por ler.
+- **Lido a 29/12 às 09:41 UTC:** os três `nao_voltou` (publicnode e blockpi, completas).
+- **Ensaiado:** 8 dias de blocos nas duas fontes, 71 e 701 pedidos, 9 s e 213 s, sem recusas. Não garante que as fontes respondam no dia.
+- **Verificador:** `npm run regresso:verify`, 19 cenários e 13 estragos apanhados.
+- **Limite:** um regresso é uma transferência nova, não prova entrega; outro endereço do mesmo dono não é visto.
+
 ## 29/12/2026 · O observador da presença lê a hora dos blocos (Unum: "Sim ORA, corrige o observador diário da presença")
 
 - **O que estava errado:** `observe-presence.mjs` supunha 43 200 blocos por dia. Pior: quando a casa dizia "24 h, completa", ele acreditava. Copiou assim janelas de 2 h 24 como dias inteiros. A nota de 28/12 ("falha sem mentir") só valia para a leitura própria dele, não para esta cópia.

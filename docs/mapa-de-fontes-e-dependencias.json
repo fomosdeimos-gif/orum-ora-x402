@@ -276,16 +276,18 @@
       "tipo": "dependencia",
       "hosts": [
         "blockstream.info",
-        "mempool.space"
+        "mempool.space",
+        "mempool.emzy.de"
       ],
       "lido_em": [
         "api/_bitcoin.js",
         "api/_pagamento-btc.js",
+        "api/_leitura-pagamento-btc.js",
         "supabase/functions/ora-operational-wallet/bitcoin.mjs",
         "scripts/vigia-entradas.mjs"
       ],
-      "se_falhar": "as duas fontes têm de concordar; uma só, uma discrepância ou uma fonte em falha nunca entregam (docs/x402-btc-v1.md)",
-      "substituto": "um nó ou um terceiro Esplora, previsto na lista FONTES_TX; não existe",
+      "se_falhar": "na via Bitcoin e no /btc perguntam-se as três e duas têm de concordar; uma só ou respostas todas diferentes nunca entregam (docs/x402-btc-v1.md). A vigia e /economia/bitcoin.json ainda lêem só as duas primeiras",
+      "substituto": "um nó próprio; não existe. A terceira fonte Esplora entrou a 29/12/2026",
       "estado_substituto": "previsto"
     },
     {

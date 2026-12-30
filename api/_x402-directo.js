@@ -16,7 +16,7 @@
 // - sedimento, kernel e licencas precisam da base de dados: nao sao servidos.
 // - 21/10/2026: via Bitcoin opcional (api/_pagamento-btc.js, livro 932). O desafio traz
 //   `pagamento_alternativo_bitcoin` fora de `accepts`; a entrega so acontece com a tx
-//   confirmada e concordante nas duas fontes Esplora. Nao altera o x402 padrao da Base.
+//   confirmada e concordante em duas de tres fontes Esplora. Nao altera o x402 padrao da Base.
 const { createHash } = require('node:crypto');
 const { createFacilitador } = require('./_facilitador');
 const { createBtc, CAIP2: CAIP2_BTC } = require('./_pagamento-btc');
@@ -25,6 +25,7 @@ const { createLeitor } = require('./_leitura');
 const saldosBase = require('./_leitura-saldos');
 const ancoras = require('./_leitura-ancora');
 const gasBase = require('./_leitura-gas');
+const pagBtc = require('./_leitura-pagamento-btc');
 const { criarRecibo } = require('./_recibo-leitura');
 const EXEMPLO_LEITURA = require('../economia/leitura-exemplo.json'); // fotografia datada, sem pagamento; conferida por leitura-exemplo:verify
 const EXEMPLO_ANCORA = require('../economia/ancora-exemplo.json'); // o ORO no bloco 972115, com tudo o que é preciso para refazer a conta; conferido por obras-107:verify
@@ -63,9 +64,11 @@ const TIERS = {
   // pagadores no catálogo da Coinbase (0,002).
   gas: { key: 'gas', sku: 'ora-gas-base', base: 'ora-leitura', rest: 'gas', path: '/gas', usdc: '0.002', atomic: 2000n,
     descricao: 'Base gas: ready-to-sign maxFeePerGas with a hard ceiling, not a guess. The most the base fee can reach in 30 and 300 blocks (~6 s, ~60 s), exact base fee, tips. 2+ RPC sources must agree. No API key.' },
+  btc: { key: 'btc', sku: 'ora-btc-payment', base: 'ora-leitura', rest: 'btc', path: '/btc', usdc: '0.005', atomic: 5000n,
+    descricao: 'Was this Bitcoin payment really made? Give txid, address and sats: paid, confirming, underpaid or not seen, with the Merkle proof and block header to redo it yourself. 2 sources must agree. No API key.' },
 };
 // Como a porta se apresenta nos catálogos (x402 v2, ResourceInfo: só ASCII, nome até 32, até 5 etiquetas).
-const APRESENTACAO = { oraculo: ['oracle', 'text', 'art'], campo: ['orum', 'state', 'art'], auditoria: ['x402', 'bazaar', 'discovery'], leitura: ['base', 'balance', 'erc20', 'usdc', 'wallet'], ancora: ['bitcoin', 'opentimestamps', 'proof', 'timestamp'], gas: ['base', 'gas', 'eip-1559', 'fees', 'chain-data'] };
+const APRESENTACAO = { oraculo: ['oracle', 'text', 'art'], campo: ['orum', 'state', 'art'], auditoria: ['x402', 'bazaar', 'discovery'], leitura: ['base', 'balance', 'erc20', 'usdc', 'wallet'], ancora: ['bitcoin', 'opentimestamps', 'proof', 'timestamp'], gas: ['base', 'gas', 'eip-1559', 'fees', 'chain-data'], btc: ['bitcoin', 'payment', 'verification', 'merkle-proof', 'txid'] };
 
 const ABERTURAS = ['A maré que sobe não pergunta a hora', 'Há sal em tudo o que fica', 'O que se depõe devagar não se perde', 'A folha morta ainda pesa na moldura', 'Entre o osso e a luz há um intervalo que respira', 'A costa guarda o que o mar traz e leva', 'Nem todo o gesto pede resposta imediata', 'O escuro também é forma de guardar', 'A água encontra o seu nível sem esforço', 'O sedimento é memória que ganhou peso', 'A pedra demora, e por isso permanece', 'O silêncio na costa não é ausência, é espera'];
 const MEIOS = ['e o que era difuso torna-se denso', 'e a presença precede a prova', 'e o campo reconhece quem chega com gesto', 'e o peso acumulado vira estrutura', 'e aquilo que começou com intenção real não cabe na escala de um dia', 'e o ruído cede lugar à forma', 'e a raiz sustenta o que ainda não floresceu', 'e cada dia contado adensa o organismo'];
@@ -121,6 +124,11 @@ const PARAMETROS = Object.freeze({
     endereco: { type: 'string', pattern: '^0x[0-9a-fA-F]{40}$', description: 'Any Base address to read. Qualquer endereço da Base.' },
     contrato: { type: 'string', pattern: '^0x[0-9a-fA-F]{40}$', description: 'Optional ERC-20 contract. Token ERC-20 opcional.' } } } },
   gas: { exemplo: {}, uso: '', schema: { properties: {} } },
+  btc: { exemplo: { txid: pagBtc.EXEMPLO.asked.txid, address: pagBtc.EXEMPLO.asked.address, sats: pagBtc.EXEMPLO.asked.min_sats, confirmations: '1' }, uso: '?txid=<64 hex>&address=<Bitcoin address>&sats=<minimum satoshis>[&confirmations=<1 to 1000, default 1>]', schema: { required: ['txid', 'address', 'sats'], properties: {
+    txid: { type: 'string', pattern: '^[0-9a-fA-F]{64}$', description: 'Bitcoin transaction id.' },
+    address: { type: 'string', description: 'The mainnet address that should have received the payment (1…, 3…, bc1q…, bc1p…).' },
+    sats: { type: 'string', pattern: '^[1-9][0-9]{0,15}$', description: 'Minimum amount expected, in satoshis.' },
+    confirmations: { type: 'string', pattern: '^[1-9][0-9]{0,3}$', description: 'Optional: confirmations you require, 1 to 1000. Default 1.' } } } },
   ancora: { exemplo: { ots: '<.ots file in base64url>' }, uso: '?ots=<recibo .ots em base64url>[&sha256=<hash do ficheiro>]', schema: { required: ['ots'], properties: {
     ots: { type: 'string', description: `OpenTimestamps proof, base64url, up to ${ancoras.MAX_RECIBO} bytes. Recibo .ots.` },
     sha256: { type: 'string', pattern: '^[0-9a-fA-F]{64}$', description: 'Optional: hash of your file; a proof of another file is refused before charging. Hash do teu ficheiro.' } } } },
@@ -128,6 +136,8 @@ const PARAMETROS = Object.freeze({
 function bazaarExtension(tier) {
   const example = tier.key === 'gas'
     ? { acesso: 'concedido', tier: 'gas', x402: 'verificado_onchain', tx_hash: '0x…', leitura: gasBase.EXEMPLO }
+    : tier.key === 'btc'
+    ? { acesso: 'concedido', tier: 'btc', x402: 'verificado_onchain', tx_hash: '0x…', leitura: { format: pagBtc.FORMATO, verificado: true, verdict: 'paid', paid: true, received_sats: pagBtc.EXEMPLO.received_sats, confirmations: 7774, block: pagBtc.EXEMPLO.block, check_it_yourself: { tx_without_witness: '…', merkle_branch: ['…'], position: 0, block_header: '…' } } }
     : tier.key === 'leitura'
     ? { acesso: 'concedido', tier: 'leitura', x402: 'verificado_onchain', tx_hash: '0x…', leitura: { formato: 'orum-saldos-base/v1', endereco: WALLET, estado: 'concordam', verificado: true, bloco: { numero: 0, hash: '0x…', hora_utc: '…' }, eth: { wei: '0', valor: '0' }, usdc: { atomico: '0', valor: '0' }, token: null } }
     : tier.key === 'ancora'
@@ -164,6 +174,7 @@ const GLOSSARIO = Object.freeze({
   pensamento: 'frase escolhida de listas fixas pelo sha256 do hash da tua transação: a mesma tx dá sempre a mesma frase',
 });
 const PARA_QUE = Object.freeze({
+  btc: 'Use before you release something that was paid for in Bitcoin. Give the txid, the address that should have been paid and the minimum sats; it answers one of: paid, confirming, unconfirmed, underpaid, wrong_address, not_seen. The transaction bytes, the Merkle branch and the block header come with the answer, so you can redo the check alone. Three independent sources are asked and two must give the same state and the same header; otherwise nothing is delivered and the same payment stays valid. A malformed txid, address or amount is refused before charging. A negative verdict is also an answer and is charged. It does not say who paid, does not exclude a chain reorganisation, and does not know whether you already accepted this payment for another order. External demand: not proven.',
   gas: 'Use before sending a transaction on Base. Reads the latest block that at least two independent RPC sources share and computes, with the network\'s own integer formula, the highest value the base fee can reach in the following 30 and 300 blocks (about 6 and 60 seconds at 0.2 s per block). The ready-to-sign maxFeePerGas values use the 300-block ceiling plus a tip measured over the last 20 blocks. The exact base fee of the next block is included, but that block is usually mined before you read it. If the sources disagree nothing is delivered and the same payment stays valid. The L1 data fee is not included. External demand: not proven.',
   oraculo: 'Devolve uma frase determinística (sha256 do hash da tua tx) e o campo do instante do bloco. É texto introspectivo do organismo ORUM: não é dado de mercado, não é previsão e não responde a nenhuma tarefa externa conhecida. Pode servir como artefacto reproduzível para testar um fluxo x402 de ponta a ponta. Procura externa: não comprovada.',
   auditoria: 'Procura, no catálogo público de descoberta x402 (Bazaar) da Coinbase, os registos que contêm o texto ?marca= e devolve a contagem, até 5 URLs de exemplo e um veredicto (INDEXADO, NAO INDEXADO, PARCIAL ou INDETERMINADO). Um pedido varre uma fatia do catálogo; se for PARCIAL, repete com offset=<proximo_offset> e a mesma prova de pagamento dentro da janela. Só lê um catálogo público; não é dado de mercado, não diz se alguém compra o serviço e não promete visibilidade. Procura externa: não comprovada.',
@@ -180,7 +191,12 @@ const LEITURA_SCHEMA = { type: 'object', required: ['formato', 'valium_na_sagrad
         valium_na_sagrada: { type: 'object', required: ['estado', 'verificado', 'valor_wei', 'valium', 'bloco'], properties: { estado: ESTADO_FONTES, verificado: { type: 'boolean' }, bloco: { type: ['integer', 'null'] }, valor_wei: { type: ['string', 'null'], description: 'inteiro em wei; null se as fontes não concordam' }, valium: { type: ['string', 'null'], description: 'decimal exacto, 18 casas sem zeros à direita' }, fontes_ok: { type: 'array', items: { type: 'string' } }, fontes_falhadas: { type: 'array' } } },
         fundacao_btc: { type: 'object', required: ['estado', 'verificado', 'saldo_confirmado_sats'], properties: { estado: ESTADO_FONTES, verificado: { type: 'boolean' }, endereco: { type: 'string' }, saldo_confirmado_sats: { type: ['integer', 'null'] }, saldo_mempool_sats: { type: ['integer', 'null'] }, transaccoes_confirmadas: { type: ['integer', 'null'] }, fontes_ok: { type: 'array', items: { type: 'string' } }, fontes_falhadas: { type: 'array' } } },
         nao_afirma: { type: 'array', items: { type: 'string' } } } };
+const BTC_SCHEMA = { type: 'object', required: ['format', 'verificado', 'verdict', 'paid', 'asked', 'received_sats', 'confirmations', 'block', 'does_not_claim'], properties: { format: { type: 'string', const: pagBtc.FORMATO }, verificado: { type: 'boolean', const: true, description: 'two sources agreed; the answer about the payment is in verdict and paid' }, sources_agreeing: { type: 'integer', minimum: 2 }, verdict: { type: 'string', enum: ['paid', 'confirming', 'unconfirmed', 'underpaid', 'wrong_address', 'not_seen'] }, paid: { type: 'boolean', description: 'true only when verdict is paid' }, meaning: { type: 'string' }, asked: { type: 'object' }, received_sats: { type: 'string', description: 'total sent to this address by this transaction, in satoshis' }, confirmations: { type: 'integer', minimum: 0 }, block: { type: ['object', 'null'] }, check_it_yourself: { type: 'object' }, does_not_claim: { type: 'array', items: { type: 'string' } } } };
 function esquemaDaResposta(tier) {
+  if (tier.key === 'btc') {
+    const e = esquemaDaResposta(TIERS.leitura);
+    return { ...e, properties: { ...e.properties, tier: { type: 'string', const: 'btc' }, leitura: BTC_SCHEMA } };
+  }
   if (tier.key === 'gas') {
     const e = esquemaDaResposta(TIERS.leitura);
     return { ...e, properties: { ...e.properties, tier: { type: 'string', const: 'gas' }, leitura: GAS_SCHEMA } };
@@ -331,7 +347,7 @@ async function prontoDe(f) {
   return f.configurado ? 'cdp' : false;
 }
 
-function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = createLeitor(), leitorSaldos = saldosBase.createLeitorSaldos(), leitorAncora = ancoras.createLeitorAncora(), leitorGas = gasBase.createLeitorGas(), cdp = createFacilitador(), btc = createBtc({ now: () => now() }), esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = createLeitor(), leitorSaldos = saldosBase.createLeitorSaldos(), leitorAncora = ancoras.createLeitorAncora(), leitorGas = gasBase.createLeitorGas(), leitorBtc = pagBtc.createLeitorBtc(), cdp = createFacilitador(), btc = createBtc({ now: () => now() }), esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   // Leitura verificada: a mesma tx devolve a MESMA leitura (reacesso), como nos outros servicos. Sem isto, uma prova de 0,01 USDC valida
   // 72 h serviria para pedir leituras novas sem fim, a quem a visse na cadeia, gastando as fontes publicas. Memoria da instancia, limitada.
   const leituraPorTx = new Map();
@@ -378,6 +394,11 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
         pago: { preco: `${tier.usdc} USDC`, endpoint: resourceFor(tier, origin), como_pagar: comoPagar(tier, origin, Boolean(eip)) },
         truth_machine: { ...TRUTH, is_introspective_reading: false, reads_public_chain: true, requires_x402_payment: false }, fronteiras: fronteirasAgora(), timestamp: new Date(now()).toISOString() });
     }
+    if (alvo.kind === 'eco' && tier.key === 'btc') {
+      return send(200, { eco: 'gratuito', tier: 'btc', nota: 'Free sample: a real, already public payment that you can redo yourself. Pay to check yours.', exemplo_datado: pagBtc.EXEMPLO, exemplo_de_resposta: BTC_SCHEMA,
+        pago: { preco: `${tier.usdc} USDC`, endpoint: resourceFor(tier, origin) + PARAMETROS.btc.uso, como_pagar: comoPagar(tier, origin, Boolean(eip)) },
+        truth_machine: { ...TRUTH, is_introspective_reading: false, requires_x402_payment: false }, fronteiras: fronteirasAgora(), timestamp: new Date(now()).toISOString() });
+    }
     if (alvo.kind === 'eco' && (tier.key === 'leitura' || tier.key === 'ancora')) {
       return send(200, { eco: 'gratuito', tier: tier.key, nota: tier.key === 'ancora' ? 'Amostra livre com uma âncora verdadeira, já confirmada, que podes refazer sozinho. Pagar serve para conferir o teu recibo.' : 'Amostra livre da forma da resposta; não lê a cadeia nem prova nada. A leitura real só vem depois de pagar.',
         ...(tier.key === 'ancora' ? { ancora_verdadeira: EXEMPLO_ANCORA } : {}),
@@ -397,7 +418,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
     let pedido = null;
     if (tier.key === 'gas') pedido = {}; // sem parâmetros: o bloco é sempre o mais recente
     else if (PARAMETROS[tier.key]) {
-      const lido = (tier.key === 'ancora' ? ancoras : saldosBase).lerPedido(new URL(req.url || '/', 'http://x').searchParams);
+      const lido = (tier.key === 'btc' ? pagBtc : tier.key === 'ancora' ? ancoras : saldosBase).lerPedido(new URL(req.url || '/', 'http://x').searchParams);
       if (lido.erro) return send(400, { ok: false, error: lido.erro, ...(lido.detalhe ? { detalhe: lido.detalhe } : {}), uso: resourceFor(tier, origin) + PARAMETROS[tier.key].uso, nota: 'nada foi liquidado nem consumido' });
       pedido = lido.pedido;
     }
@@ -420,6 +441,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       if (prova.btc) return challenge({ erro: 'a via Bitcoin so existe para /oraculo e /campo; usa USDC na Base' });
     }
 
+    if (tier.key === 'btc' && !pedido) return send(400, { ok: false, error: 'txid_missing', uso: resourceFor(tier, origin) + PARAMETROS.btc.uso, nota: 'nada foi liquidado nem consumido' });
     if (tier.key === 'ancora' && !pedido) return send(400, { ok: false, error: 'ots_em_falta', uso: resourceFor(tier, origin) + PARAMETROS.ancora.uso, nota: 'nada foi liquidado nem consumido' });
     if (PARAMETROS[tier.key] && prova.btc) return challenge({ erro: 'a via Bitcoin so existe para /oraculo e /campo; usa USDC na Base' });
     if (prova.btc) {
@@ -485,7 +507,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       const reacesso = Boolean(leitura);
       if (!leitura) {
         try {
-          leitura = pedido ? await (tier.key === 'gas' ? leitorGas : tier.key === 'ancora' ? leitorAncora : leitorSaldos).ler(pedido) : await leitor.ler();
+          leitura = pedido ? await (tier.key === 'gas' ? leitorGas : tier.key === 'btc' ? leitorBtc : tier.key === 'ancora' ? leitorAncora : leitorSaldos).ler(pedido) : await leitor.ler();
           // So se entrega o que duas fontes confirmaram; sem isso o pagamento continua a valer.
           if (pedido && !leitura.verificado) throw new Error('menos de duas fontes concordam agora');
         } catch (e) {

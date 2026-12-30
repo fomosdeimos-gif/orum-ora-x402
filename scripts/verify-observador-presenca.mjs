@@ -6,6 +6,8 @@ const raiz = fileURLToPath(new URL('..', import.meta.url)), pasta = path.join(ra
 const FONTE = fs.readFileSync(path.join(pasta, 'scripts/observe-presence.mjs'), 'utf8'), MUNDO = pathToFileURL(path.join(pasta, 'test/mundo-simulado.mjs')).href;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'orum-observador-'));
 const ONTEM_VELHA = { live: { receipts_usdc: { keyless_span: { state: 'window_complete', covers_requested_24h: true, head_block: 60_000_000, carteira: '0x89460d9e0590559e63860197dfe2ac648a753584', transfers_conflict: [], seam: { state: 'no_prior_head' } } } } };
+// Uma observação anterior em que a casa já nomeava uma entrada: o observador confirma-a em duas fontes.
+const NOMEADA = { observed_at: '2026-12-01T00:00:00Z', live: { receipts_usdc: { gateway: { window_complete: true, window: { bloco_de: 1, bloco_a: 2 }, transfers: [{ tx: '0x' + 'ab'.repeat(32), bloco: 0, hora_utc: 'x', de: '0x' + '11'.repeat(20), para: '0x89460d9e0590559e63860197dfe2ac648a753584', valor_atomic: '2000' }] } } } };
 let serie = 0;
 async function corre(fonte, cenario, anterior) {
   const d = path.join(tmp, String(serie++)); fs.mkdirSync(path.join(d, 'presenca'), { recursive: true });
@@ -13,7 +15,7 @@ async function corre(fonte, cenario, anterior) {
   if (anterior) fs.writeFileSync(path.join(d, 'presenca/observacao-2026-11-03.json'), JSON.stringify(anterior));
   return new Promise((sim, nao) => execFile(process.execPath, ['--no-warnings', '--import', MUNDO, 'o.mjs'], { cwd: d, timeout: 20000, maxBuffer: 1 << 25, env: { PATH: process.env.PATH, ORUM_CENARIO: JSON.stringify(cenario) } }, (e, out, err) => {
     if (e) return nao(e);
-    try { const o = JSON.parse(out), r = o.live.receipts_usdc; sim({ g: r.gateway, p: r.keyless_span, s: r.keyless_address_spans, dia: o.blocks.find((b) => b.action === 'read_full_24h_usdc_receipts').state, logs: Number(/LOGS=(\d+)/.exec(err)[1]) }); } catch (x) { nao(x); }
+    try { const o = JSON.parse(out), r = o.live.receipts_usdc; sim({ n: r.named_hash_confirmation, g: r.gateway, p: r.keyless_span, s: r.keyless_address_spans, dia: o.blocks.find((b) => b.action === 'read_full_24h_usdc_receipts').state, logs: Number(/LOGS=(\d+)/.exec(err)[1]) }); } catch (x) { nao(x); }
   }));
 }
 const DIA = 86400, TENDERLY = 'base.gateway.tenderly.co', BASE = 'mainnet.base.org', BLOCKPI = 'base.public.blockpi.network';
@@ -35,6 +37,9 @@ const CENARIOS = {
   'a fonte que varre está segundos atrás': [{ blocos: 43200, atraso_varredura: 100 }, (r) => { leuODia(r); assert.equal(r.s[0].head_block, 80_000_000 - 100); }],
   'uma fatia falha': [{ blocos: 43200, fatia_falha: true }, naoLeu],
   'as duas fontes discordam': [{ blocos: 43200, discorda: true }, naoLeu],
+  'uma entrada nomeada, com a segunda fonte habitual a recusar': [{ de_segundos: DIA + 30, mortos: [TENDERLY] }, (r) => { const h = r.n.hashes[0]; assert.equal(h.two_source_agreement, true); assert.equal(h.second_source_url, 'https://mainnet.base.org'); assert.equal(h.agreed_usdc_logs[0].amount_base_units, '2000'); assert.equal(h.classification, 'not_classified'); }, NOMEADA],
+  'uma entrada nomeada que as fontes contam de forma diferente': [{ de_segundos: DIA + 30, recibo_difere: true }, (r) => { assert.equal(r.n.state, 'bloqueado'); assert.equal(r.n.hashes[0].two_source_agreement, false); }, NOMEADA],
+  'uma entrada nomeada e só uma fonte viva': [{ de_segundos: DIA + 30, mortos: [TENDERLY, BASE, 'base-rpc.publicnode.com'] }, (r) => { assert.equal(r.n.state, 'bloqueado'); assert.equal(r.n.hashes[0].two_source_agreement, false); }, NOMEADA],
   'a última cabeça é antiga': [{ blocos: 43200 }, (r) => { leuODia(r); assert.equal(r.s[0].seam.state, 'older_hole_left_unscanned'); assert.equal(r.s[0].seam.before_window, 'unscanned_not_zero'); assert.equal(r.s[0].seam.unscanned_from_block, 60_000_001); assert.ok(r.logs <= 20, `${r.logs} pedidos`); }, ONTEM_VELHA],
 };
 async function primeiroErro(fonte) {
@@ -55,6 +60,9 @@ const ESTRAGOS = [
   ['o buraco antigo varre-se inteiro', '> MAX_SEAM_CHUNKS * SCAN_CHUNK', '> Infinity'],
   ['a fatia falhada conta como vazia', 'if (!got.ok) return { ok: false, chunks, logs: [], error: got.error };', 'if (!got.ok) continue;'],
   ['a discordância não conta', 'if (!agreed) {', 'if (false) {'],
+  ['a segunda fonte volta a ser uma só', 'for (const url of [...CHECK_PUBLIC, SCAN_PUBLIC].filter((u) => u !== BLOCKPI_PUBLIC))', 'for (const url of [TENDERLY_PUBLIC])'],
+  ['a mesma fonte conta duas vezes', '.filter((u) => u !== BLOCKPI_PUBLIC)', ''],
+  ['recibos diferentes passam por iguais', 'blockpi.ok && other.ok && JSON.stringify(blockpi) === JSON.stringify(other)', 'blockpi.ok && other.ok'],
   ['fatias maiores do que a fonte aceita', 'const SCAN_CHUNK = 50000;', 'const SCAN_CHUNK = 60000;'],
 ];
 try {

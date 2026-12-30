@@ -1,4 +1,4 @@
-// Compara catalogo.json com os 402 vivos (preço, destinatário, rede, activo).
+// Compara catalogo.json com os 402 vivos (preço, destinatário, rede, activo) e com a oferta da porta Bitcoin (sats).
 // Sem --vivo: só prova, com estragos propositados, que a comparação apanha divergências.
 // Com --vivo: lê produção. Sai 1 se divergir, 2 se alguma porta não foi lida (não verificado).
 import assert from 'node:assert/strict';
@@ -31,7 +31,39 @@ for (const p of lista) {
   }
   assert.ok(comparar(p, []).length); mentiras++;
 }
-assert.equal(lista.length, 11, 'portas pagas no catálogo');
+assert.equal(lista.length, 12, 'portas pagas no catálogo');
+
+// Porta Bitcoin das licenças: não responde 402; os preços em sats vêm do GET gratuito (e, sem rede, do código que a serve).
+const btc = catalogo.usar_arte_em_bitcoin;
+export function compararBtc(c, oferta) {
+  const erros = [];
+  if (oferta?.schema !== 'orum-porta-btc/v1') return ['sem oferta orum-porta-btc/v1'];
+  if (oferta.rede !== c.rede) erros.push(`rede: catálogo ${c.rede}, porta ${oferta.rede}`);
+  const nomes = new Set([...Object.keys(c.sats), ...Object.keys(oferta.precos_sats ?? {})]);
+  for (const k of nomes) if (c.sats[k] !== oferta.precos_sats?.[k]) erros.push(`sats de ${k}: catálogo ${c.sats[k]}, porta ${oferta.precos_sats?.[k]}`);
+  for (const [k, passo] of [['pedir', 'passo_1'], ['receber', 'passo_3']]) {
+    const dito = `${oferta.passos?.[passo]?.metodo} ${oferta.passos?.[passo]?.url}`;
+    if (c[k] !== dito) erros.push(`${k}: catálogo ${c[k]}, porta ${dito}`);
+  }
+  return erros;
+}
+const fonte = readFileSync(new URL('../supabase/functions/ora-licenca/porta-btc.ts', import.meta.url), 'utf8');
+const sats = Object.fromEntries([...fonte.match(/export const SATS[^{]*\{([^}]*)\}/)[1].matchAll(/(\w+): (\d+)/g)].map((m) => [m[1], Number(m[2])]));
+const BASE_BTC = 'https://ora-x402-gateway.vercel.app/licenca/bitcoin';
+const ofertaBtc = () => ({ schema: 'orum-porta-btc/v1', rede: 'bitcoin-mainnet', precos_sats: { ...sats },
+  passos: { passo_1: { metodo: 'POST', url: `${BASE_BTC}/pedir` }, passo_3: { metodo: 'POST', url: `${BASE_BTC}/estado` } } });
+assert.equal(btc.url, BASE_BTC);
+assert.deepEqual(compararBtc(btc, ofertaBtc()), [], 'porta Bitcoin igual ao código');
+assert.deepEqual(Object.keys(btc.sats).sort(), catalogo.usar_arte.map((l) => l.url.split('/').pop()).sort(), 'as mesmas licenças nas duas moedas');
+assert.ok(!/bc1[a-z0-9]{20,}/.test(JSON.stringify(btc)), 'o catálogo não pode trazer uma morada: cada pedido tem a sua');
+for (const estragar of [
+  (o) => { o.precos_sats.consulta = 1; }, (o) => { delete o.precos_sats.treino; }, (o) => { o.precos_sats.nova = 5; },
+  (o) => { o.rede = 'bitcoin-testnet'; }, (o) => { o.schema = 'outro'; }, (o) => { o.passos.passo_1.url = 'https://exemplo.invalid/pedir'; },
+  (o) => { o.passos.passo_3.metodo = 'GET'; },
+]) {
+  const o = ofertaBtc(); estragar(o);
+  assert.ok(compararBtc(btc, o).length, 'estrago não apanhado na porta Bitcoin'); mentiras++;
+}
 
 if (!process.argv.includes('--vivo')) {
   console.log(JSON.stringify({ verified: true, casos_de_mentira: mentiras, producao: 'nao lida (usar --vivo)' }));
@@ -48,6 +80,11 @@ if (!process.argv.includes('--vivo')) {
       for (const e of comparar(p, (corpo.x402_v2 ?? corpo).accepts)) divergencias.push(`${p.url}: ${e}`);
     } catch (e) { naoLidas.push(`${p.url}: ${e.message}`); }
   }
-  console.log(JSON.stringify({ lido_em: new Date().toISOString(), portas: lista.length, divergencias, nao_lidas: naoLidas }, null, 1));
+  try {
+    const r = await fetch(btc.url, { headers: { 'User-Agent': 'ORUM-verifica-catalogo/1' }, signal: AbortSignal.timeout(20000) });
+    if (r.status !== 200) naoLidas.push(`${btc.url}: HTTP ${r.status}`);
+    else for (const e of compararBtc(btc, await r.json())) divergencias.push(`${btc.url}: ${e}`);
+  } catch (e) { naoLidas.push(`${btc.url}: ${e.message}`); }
+  console.log(JSON.stringify({ lido_em: new Date().toISOString(), portas: lista.length + 1, divergencias, nao_lidas: naoLidas }, null, 1));
   process.exitCode = divergencias.length ? 1 : naoLidas.length ? 2 : 0;
 }

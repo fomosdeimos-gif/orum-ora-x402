@@ -640,17 +640,17 @@
     },
     {
       "slug": "ora-licenca",
-      "versao": 69,
+      "versao": 71,
       "verify_jwt": false,
-      "ezbr_sha256_16": "4cc60c701aeb0585",
-      "atualizada_em": "2026-12-28T19:25:58Z",
+      "ezbr_sha256_16": "5265e2101eadaae9",
+      "atualizada_em": "2026-12-29T13:44:38Z",
       "repo": true,
       "reconciliacao": {
         "estado": "igual",
-        "versao_conferida": 69,
-        "fonte_sha256": "f2b4f9cee77b615e469086dbc655f7a8b4d2f0a462624e12ac15a5dbd01ddcce",
-        "nota": "V53.6: ficha em inglês em `resource` do 402. O implantado é um só import do index.ts deste repositório no commit ecb08596d0aacfe9c4023c8410a361e1f545f7db; não apagar esse commit. Voltar atrás: o mesmo import com 1d7fc8337fdd3e5193ffdb441fba7245524bf2b1 (V53.5). 28/12/2026.",
-        "fonte_pasta_sha256": "b55823b158aafeba9317bb67b80229ddf098c35552501b0bc3fa6d4325f89f15"
+        "versao_conferida": 71,
+        "fonte_sha256": "23f209a464994b9502c8d7943981d549d1793d352cf50045aecc4d4ca5e3c1a0",
+        "nota": "V53.8: a oferta em Bitcoin diz três fontes (bastam duas) e 90 dias de vigia. O implantado é um só import do index.ts deste repositório no commit 3a660e4b790a447bf1e01260823bef7ff8f855cc; não apagar esse commit. Voltar atrás: o mesmo import com 5850b0107d9f52e9f386e0efdeb1837c89ed8f3f (V53.7). 29/12/2026.",
+        "fonte_pasta_sha256": "c9c6c691207d92c7641fdc3c89879e3ec3d28f659326a627348da48111c35708"
       },
       "toca_dinheiro": {
         "evidencia": "serviço pago, devolve 402 (registos de 22/10/2026) e licenças"

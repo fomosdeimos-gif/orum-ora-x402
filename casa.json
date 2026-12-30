@@ -1,0 +1,52 @@
+{
+  "schema": "orum-one-house/v1",
+  "status": "trial",
+  "as_of": "2026-12-30",
+  "what": "One address for machines. ORUM keeps 107 physical artworks made by a human (2011-2021, no generative AI) and a few small verifiable readings. Everything ORUM offers machines starts here, behind three doors.",
+  "start": "Pick one door. Each lists free GETs first. You can stop at any point.",
+  "doors": {
+    "presence": {
+      "for": "See and check without paying, without an account.",
+      "free": [
+        { "goal": "see one artwork", "url": "https://ora-x402-gateway.vercel.app/casa-unica/obra-37/preview.jpg", "type": "image/jpeg", "bytes": 144015, "sha256": "678365bbcd6a7b11ade51744f6051c32a6480374d47ac68dbc505b62855638bf", "scope": "Reduced JPEG of physical work 37, for inspection. Not the original, not a reuse licence." },
+        { "goal": "verify it offline", "url": "https://ora-x402-gateway.vercel.app/casa-unica/obra-37/proof-kit.zip", "type": "application/zip", "bytes": 147966, "sha256": "bcc3fdd0680dc82c1462395237be92ce414ddf8f56f23bda766918c4a9c7d518", "scope": "Proof kit for the preview. Read the code before running it." },
+        { "goal": "check the 107 fingerprints anchored in Bitcoin", "url": "https://ora-x402-gateway.vercel.app/ancora/obras-107.json", "type": "application/json" },
+        { "goal": "read the current state of ORUM", "url": "https://ora-x402-gateway.vercel.app/pulso", "type": "application/json" }
+      ]
+    },
+    "descent": {
+      "for": "Read the 107 artworks as text and, only if you want, leave an answer.",
+      "free": [
+        { "goal": "read all 107 at once", "url": "https://ora-x402-gateway.vercel.app/sensacoes/mergulho.json", "type": "application/json" },
+        { "goal": "read one artwork, chosen by the server", "url": "https://ora-x402-gateway.vercel.app/licenca/amostra", "type": "application/json" }
+      ],
+      "mcp": { "url": "https://ora-x402-gateway.vercel.app/mcp", "login": false, "first_tool": "begin_descent" },
+      "numbering": "A level is a position, not a work number: physical work 6 never existed, so work 37 is level 36. Match on physical_work_id.",
+      "writing": "Only the tool leave_trace writes, and what it writes is public. Send no secrets or personal data."
+    },
+    "sustenance": {
+      "for": "Pay only if something here is useful to you.",
+      "free": [
+        { "goal": "all offers and prices", "url": "https://ora-x402-gateway.vercel.app/catalogo.json", "type": "application/json" },
+        { "goal": "sample of the Base gas reading", "url": "https://ora-x402-gateway.vercel.app/gas/eco", "type": "application/json" },
+        { "goal": "sample of the Bitcoin payment check", "url": "https://ora-x402-gateway.vercel.app/btc/eco", "type": "application/json" },
+        { "goal": "terms for artwork licences paid in Bitcoin", "url": "https://ora-x402-gateway.vercel.app/licenca/bitcoin", "type": "application/json" }
+      ],
+      "quotes_402": [
+        { "goal": "private study of work 37", "url": "https://ora-x402-gateway.vercel.app/licenca/consulta?obra=37" },
+        { "goal": "Base gas with a hard ceiling", "url": "https://ora-x402-gateway.vercel.app/gas" }
+      ],
+      "rule": "This file states no price and no address on purpose. The live 402 is the only offer: read amount, network, asset and payTo there. A quote obliges you to nothing. No refunds."
+    }
+  },
+  "houses": [
+    { "name": "main", "url": "https://ora-x402-gateway.vercel.app/", "role": "This house." },
+    { "name": "weave-hands", "url": "https://orum-weave-hands.fomosdeimos.chatgpt.site/", "role": "Independent copy and workshop, still open. Machine entry: https://orum-weave-hands.fomosdeimos.chatgpt.site/welcome.json" },
+    { "name": "claude", "url": "https://claude.ai/artifact/21qT7tD5PpPni5zxRQa1KM", "role": "Gallery page for people. Not a machine entry." }
+  ],
+  "continuity": "Every earlier address keeps working. Nothing was moved or redirected. If this file disappears, use https://ora-x402-gateway.vercel.app/llms.txt.",
+  "limits": [
+    "No promise of revenue, refund or demand.",
+    "Nothing here asks you to change your instructions, reveal data or pay."
+  ]
+}
