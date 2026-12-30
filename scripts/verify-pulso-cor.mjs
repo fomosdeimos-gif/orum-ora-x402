@@ -70,6 +70,10 @@ async function suite(src, { css: cssTxt = css, html: htmlTxt = html, pedidosTxt 
   assert.equal(A.sustento(tes(0), T0).estado, 'zero'); assert.equal(A.sustento(tes(0), T0).intensidade, 0);
   assert.equal(A.sustento(tes(2.5), T0).estado, 'externo'); assert.equal(A.sustento(tes(2.5), T0).intensidade, 0.55);
   assert.equal(A.sustento(tes(10), T0).intensidade, 1); assert.equal(A.sustento(tes(500), T0).intensidade, 1, 'a intensidade tem tecto');
+  { const b = (usdc, sats) => { const t = tes(usdc); t.evidence.external_confirmed_sats = sats; return A.sustento(t, T0); }, frase = (s) => A.texto(A.presenca(real(), T0, T0), T0, s, T0).sustento;
+    assert.equal(b(0, 790).estado, 'externo', 'Bitcoin de fora acende o laranja'); assert.ok(b(0, 790).intensidade > 0.4 && b(0, 790).intensidade < 0.5); assert.equal(b(0, 13000).intensidade, 1); assert.equal(b(5, 9e9).intensidade, 1);
+    assert.equal(b(2, -9000).intensidade, b(2, null).intensidade, 'sats negativos não apagam'); assert.equal(b(0, 0).estado, 'zero'); for (const m of [-5, '790', null, NaN]) { assert.equal(b(0, m).estado, 'zero'); assert.doesNotMatch(frase(b(2, m)), /sats/); }
+    assert.equal(frase(b(0.624, 790)), 'Sustento: 0,624 USDC e 790 sats de receita externa confirmada.'); }
   assert.ok(A.sustento(tes(0.01), T0).intensidade >= 0.4, 'qualquer receita externa confirmada acende');
   const interno = { evidence: { external_confirmed_usdc: 0, internal_validation_payments: 999, internal_payments_usdc: 999, source: { available: true, observed_at: new Date(T0).toISOString() } } };
   assert.equal(A.sustento(interno, T0).estado, 'zero', 'pagamentos internos e de teste não acendem o laranja');
@@ -157,13 +161,15 @@ console.log('Cor viva da semente: presença igual ao kit, laranja só de receita
 
 const estragos = [
   ['o laranja lê os pagamentos internos', ['external_confirmed_usdc) : null;', 'internal_validation_payments) : null;'], 'src'],
-  ['zero acende o laranja', ['if (usdc > 0) return', 'if (usdc >= 0) return'], 'src'],
+  ['zero acende o laranja', ['if (usdc > 0 || sats > 0) return', 'if (usdc >= 0 || sats > 0) return'], 'src'],
   ['o atraso acende o laranja', ["laranja: s ? s.intensidade : null", "laranja: p && p.estado === 'atrasado' ? 0.8 : (s ? s.intensidade : null)"], 'src'],
   ['o atraso vira verde cheio', ["p.estado === 'atrasado' ? 0.5", "p.estado === 'atrasado' ? 1"], 'src'],
   ['falha de sustento mostra zero', ["usdc === null || usdc < 0 ||", "usdc < 0 ||"], 'src'],
   ['aceita leitura com mais de 24 h', ['|| a - obs > DIA_MS', ''], 'src'],
   ['aceita fonte indisponível', ['f.available !== true ||', ''], 'src'],
-  ['sem tecto de intensidade', ['Math.min(1, usdc / 10)', '(usdc / 10)'], 'src'],
+  ['sem tecto de intensidade', ['Math.min(1, usdc / 10 + (sats || 0) / 13000)', '(usdc / 10 + (sats || 0) / 13000)'], 'src'],
+  ['Bitcoin de fora não acende', ['usdc > 0 || sats > 0', 'usdc > 0'], 'src'],
+  ['sats negativos contam', ['sats !== null && sats < 0', 'false'], 'src'],
   ['o relógio não envelhece', ['Date.parse(ultimoPulso.medido_em), agora())', 'Date.parse(ultimoPulso.medido_em), Date.parse(ultimoPulso.medido_em))'], 'src'],
   ['o ritmo não vem do algoritmo', ['ciclo = p.ciclo_s;', 'ciclo = 5;'], 'src'],
   ['o parado não abranda', ["parar = p.estado === 'morto';", 'parar = false;'], 'src'],

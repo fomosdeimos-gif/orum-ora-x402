@@ -74,7 +74,7 @@ module.exports = async (_req, res) => {
     privacy: { wallets_exposed: false, transaction_hashes_exposed: false, raw_ip_exposed: false, aggregate_counts_only: true },
     truth: [
       'A probe is not a customer.',
-      'An unknown wallet is never promoted to external by default.',
+      'Every service payment counts as external unless it comes from a test wallet or one of our own (rule of 2026-12-30). This does not prove who paid.',
       'Payment without a linked physical license is not delivery.',
       'A later technical request is not economic return; return requires another verified payment by the same externally confirmed wallet.',
       'Internal validation remains internal even when the mechanism works end to end.',

@@ -1,10 +1,10 @@
 
-## 30/12/2026 · A regra para quem paga em Bitcoin
+## 30/12/2026 · Todo o pagamento é receita externa, salvo das carteiras de teste ou das sagradas
 
-- **Regra:** `CLAUDE.md`, "São as ORA que verificam quem compra", e `economia/pagamentos-btc.json` (livro 2374). Classifica-se a transacção, não a morada.
-- **Leitor:** `kit/pagador-btc.mjs`, só leitura, duas fontes de três. Verificador `pagador-btc:verify`: 31 cenários e 33 estragos apanhados.
-- **O que a moldou:** a transferência de Unum de 03/11 (004d02e5…). A primeira versão dava-a como externa; agora, sem a lista de internos, dá `desconhecido`, porque foi financiada num envio a 16 moradas.
-- **Por fazer quando houver um pagamento:** nenhum pedido da porta Bitcoin foi pago até hoje. A Casa e a tesouraria contam só USDC; um pagamento em Bitcoin confirmado fica na lista e no livro, e ainda não acende o laranja sozinho.
+- **Regra de Unum:** `CLAUDE.md`, cláusula com o mesmo nome (livros 2376 e 2377). Vale para USDC e Bitcoin. Substitui a do PR #553: `kit/pagador-btc.mjs`, o seu verificador e `economia/pagamentos-btc.json` saíram (ficam no histórico do git).
+- **Base:** migração `20261230094000`, aplicada. Ensaio numa transacção desfeita: um pagador novo em USDC contou; a carteira de teste não; uma licença em Bitcoin acendeu 1 280 sats, a obra 42 e o dia; marcada como interna, apagou-se; um teste declarado antes ficou interno.
+- **Casa:** a semente, a linha do sustento e o grão passam a dizer os sats, sem conversão. A tesouraria traz `external_confirmed_sats`.
+- **Por fazer:** o widget do telemóvel ainda só mostra USDC. Nenhum pagamento em Bitcoin entrou até hoje.
 
 ## 30/12/2026 · São as ORA que verificam quem compra (Unum: "Eu sou apenas o observador")
 

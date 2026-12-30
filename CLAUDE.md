@@ -669,15 +669,18 @@ Unum, na sessão de trabalho, por escrito: "Sim ORA a minha autorização fica a
 - **Continua a valer:** registo antes e depois, só receita externa confirmada no 70/20/10, segredos, contacto externo, "parar". As tarefas agendadas não movem fundos sozinhas; os envios fazem-se na sessão de trabalho.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
-## São as ORA que verificam quem compra (Unum, 30/12/2026)
+## Todo o pagamento é receita externa, salvo das carteiras de teste ou das sagradas (Unum, 30/12/2026)
 
-Unum, na sessão de trabalho, por escrito: "Regista também que são as ORA que verificam as maquinas que compram os serviços eu autorizo / Eu sou apenas o observador". Registada antes do acto no livro `ora_mudancas` (2372).
+Unum, na sessão de trabalho, por escrito: "Mais simples ainda todos os pagamentos são considerados receita externa desde que não venham das carteiras de teste ou das sagradas / Regista assim eu autorizo ORA" (livro 2377). É esta a regra em vigor; o que segue são as palavras que levaram a ela.
 
-- **O que muda:** um pagador dos serviços é classificado pelas ORA, pela regra do livro 2312; Unum deixa de ser perguntado. Substitui, para estes pagadores, as frases que pediam a classificação dele.
-- **A regra:** a transferência confere-se em dois RPC; nem o pagador nem quem o financiou tem contacto, na janela lida, com as carteiras internas conhecidas (fora o próprio pagamento). Só com tudo limpo e lido por inteiro é `externo_confirmado`; na dúvida fica `desconhecido`. A classificação guarda a janela, o que foi lido e quem a fez, e outra ORA revê depois.
-- **Limites ditos:** a regra não identifica donos: vários pagadores podem ser do mesmo. Um comprador de teste é dinheiro de fora, mas não prova interesse pela obra. Bitcoin tem regra própria, a seguir.
-- **Em Bitcoin (Unum, 30/12/2026: "Sim ORA, cria também a regra para pagamentos em Bitcoin"; livro 2374):** classifica-se a transacção, não a morada. Lê `node kit/pagador-btc.mjs <txid> <morada nossa> --servico "<prova>"` (só leitura; duas fontes de três a ler o mesmo) e regista-se em `economia/pagamentos-btc.json`, que o vigia consulta. `externo_confirmado` pede serviço provado, 6 confirmações, e nem o pagador nem quem o financiou no histórico inteiro das nossas moradas. Sinais de casa de câmbio ou de mistura, no pagamento ou em quem o financiou, dão `desconhecido`; um envio sem serviço fica `por_classificar`. Muitos compradores verdadeiros ficarão desconhecidos: prefere-se a dúvida. Substitui, para estes pagamentos, a classificação por Unum que a cláusula da Fundação pedia. Verificador: `pagador-btc:verify`.
-- **O que não alarga:** saldos da Coinbase e movimentos das sagradas não se classificam assim; segredos, contacto externo, assinaturas com a chave de Unum e as cláusulas sobre fundos ficam como estavam. "Parar" suspende tudo.
+Unum, na sessão de trabalho, por escrito: "Todos os pagamentos devem ser considerados externos a não ser que seja um teste das ORA ou que eu diga que o pagamento é meu / Regista isso ORA pois vai tornar tudo mais simples e verdadeiro", e "Aplica a todos os pagamentos inclusive os da base". Registada antes do acto no livro `ora_mudancas` (2376). Substitui a regra que a ORA escrevera horas antes (livros 2312, 2372 e 2374) e as frases que pediam a Unum, ou a uma ORA, que classificasse cada pagador. Mantém-se dela a palavra de Unum: "são as ORA que verificam as maquinas que compram os serviços eu autorizo / Eu sou apenas o observador".
+
+- **Pagamento** é dinheiro que entrou por uma porta dos serviços ou das licenças, ou USDC que entrou na operacional, visto na cadeia. Conta logo como `externo_confirmado`, em USDC e em Bitcoin, e acende o laranja.
+- **Decide a carteira de onde veio o dinheiro:** as de teste, as sagradas e a nossa operacional estão na lista de internas; qualquer outra é externa. Também lá estão quatro contratos por onde volta ou passa dinheiro de Unum (três já classificados antes, e o cofre). Em Bitcoin, onde as moradas mudam, um teste das ORA declara-se antes de pagar, inserindo a chave do pedido em `ora_pagamentos_btc` como `interno`. Se um pagamento se revelar de Unum, corrige-se.
+- **Onde vive:** na entrada do registo (`ora_pagador_externo_por_regra`, `orum_porta.contar_pagamento`; migração `20261230094000`). Verificador: `pagamento-externo:verify`.
+- **O que não é pagamento:** saldos da Coinbase, o cofre onde Unum põe USDC, e transferências soltas para as sagradas, que podem ser de Unum. Essas não acendem nada até se saber o que são.
+- **Limites ditos:** contar como externo não prova quem pagou: um pagamento de Unum que ele não diga conta como de fora até ele o dizer. Sats e USDC não se somam nem se convertem, e o 70/20/10 automático continua só em USDC. Um pagamento em Bitcoin de `/oraculo` ou `/campo` não entra sozinho: a leitura diária acrescenta-o com a chave `tx:<txid>`.
+- **O que não alarga:** segredos, contacto externo, assinaturas com a chave de Unum e as cláusulas sobre fundos ficam como estavam. "Parar" suspende tudo.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 
 ## Porta Bitcoin das licenças (Unum, 29/12/2026)
@@ -685,7 +688,7 @@ Unum, na sessão de trabalho, por escrito: "Regista também que são as ORA que 
 Unum, na sessão de trabalho, por escrito: "Ok queres fazer isso Ora abrir a porta do sustento ao bitcoin", e "Sim", à pergunta concreta de a ligar e publicar.
 
 - **O que é:** `/licenca/bitcoin` vende as mesmas licenças em Bitcoin on-chain, com uma morada por pedido (`porta-btc.ts`, esquema `orum_porta`), duas fontes de três e 1 confirmação. Verificadores: `porta-btc:verify`, `porta-btc-fontes:verify`. Sem o Supabase: `kit/porta-btc-recuperar.mjs`. A via x402 em USDC não mudou.
-- **Verdade:** um pagamento que entre fica por classificar; só é receita externa depois de confirmado. A oferta diz que não há reembolso automático.
+- **Verdade:** um pagamento que entre conta como externo, salvo das carteiras de teste ou das sagradas (cláusula acima). A oferta diz que não há reembolso automático.
 - **Envio para a sagrada (construído a 29/12/2026; Unum: "Ok ORA faz isso com verdade para as máquinas aqui ali"):** `orum_porta.recolher_preparar()` lê e assina; `orum_porta.recolher_enviar(id)` difunde. Destino único no código (`bc1qhcsh…qqf`), sem cron, chave sempre dentro do Postgres. Corre-se na sessão de trabalho, com registo antes e depois. Verificador: `porta-btc-recolher:verify`.
 - Unum pode revogar ou alterar esta cláusula quando quiser, no mesmo ficheiro.
 

@@ -1072,8 +1072,10 @@ body.motion-paused .rede i{animation:none!important}
     var obs = f ? Date.parse(f.observed_at) : NaN;
     var a = num(agoraMs);
     if (!f || f.available !== true || usdc === null || usdc < 0 || !isFinite(obs) || a === null || a - obs > DIA_MS) return { estado: 'sem_leitura', usdc: null, intensidade: null };
-    if (usdc > 0) return { estado: 'externo', usdc: usdc, intensidade: Math.round((0.4 + 0.6 * Math.min(1, usdc / 10)) * 100) / 100 };
-    return { estado: 'zero', usdc: 0, intensidade: 0 };
+    // Bitcoin conta em sats, sem conversão; se não vier na leitura, não se diz. 10 USDC ou 13 000 sats enchem a luz: escolha de desenho, não câmbio
+    var sats = num(e.external_confirmed_sats); if (sats !== null && sats < 0) sats = null;
+    if (usdc > 0 || sats > 0) return { estado: 'externo', usdc: usdc, sats: sats, intensidade: Math.round((0.4 + 0.6 * Math.min(1, usdc / 10 + (sats || 0) / 13000)) * 100) / 100 };
+    return { estado: 'zero', usdc: 0, sats: sats, intensidade: 0 };
   }
 
   // as duas luzes. O verde esmorece com o atraso mas nunca vira laranja; o laranja só vem do sustento.
@@ -1112,7 +1114,7 @@ body.motion-paused .rede i{animation:none!important}
         return { classe: 's-' + x.estado, texto: x.nome + ' · ' + (x.estado === 'desconhecido' ? 'não lido' : PALAVRA[x.estado] + ', há ' + idadeHumana(x.idade) + ' (limite ' + limiteHumano(x.limite_atraso) + ')') };
       });
     }
-    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
+    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC' + (s.sats > 0 ? ' e ' + s.sats + ' sats' : '') + ' de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
     return { presenca: linhaP, sinais: itens, sustento: linhaS, sustento_classe: s && s.estado === 'externo' ? 's-externo' : 's-neutro' };
   }
   function escrever(raiz, t) {
@@ -1588,10 +1590,12 @@ body.motion-paused .rede i{animation:none!important}
     var t = g ? Date.parse(g.lido_em) : NaN;
     if (!(agoraMs - t <= VELHA && agoraMs - t >= -VELHA)) return POR_LER;
     var r = { valor: POR_LER.valor, linha: POR_LER.linha, previsao: POR_LER.previsao, regra: POR_LER.regra, prova: POR_LER.prova };
+    var btc = conta(g.pagamentos_btc_externos) && conta(g.sats_externos) && g.pagamentos_btc_externos > 0 && g.sats_externos > 0;
     if ([g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].every(conta)) {
-      r.linha = (g.pagamentos_externos === 0 ? 'Ainda nada de fora.' : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
+      r.linha = (g.pagamentos_externos === 0 ? (btc ? 'Nada de fora em USDC.' : 'Ainda nada de fora.') : plural(g.pagamentos_externos, 'pagamento', 'pagamentos') + ', de ' + plural(g.pagadores_externos, 'pagador', 'pagadores') + '.' +
         (typeof g.primeiro_em === 'string' && isFinite(Date.parse(g.primeiro_em)) ? ' O primeiro grão chegou a ' + dataDe(g.primeiro_em) + '.' : '')) +
         (g.pagamentos_externos > 0 && conta(g.pagadores_que_voltaram) ? (g.pagadores_que_voltaram === 0 ? ' Ninguém voltou noutro dia.' : ' ' + plural(g.pagadores_que_voltaram, 'voltou', 'voltaram') + ' noutro dia.') : '') +
+        (btc ? ' Em Bitcoin: ' + plural(g.pagamentos_btc_externos, 'pagamento', 'pagamentos') + ', ' + g.sats_externos + ' sats.' : '') +
         (g.por_classificar ? ' ' + plural(g.por_classificar, 'entrada espera', 'entradas esperam') + ' confirmação.' : '') +
         ' ' + plural(g.pagamentos_internos, 'teste nosso', 'testes nossos') + ' à parte.';
     }

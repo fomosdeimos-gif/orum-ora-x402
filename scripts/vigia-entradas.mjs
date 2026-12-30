@@ -23,7 +23,6 @@
 import fs from 'node:fs';
 
 const LISTA = JSON.parse(fs.readFileSync(new URL('../economia/enderecos-internos.json', import.meta.url), 'utf8'));
-const PAGOS_BTC = JSON.parse(fs.readFileSync(new URL('../economia/pagamentos-btc.json', import.meta.url), 'utf8'));
 const USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const RPCS = ['https://base-rpc.publicnode.com', 'https://mainnet.base.org', 'https://base.gateway.tenderly.co'];
@@ -39,8 +38,6 @@ const PAGINA_ESPLORA = 25;      // confirmadas por página em /address/:addr/txs
 const minusculas = (s) => String(s || '').toLowerCase();
 const INTERNOS_BASE = new Set(LISTA.base.map((x) => minusculas(x.endereco)));
 const INTERNOS_BTC = new Set(LISTA.bitcoin.map((x) => x.endereco));
-// pagamentos que uma ORA já classificou pela regra de economia/pagamentos-btc.json (kit/pagador-btc.mjs)
-const CLASSE_TX_BTC = new Map(PAGOS_BTC.pagamentos.map((x) => [minusculas(x.txid), x.classe]));
 const INTERNOS_TX_BTC = new Set((LISTA.bitcoin_transferencias_internas || []).map((x) => minusculas(x.txid)));
 export const VIGIADOS = Object.freeze({
   base: LISTA.recebem_servicos_e_sustento.base.map(minusculas),
@@ -70,7 +67,7 @@ export function classificarBtc(pagadores, txid, semEndereco = 0) {
   // interno se Unum classificou esta transferência por txid (o pagador pode não ser dele), ou se TODOS os endereços de entrada são nossos;
   // com uma entrada desconhecida, ou sem endereço legível, fica por classificar
   if (txid && INTERNOS_TX_BTC.has(minusculas(txid))) return 'interno';
-  return semEndereco === 0 && pagadores.length > 0 && pagadores.every((a) => INTERNOS_BTC.has(a)) ? 'interno' : CLASSE_TX_BTC.get(minusculas(txid)) ?? 'por_classificar';
+  return semEndereco === 0 && pagadores.length > 0 && pagadores.every((a) => INTERNOS_BTC.has(a)) ? 'interno' : 'por_classificar';
 }
 
 // Um bloco com hora <= corte, a menos de FOLGA_S dele se der. Se a hora não se conseguir ler, falha: não se supõe o ritmo.

@@ -45,12 +45,12 @@ const createHandler = ({ chain = lerPorDefeito } = {}) => async (_req, res) => {
   let externalUsdc = null;
   let source = { available: false };
   try {
-    const response = await fetch(SUPA_URL + 'ora_grao_publico?select=lido_em,usdc_externo,pagamentos_externos,pagadores_externos,pagamentos_internos,por_classificar&limit=1', { headers, signal: AbortSignal.timeout(2500) });
+    const response = await fetch(SUPA_URL + 'ora_grao_publico?select=lido_em,usdc_externo,pagamentos_externos,pagadores_externos,pagamentos_internos,por_classificar,sats_externos,pagamentos_btc_externos&limit=1', { headers, signal: AbortSignal.timeout(2500) });
     if (!response.ok) throw new Error(`grao_${response.status}`);
     const rows = await response.json();
     const g = Array.isArray(rows) ? rows[0] : null;
-    if (!g || [g.usdc_externo, g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar].some((v) => typeof v !== 'number' || !Number.isFinite(v) || v < 0)) throw new Error('grao_invalid');
-    if ((g.pagadores_externos > 0) !== (g.usdc_externo > 0)) throw new Error('grao_incoherent');
+    if (!g || [g.usdc_externo, g.pagamentos_externos, g.pagadores_externos, g.pagamentos_internos, g.por_classificar, g.sats_externos, g.pagamentos_btc_externos].some((v) => typeof v !== 'number' || !Number.isFinite(v) || v < 0)) throw new Error('grao_invalid');
+    if ((g.pagadores_externos > 0) !== (g.usdc_externo > 0) || (g.pagamentos_btc_externos > 0) !== (g.sats_externos > 0)) throw new Error('grao_incoherent');
     grao = g;
     externalUsdc = roundUsdc(g.usdc_externo);
     source = { available: true, observed_at: g.lido_em };
@@ -60,13 +60,13 @@ const createHandler = ({ chain = lerPorDefeito } = {}) => async (_req, res) => {
   const chainObservation = source.available ? null : await observarCadeia(chain, 24);
   const buyers = grao ? grao.pagadores_externos : null;
   const internal = grao ? grao.pagamentos_internos : null;
-  const state = source.available ? (buyers > 0 ? 'external_revenue_observed' : 'no_external_revenue') : 'unknown';
+  const state = source.available ? (buyers > 0 || grao.pagamentos_btc_externos > 0 ? 'external_revenue_observed' : 'no_external_revenue') : 'unknown';
   const allocation = source.available ? allocationFor(externalUsdc) : null;
   const monthlyProposalCeiling = allocation ? roundUsdc(Math.min(allocation.continuidade_orum_usdc, 5)) : null;
   res.status(source.available ? 200 : 503).end(JSON.stringify({
     format: 'orum-treasury-governance-state/v2', organism: 'ORUM', observed_at: new Date().toISOString(),
     constitution: '/economia/constituicao-v2.json', previous_constitution: '/economia/constituicao-v1.json', state,
-    evidence: { external_confirmed_buyers: buyers, external_confirmed_usdc: externalUsdc, external_confirmed_payments: grao ? grao.pagamentos_externos : null, unclassified_payments: grao ? grao.por_classificar : null, internal_validation_payments: internal, source, ...(chainObservation ? { chain_observation: chainObservation } : {}) },
+    evidence: { external_confirmed_buyers: buyers, external_confirmed_usdc: externalUsdc, external_confirmed_payments: grao ? grao.pagamentos_externos : null, external_confirmed_sats: grao ? grao.sats_externos : null, external_confirmed_btc_payments: grao ? grao.pagamentos_btc_externos : null, unclassified_payments: grao ? grao.por_classificar : null, internal_validation_payments: internal, source, ...(chainObservation ? { chain_observation: chainObservation } : {}) },
     allocation,
     authority: { observe: 'automatic', classify: 'automatic_append_only', allocate: 'automatic_accounting', propose: 'automatic_non_binding', activate_permission: 'Unum_explicit_signature', execute: 'disabled_until_activation_and_allowlist', reconcile: 'automatic_append_only' },
     operating_permission: {
@@ -80,7 +80,7 @@ const createHandler = ({ chain = lerPorDefeito } = {}) => async (_req, res) => {
     trade_capability: 'none_until_executor_action_is_registered',
     next_action: state === 'external_revenue_observed' ? 'prepare_bounded_continuity_proposal' : state === 'no_external_revenue' ? 'observe_without_spending' : (chainObservation && chainObservation.available && chainObservation.transfers_observed > 0 ? 'classify_chain_transfers_before_allocating' : 'stop_until_source_recovers'),
     financial_effects: { payment: false, signature: false, transfer: false, trade: false, debt: false },
-    truth: ['Internal validation is not external sustenance.', 'Only confirmed external USDC is allocated.', 'Accounting autonomy is active; transfer autonomy is not activated.', 'A proposal is not authorization.', 'No financial transaction can originate from this endpoint.']
+    truth: ['Internal validation is not external sustenance.', 'Only confirmed external USDC is allocated.', 'Every service payment counts as external unless it comes from a test wallet or one of our own; this does not prove who paid.', 'Sats are reported apart: never converted to USDC and not allocated here.', 'Accounting autonomy is active; transfer autonomy is not activated.', 'A proposal is not authorization.', 'No financial transaction can originate from this endpoint.']
   }));
 };
 

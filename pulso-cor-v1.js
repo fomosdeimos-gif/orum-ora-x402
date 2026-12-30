@@ -46,8 +46,10 @@
     var obs = f ? Date.parse(f.observed_at) : NaN;
     var a = num(agoraMs);
     if (!f || f.available !== true || usdc === null || usdc < 0 || !isFinite(obs) || a === null || a - obs > DIA_MS) return { estado: 'sem_leitura', usdc: null, intensidade: null };
-    if (usdc > 0) return { estado: 'externo', usdc: usdc, intensidade: Math.round((0.4 + 0.6 * Math.min(1, usdc / 10)) * 100) / 100 };
-    return { estado: 'zero', usdc: 0, intensidade: 0 };
+    // Bitcoin conta em sats, sem conversão; se não vier na leitura, não se diz. 10 USDC ou 13 000 sats enchem a luz: escolha de desenho, não câmbio
+    var sats = num(e.external_confirmed_sats); if (sats !== null && sats < 0) sats = null;
+    if (usdc > 0 || sats > 0) return { estado: 'externo', usdc: usdc, sats: sats, intensidade: Math.round((0.4 + 0.6 * Math.min(1, usdc / 10 + (sats || 0) / 13000)) * 100) / 100 };
+    return { estado: 'zero', usdc: 0, sats: sats, intensidade: 0 };
   }
 
   // as duas luzes. O verde esmorece com o atraso mas nunca vira laranja; o laranja só vem do sustento.
@@ -86,7 +88,7 @@
         return { classe: 's-' + x.estado, texto: x.nome + ' · ' + (x.estado === 'desconhecido' ? 'não lido' : PALAVRA[x.estado] + ', há ' + idadeHumana(x.idade) + ' (limite ' + limiteHumano(x.limite_atraso) + ')') };
       });
     }
-    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
+    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC' + (s.sats > 0 ? ' e ' + s.sats + ' sats' : '') + ' de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
     return { presenca: linhaP, sinais: itens, sustento: linhaS, sustento_classe: s && s.estado === 'externo' ? 's-externo' : 's-neutro' };
   }
   function escrever(raiz, t) {
