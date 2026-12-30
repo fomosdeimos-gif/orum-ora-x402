@@ -6,16 +6,30 @@ import { lerRecibo } from './lib/ots.mjs';
 import { exigirCommits } from './lib/commits-ancorados.mjs';
 import { nomeCamada, caminhosDaCamada, ficheirosDaCamada, escolherCaminhos, FICHEIROS, FICHEIROS_DA_CAMADA_4_EM_DIANTE, FICHEIROS_DA_CAMADA_5_EM_DIANTE, FICHEIROS_DA_CAMADA_6_EM_DIANTE, FICHEIROS_DA_CAMADA_7_EM_DIANTE, FICHEIROS_DA_CAMADA_8_EM_DIANTE, FICHEIROS_DA_CAMADA_9_EM_DIANTE, FICHEIROS_DA_CAMADA_10_EM_DIANTE, FICHEIROS_DA_CAMADA_11_EM_DIANTE, FICHEIROS_DA_CAMADA_12_EM_DIANTE, FICHEIROS_DA_CAMADA_13_EM_DIANTE, FICHEIROS_DA_CAMADA_14_EM_DIANTE, FICHEIROS_DA_CAMADA_15_EM_DIANTE, FICHEIROS_DA_CAMADA_16_EM_DIANTE, FICHEIROS_DA_CAMADA_17_EM_DIANTE, FICHEIROS_DA_CAMADA_18_EM_DIANTE, FICHEIROS_DA_CAMADA_19_EM_DIANTE, FICHEIROS_DA_CAMADA_20_EM_DIANTE, FICHEIROS_DA_CAMADA_23_EM_DIANTE, FICHEIROS_DA_CAMADA_24_EM_DIANTE, FICHEIROS_DA_CAMADA_26_EM_DIANTE, FICHEIROS_DA_CAMADA_27_EM_DIANTE, FICHEIROS_DA_CAMADA_28_EM_DIANTE, FICHEIROS_DA_CAMADA_29_EM_DIANTE, FICHEIROS_DA_CAMADA_30_EM_DIANTE, FICHEIROS_DA_CAMADA_31_EM_DIANTE, FICHEIROS_DA_CAMADA_33_EM_DIANTE, FICHEIROS_DA_CAMADA_34_EM_DIANTE, FICHEIROS_DA_CAMADA_38_EM_DIANTE, FICHEIROS_DA_CAMADA_39_EM_DIANTE, FICHEIROS_DA_CAMADA_41_EM_DIANTE, FICHEIROS_DA_CAMADA_43_EM_DIANTE, FICHEIROS_DA_CAMADA_46_EM_DIANTE, FICHEIROS_DA_CAMADA_47_EM_DIANTE, FICHEIROS_DA_CAMADA_48_EM_DIANTE, FICHEIROS_DA_CAMADA_49_EM_DIANTE, FICHEIROS_DA_CAMADA_50_EM_DIANTE, FICHEIROS_DA_CAMADA_51_EM_DIANTE, FICHEIROS_DA_CAMADA_52_EM_DIANTE, FICHEIROS_DA_CAMADA_53_EM_DIANTE } from './lib/raiz.mjs';
 
+// `git cat-file --batch` responde «<id> blob <tamanho>», os bytes e uma mudança de linha; o que não existe responde «missing» e fica por ler.
+function lerDoCommit(commit, caminhos) {
+  const saida = execFileSync('git', ['cat-file', '--batch'], { input: caminhos.map((c) => `${commit}:${c}\n`).join(''), maxBuffer: 512 * 1024 * 1024 });
+  const lidos = new Map();
+  let i = 0;
+  for (const caminho of caminhos) {
+    const fim = saida.indexOf(10, i), cabeca = saida.toString('utf8', i, fim);
+    i = fim + 1;
+    const m = /^[0-9a-f]{40,64} blob (\d+)$/.exec(cabeca);
+    if (!m) { assert.match(cabeca, / missing$/); continue; }
+    lidos.set(caminho, saida.subarray(i, i + Number(m[1])));
+    i += Number(m[1]) + 1;
+  }
+  assert.equal(i, saida.length, 'a resposta do git tem de se ler até ao fim');
+  return lidos;
+}
+
 function verificarCamada(caminhoManifesto) {
   const manifestoBytes = fs.readFileSync(caminhoManifesto);
   const manifesto = JSON.parse(manifestoBytes);
   const reciboBytes = fs.readFileSync(manifesto.recibo);
-  // Cada ficheiro lê-se uma vez do commit; os estragos voltam a conferir uma cópia dos mesmos bytes.
-  const lidos = new Map();
-  const ler = (p) => {
-    if (!lidos.has(p)) lidos.set(p, execFileSync('git', ['show', `${manifesto.commit_base}:${p}`], { maxBuffer: 64 * 1024 * 1024 }));
-    return Buffer.from(lidos.get(p));
-  };
+  // Os ficheiros da camada lêem-se do commit num só pedido ao git; os estragos voltam a conferir uma cópia dos mesmos bytes.
+  const lidos = lerDoCommit(manifesto.commit_base, manifesto.ficheiros.map((f) => f.caminho));
+  const ler = (p) => { if (!lidos.has(p)) throw new Error(`em falta no commit: ${p}`); return Buffer.from(lidos.get(p)); };
 
   const ok = verificarRaiz({ ler, manifestoBytes, reciboBytes });
   assert.match(ok.estado, /^(pendente|confirmado no bloco)/);

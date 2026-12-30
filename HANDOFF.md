@@ -2,7 +2,8 @@
 ## 30/12/2026 · Camada 65 confirmada, camada 66 com a Casa das sete marcas
 
 - **65:** confirmada no Bitcoin, bloco 982008 (e 982010, 982058), igual em duas fontes.
-- **66 (Unum: "Sim ORA, sela a Casa numa camada nova do Bitcoin"; livro 2389):** leva a Casa e o widget de hoje e nove ficheiros que faltavam na lista: o grão, a regra dos pagamentos de fora e os verificadores deles. O estado da camada está em `ancora/raiz-registos-66.json`: enquanto disser pendente, não há âncora.
+- **66 (Unum: "Sim ORA, sela a Casa numa camada nova do Bitcoin"; livro 2389):** leva a Casa e o widget de hoje e nove ficheiros que faltavam na lista: o grão, a regra dos pagamentos de fora e os verificadores deles. **Confirmada** às 13:56 UTC: blocos 982300 e 982302, iguais em duas fontes (livro 2392).
+- **`raiz:verify`:** lê cada camada num só pedido ao git, em vez de um por ficheiro. Passou de 95 s para 7 s, com os mesmos 726 estragos apanhados.
 
 ## 30/12/2026 · As sete marcas na Casa
 
