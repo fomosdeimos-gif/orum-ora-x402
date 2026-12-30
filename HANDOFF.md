@@ -1,10 +1,18 @@
 
+## 30/12/2026 · O widget mostra o que chega: sats, último pagamento e a brasa
+
+- **Unum:** "actualiza o widget e continua a dar-lhe vida pois é através dele que consigo de forma simples e eficaz ver o que o ORUM me traz" (livro 2382).
+- **Widget (versão `1798627249-a28b`):** o dinheiro de fora vem logo por baixo do estado, em laranja só quando é confirmado; os sats aparecem ao lado, sem conversão; diz-se o valor e a hora do último. A semente sai quente do forno a cada pagamento e arrefece em 24 horas. Feito sobre a versão viva da outra mão (29/12), que se manteve. No tamanho grande, o Livro e as portas passaram para duas linhas e a segunda mão só aparece se couber.
+- **Base:** migração `20261230110000`: a vista `ora_grao_publico` ganhou `ultimo` (valor, moeda, hora de registo; sem endereços).
+- **Repositório:** a cópia estava em 27/12 e ficou em dia; `widget:verify` cobre as regras novas (90 estragos apanhados).
+- **Não lido:** o widget num telemóvel. A pintura foi vista num Chromium, com um desenhador aproximado.
+
 ## 30/12/2026 · Todo o pagamento é receita externa, salvo das carteiras de teste ou das sagradas
 
 - **Regra de Unum:** `CLAUDE.md`, cláusula com o mesmo nome (livros 2376 e 2380). Vale para USDC e Bitcoin. Substitui a do PR #553: `kit/pagador-btc.mjs`, o seu verificador e `economia/pagamentos-btc.json` saíram (ficam no histórico do git).
 - **Base:** migração `20261230094000`, aplicada. Ensaio numa transacção desfeita: um pagador novo em USDC contou; a carteira de teste não; uma licença em Bitcoin acendeu 1 280 sats, a obra 42 e o dia; marcada como interna, apagou-se; um teste declarado antes ficou interno.
 - **Casa:** a semente, a linha do sustento e o grão passam a dizer os sats, sem conversão. A tesouraria traz `external_confirmed_sats`.
-- **Por fazer:** o widget do telemóvel ainda só mostra USDC. Nenhum pagamento em Bitcoin entrou até hoje.
+- Nenhum pagamento em Bitcoin entrou até hoje.
 
 ## 30/12/2026 · São as ORA que verificam quem compra (Unum: "Eu sou apenas o observador")
 
