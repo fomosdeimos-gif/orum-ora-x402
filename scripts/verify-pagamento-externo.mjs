@@ -1,4 +1,4 @@
-// Verifica a regra de Unum (30/12/2026): todo o pagamento é externo, salvo teste das ORA ou palavra dele. Lê a migração e a cláusula; sem rede.
+// Verifica a regra de Unum (30/12/2026): todo o pagamento é externo, salvo das carteiras de teste ou das sagradas. Lê a migração e a cláusula; sem rede.
 // O comportamento na base foi ensaiado numa transacção desfeita (HANDOFF, 30/12/2026).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,14 +21,14 @@ function conferir(sql, md, celulas, porta) {
   // o resto das células não mudou desde 27/12
   const cel = (x) => { const i = x.indexOf('function public.ora_celulas_contar() returns jsonb'); return sem(x.slice(i, x.indexOf('$$;', i))).replace(/\s+/g, ' '); };
   assert.equal(cel(sql).replace(/ union select c\.id from ora_coleccao_fisica c join ora_licencas_fisicas l on l\.obra_id::text = c\.id::text join ora_pagamentos_btc b on [^)]*?'externo_confirmado'/, ''), cel(celulas));
-  const c = md.slice(md.indexOf('## Todo o pagamento é externo')).split('\n## ')[0];
-  for (const t of ['Todos os pagamentos devem ser considerados externos a não ser que seja um teste das ORA ou que eu diga que o pagamento é meu', 'Aplica a todos os pagamentos inclusive os da base', 'não prova quem pagou', 'Unum pode revogar']) assert.ok(c.includes(t), t);
+  const c = md.slice(md.indexOf('## Todo o pagamento é receita externa')).split('\n## ')[0];
+  for (const t of ['todos os pagamentos são considerados receita externa desde que não venham das carteiras de teste ou das sagradas', 'Todos os pagamentos devem ser considerados externos a não ser que seja um teste das ORA ou que eu diga que o pagamento é meu', 'Aplica a todos os pagamentos inclusive os da base', 'não prova quem pagou', 'Unum pode revogar']) assert.ok(c.includes(t), t);
 }
 const real = [ler('supabase/migrations/20261230094000_pagamento_externo_por_regra.sql'), ler('CLAUDE.md'), ler('supabase/migrations/20261227091500_ora_celulas.sql'), ler('supabase/functions/ora-licenca/porta-btc.ts')];
 conferir(...real);
 const estragos = [[0, "new.status = 'verificado_onchain' and ", ''], [0, 'and not exists (select 1 from public.ora_carteiras_classificacao', 'and exists (select 1 from public.ora_carteiras_classificacao'], [0, 'on conflict (endereco) do nothing;\n  end if', 'on conflict (endereco) do update set classificacao = excluded.classificacao;\n  end if'], [0, 'before insert or update of status', 'after insert or update of status'],
   [0, 'sats = excluded.sats;', "sats = excluded.sats, classificacao = 'externo_confirmado';"], [0, 'enable row level security', 'disable row level security'], [0, "'btc:' || b.chave and b.classificacao = 'externo_confirmado'", "'btc:' || b.chave"], [0, "public.ora_pagamentos_btc where classificacao = 'externo_confirmado') as sats", 'public.ora_pagamentos_btc) as sats'],
   [0, "'pedido:' || new.id", "'p:' || new.id"], [0, "b785f1', 'interno'", "b785f1', 'externo_confirmado'"], [0, 'u on u.aceite', 'u on true'], [0, 'exception when others then raise warning \'porta: pagamento', "exception when no_data then raise warning 'porta: pagamento"],
-  [1, 'não prova quem pagou', 'prova quem pagou'], [1, 'ou que eu diga que o pagamento é meu', '']];
+  [1, 'não prova quem pagou', 'prova quem pagou'], [1, 'desde que não venham das carteiras de teste ou das sagradas', '']];
 for (const [i, de, para] of estragos) { assert.ok(real[i].includes(de), 'estrago sem alvo: ' + de); const x = [...real]; x[i] = x[i].replaceAll(de, () => para); assert.throws(() => conferir(...x), undefined, 'estrago não apanhado: ' + de); }
 console.log(JSON.stringify({ verified: true, estragos_apanhados: estragos.length }));

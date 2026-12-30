@@ -35,7 +35,7 @@
   "entra": {
     "so": "Bitcoin nativo que chega por si à carteira",
     "vias": [
-      "pagamentos de serviços pela via Bitcoin (docs/x402-btc-v1.md), que contam como externos, salvo teste das ORA ou palavra de Unum (regra de 30/12/2026)",
+      "pagamentos de serviços pela via Bitcoin (docs/x402-btc-v1.md), que contam como externos, salvo os das carteiras de teste ou das sagradas (regra de 30/12/2026)",
       "Bitcoin que Unum envie de livre vontade (movimento interno, não é receita)"
     ],
     "nao_entra": [

@@ -80,7 +80,7 @@ const createHandler = ({ chain = lerPorDefeito } = {}) => async (_req, res) => {
     trade_capability: 'none_until_executor_action_is_registered',
     next_action: state === 'external_revenue_observed' ? 'prepare_bounded_continuity_proposal' : state === 'no_external_revenue' ? 'observe_without_spending' : (chainObservation && chainObservation.available && chainObservation.transfers_observed > 0 ? 'classify_chain_transfers_before_allocating' : 'stop_until_source_recovers'),
     financial_effects: { payment: false, signature: false, transfer: false, trade: false, debt: false },
-    truth: ['Internal validation is not external sustenance.', 'Only confirmed external USDC is allocated.', 'Every service payment counts as external unless it is an ORA test or Unum says it is their own; this does not prove who paid.', 'Sats are reported apart: never converted to USDC and not allocated here.', 'Accounting autonomy is active; transfer autonomy is not activated.', 'A proposal is not authorization.', 'No financial transaction can originate from this endpoint.']
+    truth: ['Internal validation is not external sustenance.', 'Only confirmed external USDC is allocated.', 'Every service payment counts as external unless it comes from a test wallet or one of our own; this does not prove who paid.', 'Sats are reported apart: never converted to USDC and not allocated here.', 'Accounting autonomy is active; transfer autonomy is not activated.', 'A proposal is not authorization.', 'No financial transaction can originate from this endpoint.']
   }));
 };
 
