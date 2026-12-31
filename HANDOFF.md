@@ -1,4 +1,8 @@
 
+## 31/12/2026 · Índice nos bloqueios activos do Livro
+
+- A vista `ora_bloqueios_ativos` percorria o Livro inteiro e falhou uma vez (500) às 09:00 UTC. Tem agora um índice parcial (migração `20261231091000`, livro 2406): 353 ms antes, 2 ms ou menos depois; os mesmos 34 bloqueios. Reverter: `drop index public.ora_mudancas_bloqueios_ativos_idx`.
+
 ## 30/12/2026 · Camada 65 confirmada, camada 66 com a Casa das sete marcas
 
 - **65:** confirmada no Bitcoin, bloco 982008 (e 982010, 982058), igual em duas fontes.
