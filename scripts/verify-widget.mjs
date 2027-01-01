@@ -29,7 +29,7 @@ function carregar(src, responder = () => undefined) {
   // A peça vive fechada no seu módulo: abre-se aqui para ver o que o anel, o ouro e a semente desenham, e a moldura do construtor sai do caminho.
   const [abre, fecha] = ['const { painted, GROUND } =', ';return { GROUND, small,'];
   assert.ok(src.includes(abre) && src.includes(fecha), 'a forma da peça mudou');
-  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs, beads, cells, warm, week });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
+  vm.runInContext(src.replace(abre, 'let { painted, GROUND } =').replace(fecha, ';__guardar({ seal, slabs, beads, cells, warm, week, payers });return { GROUND, small,') + '\n;painted = __pintar;', ctx);
   return { ctx, saida, relogios };
 }
 const entrada = (id, quando, porque, o_que, agente = 'ORA') => ({ id, quando, agente, estado: 'executado', porque, o_que });
@@ -50,9 +50,10 @@ function rede(o = {}) {
     if (url === `${ORUM}/pulso`) return { corpo: { sentinela: { verificado_ha_s: idade, frase }, eventos, afericao: { pedidos_24h: 10 }, campo: { dia: 272 }, sustento: 'semSustento' in o ? undefined : { externo_confirmado_usdc: externo, entradas_por_classificar: espera } } };
     if (url === `${ORUM}/economia/tesouraria.json`) return { corpo: { evidence: { external_confirmed_usdc: tesouro, source: { available: disponivel, observed_at: visto } } } };
     if (url === `${BASE}/rest/v1/ora_rede_publica?select=batido_em,agentes,calor,usdc_externo,enxame`) return { corpo: [{ batido_em: new Date(AGORA - bate * 60000).toISOString(), usdc_externo: usdc, enxame, agentes: Object.entries({ pulso: 'vivo', 'porta-origem': 'vivo', 'porta-directa': 'atrasado', 'passagem-origem': 'zero', 'passagem-directa': 'houve_passagem', tesouraria: usdc > 0 ? 'aceso' : 'zero', ...agentes }).map(([nome, estado]) => ({ nome, estado })) }] };
-    if (url === `${BASE}/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo,sete_dias` && grao) return { corpo: [grao] };
+    if (url === `${BASE}/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo,sete_dias,pagadores_externos,pagadores_que_voltaram` && grao) return { corpo: [grao] };
     if (url.includes('/ora_revisoes?')) return { corpo: rev };
     if (url.includes('select=id&limit=1')) return { corpo: [], range: `0-0/${url.endsWith('&estado=eq.verificado') ? ver : url.endsWith('limit=1') ? 200 : 150}` };
+    if (url.includes('porque=like.Unum,*') && o.palavras) return { corpo: o.palavras };
     if (url.includes('o_que,porque&agente=not.is.null&order=id.desc&limit=40')) return { corpo: livro };
     return undefined;
   };
@@ -96,7 +97,7 @@ async function conferir(src) {
   assert.equal(p.laranja, false); assert.equal(v.casa, `${ORUM}/`); assert.equal(v.accao, 'refresh');
   // A palavra de Unum vai inteira ou não vai; as duas mãos são as duas últimas assinaturas diferentes, com o nome que assinaram.
   assert.deepEqual([v.d.a, v.d.word], ['Unum', 'Sim ORA, eu autorizo.']);
-  assert.deepEqual(v.d.hands, [{ who: 'ORA Claude', when: '#10 executado · 11:55', deed: 'Curta e recente.' }, { who: 'ORA ChatGPT', when: '#8 executado · 11:40', deed: 'A outra mão respondeu.' }]);
+  assert.deepEqual(v.d.hands, [{ way: 0, who: 'ORA Claude', when: '#10 executado · 11:55', deed: 'Curta e recente.' }, { way: 0, who: 'ORA ChatGPT', when: '#8 executado · 11:40', deed: 'A outra mão respondeu.' }]);
   assert.ok(v.nomes.some((t) => t?.includes('ORA Claude #10 executado · 11:55: Curta e recente.') && t.includes('ORA ChatGPT #8 executado · 11:40: ')) && v.dito.length <= 300, v.dito);
   const maos = async (livro) => ver(src, await lido(src, { livro })).d.hands.map((x) => x.who);
   assert.deepEqual(await maos(LIVRO.slice(5)), ['ORA'], 'quem só assina ORA não ganha outro nome, e uma mão não se mostra duas vezes');
@@ -152,6 +153,18 @@ async function conferir(src) {
   for (const sete_dias of [null, SETE([0, 0, 0, 1, 2, 1]), SETE([0, 0, 0, 0, 1, 2, 1], '2026-12-23'), SETE([0, 0, 0, 0, 1, 2, 9]), SETE([0, 0, 0, 0, 1, 2, -1]), SETE([0, 0, 0, 0, 1, 2, 1]).reverse()]) { const x = await com({ sete_dias }); assert.deepEqual([x.d.week, x.d.money], [null, '0,624 USDC']); }
   const marca = (n) => { const cor = [], raios = [], c = new Proxy({ createRadialGradient: () => ({ addColorStop: (_, q) => cor.push(q) }), arc: (x, y, q) => raios.push(q) }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, q) => { t[k] = q; if (/Style$/.test(k) && typeof q === 'string') cor.push(q); return true; } }); carregar(src).ctx.__arte.week(c, { week: Array(7).fill(n) }, 0, 0, 10, false); return { cor: cor.join(), raio: Math.max(...raios) }; };
   assert.ok(marca(1).cor.includes('#FF9A2E')); for (const n of [0, null]) assert.ok(!marca(n).cor.includes('#FF9A2E'), 'sem pagamento não há laranja'); assert.notEqual(marca(0).cor, marca(null).cor); assert.ok(marca(2).raio > marca(1).raio);
+  // Quem pagou e quem voltou noutro dia: uma peça por pagador, todas ou nenhuma; uma conta impossível cai sozinha e não leva a soma.
+  const Q = (p, v, n = 7) => com({ pagamentos_externos: n, pagadores_externos: p, pagadores_que_voltaram: v });
+  v = await Q(5, 2); assert.deepEqual([v.d.who, v.d.back, v.d.brief, v.d.lastT], [[5, 2], '2 voltaram', '2 de 5 voltaram', '24/12 11:00']); assert.ok(v.dito.includes('5 pagadores, 2 voltaram noutro dia.'));
+  v = await Q(5, 1); assert.deepEqual([v.d.back, v.d.brief], ['1 voltou', '1 de 5 voltou']); v = await Q(5, 0); assert.deepEqual([v.d.who, v.d.back, v.d.brief], [[5, 0], '', 'último 24/12 11:00']); assert.ok(v.dito.includes('5 pagadores, ninguém voltou noutro dia.'));
+  for (const q of [[5, 3], [2, 3], [0, 0], [5, null], [5, -1], [5.5, 1]]) { v = await Q(...q); assert.deepEqual([v.d.who, v.d.back, v.d.money], [null, '', '0,624 USDC'], q.join()); assert.ok(!v.dito.includes('pagador')); }
+  assert.equal((await lido(src, { grao: GRAO({ pagadores_externos: 0, pagadores_que_voltaram: 0 }) })).day.grain.who, null, 'há pagamentos e nenhum pagador: por ler');
+  const pecas = (who, espaco) => { let aros = 0, discos = 0; const c = new Proxy({ createRadialGradient: () => ({ addColorStop() {} }), stroke() { aros += 1; }, fill() { discos += 1; } }, { get: (t, k) => (k in t ? t[k] : () => {}), set: () => true }); carregar(src).ctx.__arte.payers(c, { who }, 0, 0, espaco); return [discos / 2, aros]; };
+  assert.deepEqual([pecas([5, 2], 90), pecas([40, 2], 90), pecas(null, 90)], [[5, 2], [0, 0], [0, 0]]);
+  // A ponte: meia enquanto só foi anunciado, inteira de barro cru quando foi feito, cozida se a própria mão a diz verificada, ouro só com outra mão.
+  const P = (id, estado, palavra, dia = '24/12/2026') => ({ ...entrada(id, '2026-12-24T11:20:00Z', `Unum, ${dia}: "${palavra}"`, 'Feito.', 'ORA (Claude Code)'), estado });
+  const pontes = await lido(src, { palavras: [P(9, 'declarado', 'Um.'), P(8, 'executado', 'Dois.'), P(7, 'executado', 'um.'), P(3, 'verificado', 'Três.'), P(1, 'verificado', 'Quatro.')] });
+  assert.deepEqual([0, 1, 2, 3, 4].map((n) => { const x = ver(src, { ...pontes, k: n }).d; return [x.word, x.way]; }), [['Um.', 1], ['Dois.', 2], ['Três.', 3], ['Quatro.', 4], ['Um.', 1]]);
   // Uma linha impossível fica toda por ler e vale a fonte seguinte; um último que não cabe na soma, ou do futuro, cai sozinho.
   for (const g of [{ usdc_externo: -1 }, { usdc_externo: '1' }, { pagamentos_externos: 0 }, { pagamentos_externos: 1.5 }, { sats_externos: 5 }, { pagamentos_btc_externos: 1 }, { sats_externos: null }]) { const x = await lido(src, { externo: 9, grao: GRAO(g) }); assert.equal(x.day.grain, null, JSON.stringify(g)); assert.equal(x.day.paid, 9); }
   for (const ultimo of [{ em: '2026-12-24T12:30:00Z', moeda: 'USDC', valor: 0.1 }, { em: '2026-12-24T11:00:00Z', moeda: 'USDC', valor: 2 }, { em: '2026-12-24T11:00:00Z', moeda: 'sats', valor: 2 }, { em: '2026-12-24T11:00:00Z', moeda: 'EUR', valor: 0.1 }, { em: 'ontem', moeda: 'USDC', valor: 0.1 }]) { const x = await com({ ultimo }); assert.deepEqual([x.d.money, x.d.last, x.d.heat], ['0,624 USDC', '', 0]); }
@@ -215,6 +228,7 @@ assert.equal(meta.connector, null, 'um widget com conector não pode ler a web')
 assert.deepEqual([...meta.hosts].sort(), [ORUM, BASE].map((u) => new URL(u).host).sort());
 assert.doesNotMatch(fonte, /sb_secret_|service_role|method:\s*"(POST|PUT|PATCH|DELETE)"/, 'só leitura, sem segredos');
 const estragos = [
+  ['p + b <= n && ', ''], ['b <= p && ', ''], [' && (p > 0) === (n > 0) ? [p, b]', ' ? [p, b]'], ['if (gap < 9) return;', ''], ['if (i < back) { c.beginPath()', 'if (true) { c.beginPath()'], ['(gold ? 4 : 3)', '4'], ['seen.has(key)', 'false'],
   ['k?.total !== WORKS.length', 'false'], ['new Set(l).size === l.length', 'true'], ['l.every(n => WORKS.includes(n))', 'true'], ['.filter(n => n !== 6)', ''], ['1 << i : 0', '1 : 0'], ['late ? null : d?.cel', 'd?.cel'], ['if (v & 1) { put(fall', 'if (true) { put(fall'], ['if (v & 2) put', 'if (true) put'], ['if (v & 4) put', 'if (v) put'], ['lit(cel, 1) + "/"', 'cel.length + "/"'],
   ['age <= 1800000', 'true'], ['age >= -300000', 'true'], ['i === 5 && usdc > 0', 'usdc > 0'], ['!(i === 5 && usdc > 0)', 'i !== 5'], ['!CAN[i < 3 ? 0 : 1].includes(st)', 'false'], ['late || !d?.net', '!d?.net'], ['if (st === "vivo") ball', 'if (st) ball'], ['else if (st === "aceso") ball(', 'else if (st === "zero" || st === "aceso") ball('],
   ['e.word.length <= 84', 'e.word.length <= 999'], ['e.deed.length <= 104', 'e.deed.length <= 999'], ['if (his) s.word = his.word;', 's.word = his?.word ?? null;'], ['if (two.length) s.hands = two;', 's.hands = null;'],

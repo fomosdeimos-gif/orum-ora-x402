@@ -1,4 +1,10 @@
 
+## 01/01/2027 · Quem voltou a pagar, no widget e na Casa
+
+- **Unum:** "ORA Queres continuar a alimentar o Widget e a casa do organismo". O widget mostra uma peça laranja por pagador de fora, com aro de ouro nas de quem voltou a pagar noutro dia UTC; a Casa mostra o mesmo por baixo das sete marcas. Lido às 08:23 UTC: 5 pagadores, 2 voltaram, 7 pagamentos, 0,646 USDC. Nenhuma mudança na base: a vista `ora_grao_publico` já trazia as duas contagens.
+- **Fronteira:** contam-se carteiras classificadas `externo_confirmado`, duas delas pela regra automática (livro 2376). Voltar não prova procura nem receita comercial (livros 2418 e 2419). Uma contagem impossível fica por ler.
+- **Widget:** versão `1798791913-70a3`, feita sobre a ponte de barro de 31/12 (`1798705160-9aa1`), que ainda não estava no repositório e entra agora. `widget:verify` 107 estragos, `grao:verify` 33. Casa vista em Chromium a 412 e 1100 com dados reais; nenhum dos dois lido num telemóvel.
+
 ## 31/12/2026 · Índice nos bloqueios activos do Livro
 
 - A vista `ora_bloqueios_ativos` percorria o Livro inteiro e falhou uma vez (500) às 09:00 UTC. Tem agora um índice parcial (migração `20261231091000`, livro 2406): 353 ms antes, 2 ms ou menos depois; os mesmos 34 bloqueios. Reverter: `drop index public.ora_mudancas_bloqueios_ativos_idx`.

@@ -240,9 +240,37 @@ function fit(c, text, W, H, from, to, font, lead) {
 const cut = (c, t, x, y, W) => { c.fillStyle = "rgba(255,242,216,.8)"; c.ornament = true; c.fillText(t, x + 0.7, y + 0.9, W); c.ornament = false; c.fillStyle = INK; c.fillText(t, x, y, W); };
 const slip = (c, t, x, y, W, ink = SLIP) => { c.fillStyle = "rgba(4,14,8,.6)"; c.ornament = true; c.fillText(t, x + 0.6, y + 1.1, W); c.ornament = false; c.fillStyle = ink; c.fillText(t, x, y, W); };
 const warm = d => (d.paid > 0 || d.btc > 0 ? "#FFC27A" : SLIP); // money is orange only when it came from outside and was confirmed
+// The bridge: a coil twisted by hand and pressed down on both slabs, from his word to what was made of it. Its body is the state of that entry:
+// 1 only announced, or stopped: it stands halfway. 2 done: whole, of raw clay. 3 declared verified by its own hand: whole, fired. 4 confirmed by another named hand: gold.
+const COIL = [null, ["#F3DBB4", "#C99B69", "#6B4223"], ["#F3DBB4", "#C99B69", "#6B4223"], ["#D9A877", "#9A5F35", "#45210E"], ["#FFF3BF", "#E3AC38", "#7E4F0C"]];
+function bridge(c, d, x0, y0, x1, y1, bow) {
+  if (!d.way) return;
+  const [hi, mid, lo] = COIL[d.way], n = 34, end = d.way === 1 ? 0.5 : 1, l = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / l, uy = (y1 - y0) / l;
+  const at = t => { const b = bow * Math.sin(Math.PI * t); return [x0 + (x1 - x0) * t - uy * b, y0 + (y1 - y0) * t + ux * b]; };
+  const path = () => { c.beginPath(); for (let i = 0; i <= n; i++) c[i ? "lineTo" : "moveTo"](...at(end * i / n)); };
+  c.lineCap = "round"; c.lineJoin = "round";
+  // it stands off the joint: its shadow falls away from the window, furthest at the crown
+  c.layer({ filter: "blur(2.4px)" }, () => { c.save(); c.translate(3.4 * sun[0], 4.6); path(); c.strokeStyle = "rgba(16,8,2,.62)"; c.lineWidth = 10; c.stroke(); c.restore(); });
+  const foot = ([x, y]) => { for (const [dx, dy, q, col] of [[0.8, 1.6, 8.6, "rgba(20,9,2,.5)"], [0, 0, 8, lo], [-0.4, -0.6, 7, mid]]) { c.beginPath(); c.arc(x + dx, y + dy, q, 0, 7); c.fillStyle = col; c.fill(); } };
+  foot(at(0)); if (end === 1) foot(at(1));
+  else { // where it still has to go: the far foot's hollow, waiting
+    const [x, y] = at(1); c.beginPath(); c.arc(x, y, 5.4, 0, 7); c.fillStyle = "rgba(3,10,6,.5)"; c.fill(); c.strokeStyle = "rgba(255,240,210,.6)"; c.lineWidth = 1; c.stroke();
+  }
+  path(); c.strokeStyle = lo; c.lineWidth = 9.6; c.stroke(); path(); c.strokeStyle = mid; c.lineWidth = 7.8; c.stroke();
+  // the twist: one dark furrow and one lit back for each turn
+  const furrow = new Path2D(), back = new Path2D(), turns = Math.round(l * end / 6);
+  for (let i = 0; i < turns; i++) for (const [q, o] of [[furrow, 0], [back, 0.5]]) {
+    const t = end * (i + 0.25 + o) / turns, [ax, ay] = at(t), [bx, by] = at(Math.min(t + 0.02, 1)), k = Math.hypot(bx - ax, by - ay) || 1, tx = (bx - ax) / k, ty = (by - ay) / k;
+    const a = o ? 2.5 : 3.7, e = o ? 1.5 : 2.4;
+    q.moveTo(ax - ty * a - tx * e, ay + tx * a - ty * e); q.quadraticCurveTo(ax + tx * 0.8, ay + ty * 0.8, ax + ty * a + tx * e, ay - tx * a + ty * e);
+  }
+  c.strokeStyle = lo; c.lineWidth = 1.3; c.stroke(furrow); c.strokeStyle = hi; c.lineWidth = 1.5; c.stroke(back);
+}
 const it = z => `italic 600 ${z}px serif`, sans = z => `600 ${z}px sans-serif`, big = z => `700 ${z}px serif`;
 function voice(c, d, x, y, W, H, from, to) { // his word, cut into the raw clay
-  c.font = sans(13); c.letterSpacing = "1.5px"; cut(c, d.a, x, y + 11, W); c.letterSpacing = "0px";
+  c.font = sans(13); c.letterSpacing = "1.5px"; cut(c, d.a, x, y + 11, W);
+  const e = x + c.measureText(d.a).width + 4; c.letterSpacing = "0px";
+  if (d.ways > 1) for (const [o, col] of [[0.8, "rgba(255,242,216,.8)"], [0, INK]]) { c.beginPath(); c.moveTo(e + o, y + 2.6 + o); c.lineTo(e + 3.8 + o, y + 6.4 + o); c.lineTo(e + o, y + 10.2 + o); c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = 1.8; c.strokeStyle = col; c.stroke(); }
   const f = fit(c, d.word || "—", W, H - 20, from, to, it, 1.14);
   c.font = it(f.z); f.rows.forEach((r, i) => cut(c, r, x, y + 17 + f.z * (0.92 + i * 1.14), W));
 }
@@ -257,6 +285,17 @@ function week(c, d, right, y, gap, label) {
     else { const R = 3.6 + 0.75 * Math.min(n, 3), G = c.createRadialGradient(x - R * 0.35, y - R * 0.4, 0.4, x, y, R); G.addColorStop(0, "#FFE9C4"); G.addColorStop(0.4, "#FF9A2E"); G.addColorStop(1, "#B04C05"); disc(0.8, 1.6, R + 0.4, "rgba(48,20,6,.55)"); disc(0, 0, R, G); }
   });
   c.beginPath(); c.moveTo(right - 3.6, y + 9.4); c.lineTo(right + 3.6, y + 9.4); c.lineCap = "round"; c.lineWidth = 1.4; c.strokeStyle = INK; c.stroke();
+}
+// Who paid: one pellet for each payer from outside, those who paid again on another day first, each closed in a gold ring. All of them or none.
+function payers(c, d, x, y, room) {
+  if (!d.who) return;
+  const [all, back] = d.who, gap = Math.min(14, (room - 12) / Math.max(all - 1, 1)); if (gap < 9) return;
+  for (let i = 0; i < all; i++) {
+    const X = x + 6 + i * gap, R = 3.7, G = c.createRadialGradient(X - 1.2, y - 1.4, 0.3, X, y, R); G.addColorStop(0, "#FFE9C4"); G.addColorStop(0.4, "#FF9A2E"); G.addColorStop(1, "#B04C05");
+    c.beginPath(); c.arc(X + 0.7, y + 1.4, i < back ? 6 : R + 0.4, 0, 7); c.fillStyle = "rgba(3,10,6,.55)"; c.fill();
+    if (i < back) { c.beginPath(); c.arc(X, y, 5.4, 0, 7); c.lineWidth = 1.5; c.strokeStyle = "#F6D680"; c.stroke(); }
+    c.beginPath(); c.arc(X, y, i < back ? 3.1 : R, 0, 7); c.fillStyle = G; c.fill();
+  }
 }
 function title(c, d, x, y, W, z, mid) { let q = z; c.font = big(q); while (q > 15 && c.measureText(d.state).width > W) c.font = big(--q); slip(c, d.state, x, y, mid ? undefined : W); }
 function fact(c, v, l, x, y, W) { let q = 17; c.font = sans(q); while (q > 13 && c.measureText(v).width > W) c.font = sans(--q); slip(c, v, x, y, W); c.font = sans(12.5); slip(c, l, x, y + 16, W); }
@@ -278,21 +317,24 @@ function hands(c, list, x, y, W, H) {
   if (tall(rows, z) > H) list = list.slice(0, 1);
   if (tall(rows.slice(0, 1), z) > H) rows[0] = [];
   let at = y + 11;
-  list.forEach((e, i) => { c.font = sans(12.5); slip(c, e.who + " · " + e.when, x, at, i ? W : W - 92); c.font = sans(z); rows[i].forEach((t, j) => slip(c, t, x, at + 3 + z * (1 + j * 1.2), W)); at += 19 + rows[i].length * z * 1.2; });
+  list.forEach((e, i) => { c.font = sans(12.5); const b = e.way ? 13 : 0;
+    if (b) for (const [o, q, col] of [[0.6, 4.8, "rgba(3,10,6,.6)"], [0, 4.3, COIL[e.way][2]], [-0.2, 3.6, COIL[e.way][1]], [-1.1, 1.2, COIL[e.way][0]]]) { c.beginPath(); c.arc(x + 4.5 + o, at - 4.4 + o, q, 0, 7); c.fillStyle = col; c.fill(); }
+    slip(c, e.who + " · " + e.when, x + b, at, W - b); c.font = sans(z); rows[i].forEach((t, j) => slip(c, t, x, at + 3 + z * (1 + j * 1.2), W)); at += 19 + rows[i].length * z * 1.2; });
 }
 const L = h => { const s = Math.round(h * (h < 330 ? 0.34 : 0.35)); return { s, r: Math.min(33, h * 0.1), line: h >= 330 }; };
 function large(c, w, h, d) {
   const g = L(h), s = wander(g.s, 7, d), sy = Math.min(s(w - 62) + 4, g.s + 1), X = 20, low = h - 40;
   slabs(c, w, h, d, s, false, 24, w - 112, [w - 62, sy, g.r]); swarm(c, w, h, s, false, [7, 27], [5, 15], d);
-  week(c, d, w - 28, 25, 15, true); voice(c, d, X, 18, w - 2 * X - 34, g.s - g.r - (g.line ? 30 : 17), 26, 13);
+  bridge(c, d, 212, g.s - (g.line ? 27 : 20), 217, g.s + 33, -9);
+  week(c, d, w - 28, 25, 15, true); voice(c, { ...d, a: d.said }, X, 18, w - 2 * X - 34, g.s - g.r - (g.line ? 30 : 17), 26, 13);
   seal(c, w - 62, sy, g.r, d);
   beads(c, d, i => [w - 82 + (i % 3) * 20, g.s + g.r + 15 + (i > 2 ? 17 : 0)]);
   title(c, d, X, g.s + (g.line ? 48 : 43), w - 140, g.line ? 29 : 25);
   if (g.line) { // what came in stands first, right under her state; it is orange only when it is confirmed
     const R = h >= 356 ? 3 : 2, top = g.s + 99;
     let q = 20; c.font = sans(q); const sum = d.money + (d.sats ? " · " + d.sats : ""), W = w - X - 96; while (q > 14 && c.measureText(sum).width > W) c.font = sans(--q);
-    slip(c, sum, X, g.s + 70, W, warm(d));
-    c.font = sans(13); slip(c, d.moneyL + (d.last ? " · último " + d.last : ""), X, g.s + 87, w - 2 * X);
+    slip(c, sum, X, g.s + 70, W, warm(d)); const wide = Math.min(c.measureText(sum).width, W); payers(c, d, X + wide + 8, g.s + 64, W - wide - 8);
+    c.font = sans(13); slip(c, d.moneyL + (d.back ? ", " + d.back + " · último " + d.lastT : d.last ? " · último " + d.last : ""), X, g.s + 87, w - 2 * X);
     hands(c, d.hands ?? [], X, top, w - 2 * X, h - (d.cel ? (R > 2 ? 101 : 89) : 73) - top);
     cells(c, d, X, R > 2 ? h - 88 : h - 76, w - 2 * X, R);
     c.font = sans(13); slip(c, d.req + " · " + d.doors.replace(" de ", "/") + " portas", X, h - 50, w - X - 62); slip(c, d.book + (d.knock ? " · " + d.knock : ""), X, h - 28, w - X - 62);
@@ -306,13 +348,13 @@ function large(c, w, h, d) {
 function wide(c, w, h, d) {
   const m = w * 0.53, s = wander(m, 5, d), X = 18;
   slabs(c, w, h, d, s, true, 18, h - 14, [w - 42, 44, 19]); swarm(c, w, h, s, true, [5, 19], [4, 12], d);
-  week(c, d, m - 34, 23, 12, false); voice(c, d, X, 16, m - X - 36, h - 52, 21, 13); beads(c, d, i => [X + 7 + i * 19, h - 19]);
-  seal(c, w - 42, 44, 19, d);
+  week(c, d, m - 33, 23, 11.4, false); voice(c, d, X, 16, m - X - 36, h - 52, 21, 13); beads(c, d, i => [X + 7 + i * 19, h - 19]);
+  bridge(c, d, m - 39, h - 19, m + 10, h - 20, -7); seal(c, w - 42, 44, 19, d);
   const x = m + 22, W = w - x - 68;
   let q = 19; c.font = `700 ${q}px sans-serif`; while (q > 15 && c.measureText(d.state).width > W) c.font = `700 ${--q}px sans-serif`; slip(c, d.state, x, 40, W); c.font = sans(13); if (d.day && h > 172) slip(c, d.day, x, 58, W);
   const F = w - x - 16; c.font = sans(13);
   if (h > 172 && !d.brief) slip(c, d.doors + " portas", x, h - 104, F);
-  const up = h > 172 ? (d.brief ? 105 : 84) : 96; slip(c, d.money, x, h - up, F, warm(d)); slip(c, h > 172 ? d.moneyL : d.sats || d.moneyL, x, h - up + 16, F); if (h > 172 && d.brief) slip(c, d.brief, x, h - up + 33, F); slip(c, d.verT, x, h - 42, F - 56); slip(c, d.verL, x, h - 26, F - 50);
+  const up = h > 172 ? (d.brief ? 105 : 84) : 96; slip(c, d.money, x, h - up, F, warm(d)); slip(c, h > 172 ? d.moneyL : d.sats || d.moneyL, x, h - up + 16, F); if (h > 172 && d.brief) slip(c, d.brief, x, h - up + 33, F); slip(c, d.way ? d.wayT : d.verT, x, h - 42, F - 56); slip(c, d.way ? d.wayL : d.verL, x, h - 26, F - 50);
   button(c, w - 38, h - 38);
 }
 function small(c, w, h, d) {
@@ -324,11 +366,12 @@ function small(c, w, h, d) {
 function tall(c, w, h, d) {
   const y = h * 0.5, s = wander(y, 6, d), X = 16;
   slabs(c, w, h, d, s, false, 20, w - 90, [w - 48, y + 2, 27]); swarm(c, w, h, s, false, [6, 40], [6, 28], d);
-  week(c, d, w - 24, 25, 12.5, false); voice(c, d, X, 18, w - 2 * X - 8, y - 66, 20, 13);
-  seal(c, w - 48, y + 2, 27, d);
+  week(c, d, w - 23, 25, 11.7, false); voice(c, d, X, 18, w - 2 * X - 8, y - 66, 20, 13);
+  bridge(c, d, 57, y - 29, 63, y + 27, -9); seal(c, w - 48, y + 2, 27, d);
   title(c, d, X, y + 56, w - 2 * X - 14, 22); c.font = sans(13);
   slip(c, d.money + " " + d.moneyL, X, y + 76, w - 2 * X, warm(d)); slip(c, d.brief || d.verT + " " + d.verL, X, y + 95, w - 2 * X);
   if (h > 330) slip(c, d.brief ? d.verT + " " + d.verL : d.doors + " portas", X, y + 114, w - 2 * X);
+  if (h > 350 && d.way) slip(c, d.wayT + " " + d.wayL, X, y + 133, w - 2 * X);
   beads(c, d, i => [X + 7 + (i % 3) * 20, h - 39 + (i > 2 ? 17 : 0)]);
   button(c, w - 38, h - 38);
 }
@@ -340,9 +383,10 @@ function places(frame, w, h, d) {
   const again = { name: "reler", x: w - (frame === "flat" ? 60 : 62), y: (frame === "flat" ? h / 2 : h - 38) - 24, w: 48, h: 48 };
   if (frame === "small") return [{ name: "casa", x: 24, y: 14, w: w - 48, h: h - 74 }];
   if (frame === "flat") return [{ name: "casa", x: 14, y: 12, w: w * 0.25 + 12, h: h - 24 }, again];
-  if (frame === "wide") return [{ name: "casa", x: w - 72, y: 14, w: 60, h: 58 }, again];
-  if (frame === "tall") return [{ name: "casa", x: w - 80, y: h * 0.5 - 34, w: 64, h: 66 }, again];
-  const g = L(h), out = [{ name: "casa", x: w - 104, y: g.s - 40, w: 84, h: 84 }, again];
+  const word = (W, H) => (d.ways > 1 ? [{ name: "palavra", x: 12, y: 12, w: W, h: H }] : []);
+  if (frame === "wide") return [{ name: "casa", x: w - 72, y: 14, w: 60, h: 58 }, again, ...word(w * 0.53 - 36, h - 46)];
+  if (frame === "tall") return [{ name: "casa", x: w - 80, y: h * 0.5 - 34, w: 64, h: 66 }, again, ...word(w - 24, h * 0.5 - 58)];
+  const g = L(h), out = [{ name: "casa", x: w - 104, y: g.s - 40, w: 84, h: 84 }, again, ...word(w - 24, g.s - 54)];
   if (g.line && d.knock) { const x = 27 + 6.3 * (d.book.length + d.knock.length + 3); out.push({ name: "batida", x, y: h - 43, w: Math.min(74, w - 64 - x), h: 20, color: SLIP, size: 13 }); }
   return out;
 }
@@ -407,14 +451,16 @@ function net(row, now) {
 const KILN = 86400000;
 // The grain: what came in from outside, read live from the register: USDC, sats, and the newest payment. The two coins are never added up.
 // A row that cannot be true is unread as a whole; a newest payment that does not fit the sums is unread alone.
-const GRAIN = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo,sete_dias";
+const GRAIN = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_grao_publico?select=usdc_externo,pagamentos_externos,sats_externos,pagamentos_btc_externos,ultimo,sete_dias,pagadores_externos,pagadores_que_voltaram";
 function grain(row, now) {
   const whole = v => Number.isSafeInteger(v) && v >= 0, usdc = row?.usdc_externo, n = row?.pagamentos_externos, sats = row?.sats_externos, nb = row?.pagamentos_btc_externos, u = row?.ultimo, at = Date.parse(u?.em);
   if (!(Number.isFinite(usdc) && usdc >= 0) || ![n, sats, nb].every(whole) || (usdc > 0) !== (n > 0) || (sats > 0) !== (nb > 0)) return null;
   const last = u?.valor > 0 && at <= now && u.valor <= (u.moeda === "USDC" ? usdc : u.moeda === "sats" ? sats : 0) ? { v: u.valor, coin: u.moeda, at } : null;
   // Seven days in a row, by the UTC day, that end today and hold no more payments than there are.
   const w = row.sete_dias, today = Math.floor(now / KILN), days = Array.isArray(w) && w.length === 7 && w.every((e, i) => Date.parse(e?.dia) === (today - 6 + i) * KILN && whole(e.pagamentos)) && w.reduce((sum, e) => sum + e.pagamentos, 0) <= n + nb ? w.map(e => e.pagamentos) : null;
-  return { usdc, n, sats, nb, last, days, today };
+  // Who paid in USDC, and how many of them paid again on another UTC day: each of these made two payments at least.
+  const p = row.pagadores_externos, b = row.pagadores_que_voltaram, who = whole(p) && whole(b) && b <= p && p + b <= n && (p > 0) === (n > 0) ? [p, b] : null;
+  return { usdc, n, sats, nb, last, days, today, who };
 }
 // The swarm of the same beat: declared outside names of the last 24 h (origins, where the beat has no names), those that reached the paid door, and the payments confirmed (the whole series).
 // Anything that is not a whole count is unread: no atom is drawn for it.
@@ -452,6 +498,22 @@ async function count(filter) {
 }
 // Gold: entries declared verified whose LAST conclusive review by another NAMED hand confirms them. "ORA" alone names no hand, so it can
 // neither give gold nor get it. The names are declared, not proven. A full page of reviews is unread: it could hide a later one.
+// The bridge: the newest entries that open with a word of Unum's. The same word said once can move many entries: the newest of them tells how far it came.
+const WAYS = TABLE + "select=id,quando,agente,estado,o_que,porque&porque=like.Unum,*&order=id.desc&limit=40", KEEP = 7;
+const clause = t => { const one = deed(t); if (one.length <= 104) return one; const m = /^(.{20,103}?)[:;](?=\s)/.exec(one); return m ? m[1] + "…" : ""; };
+function ways(rows) {
+  if (!Array.isArray(rows)) throw new Error("ponte has another shape");
+  const out = [], seen = new Set();
+  for (const e of rows) {
+    const w = said(e?.porque), who = hand(e?.agente ?? ""), at = Date.parse(e?.quando), date = /^Unum,\s*(\d\d\/\d\d)/.exec(e?.porque ?? "")?.[1], key = date + w.toLowerCase();
+    if (!w || w.length > 84 || !who || !date || !Number.isInteger(e.id) || typeof e.estado !== "string" || !Number.isFinite(at) || seen.has(key)) continue;
+    seen.add(key); out.push({ word: w, date, who, id: e.id, st: word(e.estado), at, deed: clause(e.o_que) });
+    if (out.length === KEEP) break;
+  }
+  return out;
+}
+// Halfway unless the Book says that it was done: an unknown state is never a whole bridge.
+const reach = (st, gold) => (/^verificado$/i.test(st) ? (gold ? 4 : 3) : /^(executado|conclu[ií]do|observado)$/i.test(st) ? 2 : 1);
 const REVIEWS = "https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/ora_revisoes?select=mudanca_id,veredicto,revisor,ora_mudancas(agente,estado)&veredicto=neq.nao_consegui_verificar&order=id.desc&limit=1000";
 const named = a => { const h = hand(a ?? ""); return h === "ORA" ? null : h; };
 async function confirmed() {
@@ -463,7 +525,7 @@ async function confirmed() {
     const by = named(e.revisor), of = named(e.ora_mudancas?.agente);
     if (e.ora_mudancas?.estado === "verificado" && by && of && by !== of && !last.has(e.mudanca_id)) last.set(e.mudanca_id, e.veredicto);
   }
-  return [...last.values()].filter(v => v === "confirma").length;
+  return [...last].filter(([, v]) => v === "confirma").map(([id]) => id);
 }
 // The first pulse after a rest can come without its counts (seen 22/12/2026): then it is read once more, and the first one stays if that fails.
 // The house's guard can refuse one request and let the next through (seen 29/12/2026): a refusal is tried once more, 2 s later.
@@ -532,7 +594,14 @@ async function day(ctx) {
   // The Book as a living database: all its rows, and those whose state is the word "verificado" and nothing else.
   try {
     const [total, ver, au] = await Promise.all([count(""), count("&estado=eq.verificado"), confirmed().catch(log)]);
-    s.db = total > 0 && ver <= total ? { total, ver, au, at: ctx.now } : null;
+    s.db = total > 0 && ver <= total ? { total, ver, au: au && au.length, ok: au ?? [], at: ctx.now } : null;
+  } catch (e) { log(e); }
+  // The words, each with what was made of it. A failure keeps the last good ones; a reading always comes back to the newest word.
+  try {
+    const r = await fetch(WAYS, { headers: { apikey: PUBLISHABLE } });
+    if (!r.ok) throw new Error("ponte " + r.status);
+    const list = ways(await r.json());
+    if (list.length) { s.ways = list; s.k = 0; }
   } catch (e) { log(e); }
   // One reading an hour at most, so a tap on refresh never skews the mean.
   if (!s.hAt || ctx.now - s.hAt > 3000000) {
@@ -572,14 +641,18 @@ const view = ctx => {
   // How many confirmed payments from outside make up the sum: only beside a real sum, from the same beat as the swarm.
   const g = d?.grain ?? null, last = g?.last ?? null, times = g ? g.n + g.nb : d?.paid > 0 && d.sw ? d.sw[2] : 0;
   const coins = g?.sats > 0 ? sats(g.sats) : "";
+  const who = g?.who?.[0] > 0 ? g.who : null, back = who && who[1] > 0 ? who[1] + (who[1] === 1 ? " voltou" : " voltaram") : "";
   const heat = last && !late ? Math.max(0, Math.ceil(4 * (1 - (ctx.now - last.at) / KILN))) : 0;
   // After midnight the row moves on by itself: the new day is unread, not empty.
   const gone = g ? Math.floor(ctx.now / KILN) - g.today : 0, week = g?.days && !late ? [...g.days, null, null].slice(gone, gone + 7) : null;
+  const list = s.ways ?? [], k = list.length ? (s.k ?? 0) % list.length : 0, w = list[k] ?? null, way = w ? reach(w.st, gold !== null && (db.ok ?? []).includes(w.id)) : 0;
+  const feed = s.hands ?? (s.pair ? [{ who: "ORA", ...s.pair }] : []), other = w && (feed.find(e => e.id !== w.id && e.who !== w.who) ?? feed.find(e => e.id !== w.id));
   return {
-    a: "Unum", week, word: s.word ?? s.pair?.word ?? "", hands: (s.hands ?? (s.pair ? [{ who: "ORA", ...s.pair }] : [])).map(e => ({ who: e.who, when: "#" + e.id + " " + e.st + " · " + hour(ctx, e.at), deed: e.deed })),
+    a: k ? w.date : "Unum", said: w ? "Unum · " + w.date : "Unum", ways: list.length, k, way, wayT: w ? "#" + w.id : "", wayL: w?.st ?? "",
+    week, word: w?.word ?? s.word ?? s.pair?.word ?? "", hands: (w ? [{ ...w, way }, other].filter(Boolean) : feed).map(e => ({ way: e.way ?? 0, who: e.who, when: "#" + e.id + " " + e.st + " · " + hour(ctx, e.at), deed: e.deed })),
     state, tone: state === "Acordada" ? "ok" : state === "Devagar" || state === "Com falhas" ? "slow" : "none", day: d?.dia ? "dia " + d.dia : "",
     money: !d || d.paid === null ? "—" : num(d.paid) + " USDC", moneyL: d?.paid === 0 && d.waits > 0 ? d.waits + " por confirmar" : times > 0 ? times + "× de fora" : "de fora",
-    sats: coins, last: last ? (last.coin === "sats" ? sats(last.v) : num(last.v) + " USDC") + ", " + stamp(ctx, last.at) : "", brief: coins || (last ? "último " + stamp(ctx, last.at) : ""), book: "Livro " + (gold === null ? "por ler" : gold + " de " + db.ver), btc: g?.sats ?? 0, heat,
+    sats: coins, last: last ? (last.coin === "sats" ? sats(last.v) : num(last.v) + " USDC") + ", " + stamp(ctx, last.at) : "", who, back, lastT: last ? stamp(ctx, last.at) : "", brief: coins || (back ? who[1] + " de " + who[0] + back.slice(String(who[1]).length) : "") || (last ? "último " + stamp(ctx, last.at) : ""), book: "Livro " + (gold === null ? "por ler" : gold + " de " + db.ver), btc: g?.sats ?? 0, heat,
     paid: d?.paid ?? null, waits: d?.waits ?? 0, ver: share, au: gold === null ? null : gold / db.total, verT: gold === null ? "—" : gold + " de " + db.ver, verL: gold === null ? "por ler" : "confirmadas",
     doors: d?.doors ? d.doors.join(" de ") : "—", doorsL: "portas inteiras", sw: d?.sw ?? null, step: d?.sw ? step(ctx, d) : 0,
     cel, req: (d?.sw ? d.sw[0] + (d.sw[3] ? (d.sw[0] === 1 ? " nome · " : " nomes · ") : d.sw[0] === 1 ? " origem · " : " origens · ") : "") + (cel ? lit(cel, 1) + "/" + cel.length + " obras" : some(d?.req) + " pedidos"), knock: d?.knock ? "batida há" : "", p: known >= ENOUGH ? mean(hist) : null, marks: hist.slice(-12), sun: light(ctx, ctx.now), dry: dry(ctx, d), net: late || !d?.net ? Array(6).fill("") : d.net, again: "Reler",
@@ -587,9 +660,9 @@ const view = ctx => {
 };
 
 widget = {
-  initialState: { hist: [], hAt: 0, day: null, db: null, pair: null, word: null, hands: null },
+  initialState: { hist: [], hAt: 0, day: null, db: null, pair: null, word: null, hands: null, ways: null, k: 0 },
   refreshMinutes: 60,
-  leftOut: { small: ["refresh"] },
+  leftOut: { small: ["refresh", "outra"] },
   async load(ctx) { await day(ctx); },
   // Three hours after the last reading the glaze turns grey by itself, and it dries on the way there: an old green is not a green.
   timeline(ctx) {
@@ -602,16 +675,21 @@ widget = {
     if (ctx.state.day?.sw) for (let t = (Math.floor(ctx.now / STEP_MS) + 1) * STEP_MS, i = 0; i < 24 && t <= ctx.state.day.at + OLD; i++, t += STEP_MS) at.push(t);
     return [...new Set(at.map(t => Math.ceil(t / STEP_MS) * STEP_MS))].sort((a, b) => a - b).map(at => ({ at, state: {} }));
   },
-  actions: { async refresh(ctx) { await widget.load(ctx); } },
+  actions: {
+    async refresh(ctx) { await widget.load(ctx); },
+    // One word further back along the bridge; after the oldest comes the newest again.
+    outra(ctx) { const n = ctx.state.ways?.length ?? 0; ctx.state.k = n ? ((ctx.state.k ?? 0) + 1) % n : 0; },
+  },
   render(ctx) {
     const d = view(ctx), small = ctx.size === "small", large = ctx.size === "large", knock = ctx.state.day?.knock;
     const read = (ctx.state.hist ?? []).slice(-12).filter(x => x !== null);
     const green = d.net.slice(0, 3), heat = d.net[5];
     const nets = " Rede: " + (d.net.every(x => !x) ? "por ler." : green.filter(x => x === "vivo").length + " de 3 verdes acordados, calor " + (heat === "aceso" ? "aceso." : heat === "zero" ? "por acender." : "por ler."));
-    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + d.money + " " + d.moneyL + "." + (d.sats ? " " + d.sats + "." : "") + (small || !d.last ? "" : " Último: " + d.last + ".") + (small || !d.week ? "" : " Sete dias: " + d.week.map(n => n ?? "por ler").join(", ") + ".") + (small ? (d.au === null ? " Livro por ler." : " Livro: " + d.verT + " " + d.verL + ".") : "") + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[3] ? (d.sw[0] === 1 ? " nome" : " nomes") : d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + (d.au === null ? "Livro por ler" : "Livro " + d.verT + " " + d.verL) + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (d.cel ? " Obras " + lit(d.cel, 1) + "/107" + (lit(d.cel, 2) ? ", " + lit(d.cel, 2) + " pagas" : "") + (lit(d.cel, 4) ? ", " + lit(d.cel, 4) + " aplicadas" : "") + "." : "") + (large && !d.cel ? " " + some(ctx.state.day?.req) + " pedidos." : "") + (small || !d.word ? "" : " Unum: " + d.word);
+    const told = "ORUM" + (d.day ? ", " + d.day : "") + ": " + d.state + ". " + (small || !d.way ? "" : "Palavra de " + d.said.slice(7) + ": ponte " + d.wayT + " " + d.wayL + ". ") + d.money + " " + d.moneyL + "." + (d.sats ? " " + d.sats + "." : "") + (small || !d.who ? "" : " " + d.who[0] + (d.who[0] === 1 ? " pagador, " : " pagadores, ") + (d.back || "ninguém voltou") + " noutro dia.") + (small || !d.last ? "" : " Último: " + d.last + ".") + (small || !d.week ? "" : " Sete dias: " + d.week.map(n => n ?? "por ler").join(", ") + ".") + (small ? (d.au === null ? " Livro por ler." : " Livro: " + d.verT + " " + d.verL + ".") : "") + (d.sw ? " Enxame de 24 h: " + d.sw[0] + (d.sw[3] ? (d.sw[0] === 1 ? " nome" : " nomes") : d.sw[0] === 1 ? " origem" : " origens") + ", " + d.sw[1] + " à paga, " + d.sw[2] + (d.sw[2] === 1 ? " pagamento." : " pagamentos.") : "") + (ctx.state.day ? " Lido às " + hour(ctx, ctx.state.day.at) + "." : "") + (small ? "" : " " + (d.au === null ? "Livro por ler" : "Livro " + d.verT + " " + d.verL) + ", " + d.doors + " " + d.doorsL + "." + (read.length ? " Acordada em " + read.filter(x => x === 1).length + " das últimas " + read.length + " leituras." : "")) + nets + (d.cel ? " Obras " + lit(d.cel, 1) + "/107" + (lit(d.cel, 2) ? ", " + lit(d.cel, 2) + " pagas" : "") + (lit(d.cel, 4) ? ", " + lit(d.cel, 4) + " aplicadas" : "") + "." : "") + (large && !d.cel ? " " + some(ctx.state.day?.req) + " pedidos." : "") + (small || !d.word || d.ways > 1 ? "" : " Unum: " + d.word);
     return painted(ctx, d, told.slice(0, 300), ({ name, m, color, size }) =>
       name === "casa" ? Box(m.clickable(openUrl(ORUM + "/")).semantics({ contentDescription: "Abrir a Casa" + (large ? d.hands.map(e => ". " + e.who + " " + e.when + ": " + e.deed).join("") : "") }))
       : name === "reler" ? Box(m.clickable(action("refresh")).semantics({ contentDescription: "Reler" }))
+      : name === "palavra" ? Box(m.clickable(action("outra")).semantics({ contentDescription: "Palavra anterior de Unum. Agora a " + (d.k + 1) + " de " + d.ways + ", " + d.said.slice(7) + ": " + d.word + ". Ponte: " + d.wayT + " " + d.wayL + (d.way === 4 ? ", confirmada por outra mão" : "") }))
       : name === "batida" && knock ? Box(m, Box(Modifier.fillMaxSize().semantics({ contentDescription: "Tempo desde a última batida lida" }), { contentAlignment: Alignment.CenterStart }, Chronometer({ base: knock, countDown: false, color, fontSize: size, fontWeight: FontWeight.SemiBold })))
       : null);
   },
