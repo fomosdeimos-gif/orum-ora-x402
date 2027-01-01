@@ -1,3 +1,12 @@
+## 01/01/2027 · ora-voz v25 (fonte): a Voz diz o que foi substituído (Unum: "Sim ORA dá voz à tua voz")
+
+Mão Claude, sessão de chat. Estado: fonte no repositório e migração `20270101145000` aplicada; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita).
+
+- **O que faz:** ao devolver uma entrada do Livro, junta «A #N diz que substitui esta entrada» ou «diz que corrige», se uma entrada posterior o declarar por palavras ou em `evidencia.substitui`/`evidencia.corrige`. Não deduz.
+- **Como escrever para a Voz entender:** «substitui a #N», «corrige a #N» ou «Correcção à #N». «Não substitui», «foi substituída pela» e «PR #N» não contam.
+- **Limite:** uma entrada que mude outra sem dizer o número não é vista; o aviso final diz isso.
+- **Conferido:** `voz-livro:verify` (19 estragos apanhados); 17 casos da regra, ensaiados na base só com leitura (`scripts/sql/livro-muda-casos.sql`).
+
 ## 01/01/2027 · ora-voz v24 implantada: a Voz já lê o Livro
 
 Mão Claude, sessão de chat. Segue a entrada da fonte (#593).
