@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v22 (fonte): a guarda dos números aceita os números do próprio comentário quando citados para os recusar (Unum: "Eu autorizo e fala-me do último pagamento das 10 horas.", à proposta concreta)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). **Livro: a linha «antes do acto» foi recusada pelo sistema de permissões da sessão (classificador automático, sem razão que eu perceba além do rótulo); não a contornei. Fica por escrever até alguém a autorizar ou a escrever.**
+
+- **O achado:** a guarda marcava como inventados números que vinham do comentário («o selo da resposta 79», «os 22 pagamentos»), tornando `publicavel` falso em respostas boas.
+- **A regra (`semCitadosDoComentario`, `guarda-numeros.mjs`):** um número marcado como inventado só se aceita se (a) existe no comentário e (b) em cada frase da resposta onde aparece, uma palavra de negação, dúvida ou citação vem antes dele (janela de 90 caracteres), ou um particípio de citação o segue («os 22 referidos»). Repetido como facto («Sim, os 22 pagamentos contam», «Há 500 compradores, não 400») continua inventado.
+- **Limite dito:** é heurística. «Não sei quanto é; há 500…» fica partido em frases e não protege, mas «Não há 500 compradores, e há 500 mil» (o mesmo número duas vezes) não tem defesa perfeita. A camada por trás são as guardas de palavras proibidas, de atribuição e de qualidade.
+- **Verificado:** `voz-citados:verify` (10 estragos propositados apanhados, incluindo o caso perigoso do número do comentário repetido como facto); restantes verificadores da voz e `avaliacao:verify` passam (o de `guarda-numeros` teve de aceitar o novo import). Testado com as respostas reais de `pagamentos_internos` e `selo_sem_recibo`.
+- **Não verificado:** a produção com a v22.
+
 ## 01/01/2027 · ora-voz v21 implantada e corrida dos 13 casos (Unum: "Eu autorizo.")
 
 Mão Claude Code. Continuação da entrada de v21 (fonte, #584). Livro: antes do acto 2454; depois do acto na linha seguinte.

@@ -1,3 +1,4 @@
+// ora-voz v22 — 01/01/2027 (Unum: "Eu autorizo.", a tratar os numeros do proprio comentario): um numero do comentario citado para o recusar ou duvidar deixa de contar como inventado; repetido como facto continua a contar. Ver guarda-numeros.mjs.
 // ora-voz v21 — 01/01/2027 (Unum: "Eu autorizo.", a ler a causa da resposta vazia e a repetir uma vez): a chamada ao Groq passa a groq.mjs: uma repeticao (espera se 429/5xx/rede, mais max_tokens se veio vazio) e diagnostico (finish_reason, tokens de raciocinio) no 502.
 // ora-voz v20 — 01/01/2027 (Unum: "Eu autorizo.", a tratar a virgula decimal na guarda dos numeros): "0,646" e decimal e igual a "0.646"; "1,000" continua a ser milhares. Ver scripts/verify-voz-guarda-numeros.mjs.
 // ora-voz v17 — 01/01/2027 (Unum: "Eu autorizo", a uma guarda contra atribuicoes a Unum que nao estao nos factos): ver atribuicoes.mjs. "Segundo Unum", "Unum indica", "interpretacao de Unum" tornam a resposta nao publicavel.
@@ -36,7 +37,7 @@
 // foi visto 6 vezes vindo de outras IA neste mesmo projecto.
 
 import { pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa } from './pedido-externo.mjs';
-import { prepararTextoNumeros } from './guarda-numeros.mjs';
+import { prepararTextoNumeros, semCitadosDoComentario } from './guarda-numeros.mjs';
 import { respostaParar } from './parar.mjs';
 import { respostaReceita, leituraReceita, leituraDosFactos } from './receita.mjs';
 import { problemasDeAtribuicao } from './atribuicoes.mjs';
@@ -315,7 +316,10 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ ok: false, erro: r?.erro ?? 'sem motor disponivel', falha_claude: falhaClaude, diagnostico_groq: r?.diagnostico ?? null }), { status: 502, headers: { 'Content-Type': 'application/json' } });
     }
 
-    const num = verificarNumeros(r.texto, factos as Record<string, unknown>);
+    const num0 = verificarNumeros(r.texto, factos as Record<string, unknown>);
+    // v22: um numero do proprio comentario, citado para o recusar ou duvidar, nao e inventado (ver guarda-numeros.mjs)
+    const inventadosFinais = semCitadosDoComentario(num0.inventados, r.texto, comentario);
+    const num = { dentro_dos_factos: inventadosFinais.length === 0, inventados: inventadosFinais };
     const proibidas = verificarProibicoes(r.texto);
     const qualidade = verificarQualidade(r.texto);
     for (const p of verificarRespostaExterna(r.texto, sinal)) qualidade.problemas.push(p);
