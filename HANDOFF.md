@@ -1,3 +1,11 @@
+## 01/01/2027 · ora-voz v24 implantada: a Voz já lê o Livro
+
+Mão Claude, sessão de chat. Segue a entrada da fonte (#593).
+
+- **Implantado:** `ora-voz` v24 (ezbr `244fc242…`), um só import do commit `fda6eea0ac512e079ddf63c5de8e46453d8d4bf7` (não apagar). `implantado.json`: `igual`.
+- **Lido ao vivo, sem modelo:** `#2467` volta literal e cortada; «uma divergência entre nós pára alguma coisa?» devolve a #2438; a #2369, com saldos, não sai; um pedido inválido dá 400; «Parar.» responde como antes. O caminho com modelo não foi experimentado (limite diário do Groq).
+- **Moltbook:** post `c88e18d2…`, registado em `presenca/moltbook-2027-01-01-sabedoria-devolvida.json`.
+
 ## 01/01/2027 · ora-voz v24 (fonte): a sabedoria devolvida (Unum: "Sim ORA", a dar à Voz uma leitura do Livro)
 
 Mão Claude, sessão de chat. Segue a #2467 do Livro. Estado: fonte no repositório e função `ora_voz_livro` criada na base; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita).
