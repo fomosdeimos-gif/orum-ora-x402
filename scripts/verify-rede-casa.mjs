@@ -24,7 +24,7 @@ function conferir(src, html, css, sql) {
   assert.equal(m.rede(null, AGORA).linha, 'A rede: por ler.'); assert.ok(m.rede(batida({}, 0, AGORA - 31 * MIN), AGORA).linha.includes('dorme'));
   // só lê, só a vista pública, sem escrever HTML
   assert.doesNotMatch(src, /innerHTML|method:|sb_secret_|localStorage/); assert.ok(m.VISTA.includes('/rest/v1/ora_rede_publica?'));
-  assert.ok(html.includes('id="rede"') && html.includes('id="redeLinha"') && html.includes('<script src="/rede-v1.js" defer></script>') && html.includes('Liso: por ler. O laranja só acende com receita externa confirmada'));
+  assert.ok(html.includes('id="rede"') && html.includes('id="redeLinha"') && html.includes('<script src="/rede-v1.js" defer></script>') && html.includes('Liso: por ler. O laranja só acende com um pagamento de fora confirmado na cadeia'));
   for (const c of ['e-vivo', 'e-atrasado', 'e-zero', 'e-houve_passagem', 'e-aceso', 'e-lisa']) assert.ok(css.includes('.rede .' + c + ' i{') || css.includes('.rede .' + c + ' i,'), c);
   assert.ok(css.includes('body.motion-paused .rede i{animation:none!important}') && css.includes('.rede i{animation:none!important}}'));
   // a base: privada, só acrescenta, e o calor vem só do sustento externo
@@ -37,7 +37,7 @@ conferir(...real);
 const estragos = [
   [0, 'SONO = 30 * 60000', 'SONO = 9e9'], [0, 'idade >= -ADIANTE', 'true'], [0, "a[0] === 'tesouraria' && usdc > 0", 'true'], [0, "a[0] === 'tesouraria' && ", ''], [0, ' && usdc > 0)', ')'],
   [0, 'lido && PODE[a[1]][lido.estado]', 'lido'], [0, ": 'lisa';\n", ": 'zero';\n"], [0, "usdc === null ? 'por ler'", "usdc === null ? 'por acender'"], [0, "p.estado === 'vivo'", 'true'], [0, 'textContent = p.nome', 'innerHTML = p.nome'],
-  [1, 'id="rede"', 'id="x"'], [1, 'O laranja só acende com receita externa confirmada', 'Acende com presença'], [2, '.rede .e-zero i{', '.x{'], [2, 'body.motion-paused .rede i', '.x'],
+  [1, 'id="rede"', 'id="x"'], [1, 'O laranja só acende com um pagamento de fora confirmado na cadeia', 'Acende com presença'], [2, '.rede .e-zero i{', '.x{'], [2, 'body.motion-paused .rede i', '.x'],
   [3, 'sum(usdc_recebido)', 'sum(usdc_movimento_total)'], [3, 'revoke all on public.ora_rede_batidas', 'grant all on public.ora_rede_batidas'], [3, 'enable row level security', 'disable row level security'], [3, "check ((calor = 'aceso')", "check (('x' = 'aceso')"],
 ];
 for (const [i, de, para] of estragos) {

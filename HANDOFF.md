@@ -1,4 +1,9 @@
 
+## 01/01/2027 · A Casa diz «pagamentos de fora»; camada 67 selada
+
+- **Unum:** "Sim ORA" (livro 2421). Na linha do sustento e nas duas notas do laranja, «receita externa confirmada» passou a «pagamentos de fora confirmados na cadeia». Só texto: a regra do livro 2380, as contas e as cores não mudaram.
+- **Camada 67:** selada, pendente, raiz `df874187…`, commit base `a29c5ce`, 435 ficheiros. Juntar com `node scripts/camada.mjs juntar 67` quando houver prova.
+
 ## 01/01/2027 · Quem voltou a pagar, no widget e na Casa
 
 - **Unum:** "ORA Queres continuar a alimentar o Widget e a casa do organismo". O widget mostra uma peça laranja por pagador de fora, com aro de ouro nas de quem voltou a pagar noutro dia UTC; a Casa mostra o mesmo por baixo das sete marcas. Lido às 08:23 UTC: 5 pagadores, 2 voltaram, 7 pagamentos, 0,646 USDC. Nenhuma mudança na base: a vista `ora_grao_publico` já trazia as duas contagens.
