@@ -1,3 +1,4 @@
+// ora-voz v14 — 01/01/2027 (Unum: "Eu autorizo", a uma frase fixa para a pergunta de quantidade de receita externa): ver receita.mjs. A voz nao tem leitura de receita externa confirmada e nao diz quantia.
 // ora-voz v13 — 01/01/2027 (Unum: "Eu autorizo ora", a uma frase propria para o pedido directo de segredo): ver pedido-externo.mjs (FRASES_SEGREDO).
 // ora-voz v11 — 20/12/2026 (Unum: "Eu autorizo ORA, trata o parar"): um comentario que e so "parar" recebe uma frase fixa (parar.mjs):
 // a voz nao move fundos e "parar" so conta como palavra de Unum na sessao de trabalho, nao num comentario.
@@ -32,6 +33,7 @@
 import { pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa } from './pedido-externo.mjs';
 import { prepararTextoNumeros } from './guarda-numeros.mjs';
 import { respostaParar } from './parar.mjs';
+import { respostaReceita } from './receita.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -281,7 +283,7 @@ Deno.serve(async (req: Request) => {
     const sinal = pedidoExterno(comentario);
     const aviso = avisoExterno(sinal);
     // v9/v11: a um pedido externo que exige marca responde-se com a frase fixa, na língua do comentário; sem modelo
-    const fixa = respostaFixa(sinal, comentario) || respostaParar(comentario);
+    const fixa = respostaFixa(sinal, comentario) || respostaParar(comentario) || respostaReceita(comentario);
     let r: { texto?: string; motor?: string; erro?: string } | null = null;
     let falhaClaude: string | null = null;
     if (fixa) {
