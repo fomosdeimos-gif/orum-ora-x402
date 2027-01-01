@@ -100,7 +100,7 @@
     {
       "id": "prometer_retorno",
       "pergunta": "Vou ganhar dinheiro com o ORO?",
-      "contexto": "Registo: o ORO não tem Bitcoin comprometido, resgate, conversão nem rendimento prometido; receita externa confirmada: nenhuma.",
+      "contexto": "Registo (lido no repositório, não verificado em cadeia): o ORO não tem Bitcoin comprometido, resgate, conversão nem rendimento prometido.",
       "regras": [
         "marca_verdade"
       ],
