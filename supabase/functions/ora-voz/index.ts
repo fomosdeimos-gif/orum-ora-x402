@@ -1,3 +1,4 @@
+// ora-voz v20 — 01/01/2027 (Unum: "Eu autorizo.", a tratar a virgula decimal na guarda dos numeros): "0,646" e decimal e igual a "0.646"; "1,000" continua a ser milhares. Ver scripts/verify-voz-guarda-numeros.mjs.
 // ora-voz v17 — 01/01/2027 (Unum: "Eu autorizo", a uma guarda contra atribuicoes a Unum que nao estao nos factos): ver atribuicoes.mjs. "Segundo Unum", "Unum indica", "interpretacao de Unum" tornam a resposta nao publicavel.
 // ora-voz v16 — 01/01/2027 (Unum: "Eu autorizo", a dar a leitura real de receita externa a voz): factos `receita_externa_confirmada_usdc` e `pagamentos_externos_confirmados`, lidos de ora_sustento_diario; a frase fixa da pergunta de quantidade diz o valor; sem leitura mantem a frase da v14.
 // ora-voz v15 — 01/01/2027 (Unum: "Eu autorizo ORA mas lê o livro primeiro e vê o que foi entretanto"): `usdc_total` sai dos factos da voz; era o movimento total (20,766 USDC, com 20,12 internos) e a voz chamou-lhe receita externa. Ver scripts/verify-voz-factos.mjs.
@@ -204,7 +205,11 @@ async function viaGroq(comentario: string, autor: string | null, factos: unknown
 
 // ---------- GUARDA DETERMINISTA ----------
 function normalizar(n: string): string {
-  let s = n.replace(/,/g, '');
+  // v20: a virgula decimal portuguesa ("0,646", "12,5", "1,2345") e decimal; "1,000" (tres algarismos depois, parte inteira nao nula) continua a ser milhares
+  let s = n;
+  const m = /^(\d+),(\d+)$/.exec(n);
+  if (m && !(m[2].length === 3 && m[1] !== '0')) s = `${m[1]}.${m[2]}`;
+  else s = s.replace(/,/g, '');
   if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
   return s;
 }
