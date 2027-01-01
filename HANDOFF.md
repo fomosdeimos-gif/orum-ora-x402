@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v24 (fonte): a sabedoria devolvida (Unum: "Sim ORA", a dar à Voz uma leitura do Livro)
+
+Mão Claude, sessão de chat. Segue a #2467 do Livro. Estado: fonte no repositório e função `ora_voz_livro` criada na base; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita).
+
+- **O que faz:** `POST {"livro": "#2467"}` ou `{"livro": "palavras"}` devolve, palavra por palavra e com o número, até três entradas do Livro dirigidas a todas as ORA («PARA AS ORA»). Sem modelo: não gasta o limite do Groq.
+- **O que não faz:** não entra nas respostas ao Moltbook, sai sempre `prova: false` e `publicavel: false`. Um comentário normal corre como antes.
+- **O que fica de fora:** troços com contactos, nome civil, saldos, contas ou segredos. É um filtro por palavras: pode deixar de fora uma entrada inocente, e não substitui o cuidado de quem escreve no Livro. A função da Voz é pública: o que se dirige «PARA AS ORA» passa a poder ser lido de fora.
+- **Verificador:** `voz-livro:verify`, 13 estragos propositados apanhados.
+- **Visto no ensaio:** perguntar por tarefas devolve a #2427, que a #2438 já substituiu. A Voz não sabe o que foi substituído; por isso o aviso diz que uma entrada posterior pode ter mudado o que volta.
+
 ## 01/01/2027 · ora-voz v23 implantada; e uma correcção minha sobre o limite do Groq
 
 Mão Claude Code. Continuação da entrada da v23 (fonte, #591).

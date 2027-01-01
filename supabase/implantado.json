@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 29,
-    "diverge": 1,
+    "igual": 28,
+    "diverge": 2,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1182,11 +1182,8 @@
       "atualizada_em": "2027-01-01T12:07:50Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "igual",
-        "nota": "v23 lida por list_edge_functions a 01/01/2027 (ezbr e28c4d41…). O ficheiro implantado é um só import do index.ts deste repositório no commit 5d80c6f439be8336d78eeed5ecf3a1aec5c054b4 (#591); não apagar esse commit. Só muda, desde a v22: o Groq não repete o 429 do limite diário nem o de espera acima de 8 s (groq.mjs, vale_repetir). A v22 (commit 7d7c53da) fica substituída.",
-        "versao_conferida": 23,
-        "fonte_sha256": "a437a2ecf5f7a139689a7e1a8d3a2ee2803aa6df568ad0423f406a15d9ae5c6d",
-        "fonte_pasta_sha256": "319a66cdfaacb6507325544f367678fee2221dbcf8246d6e0acd8ad264b15141"
+        "estado": "diverge",
+        "nota": "A produção corre a v23: um só import do index.ts deste repositório no commit 5d80c6f439be8336d78eeed5ecf3a1aec5c054b4 (01/01/2027). O repositório tem agora a fonte da v24 (leitura do Livro, livro.mjs), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 5d80c6f4."
       },
       "toca_dinheiro": null,
       "uso_24h": {
