@@ -88,7 +88,7 @@
         return { classe: 's-' + x.estado, texto: x.nome + ' · ' + (x.estado === 'desconhecido' ? 'não lido' : PALAVRA[x.estado] + ', há ' + idadeHumana(x.idade) + ' (limite ' + limiteHumano(x.limite_atraso) + ')') };
       });
     }
-    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC' + (s.sats > 0 ? ' e ' + s.sats + ' sats' : '') + ' de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
+    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC' + (s.sats > 0 ? ' e ' + s.sats + ' sats' : '') + ' de pagamentos de fora confirmados na cadeia.' + (s.estado === 'zero' ? ' Ainda nenhum.' : '');
     return { presenca: linhaP, sinais: itens, sustento: linhaS, sustento_classe: s && s.estado === 'externo' ? 's-externo' : 's-neutro' };
   }
   function escrever(raiz, t) {

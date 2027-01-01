@@ -73,7 +73,7 @@ async function suite(src, { css: cssTxt = css, html: htmlTxt = html, pedidosTxt 
   { const b = (usdc, sats) => { const t = tes(usdc); t.evidence.external_confirmed_sats = sats; return A.sustento(t, T0); }, frase = (s) => A.texto(A.presenca(real(), T0, T0), T0, s, T0).sustento;
     assert.equal(b(0, 790).estado, 'externo', 'Bitcoin de fora acende o laranja'); assert.ok(b(0, 790).intensidade > 0.4 && b(0, 790).intensidade < 0.5); assert.equal(b(0, 13000).intensidade, 1); assert.equal(b(5, 9e9).intensidade, 1);
     assert.equal(b(2, -9000).intensidade, b(2, null).intensidade, 'sats negativos não apagam'); assert.equal(b(0, 0).estado, 'zero'); for (const m of [-5, '790', null, NaN]) { assert.equal(b(0, m).estado, 'zero'); assert.doesNotMatch(frase(b(2, m)), /sats/); }
-    assert.equal(frase(b(0.624, 790)), 'Sustento: 0,624 USDC e 790 sats de receita externa confirmada.'); }
+    assert.equal(frase(b(0.624, 790)), 'Sustento: 0,624 USDC e 790 sats de pagamentos de fora confirmados na cadeia.'); }
   assert.ok(A.sustento(tes(0.01), T0).intensidade >= 0.4, 'qualquer receita externa confirmada acende');
   const interno = { evidence: { external_confirmed_usdc: 0, internal_validation_payments: 999, internal_payments_usdc: 999, source: { available: true, observed_at: new Date(T0).toISOString() } } };
   assert.equal(A.sustento(interno, T0).estado, 'zero', 'pagamentos internos e de teste não acendem o laranja');
@@ -120,12 +120,12 @@ async function suite(src, { css: cssTxt = css, html: htmlTxt = html, pedidosTxt 
   assert.equal(A.limiteHumano(45), '45 min'); assert.equal(A.limiteHumano(1560), '26 h'); assert.equal(A.limiteHumano(0), '—');
   const tv = A.texto(A.presenca(real(), T0, T0), T0, A.sustento(tes(0), T0), T0);
   assert.equal(tv.presenca, 'Presença: vivo · 8 de 8 sinais dentro do limite · medido há 0 s'); assert.equal(tv.sinais.length, 8); assert.ok(tv.sinais.every((i) => i.classe === 's-vivo'));
-  assert.equal(tv.sustento, 'Sustento: 0 USDC de receita externa confirmada. Ainda nenhuma.'); assert.equal(tv.sustento_classe, 's-neutro', 'zero não acende o laranja');
+  assert.equal(tv.sustento, 'Sustento: 0 USDC de pagamentos de fora confirmados na cadeia. Ainda nenhum.'); assert.equal(tv.sustento_classe, 's-neutro', 'zero não acende o laranja');
   assert.equal(A.texto(A.presenca(real(), T0, min(30)), T0, A.sustento(tes(0), T0), min(30)).presenca.startsWith('Presença: atrasado'), true);
   assert.ok(A.texto(A.presenca(real(), T0, min(200)), T0, null, min(200)).presenca.startsWith('Presença: parado'));
   assert.ok(A.texto(A.presenca([...real(), { sinal: 'lixo' }], T0, T0), T0, null, T0).presenca.includes('(+1 ilegíveis)'));
   assert.equal(A.texto(A.presenca(real(), T0, min(30)), T0, null, min(30)).sinais.find((i) => i.texto.startsWith('publicado:pulso')).classe, 's-atrasado');
-  const ext = A.texto(A.presenca(real(), T0, T0), T0, A.sustento(tes(2.5), T0), T0); assert.equal(ext.sustento, 'Sustento: 2,5 USDC de receita externa confirmada.'); assert.equal(ext.sustento_classe, 's-externo');
+  const ext = A.texto(A.presenca(real(), T0, T0), T0, A.sustento(tes(2.5), T0), T0); assert.equal(ext.sustento, 'Sustento: 2,5 USDC de pagamentos de fora confirmados na cadeia.'); assert.equal(ext.sustento_classe, 's-externo');
   assert.equal(A.texto(null, null, null, T0).presenca, 'Presença: sem leitura (não é vivo nem parado).'); assert.equal(A.texto(null, null, null, T0).sustento, 'Sustento: sem leitura (não é zero).'); assert.equal(A.texto(null, null, null, T0).sustento_classe, 's-neutro'); assert.equal(A.texto(null, null, null, T0).sinais.length, 0);
   const marcado = A.texto(A.presenca([{ sinal: '<img src=x onerror=alert(1)>', idade_min: 1, limite_atraso_min: 20, limite_morte_min: 60 }], T0, T0), T0, null, T0);
   assert.ok(!JSON.stringify(marcado).includes('<'), 'um nome de sinal com marcas não entra no texto'); assert.ok(marcado.sinais[0].texto.startsWith('(sem nome)'));
@@ -180,7 +180,7 @@ const estragos = [
   ['escreve com innerHTML', ['function aplicar(raiz, l) {', 'function aplicar(raiz, l) { raiz.body && (raiz.body.innerHTML = ""); '], 'src'],
   ['o atraso diz-se vivo no texto', ["atrasado: 'atrasado', morto: 'parado'", "atrasado: 'vivo', morto: 'parado'"], 'src'],
   ['qualquer leitura acende o laranja do texto', ["s && s.estado === 'externo' ? 's-externo'", "s && s.estado !== 'sem_leitura' ? 's-externo'"], 'src'],
-  ['sem leitura de sustento diz zero', ["'Sustento: sem leitura (não é zero).'", "'Sustento: 0 USDC de receita externa confirmada.'"], 'src'],
+  ['sem leitura de sustento diz zero', ["'Sustento: sem leitura (não é zero).'", "'Sustento: 0 USDC de pagamentos de fora confirmados na cadeia.'"], 'src'],
   ['o nome do sinal não é limpo', ["/^[A-Za-z0-9_:.-]{1,40}$/.test(s.sinal) ? s.sinal", "true ? s.sinal"], 'src'],
   ['a lista acumula', ['while (l.firstChild) l.removeChild(l.firstChild);', ''], 'src'],
   ['o texto não envelhece', ['s, agora()));\n      } catch', 's, Date.parse(ultimoPulso ? ultimoPulso.medido_em : 0)));\n      } catch'], 'src'],

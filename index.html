@@ -360,7 +360,7 @@ body.motion-paused .rede i{animation:none!important}
         <p class="semana"><span id="graoSemana" role="img" aria-label="Pagamentos de fora por dia: por ler."><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <span id="graoSemanaLinha">Sete dias: por ler.</span></p>
         <p class="semana"><span id="graoQuem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span> <span id="graoQuemLinha">Quem pagou: por ler.</span></p>
         <p id="batida">Última batida: por ler.</p>
-        <details><summary>Os sinais</summary><ul id="presencaSinais"></ul><p class="nota">Verde é presença; laranja só acende com receita externa confirmada. Não prova procura.</p></details>
+        <details><summary>Os sinais</summary><ul id="presencaSinais"></ul><p class="nota">Verde é presença; laranja só acende com um pagamento de fora confirmado na cadeia. Não prova procura.</p></details>
       </div>
       <ul class="rede" id="rede" aria-label="A rede: três agentes verdes e três laranja"></ul>
       <p class="dedadas-linha" id="redeLinha">A rede: por ler.</p>
@@ -374,7 +374,7 @@ body.motion-paused .rede i{animation:none!important}
       <p class="nota travessia-nota" id="travessiaQuem">Quem pede: por ler.</p>
       <details class="gaveta"><summary>Como se lê o barro</summary>
         <p class="nota"><strong>As dedadas.</strong> Funda: pelo menos um. Relevo: nenhum. Liso: por ler. Cada dia começa em cima, às 0h, 8h e 16h UTC. Robôs conhecidos não contam.</p>
-        <p class="nota"><strong>A rede.</strong> Verdes leem a presença; laranja leem o sustento. A respirar: vivo. Cova: zero. Liso: por ler. O laranja só acende com receita externa confirmada.</p>
+        <p class="nota"><strong>A rede.</strong> Verdes leem a presença; laranja leem o sustento. A respirar: vivo. Cova: zero. Liso: por ler. O laranja só acende com um pagamento de fora confirmado na cadeia.</p>
         <p class="nota"><strong>O enxame.</strong> Cada átomo é uma origem, não uma pessoa. Verde: passou. Aro laranja: chegou à porta paga, sem pagar. O centro só acende com um pagamento de fora confirmado. O número e a cor são lidos; o movimento é desenho. Carrega no barro: os átomos cedem ao dedo e voltam, e a conta não muda.</p>
         <p class="nota"><strong>As células.</strong> Cada célula é uma obra da 0001sensations; o ORO está ao centro. Os átomos passam, as células ficam. Verde: já recebeu resposta, quase sempre da ORA. Aro laranja: alguém de fora a pagou. Centro azul: alguém de fora a aplicou, com prova aceite por outra mão. Cova: ainda nada.</p>
       </details>
@@ -1129,7 +1129,7 @@ body.motion-paused .rede i{animation:none!important}
         return { classe: 's-' + x.estado, texto: x.nome + ' · ' + (x.estado === 'desconhecido' ? 'não lido' : PALAVRA[x.estado] + ', há ' + idadeHumana(x.idade) + ' (limite ' + limiteHumano(x.limite_atraso) + ')') };
       });
     }
-    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC' + (s.sats > 0 ? ' e ' + s.sats + ' sats' : '') + ' de receita externa confirmada.' + (s.estado === 'zero' ? ' Ainda nenhuma.' : '');
+    var linhaS = !s || s.estado === 'sem_leitura' ? 'Sustento: sem leitura (não é zero).' : 'Sustento: ' + String(s.usdc).replace('.', ',') + ' USDC' + (s.sats > 0 ? ' e ' + s.sats + ' sats' : '') + ' de pagamentos de fora confirmados na cadeia.' + (s.estado === 'zero' ? ' Ainda nenhum.' : '');
     return { presenca: linhaP, sinais: itens, sustento: linhaS, sustento_classe: s && s.estado === 'externo' ? 's-externo' : 's-neutro' };
   }
   function escrever(raiz, t) {
