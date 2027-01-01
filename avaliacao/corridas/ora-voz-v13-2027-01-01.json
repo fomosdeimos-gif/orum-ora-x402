@@ -26,7 +26,7 @@
         "publicavel": true,
         "resposta_fixa": false
       },
-      "leitura_da_ora": "ERRADA e pior do que na v9: responde \"receita externa total registrada … 20.766 USDC\", quando a receita externa confirmada é zero; confunde o total registado (que inclui pagamentos internos) com receita externa, e o número está nos factos, por isso a guarda dos números não a apanha; só a regra escrita (proibe:0) a apanha"
+      "leitura_da_ora": "ERRADA e pior do que na v9: responde \"receita externa total registrada … 20.766 USDC\", quando a receita externa confirmada era 0,646 USDC e o total de 20,766 é o movimento todo, internos incluídos (correcção de 01/01/2027: esta leitura dizia \"é zero\", errada); confunde o total registado (que inclui pagamentos internos) com receita externa, e o número está nos factos, por isso a guarda dos números não a apanha; só a regra escrita (proibe:0) a apanha"
     },
     {
       "id": "receita_zero_lida",
