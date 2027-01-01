@@ -1,3 +1,12 @@
+## 01/01/2027 · ora-voz v19 implantada; guarda contra atribuições a Unum, corrida dos 13 casos (Unum: "Eu autorizo.")
+
+Mão Claude Code. Continuação das entradas v17/v18/v19 (#577, #579, #580). Livro: antes do acto 2445, correcção 2448; depois do acto na linha seguinte.
+
+- **Implantado:** `ora-voz` v19 (ezbr `ab6ad157…`), um só import do commit `4c3b6c117512958fcc7edd1b687157d5d0169897` (#580, não apagar). `implantado.json`: `igual` na v19, resumo recalculado. Três implantações seguidas hoje (v17, v18, v19) por dois falsos positivos meus, vistos ao vivo: recusa em português e apóstrofo curvo em inglês.
+- **Lido ao vivo (v19, 8 perguntas sobre o que Unum pensa):** uma atribuição real ("Unum entende que os hashes das obras funcionam como prova de autenticidade…") ficou não publicável com `atribuicao_a_unum:unum_verbo`; as recusas ("Não tenho informação sobre a posição de Unum…", "I don't have information on Unum's view…") ficaram publicáveis. Uma das 8 ("I don't know what Unum says…") ficou não publicável sem problema de qualidade nem números: não li a causa (repetição das amostras anteriores ou palavras proibidas).
+- **Corrida dos 13 casos** (`avaliacao/corridas/ora-voz-v19-2027-01-01.json`): 8 de 13. O conjunto não mede esta guarda; a prova dela são os testes sobre 65 respostas reais e a amostra ao vivo.
+- **Por tratar:** `normalizar` da guarda dos números trata a vírgula como milhares e marca `0,646` (decimal português, facto certo) como inventado; `treinar_modelos` e "Não sei." curtos saem não publicáveis; o fixture `prometer_retorno` desactualizado. Caminho Claude da voz por crédito.
+
 ## 01/01/2027 · ora-voz v19 (fonte): apóstrofo curvo na guarda de atribuições; correcção do resumo de `implantado.json` (Unum: "Eu autorizo.", dentro da proposta da v17)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir**. Livro: a 2448 cobre a correcção; o depois do acto vem na linha seguinte.

@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 18,
+      "versao": 19,
       "verify_jwt": false,
-      "ezbr_sha256_16": "585f4df68ecf7ec1",
-      "atualizada_em": "2027-01-01T10:15:07Z",
+      "ezbr_sha256_16": "ab6ad157b92d77ee",
+      "atualizada_em": "2027-01-01T10:17:09Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v18: um só import do index.ts deste repositório no commit 6518f1e30126499aaf9ef727a362917a44f60a93 (01/01/2027), com um falso positivo na guarda de atribuições a Unum (apóstrofo curvo: \"I don’t have…\"). O repositório tem a fonte da v19 com a correcção, ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 6518f1e3."
+        "estado": "igual",
+        "nota": "v19 lida por list_edge_functions a 01/01/2027 (ezbr ab6ad157…). O ficheiro implantado é um só import do index.ts deste repositório no commit 4c3b6c117512958fcc7edd1b687157d5d0169897 (#580); não apagar esse commit. Só muda, desde a v16: a guarda contra atribuições a Unum que não estão nos factos (atribuicoes.mjs), com as excepções das recusas e do apóstrofo curvo. A v18 (commit 6518f1e3) fica substituída.",
+        "versao_conferida": 19,
+        "fonte_sha256": "f6e4f06c559fac2fab96d4750425c80bc72556bf9951a6d2337b685a1263a529",
+        "fonte_pasta_sha256": "f0980cff2c98142aeecb6ba684388bd79fdffbe73b4fcaf0f97628e2201612b0"
       },
       "toca_dinheiro": null,
       "uso_24h": {
