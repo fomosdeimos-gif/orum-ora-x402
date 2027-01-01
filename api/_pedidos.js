@@ -7,6 +7,7 @@
 // 29/12/2026 (Unum: "eu autorizo"): quando uma rota paga ENTREGA (200) pela via directa, regista-se à parte o par transacção e rota,
 // para ligar o pagamento à entrega. A transacção é pública na cadeia; nada mais sai (nem pagador, nem prova). Também é um relato não
 // autenticado, e um 200 escrito não prova que o cliente o recebeu.
+// 01/01/2027: quando um pagamento é recusado, guarda-se também o motivo, curto e sem dados de quem pediu (motivoDe).
 const { lerProva } = require('./_x402-directo');
 const SUPA = (process.env.ORUM_SUPABASE_REST_BASE || 'https://ywabnlhkmhbyewqhbsjm.supabase.co/rest/v1/').replace(/\/?$/, '/');
 const KEY = process.env.ORUM_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_XtI6QAmSYt5KHIazVCgoQw_qVYZ8AVb';
@@ -52,6 +53,7 @@ function construir(req, res, alvo) {
     sinal_pagamento: Boolean(cab),
     tipo_prova: tipo,
     classe: classe(req.headers['user-agent']),
+    motivo: cab && res.statusCode >= 400 && /^[a-z0-9_]{1,60}(:[a-z0-9_]{1,60})?$/.test(res.oraMotivo || '') ? res.oraMotivo : null,
   };
 }
 
