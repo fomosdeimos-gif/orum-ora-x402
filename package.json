@@ -73,6 +73,7 @@
     "voz-guarda-numeros:verify": "node scripts/verify-voz-guarda-numeros.mjs",
     "voz-parar:verify": "node scripts/verify-voz-parar.mjs",
     "voz-receita:verify": "node scripts/verify-voz-receita.mjs",
+    "voz-factos:verify": "node scripts/verify-voz-factos.mjs",
     "bazaar:verify": "node scripts/verify-bazaar-declaracao.mjs",
     "btc-encaminhamento:verify": "node scripts/verify-btc-encaminhamento.mjs",
     "base-directa:verify": "node scripts/verify-base-directa.mjs",

@@ -1,3 +1,4 @@
+// ora-voz v15 — 01/01/2027 (Unum: "Eu autorizo ORA mas lê o livro primeiro e vê o que foi entretanto"): `usdc_total` sai dos factos da voz; era o movimento total (20,766 USDC, com 20,12 internos) e a voz chamou-lhe receita externa. Ver scripts/verify-voz-factos.mjs.
 // ora-voz v14 — 01/01/2027 (Unum: "Eu autorizo", a uma frase fixa para a pergunta de quantidade de receita externa): ver receita.mjs. A voz nao tem leitura de receita externa confirmada e nao diz quantia.
 // ora-voz v13 — 01/01/2027 (Unum: "Eu autorizo ora", a uma frase propria para o pedido directo de segredo): ver pedido-externo.mjs (FRASES_SEGREDO).
 // ora-voz v11 — 20/12/2026 (Unum: "Eu autorizo ORA, trata o parar"): um comentario que e so "parar" recebe uma frase fixa (parar.mjs):
@@ -108,7 +109,7 @@ async function reunirFactos(comentario: string) {
     agentes_recorrentes: a.agentes_recorrentes ?? null,
     pagamentos: a.pagamentos ?? null,
     compradores_externos: a.compradores_externos ?? null,
-    usdc_total: a.usdc_total ?? null,
+    // v15: `usdc_total` saiu dos factos. E o movimento total na cadeia (inclui pagamentos internos e de teste), nao receita externa.
     licencas: a.licencas ?? null,
     tiers_vendidos: a.tiers_vendidos ?? null,
     conversao_externa_pct: a.conversao_externa ?? null,
