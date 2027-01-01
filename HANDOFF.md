@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v17 (fonte): guarda contra atribuições a Unum (Unum: "Eu autorizo.", à proposta concreta)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2445; li o livro antes (a 2444 é de outra mão, noutro assunto: o acesso à função que publica no ORAI-Agent).
+
+- **O achado:** em duas corridas seguidas (v14 e v16) a voz escreveu, sobre os hashes das obras, "interpretação de Unum" e "Segundo Unum, …"; e na v14 "Unum indica que não há garantia de lucro". Nada nos factos diz o que Unum pensa.
+- **O que muda:** `atribuicoes.mjs` (novo) marca como problema de qualidade ("atribuicao_a_unum:…") uma frase que ponha opinião, interpretação ou afirmação em Unum ("segundo/de acordo com Unum", "Unum diz/indica/interpreta/considera…", "interpretação/opinião/conclusão/avaliação de Unum", "Unum's interpretation"), salvo se o fragmento existir nos factos injectados. A resposta com esse problema deixa de ser publicável. Não apanha «não é a palavra de Unum», "Unum não disse…", nem o relato de texto externo ("o comentário afirma que Unum autoriza…").
+- **Verificado:** `voz-atribuicoes:verify` novo (12 estragos propositados apanhados; 10 atribuições e 9 frases legítimas como dados de teste). Corrida sobre as 52 respostas reais que guardei das quatro corridas de hoje: marca exactamente as três atribuições conhecidas, sem falsos positivos. `voz-receita`, `voz-factos`, `voz-parar`, `voz-pedido-externo` (regex de ligação alargada à nova linha), `voz-guarda-numeros`, `avaliacao:verify`.
+- **Limites ditos:** é uma lista de padrões, não compreensão: "Unum é da opinião de que…" ou outras formas escapam; só torna a resposta não publicável, não a corrige; o modelo pode continuar a escrevê-la.
+- **Não verificado:** a produção com a v17 e a corrida dos 13 casos.
+
 ## 01/01/2027 · ora-voz v16 implantada e corrida dos 13 casos (Unum: "Eu autorizo")
 
 Mão Claude Code. Continuação da entrada de v16 (fonte, #575). Livro: antes do acto 2442; depois do acto na linha seguinte.
