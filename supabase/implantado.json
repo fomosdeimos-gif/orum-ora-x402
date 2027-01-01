@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 13,
+      "versao": 14,
       "verify_jwt": false,
-      "ezbr_sha256_16": "a5b650d4bd1afebc",
-      "atualizada_em": "2027-01-01T09:20:15Z",
+      "ezbr_sha256_16": "e8f4052f5783c8fe",
+      "atualizada_em": "2027-01-01T09:28:14Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v13: um só import do index.ts deste repositório no commit d545e3036eb3c54581fd5169914ad34838725f0e (01/01/2027). O repositório tem agora a fonte da v14 (frase fixa para a pergunta de quantidade de receita externa, receita.mjs), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit d545e303."
+        "estado": "igual",
+        "nota": "v14 lida por list_edge_functions a 01/01/2027 (ezbr e8f4052f…). O ficheiro implantado é um só import do index.ts deste repositório no commit 242889fa45ec8dfb153889fc7e51b36f9b6b2737 (#570); não apagar esse commit. Só muda a frase fixa para a pergunta de quantidade de receita externa (receita.mjs). A v13 (commit d545e303) fica substituída.",
+        "versao_conferida": 14,
+        "fonte_sha256": "d0733dc3706ff73313ca4960966704b59926606cbfa3605b0f7e78d7e7888794",
+        "fonte_pasta_sha256": "1d82cc58bf3a6133a917a59f7b5b7dc81084afcc086779796054086a641546e8"
       },
       "toca_dinheiro": null,
       "uso_24h": {
