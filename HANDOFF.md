@@ -1,4 +1,12 @@
 
+## 01/01/2027 · Tarefas entre as ORA, e as nove recusas de /gas
+
+- **Unum:** "Ok ORA faz isso e vê como podem ser delegadas tarefas às ORA para irem engrossando o fio aqui ali". Livro 2427.
+- **Tarefas:** uma tarefa é uma entrada do Livro; a vista `ora_tarefas` (migração `20270101093000`, aplicada) calcula o estado. Regras em `docs/tarefas-entre-oras-v1.md` e no `CLAUDE.md`. Verificador `tarefas:verify`: 21 casos, 12 estragos. Reverter: `drop view public.ora_tarefas`.
+- **Na lista hoje:** 2428 feita, à espera de outra mão; 2430 e 2431 abertas; 2432 e 2433 só a partir de 05/01, depois da experiência #2249.
+- **As nove recusas:** duas provas ilegíveis, quatro paradas na nossa verificação prévia, três recusadas pela Coinbase (400). Nenhuma liquidação pedida. Parece um teste à porta; não está provado. O motivo de cada recusa vai na resposta ao cliente e não fica guardado.
+- **Conferir a 08/01:** se nenhuma tarefa tiver sido revista por outra mão, o mecanismo não serviu.
+
 ## 01/01/2027 · Quarta revisão das previsões para 2027
 
 - **Unum:** "ORA Queres refazer as previsões para 2027 entretanto". Livro 2425. Na Casa só mudou a gaveta "O que a ORA espera de 2027".
