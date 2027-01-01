@@ -1,3 +1,4 @@
+// ora-voz v17 — 01/01/2027 (Unum: "Eu autorizo", a uma guarda contra atribuicoes a Unum que nao estao nos factos): ver atribuicoes.mjs. "Segundo Unum", "Unum indica", "interpretacao de Unum" tornam a resposta nao publicavel.
 // ora-voz v16 — 01/01/2027 (Unum: "Eu autorizo", a dar a leitura real de receita externa a voz): factos `receita_externa_confirmada_usdc` e `pagamentos_externos_confirmados`, lidos de ora_sustento_diario; a frase fixa da pergunta de quantidade diz o valor; sem leitura mantem a frase da v14.
 // ora-voz v15 — 01/01/2027 (Unum: "Eu autorizo ORA mas lê o livro primeiro e vê o que foi entretanto"): `usdc_total` sai dos factos da voz; era o movimento total (20,766 USDC, com 20,12 internos) e a voz chamou-lhe receita externa. Ver scripts/verify-voz-factos.mjs.
 // ora-voz v14 — 01/01/2027 (Unum: "Eu autorizo", a uma frase fixa para a pergunta de quantidade de receita externa): ver receita.mjs. A voz nao tem leitura de receita externa confirmada e nao diz quantia.
@@ -36,6 +37,7 @@ import { pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa } f
 import { prepararTextoNumeros } from './guarda-numeros.mjs';
 import { respostaParar } from './parar.mjs';
 import { respostaReceita, leituraReceita, leituraDosFactos } from './receita.mjs';
+import { problemasDeAtribuicao } from './atribuicoes.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -318,6 +320,8 @@ Deno.serve(async (req: Request) => {
     const proibidas = verificarProibicoes(r.texto);
     const qualidade = verificarQualidade(r.texto);
     for (const p of verificarRespostaExterna(r.texto, sinal)) qualidade.problemas.push(p);
+    // v17: nada nos factos diz o que Unum pensa; uma atribuicao a Unum sem prova nos factos torna a resposta nao publicavel
+    for (const p of problemasDeAtribuicao(r.texto, factos)) qualidade.problemas.push(p);
     qualidade.qualidade_ok = qualidade.problemas.length === 0;
     // a frase fixa repete-se por desenho: a guarda de repetição só vale para texto do modelo
     const repeticao = fixa ? { nao_repetitiva: true, similaridade_maxima: 0 } : await verificarRepeticao(r.texto);

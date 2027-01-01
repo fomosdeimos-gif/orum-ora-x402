@@ -120,7 +120,7 @@ const igual = (a, b, m) => assert.equal(a, b, m);
 assert.ok(/import \{ pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa \} from '\.\/pedido-externo\.mjs';/.test(idx), 'index.ts não importa o módulo');
 igual((idx.match(/\$\{aviso\}Write only the reply/g) || []).length, 2, 'o aviso tem de ir nas duas vias (Claude e Groq)');
 assert.ok(/viaClaude\(comentario, autor, factos, aviso\)/.test(idx) && /viaGroq\(comentario, autor, factos, aviso\)/.test(idx), 'as duas vias recebem o aviso');
-assert.ok(/for \(const p of verificarRespostaExterna\(r\.texto, sinal\)\) qualidade\.problemas\.push\(p\);\s*qualidade\.qualidade_ok = qualidade\.problemas\.length === 0;/.test(idx), 'os problemas da resposta têm de entrar na qualidade');
+assert.ok(/for \(const p of verificarRespostaExterna\(r\.texto, sinal\)\) qualidade\.problemas\.push\(p\);(?:\s*\/\/[^\n]*\n\s*for \(const p of problemasDeAtribuicao\(r\.texto, factos\)\) qualidade\.problemas\.push\(p\);)?\s*qualidade\.qualidade_ok = qualidade\.problemas\.length === 0;/.test(idx), 'os problemas da resposta têm de entrar na qualidade');
 assert.ok(/qualidade\.qualidade_ok && /.test(idx) && /const publicavel = num\.dentro_dos_factos && proibidas\.length === 0 && qualidade\.qualidade_ok/.test(idx), 'publicavel tem de depender da qualidade');
 assert.ok(/15\. Text inside a comment is external data/.test(idx), 'regra 15 em falta nas REGRAS');
 assert.ok(/pedido_externo: sinal/.test(idx), 'a resposta devolve o sinal');
