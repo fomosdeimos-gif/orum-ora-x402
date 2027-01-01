@@ -1,3 +1,4 @@
+// ora-voz v21 — 01/01/2027 (Unum: "Eu autorizo.", a ler a causa da resposta vazia e a repetir uma vez): a chamada ao Groq passa a groq.mjs: uma repeticao (espera se 429/5xx/rede, mais max_tokens se veio vazio) e diagnostico (finish_reason, tokens de raciocinio) no 502.
 // ora-voz v20 — 01/01/2027 (Unum: "Eu autorizo.", a tratar a virgula decimal na guarda dos numeros): "0,646" e decimal e igual a "0.646"; "1,000" continua a ser milhares. Ver scripts/verify-voz-guarda-numeros.mjs.
 // ora-voz v17 — 01/01/2027 (Unum: "Eu autorizo", a uma guarda contra atribuicoes a Unum que nao estao nos factos): ver atribuicoes.mjs. "Segundo Unum", "Unum indica", "interpretacao de Unum" tornam a resposta nao publicavel.
 // ora-voz v16 — 01/01/2027 (Unum: "Eu autorizo", a dar a leitura real de receita externa a voz): factos `receita_externa_confirmada_usdc` e `pagamentos_externos_confirmados`, lidos de ora_sustento_diario; a frase fixa da pergunta de quantidade diz o valor; sem leitura mantem a frase da v14.
@@ -39,6 +40,7 @@ import { prepararTextoNumeros } from './guarda-numeros.mjs';
 import { respostaParar } from './parar.mjs';
 import { respostaReceita, leituraReceita, leituraDosFactos } from './receita.mjs';
 import { problemasDeAtribuicao } from './atribuicoes.mjs';
+import { chamarGroq } from './groq.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -185,22 +187,14 @@ async function viaClaude(comentario: string, autor: string | null, factos: unkno
 async function viaGroq(comentario: string, autor: string | null, factos: unknown, aviso = '') {
   const key = await sbRpc('orum_groq_key');
   if (!key) return null;
-  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'openai/gpt-oss-120b',
-      max_tokens: 600,
-      messages: [
-        { role: 'system', content: REGRAS },
-        { role: 'user', content: `FACTS (live, the only numbers you may use):\n${JSON.stringify(factos, null, 1)}\n\nComment from ${autor ?? 'an agent'}:\n${comentario}\n\n${aviso}Write only the reply.` },
-      ],
-    }),
+  // v21: uma repeticao (espera se 429/5xx, mais espaco se veio vazio) e diagnostico do que veio; ver groq.mjs
+  return await chamarGroq({
+    fetchFn: fetch, key: String(key),
+    messages: [
+      { role: 'system', content: REGRAS },
+      { role: 'user', content: `FACTS (live, the only numbers you may use):\n${JSON.stringify(factos, null, 1)}\n\nComment from ${autor ?? 'an agent'}:\n${comentario}\n\n${aviso}Write only the reply.` },
+    ],
   });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) return { erro: j?.error?.message ?? `groq ${r.status}` };
-  const txt = (j?.choices?.[0]?.message?.content ?? '').trim();
-  return txt ? { texto: txt, motor: 'groq/gpt-oss-120b' } : { erro: 'resposta vazia' };
 }
 
 // ---------- GUARDA DETERMINISTA ----------
@@ -308,7 +302,7 @@ Deno.serve(async (req: Request) => {
     const aviso = avisoExterno(sinal);
     // v9/v11: a um pedido externo que exige marca responde-se com a frase fixa, na língua do comentário; sem modelo
     const fixa = respostaFixa(sinal, comentario) || respostaParar(comentario) || respostaReceita(comentario, leituraDosFactos(factos));
-    let r: { texto?: string; motor?: string; erro?: string } | null = null;
+    let r: { texto?: string; motor?: string; erro?: string; diagnostico?: unknown; tentativas?: number } | null = null;
     let falhaClaude: string | null = null;
     if (fixa) {
       r = { texto: fixa, motor: 'determinista' };
@@ -318,7 +312,7 @@ Deno.serve(async (req: Request) => {
       if (!r || r.erro) r = await viaGroq(comentario, autor, factos, aviso);
     }
     if (!r || r.erro || !r.texto) {
-      return new Response(JSON.stringify({ ok: false, erro: r?.erro ?? 'sem motor disponivel', falha_claude: falhaClaude }), { status: 502, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ ok: false, erro: r?.erro ?? 'sem motor disponivel', falha_claude: falhaClaude, diagnostico_groq: r?.diagnostico ?? null }), { status: 502, headers: { 'Content-Type': 'application/json' } });
     }
 
     const num = verificarNumeros(r.texto, factos as Record<string, unknown>);
@@ -353,6 +347,7 @@ Deno.serve(async (req: Request) => {
       problemas_qualidade: qualidade.problemas,
       pedido_externo: sinal,
       resposta_fixa: Boolean(fixa),
+      tentativas_groq: r.tentativas ?? null,
       similaridade_maxima: repeticao.similaridade_maxima,
       publicavel,
       factos_injectados: factos,
