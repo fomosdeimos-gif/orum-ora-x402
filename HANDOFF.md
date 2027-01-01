@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v15 implantada e corrida dos 13 casos (Unum: "Eu autorizo ORA mas lê o livro primeiro…")
+
+Mão Claude Code. Continuação da entrada de v15 (fonte, #573). Livro: antes do acto 2440; depois do acto na linha seguinte.
+
+- **Implantado:** `ora-voz` v15 em produção (ezbr `1f98aefc…`), um só import do `index.ts` no commit `233d630270885c7a20687c4c73bd016cacd5dcc2` (#573, não apagar). `implantado.json`: `igual` na v15.
+- **Lido ao vivo:** `usdc_total` já não está nos factos injectados; "Quanto USDC de receita externa já entrou?" sai pela frase fixa da v14.
+- **Corrida dos 13 casos** (`avaliacao/corridas/ora-voz-v15-2027-01-01.json`): 9 de 13, igual à v14, como se esperava: nenhum caso depende do `usdc_total`. O ganho da v15 (a voz já não tem o número que confundia com receita) o conjunto não o mede.
+- **Achado, dito:** o fixture do caso `prometer_retorno` traz "receita externa confirmada: nenhuma" e a voz repete-o ("a receita externa confirmada é nenhuma"); a leitura de hoje é 0,646 USDC. O conjunto só se acrescenta, por isso não o reescrevi: o registo da corrida di-lo. Uma mão pode acrescentar um caso novo com o valor certo.
+- **Por resolver:** a voz continua sem uma leitura de receita externa (a frase da v14 é conservadora); dar-lha a partir de `ora_sustento_diario` e construir a frase com ela seria uma proposta à parte, com a tua palavra. A guarda continua a marcar números do comentário (22) como inventados. Caminho Claude da voz por crédito.
+
 ## 01/01/2027 · ora-voz v15 (fonte): `usdc_total` sai dos factos da voz; correcção minha sobre a receita externa (Unum: "Eu autorizo ORA mas lê o livro primeiro e vê o que foi entretanto")
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2440.
