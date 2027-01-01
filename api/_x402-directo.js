@@ -129,7 +129,7 @@ const PARAMETROS = Object.freeze({
     address: { type: 'string', description: 'The mainnet address that should have received the payment (1…, 3…, bc1q…, bc1p…).' },
     sats: { type: 'string', pattern: '^[1-9][0-9]{0,15}$', description: 'Minimum amount expected, in satoshis.' },
     confirmations: { type: 'string', pattern: '^[1-9][0-9]{0,3}$', description: 'Optional: confirmations you require, 1 to 1000. Default 1.' } } } },
-  ancora: { exemplo: { ots: '<.ots file in base64url>' }, uso: '?ots=<recibo .ots em base64url>[&sha256=<hash do ficheiro>]', schema: { required: ['ots'], properties: {
+  ancora: { exemplo: { ots: ancoras.reciboDoExemplo(EXEMPLO_ANCORA) }, uso: '?ots=<recibo .ots em base64url>[&sha256=<hash do ficheiro>]', schema: { required: ['ots'], properties: {
     ots: { type: 'string', description: `OpenTimestamps proof, base64url, up to ${ancoras.MAX_RECIBO} bytes. Recibo .ots.` },
     sha256: { type: 'string', pattern: '^[0-9a-fA-F]{64}$', description: 'Optional: hash of your file; a proof of another file is refused before charging. Hash do teu ficheiro.' } } } },
 });
@@ -431,7 +431,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
     if (tier.key === 'gas') pedido = {}; // sem parâmetros: o bloco é sempre o mais recente
     else if (PARAMETROS[tier.key]) {
       const lido = (tier.key === 'btc' ? pagBtc : tier.key === 'ancora' ? ancoras : saldosBase).lerPedido(new URL(req.url || '/', 'http://x').searchParams);
-      if (lido.erro) return send(400, { ok: false, error: lido.erro, ...(lido.detalhe ? { detalhe: lido.detalhe } : {}), uso: resourceFor(tier, origin) + PARAMETROS[tier.key].uso, nota: 'nada foi liquidado nem consumido' });
+      if (lido.erro) return send(400, { ok: false, error: lido.erro, ...(lido.detalhe ? { detalhe: lido.detalhe } : {}), uso: resourceFor(tier, origin) + PARAMETROS[tier.key].uso, amostra_gratuita: resourceFor(tier, origin) + '/eco', nota: 'nada foi liquidado nem consumido' });
       pedido = lido.pedido;
     }
     const reqd = requirements(tier, origin);

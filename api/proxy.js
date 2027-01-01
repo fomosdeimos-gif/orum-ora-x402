@@ -125,7 +125,7 @@ module.exports = async (req, res) => {
       try { const nova = await pedir(new URLSearchParams(renovada).toString()); if (nova.status === 307) { text = await nova.text(); upstream = nova; } } catch {}
     }
     // Sem pagamento, a licença responde logo com o 402 da obra escolhida. Se o segundo passo falhar, sai o 307 como antes.
-    const escolhida = !cabecalhoPago && ['GET', 'HEAD'].includes(req.method)
+    const escolhida = !cabecalhoPago
       ? seleccao.daResposta({ base, rest: restRaw, status: upstream.status, location: upstream.headers.get('location'), host: hostExterno }) : null;
     if (escolhida) {
       try {

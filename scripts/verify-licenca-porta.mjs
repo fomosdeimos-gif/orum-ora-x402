@@ -76,8 +76,10 @@ async function verificar(apiDir) {
     }
     destino = url('treino', { obra: '2', selection: 't' });
     { const c = await chamar('treino', { obra: '2', selection: 'velha' }); assert.equal(c.status, 402); assert.equal(c.pedidos.length, 3); assert.equal(c.h['content-location'], destino); }
-    { const c = await chamar('treino', { obra: '2', selection: 'velha' }, {}, 'POST'); assert.equal(c.status, 307); assert.equal(c.h.location, destino); }
-    for (const [q, h] of [[{ obra: '2', selection: 'outra' }, {}], [{ selection: 'velha' }, {}], [{ obra: '2', selection: 'velha', admin: '1' }, {}]]) {
+    { const c = await chamar('treino', { obra: '2', selection: 'velha' }, {}, 'POST'); assert.equal(c.status, 402, 'quem bate com POST é servido como quem bate com GET'); assert.equal(c.h['content-location'], destino); }
+    { const c = await chamar('treino', { obra: '2', selection: 'velha', utm_source: 'x' }); assert.equal(c.status, 402, 'uma etiqueta a mais não fecha a porta'); assert.deepEqual(c.pedidos[1].q, { obra: '2' }); }
+    { const c = await chamar('treino', {}, {}, 'POST'); assert.equal(c.status, 402); }
+    for (const [q, h] of [[{ obra: '2', selection: 'outra' }, {}], [{ selection: 'velha' }, {}]]) {
       const c = await chamar('treino', q, h); assert.equal(c.status, 409); assert.equal(c.pedidos.length, 1);
     }
     pagoVelho = true; { const c = await chamar('treino', { obra: '2', selection: 'velha' }, { 'x-payment': 'e30=' }); assert.equal(c.status, 409); assert.equal(c.pedidos.length, 1, 'com pagamento nunca se troca'); } pagoVelho = false;
@@ -87,7 +89,7 @@ async function verificar(apiDir) {
     segundoStatus = 409; intacto(await chamar('consulta'), 2); segundoStatus = 402;
     cai = true; intacto(await chamar('consulta'), 2); cai = false;
     destino = 'https://mau.example/licenca/consulta?obra=2&selection=t'; intacto(await chamar('consulta'), 1);
-    destino = url('consulta', { obra: '2', selection: 't' }); intacto(await chamar('preview'), 1); intacto(await chamar('consulta', {}, {}, 'POST'), 1);
+    destino = url('consulta', { obra: '2', selection: 't' }); intacto(await chamar('preview'), 1);
   } finally { globalThis.fetch = nativo; }
 }
 
@@ -107,6 +109,7 @@ const estragos = [
   ['_seleccao-licenca.js', 'renovar por qualquer motivo', "!['selection_expired', 'selection_invalid'].includes(JSON.parse(text).erro)", 'false'],
   ['_seleccao-licenca.js', 'esquecer o hash ao renovar', ', ...(query.sha256 !== undefined && { sha256: query.sha256 })', ''],
   ['proxy.js', 'renovar com pagamento', '!cabecalhoPago && seleccao.renovar', 'seleccao.renovar'],
+  ['proxy.js', 'só servir GET', 'const escolhida = !cabecalhoPago\n', "const escolhida = !cabecalhoPago && req.method === 'GET'\n"],
   ['proxy.js', 'não renovar', 'if (renovada) {', 'if (false) {'],
   ['proxy.js', 'esconder o 307 mesmo sem desafio', 'if (segunda.status === 402)', 'if (true)'],
   ['proxy.js', 'não seguir a selecção', 'if (escolhida) {', 'if (false) {'],

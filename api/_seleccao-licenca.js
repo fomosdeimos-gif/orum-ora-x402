@@ -37,9 +37,9 @@ function doPagamento({ base, rest, query, cabecalho, host }) {
 }
 // 3. ORA 27/12/2026: um URL guardado com uma selecção que já não vale recebia 409 e parava ali. Sem pagamento, volta-se a pedir
 // a mesma obra (e o mesmo sha256) para sair uma selecção nova. Só expirada ou inválida; qualquer outro 409 fica como a origem o deu.
+// ORA 01/01/2027: um parâmetro a mais no URL (uma etiqueta de quem partilhou) deixa de impedir a renovação; não segue para a origem.
 function renovar({ base, rest, status, text, query }) {
   if (!aplica(base, rest) || status !== 409 || !/^[1-9][0-9]*$/.test(String(query.obra))) return null;
-  if (Object.keys(query).some((k) => !CHAVES.includes(k))) return null;
   try { if (!['selection_expired', 'selection_invalid'].includes(JSON.parse(text).erro)) return null; } catch { return null; }
   return { obra: query.obra, ...(query.sha256 !== undefined && { sha256: query.sha256 }) };
 }

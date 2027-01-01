@@ -21,6 +21,7 @@ const OTS = readFileSync(join(RAIZ, 'ancora/raiz-registos-61.ots')), DIG = lerDo
 const BTC = lerDoRepo(OTS).atestacoes.find((a) => a.tipo === 'bitcoin');
 const cab = (raiz) => { const c = Buffer.alloc(80); Buffer.from(raiz, 'hex').copy(c, 36); c.writeUInt32LE(1798227491, 68); return c; };
 const pagador = carteiraEvm();
+const EXEMPLO = JSON.parse(readFileSync(join(RAIZ, 'economia/ancora-exemplo.json'), 'utf8'));
 
 async function suite(api) {
   const req = createRequire(join(api, 'x.js'));
@@ -56,6 +57,11 @@ async function suite(api) {
     assert.deepEqual(n.atestacoes.filter((a) => a.tipo === 'bitcoin').map((a) => [a.altura, a.raiz]), r.atestacoes.filter((a) => a.tipo === 'bitcoin').map((a) => [a.altura, a.raiz_a_comparar_com_o_bloco]), f); }
   const erro = (o) => A.lerPedido(sp(o)).erro, b64 = (b) => Buffer.from(b).toString('base64url');
   assert.equal(A.lerPedido(sp({})).pedido, null); assert.equal(erro({ sha256: DIG }), 'ots_em_falta');
+  // o que se publica como exemplo tem de passar na própria porta (até 01/01/2027 não passava, e quem o copiava levava 400)
+  const exA = D.PARAMETROS.ancora.exemplo, lidoA = A.lerPedido(sp(exA)).pedido;
+  assert.equal(lidoA.sha256, EXEMPLO.obra.sha256_da_fotografia); assert.equal(lidoA.blocos[0].altura, EXEMPLO.bloco.altura); assert.equal(Buffer.from(EXEMPLO.bloco.cabecalho, 'hex').subarray(36, 68).toString('hex'), lidoA.blocos[0].raiz);
+  assert.ok(S.lerPedido(sp(D.PARAMETROS.leitura.exemplo)).pedido);
+  assert.equal(A.lerPedido(sp({ ots: '<.ots file in base64url>' })).pedido, null, 'o rótulo antigo, ainda nos catálogos, leva ao 402'); assert.equal(erro({ ots: '<a><b>' }), 'ots_invalido');
   assert.equal(erro({ ots: b64(OTS), sha256: 'a'.repeat(64) }), 'recibo_de_outro_ficheiro'); assert.equal(erro({ ots: b64(OTS), sha256: 'zz' }), 'sha256_invalido');
   assert.equal(A.lerPedido(sp({ ots: b64(OTS), sha256: DIG.toUpperCase() })).pedido.sha256, DIG);
   assert.equal(A.lerPedido(sp(`ots=${OTS.toString('base64')}`)).pedido.sha256, DIG, 'base64 comum, com + e sem escape, também serve');
@@ -90,6 +96,10 @@ async function suite(api) {
   for (const [rest, query] of [['', { endereco: '0x1' }], ['ancora', { ots: 'nada' }], ['ancora', { ots, sha256: 'b'.repeat(64) }], ['ancora', {}]]) for (const p of [{ transactionHash: tx(1) }, eip]) { const x = await bate(rest, query, p); assert.equal(x.statusCode, 400); assert.match(x.body.nota, /nada foi liquidado/); }
   assert.equal(rpcs + facil, 0, 'um pedido errado não chega ao pagamento');
   const d1 = await bate('', { endereco: ALVO }); assert.equal(d1.statusCode, 402); assert.equal(d1.body.pedido_entendido.endereco, ALVO); assert.ok(d1.h['payment-required'].length < 6000);
+  const rotulo = await bate('ancora', { ots: '<.ots file in base64url>' }); assert.equal(rotulo.statusCode, 402); assert.ok(A.lerPedido(sp(rotulo.body.extensions?.bazaar?.info?.input?.queryParams || rotulo.body.x402_v2.extensions.bazaar.info.input.queryParams)).pedido, 'o exemplo do desafio é um pedido válido');
+  assert.ok(String(rotulo.h?.['payment-required'] || rotulo.headers?.['payment-required'] || '').length < 9000, 'o cabeçalho cabe nos clientes');
+  { const x = await bate('ancora', { ots: '<.ots file in base64url>' }, eip); assert.equal(x.statusCode, 400); assert.equal(x.body.error, 'ots_em_falta', 'com pagamento, um rótulo não se cobra'); }
+  { const x = await bate('ancora', { ots: 'nada' }); assert.equal(x.statusCode, 400); assert.equal(x.body.amostra_gratuita, 'https://o/leitura/ancora/eco'); }
   const d2 = await bate('ancora', {}); assert.equal(d2.statusCode, 402); assert.equal(d2.body.resource.url, 'https://o/leitura/ancora'); assert.equal(d2.body.accepts[0].maxAmountRequired, '10000'); assert.ok(d2.body.extensions.bazaar.schema.properties.input.properties.queryParams.required.includes('ots'));
   { const x = await bate('ancora/eco', {}); assert.equal(x.statusCode, 200); assert.equal(x.body.ancora_verdadeira.bloco.altura, 972115); } assert.equal((await bate('', {}, { transactionHash: tx(5) })).body.leitura.formato, 'de-sempre', 'sem parâmetros fica como estava');
   const e1 = await bate('', { endereco: ALVO }, { transactionHash: tx(2) }); assert.equal(e1.statusCode, 200); assert.equal(e1.body.leitura.usdc.valor, '0.161'); assert.equal(e1.body.recibo.leitura.endereco, ALVO); assert.deepEqual(verificarRecibo(e1.body.recibo).erros, []);
@@ -126,6 +136,10 @@ const estragos = [
   ['_x402-directo.js', "if (pedido && !leitura.verificado) throw", 'if (false) throw'],
   ['_x402-directo.js', '{ ancora_verdadeira: EXEMPLO_ANCORA }', '{}'],
   ['_x402-directo.js', "rest: 'ancora', path", "path"],
+  ['_x402-directo.js', 'ots: ancoras.reciboDoExemplo(EXEMPLO_ANCORA)', "ots: '<.ots file in base64url>'"],
+  ['_leitura-ancora.js', "ROTULO.test(sp.get('ots')) ? null : sp.get('ots')", "sp.get('ots')"],
+  ['_leitura-ancora.js', 'fim ? 0xf0 : 0xf1', '0xf0'],
+  ['_x402-directo.js', " amostra_gratuita: resourceFor(tier, origin) + '/eco',", ''],
 ];
 for (const [ficheiro, de, para] of estragos) {
   const dir = mkdtempSync(join(tmpdir(), 'pedida-'));
