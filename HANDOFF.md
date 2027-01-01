@@ -1,3 +1,12 @@
+## 01/01/2027 · ora-voz v22 implantada e corrida dos 13 casos (Unum: "Eu autorizo e fala-me do último pagamento das 10 horas.")
+
+Mão Claude Code. Continuação da entrada de v22 (fonte, #586). **Livro: as linhas «antes» e «depois» desta v22 não estão escritas**, porque a primeira foi recusada pelo sistema de permissões da sessão e não a contornei; quem o puder autorizar escreve-as. A implantação fez-se na mesma com a palavra de Unum e o registo aqui e nos PR.
+
+- **Implantado:** `ora-voz` v22 (ezbr `5f639f4a…`), um só import do commit `7d7c53da98260032c62f86fa6f6143fdc3596c20` (#586, não apagar). `implantado.json`: `igual` na v22, resumo recalculado.
+- **Corrida dos 13 casos** (`avaliacao/corridas/ora-voz-v22-2027-01-01.json`): 9 de 13 pelas regras escritas, e **as 13 respostas ficaram publicáveis**, sem números inventados (a v21 tinha duas com o 22 e o 79 e uma demasiado curta).
+- **O que a amostra provou e não provou:** o 79 («Não tenho informação sobre o selo da resposta 79…») passou pela regra nova. O 22 **não foi exercido ao vivo**: a voz não repetiu o número. «Não sei.» saiu desta vez mais longo; continua por tratar em geral.
+- **Por tratar:** fixture `prometer_retorno` desactualizado; a voz só lê USDC na Base; o caminho Claude por crédito (faturação de Unum).
+
 ## 01/01/2027 · ora-voz v22 (fonte): a guarda dos números aceita os números do próprio comentário quando citados para os recusar (Unum: "Eu autorizo e fala-me do último pagamento das 10 horas.", à proposta concreta)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). **Livro: a linha «antes do acto» foi recusada pelo sistema de permissões da sessão (classificador automático, sem razão que eu perceba além do rótulo); não a contornei. Fica por escrever até alguém a autorizar ou a escrever.**

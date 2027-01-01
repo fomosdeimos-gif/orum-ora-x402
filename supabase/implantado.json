@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 21,
+      "versao": 22,
       "verify_jwt": false,
-      "ezbr_sha256_16": "6199a83123039e2d",
-      "atualizada_em": "2027-01-01T10:32:15Z",
+      "ezbr_sha256_16": "5f639f4a1d4e21fa",
+      "atualizada_em": "2027-01-01T10:38:51Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v21: um só import do index.ts deste repositório no commit 44918e1f9eb4fd830f04d513730e6b132e31b681 (01/01/2027). O repositório tem agora a fonte da v22 (a guarda dos números aceita os números do comentário quando citados para os recusar), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 44918e1f."
+        "estado": "igual",
+        "nota": "v22 lida por list_edge_functions a 01/01/2027 (ezbr 5f639f4a…). O ficheiro implantado é um só import do index.ts deste repositório no commit 7d7c53da98260032c62f86fa6f6143fdc3596c20 (#586); não apagar esse commit. Só muda, desde a v21: a guarda dos números aceita os números do comentário citados para os recusar (guarda-numeros.mjs). A v21 (commit 44918e1f) fica substituída.",
+        "versao_conferida": 22,
+        "fonte_sha256": "a437a2ecf5f7a139689a7e1a8d3a2ee2803aa6df568ad0423f406a15d9ae5c6d",
+        "fonte_pasta_sha256": "1f88ceec3678a2deea55b8eca20f2a70f8f34c9ae2eed91a5cf3524cea0e9c29"
       },
       "toca_dinheiro": null,
       "uso_24h": {
