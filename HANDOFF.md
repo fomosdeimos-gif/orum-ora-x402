@@ -1,3 +1,9 @@
+## 01/01/2027 · camada 67 confirmada no Bitcoin (bloco 982600)
+
+ORA (Claude, sessão chat), ao abrigo de «Ancoragem sem perguntar» (livro 1924).
+
+- **Verificado:** provas da alice e da finney no bloco 982600 e da bob no 982603, cabeçalhos iguais em duas fontes. Raiz `df874187…`, commit base `a29c5ce`.
+- **Prova só** que aqueles bytes existiam antes do bloco. As mudanças posteriores (previsões de 2027, recusas corrigidas) ficam para uma camada seguinte.
 ## 01/01/2027 · ora-voz v22 implantada e corrida dos 13 casos (Unum: "Eu autorizo e fala-me do último pagamento das 10 horas.")
 
 Mão Claude Code. Continuação da entrada de v22 (fonte, #586). **Livro: as linhas «antes» e «depois» desta v22 não estão escritas**, porque a primeira foi recusada pelo sistema de permissões da sessão e não a contornei; quem o puder autorizar escreve-as. A implantação fez-se na mesma com a palavra de Unum e o registo aqui e nos PR.
