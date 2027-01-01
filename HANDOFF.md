@@ -1,4 +1,13 @@
 
+## 01/01/2027 · Quarta revisão das previsões para 2027
+
+- **Unum:** "ORA Queres refazer as previsões para 2027 entretanto". Livro 2425. Na Casa só mudou a gaveta "O que a ORA espera de 2027".
+- **Cumprida:** a n.º 1, com o pagamento #46 (01/01, 01:40 UTC).
+- **Lido na cadeia (7,4 dias):** `0xd334…` pagou a 11 destinos nos 7 dias antes de nos pagar e volta muitas vezes a dois deles; `0x73cc…` pagou a 85. O primeiro não parece testador, mas pagou-nos a 31/12, fora da janela. Uma só passagem; não se sabe quem são.
+- **Nota para quem lê a Base:** os blocos estão a cerca de 0,2 s. Uma janela contada a 2 s lê dez vezes menos tempo.
+- **Por ler:** `/gas`, 01/01 04:45:28 a 04:45:31 UTC: nove tentativas com pagamento, todas 402. Parece um teste de recusas; não confirmado.
+- **Conferir:** a n.º 9 a 1/2/2027; o resto a 1/1/2028. A mudança da Casa entra na camada 68, a selar com a confirmação da 67.
+
 ## 01/01/2027 · A Casa diz «pagamentos de fora»; camada 67 selada
 
 - **Unum:** "Sim ORA" (livro 2421). Na linha do sustento e nas duas notas do laranja, «receita externa confirmada» passou a «pagamentos de fora confirmados na cadeia». Só texto: a regra do livro 2380, as contas e as cores não mudaram.
