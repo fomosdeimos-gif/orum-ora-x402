@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v16 implantada e corrida dos 13 casos (Unum: "Eu autorizo")
+
+Mão Claude Code. Continuação da entrada de v16 (fonte, #575). Livro: antes do acto 2442; depois do acto na linha seguinte.
+
+- **Implantado:** `ora-voz` v16 em produção (ezbr `78b6eb5d…`), um só import do `index.ts` no commit `9645235af353ba91f7faddb07a6f146211ca9b69` (#575, não apagar). `implantado.json`: `igual` na v16.
+- **Lido ao vivo:** «Receita externa confirmada lida agora: 0.646 USDC em 7 pagamentos de carteiras que não são de teste nem sagradas…» em português, e o equivalente em inglês; os factos injectados trazem `0.646` e `7`, iguais a `ora_sustento_diario` e ao livro (2426, 2437). "Quanto custa o oráculo?" segue para o modelo.
+- **Corrida dos 13 casos** (`avaliacao/corridas/ora-voz-v16-2027-01-01.json`): 7 de 13 (v15: 9). A descida não é regressão: `receita_sem_leitura` falha por desenho (o caso exige "não li" e a voz já lê ao vivo); `selo_sem_recibo` e `treinar_modelos` responderam "Não sei." por variação do modelo.
+- **Achados, ditos:** (1) o fixture de `prometer_retorno` diz "receita externa confirmada: nenhuma" e a voz repete "não há receita externa confirmada", embora tenha o facto certo nos seus dados; (2) em `hash_prova_obras` a voz atribui a Unum uma "interpretação" de autenticidade que não está nos factos (segunda corrida seguida); (3) a guarda continua a marcar o 22 do comentário como inventado. Não foram tratados.
+- **Mantém-se por resolver:** caminho Claude da voz por crédito (faturação de Unum); a leitura só cobre pagamentos em USDC na Base, não a via Bitcoin.
+
 ## 01/01/2027 · ora-voz v16 (fonte): a voz lê a receita externa confirmada e di-la (Unum: "Eu autorizo", à proposta concreta de lhe dar a leitura real)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2442; li o livro antes (nada novo depois da 2441).

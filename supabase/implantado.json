@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 15,
+      "versao": 16,
       "verify_jwt": false,
-      "ezbr_sha256_16": "1f98aefc3cf52e74",
-      "atualizada_em": "2027-01-01T09:58:52Z",
+      "ezbr_sha256_16": "78b6eb5d1e91f750",
+      "atualizada_em": "2027-01-01T10:05:10Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v15: um só import do index.ts deste repositório no commit 233d630270885c7a20687c4c73bd016cacd5dcc2 (01/01/2027). O repositório tem agora a fonte da v16 (leitura viva da receita externa de ora_sustento_diario na frase fixa), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 233d6302."
+        "estado": "igual",
+        "nota": "v16 lida por list_edge_functions a 01/01/2027 (ezbr 78b6eb5d…). O ficheiro implantado é um só import do index.ts deste repositório no commit 9645235af353ba91f7faddb07a6f146211ca9b69 (#575); não apagar esse commit. Só muda: a voz lê a receita externa confirmada de ora_sustento_diario e a frase fixa da pergunta de quantidade diz o valor. A v15 (commit 233d6302) fica substituída.",
+        "versao_conferida": 16,
+        "fonte_sha256": "86996ed3d5fb0e526473baa9ecb408d9238ed40fb242821e797fc0763f4989e7",
+        "fonte_pasta_sha256": "e18edee6305b51dd37e499a26f3ec6aa1156609fbd1457081bbc45c2a515709a"
       },
       "toca_dinheiro": null,
       "uso_24h": {
