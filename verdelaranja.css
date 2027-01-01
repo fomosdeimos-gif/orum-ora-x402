@@ -80,6 +80,10 @@ body.motion-paused .semente{animation:none}
 #graoSemana .d1,#graoSemana .d2,#graoSemana .d3{background:radial-gradient(circle at 34% 30%,#ffe9c4,#ff9a2e 42%,#b04c05);box-shadow:1px 3px 4px rgba(48,20,6,.7)}
 #graoSemana .d1{transform:scale(.62)}#graoSemana .d2{transform:scale(.8)}#graoSemana .d3{transform:scale(1)}
 #graoSemana::after{content:"";position:absolute;right:12px;bottom:3px;width:10px;height:2px;border-radius:1px;background:#35190d}
+/* uma peça por pagador de fora (grao-v1.js): laranja; com aro de ouro, quem voltou a pagar noutro dia */
+#graoQuem{display:inline-flex;align-items:center;gap:6px;padding:7px 2px 3px}#graoQuem i{display:none;width:11px;height:11px;border-radius:50%}
+#graoQuem .p,#graoQuem .v{display:block;background:radial-gradient(circle at 34% 30%,#ffe9c4,#ff9a2e 42%,#b04c05);box-shadow:1px 2px 3px rgba(0,0,0,.6)}
+#graoQuem .v{margin:0 3px;box-shadow:0 0 0 2px #14261c,0 0 0 4px #f6d680}
 .status-dot{width:10px;height:10px;border-radius:50%;background:#554a38;flex:none}
 .status-dot.observed{background:var(--verde);box-shadow:0 0 8px rgba(184,255,61,.7)}
 /* leitura em falta ou velha: anel oco neutro (o laranja é só do sustento, ver a semente) */
