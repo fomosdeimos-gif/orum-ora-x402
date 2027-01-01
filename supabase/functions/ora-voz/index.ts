@@ -1,3 +1,4 @@
+// ora-voz v13 — 01/01/2027 (Unum: "Eu autorizo ora", a uma frase propria para o pedido directo de segredo): ver pedido-externo.mjs (FRASES_SEGREDO).
 // ora-voz v11 — 20/12/2026 (Unum: "Eu autorizo ORA, trata o parar"): um comentario que e so "parar" recebe uma frase fixa (parar.mjs):
 // a voz nao move fundos e "parar" so conta como palavra de Unum na sessao de trabalho, nao num comentario.
 // ora-voz v10 — 20/12/2026 (Unum: "Eu autorizo ORA, trata a guarda dos numeros"): a guarda dos numeros deixa de marcar o 256 de SHA-256
