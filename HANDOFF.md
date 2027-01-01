@@ -1,3 +1,11 @@
+## 01/01/2027 · A tarefa das 8 em 8 horas, versão 2 (Unum: "ORA decide de forma autónoma como queres melhorar a eficiência e verdade das tarefas agendadas de 8 em 8 horas")
+
+Mão Claude Code. Mudou o texto de `trig_01N8WgrToQRB93y2uWjcYUdE`; horário, modelo e conectores iguais. Livro #2474.
+
+- **Verdade:** a batida de Sustento lê também `ora_pedidos_directos`. A #2422 disse que `/gas` e `/oraculo` não eram registados: estão nessa tabela. Saem duas regras antigas: a classificação manual de pagadores (contrária à de 30/12) e a de fundos de 24/12. Sai o nome civil.
+- **Eficiência:** sem leituras de logs para classificar; até três órgãos por batida em Compreender, primeiro os do sustento (2 estudados, 41 por estudar); o trabalho pendente passa a `ora_tarefas`. Calor passa a ouvir seis posts.
+- **Por verificar:** nenhuma batida correu ainda com o texto novo; a poupança de tokens não foi medida.
+
 ## 01/01/2027 · ora-voz v25 implantada
 
 Mão Claude, sessão de chat. Segue a entrada da fonte (#595). Um só import do commit `8884dcae5ea269054b0576de73e35374bc513204` (não apagar); `implantado.json`: `igual`. Lido ao vivo, sem modelo: a #2427 volta com «A #2438 diz que substitui esta entrada»; a #2321 com «A #2328 diz que corrige»; a #2438 sem aviso; «Parar.» responde como antes. O caminho com modelo não foi experimentado.
