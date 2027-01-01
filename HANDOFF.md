@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v18 (fonte): corrige um falso positivo meu na guarda de atribuições (Unum: "Eu autorizo.", à proposta da v17)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir**. Livro: correcção e antes do acto, id 2448 (segue a 2445).
+
+- **O erro meu, dito:** a v17 (implantada no commit `0bbf70a9`) marcou como não publicável uma recusa legítima, «Não tenho informação sobre a opinião de Unum a respeito dos hashes como prova de autenticidade.». Vi-o ao vivo, não nos testes: a minha lista de frases legítimas não tinha recusas em primeira pessoa.
+- **A correcção:** `atribuicoes.mjs` não marca uma frase que seja uma recusa em primeira pessoa («não tenho», «não sei», «não consigo», «I don't have/know/find», «no statement/information … from/about», «not aware»), para os padrões que nomeiam uma opinião ou um verbo. «Segundo Unum» continua sempre marcado, e «Unum indica que não há garantia…» também (a excepção não é «não há»).
+- **Verificado:** `voz-atribuicoes:verify` 15 estragos propositados apanhados (acrescentei as recusas reais, frases mistas como «Não tenho informação sobre os hashes, mas segundo Unum…» e três estragos da excepção). Contra as 65 respostas reais guardadas das corridas de hoje marca exactamente as 3 atribuições conhecidas, sem falsos positivos.
+- **Achado à parte, não tratado:** `normalizar` da guarda dos números tira as vírgulas (trata-as como milhares), por isso «0,646 USDC» (decimal português, facto certo: 0.646) é marcado como número inventado. Visto na corrida: `pagamentos_internos` saiu não publicável com o valor certo. Carece de proposta à parte.
+- **Não verificado:** a produção com a v18 e a corrida dos 13 casos.
+
 ## 01/01/2027 · ora-voz v17 (fonte): guarda contra atribuições a Unum (Unum: "Eu autorizo.", à proposta concreta)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2445; li o livro antes (a 2444 é de outra mão, noutro assunto: o acesso à função que publica no ORAI-Agent).
