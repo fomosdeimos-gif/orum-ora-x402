@@ -106,7 +106,7 @@ for (const [nome, de, para] of estragosIdx) {
 }
 
 // ligação no index.ts
-assert.ok(/import \{ prepararTextoNumeros \} from '\.\/guarda-numeros\.mjs';/.test(idx), 'index.ts não importa o módulo');
+assert.ok(/import \{ prepararTextoNumeros(?:, semCitadosDoComentario)? \} from '\.\/guarda-numeros\.mjs';/.test(idx), 'index.ts não importa o módulo');
 assert.ok(/const prep = prepararTextoNumeros\(texto\);\s*for \(const e of prep\.extra\) ok\.add\(e\);/.test(idx), 'os extras têm de entrar nos permitidos');
 assert.ok(/colapsarMilharesComEspaco\(prep\.texto\)\.matchAll/.test(idx), 'o texto limpo é o que se verifica');
 assert.ok(!/colapsarMilharesComEspaco\(texto\)\.matchAll/.test(idx), 'não pode sobrar a verificação do texto bruto');

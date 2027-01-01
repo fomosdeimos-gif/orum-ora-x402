@@ -75,6 +75,7 @@
     "voz-receita:verify": "node scripts/verify-voz-receita.mjs",
     "voz-factos:verify": "node scripts/verify-voz-factos.mjs",
     "voz-groq:verify": "node scripts/verify-voz-groq.mjs",
+    "voz-citados:verify": "node scripts/verify-voz-citados.mjs",
     "voz-atribuicoes:verify": "node scripts/verify-voz-atribuicoes.mjs",
     "bazaar:verify": "node scripts/verify-bazaar-declaracao.mjs",
     "btc-encaminhamento:verify": "node scripts/verify-btc-encaminhamento.mjs",

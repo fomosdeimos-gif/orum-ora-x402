@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 29,
-    "diverge": 1,
+    "igual": 28,
+    "diverge": 2,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1182,11 +1182,8 @@
       "atualizada_em": "2027-01-01T10:32:15Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "igual",
-        "nota": "v21 lida por list_edge_functions a 01/01/2027 (ezbr 6199a831…). O ficheiro implantado é um só import do index.ts deste repositório no commit 44918e1f9eb4fd830f04d513730e6b132e31b681 (#584); não apagar esse commit. Só muda, desde a v20: a chamada ao Groq em groq.mjs (uma repetição, diagnóstico no 502). A v20 (commit f4dc4986) fica substituída.",
-        "versao_conferida": 21,
-        "fonte_sha256": "7d286af78b3991088aaa47e85e09efd080da73a08f93d3a608386c324d373472",
-        "fonte_pasta_sha256": "52137af7410aed3fcfb17dc2d7d64318577e85d3efe51381f9b187e59981a47d"
+        "estado": "diverge",
+        "nota": "A produção corre a v21: um só import do index.ts deste repositório no commit 44918e1f9eb4fd830f04d513730e6b132e31b681 (01/01/2027). O repositório tem agora a fonte da v22 (a guarda dos números aceita os números do comentário quando citados para os recusar), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 44918e1f."
       },
       "toca_dinheiro": null,
       "uso_24h": {
