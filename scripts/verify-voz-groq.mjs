@@ -36,11 +36,22 @@ async function suite(m) {
   x = await corre(m, [resp(429, { error: { message: 'limite' } }, { 'retry-after': '3' }), boa('Depois de esperar.')]);
   ok(x.chamadas.length === 2 && x.r.texto === 'Depois de esperar.' && x.r.tentativas === 2, '429 e depois boa: repete uma vez');
   ok(JSON.stringify(x.esperas) === '[3000]', `espera o Retry-After (3 s): ${JSON.stringify(x.esperas)}`);
+  // v23: o limite diário e as esperas longas não se repetem
+  x = await corre(m, [resp(429, { error: { message: 'Rate limit reached ... on requests per day (RPD): Limit 100, Used 100 ... try again in 14m24s' } }), boa('não devia chegar aqui')]);
+  ok(x.chamadas.length === 1 && x.esperas.length === 0 && /RPD/.test(x.r.erro), `429 de limite diário: uma só chamada e sem espera: ${x.chamadas.length} ${JSON.stringify(x.esperas)}`);
+  x = await corre(m, [resp(429, { error: { message: 'Rate limit reached for tokens (TPD): Limit 200000' } }), boa('x')]);
+  ok(x.chamadas.length === 1, '429 de tokens por dia (TPD) não se repete');
+  x = await corre(m, [resp(429, { error: { message: 'limite' } }, { 'retry-after': '872' }), boa('x')]);
+  ok(x.chamadas.length === 1 && x.esperas.length === 0, `429 com Retry-After acima da espera máxima não se repete: ${x.chamadas.length}`);
+  x = await corre(m, [resp(429, { error: { message: 'Rate limit reached ... on requests per minute (RPM)' } }, { 'retry-after': '2' }), boa('depois de esperar')]);
+  ok(x.chamadas.length === 2 && x.r.texto === 'depois de esperar' && JSON.stringify(x.esperas) === '[2000]', 'o 429 por minuto continua a repetir-se depois de esperar');
   x = await corre(m, [resp(429, { error: { message: 'limite' } })]);
   ok(x.chamadas.length === 2 && x.r.erro === 'limite' && x.esperas.length === 1, `429 sempre: exactamente duas chamadas e o erro do Groq: ${x.chamadas.length} ${x.r.erro}`);
   ok(JSON.stringify(x.esperas) === '[2000]', `429 sem Retry-After espera 2 s: ${JSON.stringify(x.esperas)}`);
-  x = await corre(m, [resp(429, {}, { 'retry-after': '999' }), boa('ok')]);
-  ok(JSON.stringify(x.esperas) === '[8000]', `a espera tem tecto de 8 s: ${JSON.stringify(x.esperas)}`);
+  x = await corre(m, [resp(429, {}, { 'retry-after': '8' }), boa('ok')]);
+  ok(x.chamadas.length === 2 && JSON.stringify(x.esperas) === '[8000]', `Retry-After de 8 s ainda repete, esperando 8 s: ${JSON.stringify(x.esperas)}`);
+  x = await corre(m, [resp(429, {}, { 'retry-after': '9' }), boa('ok')]);
+  ok(x.chamadas.length === 1 && x.esperas.length === 0, `Retry-After de 9 s já não repete: ${x.chamadas.length}`);
   x = await corre(m, [resp(503, {}), boa('ok')]);
   ok(x.chamadas.length === 2 && x.r.texto === 'ok' && JSON.stringify(x.esperas) === '[1000]', '5xx e depois boa: repete uma vez, espera 1 s');
   x = await corre(m, [resp(400, { error: { message: 'pedido inválido' } })]);
@@ -75,13 +86,16 @@ assert.deepEqual(falhas, [], 'o módulo real tem de cumprir tudo:\n' + falhas.jo
 const fonte = fs.readFileSync(MOD, 'utf8');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'voz-groq-'));
 const estragos = [
-  ['sem repetição em 429', "if (t === 1 && (r.status === 429 || r.status >= 500)) {", 'if (false) {'],
-  ['repete também o 400', 'r.status === 429 || r.status >= 500', 'r.status >= 400'],
-  ['espera sem tecto', 'return Math.min(ra * 1000, ESPERA_MAXIMA_MS);', 'return ra * 1000;'],
+  ['sem repetição em 429', 'if (t === 1 && vale_repetir(r.status, r.headers, j?.error?.message)) {', 'if (false) {'],
+  ['repete também o 400', 'if (status !== 429) return status >= 500;', 'if (status !== 429) return status >= 400;'],
   ['ignora o Retry-After', "const ra = h === null || h === undefined || String(h).trim() === '' ? NaN : Number(h);", 'const ra = NaN;'],
   ['sem Retry-After lê como zero', "const ra = h === null || h === undefined || String(h).trim() === '' ? NaN : Number(h);", 'const ra = Number(h);'],
   ['a chave não é limpa do erro', 'return { erro: limpar(j?.error?.message ?? `groq ${r.status}`), diagnostico };', 'return { erro: j?.error?.message ?? `groq ${r.status}`, diagnostico };'],
   ['a chave não é limpa da rede', "limpar((e && e.message) || 'falha de rede')", "String((e && e.message) || 'falha de rede')"],
+  ['repete o limite diário', "if (LIMITE_DIARIO.test(String(mensagem ?? ''))) return false;", ''],
+  ['o limite diário não apanha TPD', "/\\b(?:RPD|TPD)\\b|per day|por dia/i", "/\\bRPD\\b|per day|por dia/i"],
+  ['repete a espera acima do máximo', "if (Number.isFinite(ra) && ra * 1000 > ESPERA_MAXIMA_MS) return false;", ''],
+  ['o 5xx deixa de repetir', "if (status !== 429) return status >= 500;", "if (status !== 429) return false;"],
   ['vazia não repete', "if (t === 1) { maxTokens = MAX_TOKENS_REPETICAO; continue; }", ''],
   ['repetição sem mais espaço', 'maxTokens = MAX_TOKENS_REPETICAO;', 'maxTokens = MAX_TOKENS;'],
   ['sem finish_reason no diagnóstico', 'finish_reason: escolha?.finish_reason ?? null,', ''],

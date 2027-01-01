@@ -1,3 +1,4 @@
+// v23: nao repete o 429 do limite diario nem o de espera longa (vale_repetir).
 // Chamada ao Groq com uma repetição (ora-voz v21, 01/01/2027; Unum: "Eu autorizo.", à proposta concreta de ler a causa da
 // resposta vazia e de esperar e repetir uma vez). Lido nos registos de 01/01/2027: em cerca de 180 pedidos houve 2 x 502 (v12 e v20),
 // ambos rápidos (1,5 a 2,3 s) e com "resposta vazia", que só sai de um HTTP 200 com conteúdo vazio: não foi o limite de pedidos.
@@ -16,6 +17,19 @@ function esperaDe(status, headers) {
   const ra = h === null || h === undefined || String(h).trim() === '' ? NaN : Number(h);
   if (Number.isFinite(ra) && ra >= 0) return Math.min(ra * 1000, ESPERA_MAXIMA_MS);
   return status === 429 ? 2000 : 1000;
+}
+
+// v23 (01/01/2027): repetir um 429 que nao vai passar em poucos segundos gasta um pedido ao limite e nao resolve.
+// Lido a 01/01/2027: o Groq recusou com "requests per day (RPD): Limit 100, Used 100 ... try again in 14m24s", e a v21 repetiu.
+// Nao se repete se a mensagem diz que e o limite diario (RPD/TPD, "per day") ou se o Retry-After passa a espera maxima.
+const LIMITE_DIARIO = /\b(?:RPD|TPD)\b|per day|por dia/i;
+function vale_repetir(status, headers, mensagem) {
+  if (status !== 429) return status >= 500;
+  if (LIMITE_DIARIO.test(String(mensagem ?? ''))) return false;
+  const h = headers?.get?.('retry-after');
+  const ra = h === null || h === undefined || String(h).trim() === '' ? NaN : Number(h);
+  if (Number.isFinite(ra) && ra * 1000 > ESPERA_MAXIMA_MS) return false;
+  return true;
 }
 
 const dormirPorOmissao = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -41,7 +55,7 @@ export async function chamarGroq({ fetchFn, key, messages, dormir = dormirPorOmi
     }
     if (!r.ok) {
       diagnostico.push({ tentativa: t, estado: r.status });
-      if (t === 1 && (r.status === 429 || r.status >= 500)) { await dormir(esperaDe(r.status, r.headers)); continue; }
+      if (t === 1 && vale_repetir(r.status, r.headers, j?.error?.message)) { await dormir(esperaDe(r.status, r.headers)); continue; }
       return { erro: limpar(j?.error?.message ?? `groq ${r.status}`), diagnostico };
     }
     const escolha = j?.choices?.[0];

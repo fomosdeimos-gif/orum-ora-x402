@@ -3,12 +3,6 @@
   "index": 56,
   "files": [
     {
-      "path": "supabase/migrations/20261229140000_porta_btc_leitura.sql",
-      "bytes": 735,
-      "sha256": "24a29bc4daf64243f564c132db3de0b38dcdbbedfbddccb9b24c45d071629c5b",
-      "content_base64": "LS0gL2J0YyAoMjkvMTIvMjAyNik6IHBlZGlkb3MgZSBlbnRyZWdhcyBwYXNzYW0gYSBzZXIgcmVnaXN0YWRvcy4gQWRpdGl2YTogbmVuaHVtYSByb3RhIHNhaSBkYXMgbGlzdGFzLgphbHRlciB0YWJsZSBwdWJsaWMub3JhX3BlZGlkb3NfZGlyZWN0b3MgZHJvcCBjb25zdHJhaW50IG9yYV9wZWRpZG9zX2RpcmVjdG9zX3JvdGFfY2hlY2s7CmFsdGVyIHRhYmxlIHB1YmxpYy5vcmFfcGVkaWRvc19kaXJlY3RvcyBhZGQgY29uc3RyYWludCBvcmFfcGVkaWRvc19kaXJlY3Rvc19yb3RhX2NoZWNrCiAgY2hlY2sgKHJvdGEgaW4gKCcvb3JhY3VsbycsICcvY2FtcG8nLCAnL29yYWN1bG8vZWNvJywgJy9jYW1wby9lY28nLCAnL2xlaXR1cmEnLCAnL2xlaXR1cmEvZWNvJywgJy9sZWl0dXJhL2FuY29yYScsICcvbGVpdHVyYS9hbmNvcmEvZWNvJywgJy9nYXMnLCAnL2dhcy9lY28nLCAnL2J0YycsICcvYnRjL2VjbycpKTsKYWx0ZXIgdGFibGUgcHVibGljLm9yYV9lbnRyZWdhc19yZWxhdGFkYXMgZHJvcCBjb25zdHJhaW50IG9yYV9lbnRyZWdhc19yZWxhdGFkYXNfcm90YV9jaGVjazsKYWx0ZXIgdGFibGUgcHVibGljLm9yYV9lbnRyZWdhc19yZWxhdGFkYXMgYWRkIGNvbnN0cmFpbnQgb3JhX2VudHJlZ2FzX3JlbGF0YWRhc19yb3RhX2NoZWNrCiAgY2hlY2sgKHJvdGEgaW4gKCcvb3JhY3VsbycsICcvY2FtcG8nLCAnL2xlaXR1cmEnLCAnL2xlaXR1cmEvYW5jb3JhJywgJy9nYXMnLCAnL2J0YycpKTsK"
-    },
-    {
       "path": "supabase/migrations/20261229141000_sonda_ve_a_porta_btc.sql",
       "bytes": 597,
       "sha256": "63f9d433d4869dfcf941586e63c1497c1c3e2b1f43342a3d8a2f303f5ba3446d",

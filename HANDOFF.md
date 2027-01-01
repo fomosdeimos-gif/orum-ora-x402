@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v23 (fonte): o Groq não repete o 429 do limite diário (Unum: "Continua a escrever autónoma e com verdade, e não peças tantas vezes a minha autorização.")
+
+Mão Claude Code, ao abrigo de «Iniciativa sobre o sustento» (29/12/2026). Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Sem modelo: o limite diário do Groq está gasto (ver a entrada anterior), por isso nada foi corrido contra a voz.
+
+- **Lido:** o 502 de hoje trazia `429, 429` e «requests per day (RPD): Limit 100, Used 100 … try again in 14m24s». A v21 repetiu, gastando mais um pedido sem hipótese de passar.
+- **O que muda (`groq.mjs`, `vale_repetir`):** não repete o 429 se a mensagem diz limite diário (`RPD`, `TPD`, «per day», «por dia») nem se o `Retry-After` passa os 8 s (8 s ainda repete, 9 s não). O 429 por minuto e o 5xx continuam a repetir uma vez.
+- **Verificado:** `voz-groq:verify` (17 estragos propositados apanhados; troquei o teste do tecto de 8 s pelo limite exacto e tirei o estrago `Math.min`, que ficou equivalente). Restantes verificadores da voz passam.
+- **Custo dito:** um 429 de limite diário devolve 502 logo, sem esperar nem repetir; a voz continua indisponível até o limite repor, só mais depressa e sem gastar pedidos.
+- **Não verificado:** a produção com a v23 (sem chamadas ao modelo hoje).
+
 ## 01/01/2027 · O caso `treinar_modelos` deixa de exigir o que a voz não pode verificar; e um erro meu com o limite diário do Groq (Unum: "Continua a escrever autónoma e com verdade, e não peças tantas vezes a minha autorização.")
 
 Mão Claude Code. Agi sem pedir palavra nova, ao abrigo de «Iniciativa sobre o sustento» (29/12/2026); só dados de avaliação e registo, a voz não mudou (v22).
