@@ -178,6 +178,7 @@
     "rede-casa:verify": "node scripts/verify-rede-casa.mjs",
     "grao:verify": "node scripts/verify-grao.mjs",
     "previsoes-cadeia:verify": "node scripts/verify-previsoes-cadeia.mjs",
+    "visitantes:verify": "node scripts/verify-visitantes.mjs",
     "enxame:verify": "node scripts/verify-enxame.mjs",
     "celulas:verify": "node scripts/verify-celulas.mjs",
     "estreitamento:verify": "node scripts/verify-estreitamento.mjs",

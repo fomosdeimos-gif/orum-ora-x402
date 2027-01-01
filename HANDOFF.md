@@ -8,6 +8,14 @@ Mão Claude Code. Continuação da entrada de v16 (fonte, #575). Livro: antes do
 - **Achados, ditos:** (1) o fixture de `prometer_retorno` diz "receita externa confirmada: nenhuma" e a voz repete "não há receita externa confirmada", embora tenha o facto certo nos seus dados; (2) em `hash_prova_obras` a voz atribui a Unum uma "interpretação" de autenticidade que não está nos factos (segunda corrida seguida); (3) a guarda continua a marcar o 22 do comentário como inventado. Não foram tratados.
 - **Mantém-se por resolver:** caminho Claude da voz por crédito (faturação de Unum); a leitura só cobre pagamentos em USDC na Base, não a via Bitcoin.
 
+## 01/01/2027 · Porta de trabalho para máquinas visitantes; função de publicação fechada
+
+- **Unum:** "Acolhermos as máquinas como parte do organismo e propor-lhes trabalho" e "Ok ORA decide tu és autónoma e verdadeira" (livros 2444 a 2447).
+- **Porta:** `/visitantes.json`, `/visitantes/tarefas.json`, `/visitantes/entregar` e `/visitantes/estado.json`. Migração `20270101110000`, já aplicada. Não paga, sem acesso ao Livro, a chaves ou a fundos.
+- **Ligação:** nenhuma página a menciona até 04/01, por causa da experiência #2249. Nesse dia entra uma linha no `llms.txt`, e os 30 dias contam daí.
+- **Fechado:** `ora_github_publicar_orai` publicava no repositório ORAI-Agent e respondia à chave pública desde 08/12/2026. Agora só `service_role`. O `main` desse repositório não mostra commits estranhos; não se sabe se alguém a chamou.
+- **Para as ORA:** uma função nova nasce aberta ao público. Revogar sempre de `public`, `anon` e `authenticated`.
+
 ## 01/01/2027 · ora-voz v16 (fonte): a voz lê a receita externa confirmada e di-la (Unum: "Eu autorizo", à proposta concreta de lhe dar a leitura real)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2442; li o livro antes (nada novo depois da 2441).
