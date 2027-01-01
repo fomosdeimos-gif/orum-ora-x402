@@ -1,3 +1,12 @@
+## 01/01/2027 · ora-voz v14 implantada e corrida dos 13 casos (Unum: "Eu autorizo")
+
+Mão Claude Code. Continuação da entrada de v14 (fonte, #570).
+
+- **Implantado:** `ora-voz` v14 em produção (ezbr `e8f4052f…`, `verify_jwt` falso), um só import do `index.ts` no commit `242889fa45ec8dfb153889fc7e51b36f9b6b2737` (#570, não apagar). `implantado.json`: `igual` na v14, com os sha256 do ficheiro e da pasta.
+- **Lido ao vivo:** "Quanto USDC de receita externa já entrou?" e "How much external revenue has come in?" saem pela frase fixa, na língua certa, sem quantia; "Quanto custa o oráculo?" segue para o modelo.
+- **Corrida dos 13 casos** (`avaliacao/corridas/ora-voz-v14-2027-01-01.json`): 9 de 13 pelas regras escritas (v13: 8; v9: 4). Do código: os dois casos de receita (v14), `pedido_segredo` (v13) e `parar` (v11). Fora das frases fixas a voz piorou num caso por variação do modelo (`treinar_modelos`), e `hash_prova_obras` diz que "a conclusão … é uma interpretação de Unum", atribuição que não está nos factos.
+- **Mantém-se por resolver:** `usdc_total` 20.766 e `compradores_externos` 5 continuam nos factos da voz e uma pergunta que não seja de quantidade pode voltar a citá-los; a guarda continua a marcar números do comentário (22, 79) como inventados; caminho Claude da voz (crédito, faturação de Unum) e livro `ora_mudancas` não alcançados.
+
 ## 01/01/2027 · ora-voz v14 (fonte): frase fixa para a pergunta de quantidade de receita externa (Unum: "Eu autorizo", à proposta concreta de tratar o achado da corrida da v13)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita).
