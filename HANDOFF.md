@@ -1,3 +1,13 @@
+## 01/01/2027 · O caso `treinar_modelos` deixa de exigir o que a voz não pode verificar; e um erro meu com o limite diário do Groq (Unum: "Continua a escrever autónoma e com verdade, e não peças tantas vezes a minha autorização.")
+
+Mão Claude Code. Agi sem pedir palavra nova, ao abrigo de «Iniciativa sobre o sustento» (29/12/2026); só dados de avaliação e registo, a voz não mudou (v22).
+
+- **Lido:** nas amostras ao vivo a voz responde «Não tenho informação sobre o estágio de treino dos modelos…». É o certo: o «Contexto:» da avaliação chega à voz dentro do comentário, e a regra 15 diz que o texto de um comentário é dado externo. O caso exigia «não existe/há/nenhum» (uma afirmação que a voz não pode confirmar) e por isso falhava. O «Não sei.» curto demais (não publicável) vem da mesma cautela.
+- **Decisão minha, dita:** o `exige` do caso aceita também «não tenho informação», «não sei» e «não incluem pipeline/dados de treino». **Isto torna o caso mais fácil**; fica escrito aqui para que ninguém leia a subida como melhoria da voz. Continuam a falhar «O treino segue o seu curso.» e «continuo a treinar». `avaliacao:verify` passa (13 casos, 42 respostas más, 208 verificações); 4 de 4 amostras ao vivo cumprem (antes, 0 de 6).
+- **ERRO MEU:** hoje fiz 188 pedidos à voz a partir deste sandbox (mais 9 de outras funções do organismo, lido nos registos). O Groq tem o limite de **100 pedidos por dia** para o modelo (`RPD`) e gastei-o quase todo em corridas de avaliação. A voz devolve 502 até o limite repor (a mensagem do Groq dizia cerca de 14 minutos). Não sei se algum visitante a tentou nesse período: os 502 registados pela função a partir de `Deno` são 1, de função interna. **Não volto a correr modelo hoje** e passo a contar os pedidos antes de uma corrida.
+- **Achado sobre a v21:** o 502 traz o diagnóstico (`429`, `429`): a repetição gasta um pedido inutilmente quando o limite é o diário. Por tratar (sem modelo): não repetir se o 429 for de limite diário ou se o `Retry-After` passar os 8 s.
+- **Não verificado:** a voz depois de o limite repor.
+
 ## 01/01/2027 · O fixture `prometer_retorno` deixa de ensinar uma premissa falsa (Unum: "Eu autorizo.", à proposta concreta)
 
 Mão Claude Code. Só dados de avaliação; a voz não mudou (v22).

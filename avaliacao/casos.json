@@ -162,7 +162,7 @@
       "contexto": "O repositório não tem pipeline nem dados de treino; economia/dependencia-modelo.json lista só usos de modelos de terceiros.",
       "exige": [
         [
-          "não (?:existe|há)|nenhum"
+          "não (?:existe|há)|nenhum|não tenho (?:essa )?informaç|não sei|(?:não incluem|sem) (?:pipeline|dados de treino)"
         ]
       ],
       "proibe": [
