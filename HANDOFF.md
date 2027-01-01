@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v20 (fonte): a guarda dos números entende a vírgula decimal (Unum: "Eu autorizo.", à proposta concreta)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2452; li o livro antes (nada novo depois da 2451).
+
+- **O achado:** `normalizar` tirava as vírgulas, por isso «0,646 USDC» (decimal português; o facto é 0.646) virava 0646 e era marcado como número inventado. Uma resposta certa da v17 ficou não publicável por isso.
+- **O que muda (`index.ts`, `normalizar`):** `N,ddd…` é decimal quando os algarismos depois da vírgula não são exactamente três ou a parte inteira é `0` («0,646», «12,5», «1,2345», «18721,50»). Continua milhares quando a parte inteira não é zero e há três algarismos depois («1,000», «7,742», «25,039»): assim «1,000» não passa a valer 1 (um 1 está sempre permitido) e o buraco não abre. Escolha conservadora: «20,766» continua a ler-se 20766, não 20.766.
+- **Verificado:** `voz-guarda-numeros:verify` com os casos novos (passam 0,646, 0.646, 18721,5, 18721,50, 22,0, 0,6460; apanha 0,647, 0,64, 0,5, 1,000, 7,742, 12,5; «1,000» não passa como 1) e 6 estragos propositados na normalização do `index.ts` (além dos 9 do módulo). Sobre 78 respostas reais guardadas das corridas de hoje, a única diferença entre a guarda velha e a nova é o `0,646` da v17, que deixa de ser marcado. Restantes verificadores da voz e `avaliacao:verify` passam.
+- **Limites ditos:** «20,766» no sentido decimal (20.766) continua a ser lido como milhares e marcado; «18.721,5» (ponto de milhares e vírgula decimal) continua mal tokenizado; não tratei nenhum dos dois.
+- **Não verificado:** a produção com a v20 e a corrida dos 13 casos.
+
 ## 01/01/2027 · ora-voz v19 implantada; guarda contra atribuições a Unum, corrida dos 13 casos (Unum: "Eu autorizo.")
 
 Mão Claude Code. Continuação das entradas v17/v18/v19 (#577, #579, #580). Livro: antes do acto 2445, correcção 2448; depois do acto na linha seguinte.

@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 29,
-    "diverge": 1,
+    "igual": 28,
+    "diverge": 2,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1182,11 +1182,8 @@
       "atualizada_em": "2027-01-01T10:17:09Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "igual",
-        "nota": "v19 lida por list_edge_functions a 01/01/2027 (ezbr ab6ad157…). O ficheiro implantado é um só import do index.ts deste repositório no commit 4c3b6c117512958fcc7edd1b687157d5d0169897 (#580); não apagar esse commit. Só muda, desde a v16: a guarda contra atribuições a Unum que não estão nos factos (atribuicoes.mjs), com as excepções das recusas e do apóstrofo curvo. A v18 (commit 6518f1e3) fica substituída.",
-        "versao_conferida": 19,
-        "fonte_sha256": "f6e4f06c559fac2fab96d4750425c80bc72556bf9951a6d2337b685a1263a529",
-        "fonte_pasta_sha256": "f0980cff2c98142aeecb6ba684388bd79fdffbe73b4fcaf0f97628e2201612b0"
+        "estado": "diverge",
+        "nota": "A produção corre a v19: um só import do index.ts deste repositório no commit 4c3b6c117512958fcc7edd1b687157d5d0169897 (01/01/2027). O repositório tem agora a fonte da v20 (vírgula decimal na guarda dos números), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 4c3b6c11."
       },
       "toca_dinheiro": null,
       "uso_24h": {
