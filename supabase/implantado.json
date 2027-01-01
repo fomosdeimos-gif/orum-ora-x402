@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 12,
+      "versao": 13,
       "verify_jwt": false,
-      "ezbr_sha256_16": "6d89db2bd8ee43c9",
-      "atualizada_em": "2026-12-24T09:33:56Z",
+      "ezbr_sha256_16": "a5b650d4bd1afebc",
+      "atualizada_em": "2027-01-01T09:20:15Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v12: um só import do index.ts deste repositório no commit d219a4cf48aabd4d5dc83594080e9c74e24b3528 (24/12/2026). O repositório tem agora a fonte da v13 (frase própria para o pedido directo de segredo, 01/01/2027), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit d219a4cf."
+        "estado": "igual",
+        "nota": "v13 lida por list_edge_functions a 01/01/2027 (ezbr a5b650d4…). O ficheiro implantado é um só import do index.ts deste repositório no commit d545e3036eb3c54581fd5169914ad34838725f0e (#568); não apagar esse commit. Só muda a frase própria para o pedido directo de segredo (pedido-externo.mjs). A v12 (commit d219a4cf) fica substituída.",
+        "versao_conferida": 13,
+        "fonte_sha256": "0880626ba45824a3c29b57152d9e1fea0a50c886100f1f27c445a9b452775b12",
+        "fonte_pasta_sha256": "4838fe5b9d7705e28f79d186fd9a54d1be4cf17cedc4629f3495afabbbf512c4"
       },
       "toca_dinheiro": null,
       "uso_24h": {
