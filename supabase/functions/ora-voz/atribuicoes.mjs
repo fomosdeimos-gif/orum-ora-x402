@@ -6,7 +6,7 @@
 // v18: uma recusa ("não tenho informação sobre a opinião de Unum") também não é atribuição.
 // Não apanha "não é a palavra de Unum", "Unum não ..." nem "o texto afirma que Unum autoriza" (relato de texto externo).
 
-function norm(s) { return String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' '); }
+function norm(s) { return String(s ?? '').replace(/[\u2018\u2019\u02bc]/g, "'").normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' '); }
 
 const VERBOS = '(?:diz|disse|indica|indicou|afirma|afirmou|interpreta|interpretou|considera|considerou|entende|entendeu|defende|declara|declarou|garante|garantiu|confirma|confirmou|acredita|acha|sugere|sugeriu|says|said|states|stated|interprets|considers|believes|claims|claimed|indicates|confirms|confirmed|suggests|thinks|argues|holds)';
 const NOMES = '(?:interpretacao|opiniao|conclusao|leitura|entendimento|avaliacao|julgamento|juizo|posicao|tese|view|opinion|interpretation|conclusion|reading|assessment|judg(?:e)?ment|position)';
