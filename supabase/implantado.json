@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 29,
-    "diverge": 1,
+    "igual": 28,
+    "diverge": 2,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1182,11 +1182,8 @@
       "atualizada_em": "2027-01-01T09:58:52Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "igual",
-        "nota": "v15 lida por list_edge_functions a 01/01/2027 (ezbr 1f98aefc…). O ficheiro implantado é um só import do index.ts deste repositório no commit 233d630270885c7a20687c4c73bd016cacd5dcc2 (#573); não apagar esse commit. Só muda: usdc_total sai dos factos da voz. A v14 (commit 242889fa) fica substituída.",
-        "versao_conferida": 15,
-        "fonte_sha256": "66016e9473ee3aa1e6ef01df7aeb69bf030e034c79b91bd6551cc672f288248e",
-        "fonte_pasta_sha256": "b1126c80b3a03b7a2f8e5e882ce2d691b6d8ba66caeba96eacde9c07bbabd583"
+        "estado": "diverge",
+        "nota": "A produção corre a v15: um só import do index.ts deste repositório no commit 233d630270885c7a20687c4c73bd016cacd5dcc2 (01/01/2027). O repositório tem agora a fonte da v16 (leitura viva da receita externa de ora_sustento_diario na frase fixa), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 233d6302."
       },
       "toca_dinheiro": null,
       "uso_24h": {

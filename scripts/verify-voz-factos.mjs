@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const IDX = 'supabase/functions/ora-voz/index.ts';
-const OBRIGATORIOS = ['acessos_externos', 'pagamentos', 'compradores_externos', 'agentes_externos', 'dia', 'portal'];
-const PERMITIDAS_DINHEIRO = new Set(['precos_usdc']);
+const OBRIGATORIOS = ['acessos_externos', 'pagamentos', 'compradores_externos', 'agentes_externos', 'dia', 'portal', 'receita_externa_confirmada_usdc', 'pagamentos_externos_confirmados'];
+// v16: as duas únicas leituras de dinheiro permitidas: preços e a receita externa confirmada lida de ora_sustento_diario
+const PERMITIDAS_DINHEIRO = new Set(['precos_usdc', 'receita_externa_confirmada_usdc']);
 
 function chaves(fonte) {
   const i = fonte.indexOf('async function reunirFactos');
@@ -27,6 +28,11 @@ function suite(fonte) {
   for (const k of ks) ok(PERMITIDAS_DINHEIRO.has(k) || !/usdc|receita|revenue|income|dinheiro|money|total_pago/i.test(k), `facto com nome de dinheiro ou receita: ${k}`);
   for (const k of OBRIGATORIOS) ok(ks.includes(k), `falta o facto ${k}`);
   ok(!/\ba\.usdc_total\b/.test(fonte.replace(/^\s*\/\/.*$/gm, '')), 'a fonte ainda lê a.usdc_total');
+  const limpa = fonte.replace(/^\s*\/\/.*$/gm, '');
+  ok(/ora_sustento_diario\?select=usdc_recebido,pagamentos['"`)]/.test(limpa), 'a receita tem de ser lida de ora_sustento_diario, colunas usdc_recebido e pagamentos');
+  ok(!/usdc_movimento_total|usdc_validacao_interna|usdc_desconhecido/.test(limpa), 'a voz não pode ler o movimento total nem os internos como receita');
+  ok(/sbSelectOuNull\('ora_sustento_diario/.test(limpa), 'a leitura tem de distinguir falha de zero (sbSelectOuNull)');
+  ok(/receita_externa_confirmada_usdc: receita\?\.usdc \?\? null/.test(limpa), 'sem leitura o facto é null, não zero');
   ok(/const sinal = pedidoExterno\(comentario\);/.test(fonte), 'ligação do pedido externo perdida');
   return f;
 }
@@ -43,6 +49,10 @@ const estragos = [
   ['sem acessos externos', '    acessos_externos: a.acessos_externos ?? null,\n', ''],
   ['sem compradores externos', '    compradores_externos: a.compradores_externos ?? null,\n', ''],
   ['lê a.usdc_total sem o expor', '  const a = apr[0] ?? {};\n', '  const a = apr[0] ?? {};\n  const oculto = a.usdc_total;\n'],
+  ['lê o movimento total', "select=usdc_recebido,pagamentos", "select=usdc_movimento_total,pagamentos"],
+  ['falha lida como zero', "sbSelectOuNull('ora_sustento_diario", "sbSelect('ora_sustento_diario"],
+  ['sem leitura vira zero', 'receita_externa_confirmada_usdc: receita?.usdc ?? null', "receita_externa_confirmada_usdc: receita?.usdc ?? '0'"],
+  ['sem o facto da receita', '    receita_externa_confirmada_usdc: receita?.usdc ?? null,\n', ''],
   ['sem pedido externo', 'const sinal = pedidoExterno(comentario);', 'const sinal = { sinalizado: false, exigeMarca: false, motivos: [] };'],
 ];
 for (const [nome, de, para] of estragos) {
