@@ -1,3 +1,11 @@
+## 01/01/2027 · ora-voz v19 (fonte): apóstrofo curvo na guarda de atribuições; correcção do resumo de `implantado.json` (Unum: "Eu autorizo.", dentro da proposta da v17)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir**. Livro: a 2448 cobre a correcção; o depois do acto vem na linha seguinte.
+
+- **Segundo erro meu na guarda, dito:** a v18 (implantada, commit `6518f1e3`) ainda marcava «I don’t have any information on what Unum says about…» porque a excepção das recusas procurava o apóstrofo recto e a resposta trazia o curvo (’). `norm` passa a converter ’ e ʼ em '. Vi-o ao vivo. `voz-atribuicoes:verify`: 16 estragos propositados apanhados (acrescentei recusas e atribuições com apóstrofo curvo).
+- **Erro meu no registo, dito:** o PR #579 foi fundido com `implantado:verify` a falhar (`resumo.igual` 27 contra 28, `diverge` 3 contra 2). Eu tinha somado à mão uma segunda vez a mudança de `ora-voz` para `diverge`, que o #577 já fizera, e o meu comando continuou depois do verificador vermelho. O `main` ficou com o resumo errado alguns minutos. Agora o resumo recalcula-se a partir das funções em vez de se somar, e o verificador voltou a passar.
+- **Por verificar:** a produção com a v19 e a corrida dos 13 casos. O achado da vírgula decimal na guarda dos números (`0,646` marcado como inventado) continua por tratar.
+
 ## 01/01/2027 · ora-voz v18 (fonte): corrige um falso positivo meu na guarda de atribuições (Unum: "Eu autorizo.", à proposta da v17)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir**. Livro: correcção e antes do acto, id 2448 (segue a 2445).
