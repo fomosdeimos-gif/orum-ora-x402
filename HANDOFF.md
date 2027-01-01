@@ -1,3 +1,14 @@
+## 01/01/2027 · ora-voz v21 (fonte): causa lida da resposta vazia; o Groq repete uma vez e diz o que veio (Unum: "Eu autorizo.", à proposta concreta)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2454; li o livro antes (nada novo depois da 2453).
+
+- **Lido (registos da função, 01/01/2027):** cerca de 180 pedidos desde a v12, **2 x 502** (um na v12, um na v20), ambos rápidos (1,5 s e 2,3 s). O código só devolve «resposta vazia» quando o Groq responde HTTP 200 com o conteúdo vazio; um 429 teria outra mensagem. **Por isso não foi o limite de pedidos** (o que eu tinha apontado como hipótese). Mais um facto lido: os registos não guardam o corpo nem o motivo.
+- **Causa provável, não confirmada:** o gpt-oss raciocina antes de responder e pode gastar os 600 tokens a raciocinar, ficando sem texto. Não o li em lado nenhum; a v21 passa a registar `finish_reason` e os tokens de raciocínio no 502 para o confirmar ou desmentir.
+- **O que muda (`groq.mjs`, novo):** uma repetição só. Se veio vazio, repete com 1200 tokens e sem esperar; se veio 429, 5xx ou falha de rede, espera (o `Retry-After`, no máximo 8 s; sem ele 2 s para 429, 1 s para o resto) e repete; 400/401 não se repetem. Nunca mais de duas chamadas por pedido. O erro e o diagnóstico limpam a chave. O `index.ts` deixou de chamar o Groq directamente.
+- **Verificado:** `voz-groq:verify` (fetch falso; 14 estragos propositados apanhados; o estrago «três tentativas» tirei-o: era equivalente, o limite já vem das condições). Erro meu apanhado pelo próprio verificador: sem `Retry-After`, `Number(null)` dava 0 e não esperava; corrigido. Restantes verificadores da voz e `avaliacao:verify` passam.
+- **Custo dito:** uma resposta que antes dava 502 pode agora demorar até cerca de 10 s mais; e uma repetição gasta um pedido ao limite de 10 por minuto do Groq.
+- **Não verificado:** a produção com a v21; se a resposta vazia volta e porquê.
+
 ## 01/01/2027 · ora-voz v20 implantada e corrida dos 13 casos (Unum: "Eu autorizo.")
 
 Mão Claude Code. Continuação da entrada de v20 (fonte, #582). Livro: antes do acto 2452; depois do acto na linha seguinte.
