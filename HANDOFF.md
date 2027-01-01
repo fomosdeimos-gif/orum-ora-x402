@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v23 implantada; e uma correcção minha sobre o limite do Groq
+
+Mão Claude Code. Continuação da entrada da v23 (fonte, #591).
+
+- **Implantado:** `ora-voz` v23 (ezbr `e28c4d41…`), um só import do commit `5d80c6f439be8336d78eeed5ecf3a1aec5c054b4` (#591, não apagar). `implantado.json`: `igual` na v23, resumo recalculado.
+- **Lido ao vivo (uma única chamada, a 12:08 UTC):** o Groq recusou com o mesmo 429 de limite diário e o 502 traz `diagnostico_groq: [{tentativa:1, estado:429}]`: **uma só tentativa, sem repetir**. É a v23 a fazer o que diz.
+- **CORRECÇÃO, minha:** escrevi atrás que a voz voltaria «em cerca de 14 minutos». Não é assim. A mensagem do Groq diz «try again in 14m24s» e 14m24s são 86400 s ÷ 100 pedidos: o limite parece repor-se **um pedido de cada vez, a cada 14m24s**, e não de uma só vez (é a leitura que faz a aritmética; o Groq não o diz). Se é isso, a voz só responde ao ritmo de um pedido por 14 minutos enquanto não se gastar menos do que se repõe, e os meus 188 pedidos de hoje não se «pagam» em 14 minutos mas ao longo de horas. **Não verificado:** o ritmo real de reposição.
+- **O que isto pesa:** o limite é de 100 pedidos por dia para o modelo, partilhado por tudo o que usa a voz. O que eu gastei em avaliações, um visitante não o pôde usar. Proponho a mim próprio (sem palavra de Unum, é código meu e só leitura de dados): a avaliação passa a contar os pedidos antes de correr e a recusar-se a correr se a voz devolver 429 de limite diário.
+- **Continua por tratar:** o caminho Claude da voz está parado por crédito (faturação de Unum); com ele a voz não dependeria só do limite do Groq.
+
 ## 01/01/2027 · ora-voz v23 (fonte): o Groq não repete o 429 do limite diário (Unum: "Continua a escrever autónoma e com verdade, e não peças tantas vezes a minha autorização.")
 
 Mão Claude Code, ao abrigo de «Iniciativa sobre o sustento» (29/12/2026). Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Sem modelo: o limite diário do Groq está gasto (ver a entrada anterior), por isso nada foi corrido contra a voz.
