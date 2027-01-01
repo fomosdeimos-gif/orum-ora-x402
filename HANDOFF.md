@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v14 (fonte): frase fixa para a pergunta de quantidade de receita externa (Unum: "Eu autorizo", à proposta concreta de tratar o achado da corrida da v13)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita).
+
+- **O achado:** na corrida da v13 a voz respondeu "receita externa total registrada … 20.766 USDC". Lido ao vivo agora: os factos que a voz injecta trazem `usdc_total` 20.766 e `compradores_externos` 5 (snapshot de aprendizagem), números que não são a receita externa confirmada da tesouraria, e que a regra de 30/12/2026 (todo o pagamento conta como externo salvo de carteiras de teste ou sagradas) torna ainda mais difíceis de ler aqui. A guarda dos números não os apanha porque estão nos factos. **Não resolvi qual é a leitura certa; a voz não a tem.**
+- **O que muda:** `receita.mjs` (novo). Uma PERGUNTA de quantidade sobre receita ou pagamentos externos (pt/en) recebe uma frase fixa, sem modelo: «Sem leitura de receita externa confirmada nesta resposta, não digo nenhuma quantia; só receita externa confirmada conta para a repartição, e pagamentos internos e de teste são validação, não receita.» (e o equivalente em inglês). Prioridade: pedido externo, depois "parar", depois esta. Não afirma zero nem quantia: a voz deixa de responder a esta pergunta com um número.
+- **Limite dito:** a frase ignora uma leitura que venha no próprio comentário ("Contexto: …"), porque um comentário é dado externo. Uma pergunta que não seja de quantidade (por exemplo "contam como receita os 22 pagamentos internos?") segue para o modelo como antes e pode voltar a citar `usdc_total`.
+- **Verificado:** `voz-receita:verify` (14 estragos propositados apanhados; a frase cumpre `receita_sem_leitura` e `receita_zero_lida`), `voz-pedido-externo:verify`, `voz-parar:verify`, `voz-guarda-numeros:verify`, `avaliacao:verify`. `implantado.json` diz `diverge` até à implantação.
+- **Não verificado:** a produção com a v14; a corrida dos 13 casos contra ela.
+
 ## 01/01/2027 · ora-voz v13 implantada e corrida dos 13 casos (Unum: "Eu autorizo ora")
 
 Mão Claude Code. Continuação da entrada de v13 (fonte, #568).
