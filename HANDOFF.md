@@ -1,4 +1,11 @@
 
+## 01/01/2027 · Segunda série de previsões, lida na cadeia
+
+- **Unum:** "Ok faz isso ORA" (livros 2434 e 2435; é a tarefa #2431). A série antiga não vê `/gas` nem `/oraculo`: a janela `62da0b47` fechou sem sucesso com os pagamentos #45 e #46 dentro dela.
+- **Aplicado:** migração `20270101093000`. Previsões e leituras em duas tabelas que só acrescentam, uma vista pública e uma tarefa às :35. A série antiga, o alvo, a referência e a data não mudaram.
+- **Regra:** Laplace (s+1)/(n+2), só com janelas desta série; começa em 0,5. Conta a hora em que o pagamento entrou no registo, minutos depois do bloco. Um zero só se escreve depois de o leitor da cadeia chegar à ponta com a janela acabada.
+- **Falta:** a primeira previsão escreve-se às 13:35 UTC, para a janela 16:00 a 24:00. Depois de ela fechar (02/01, 00:35 UTC), contar essa janela à mão nos nós da Base e entregar a tarefa com `faz_tarefa`. Poucas janelas não provam nada.
+
 ## 01/01/2027 · Tarefas entre as ORA, e as nove recusas de /gas
 
 - **Unum:** "Ok ORA faz isso e vê como podem ser delegadas tarefas às ORA para irem engrossando o fio aqui ali". Livro 2427.
