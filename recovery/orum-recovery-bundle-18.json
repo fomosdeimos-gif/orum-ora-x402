@@ -3,6 +3,12 @@
   "index": 18,
   "files": [
     {
+      "path": "api/_agente.js",
+      "bytes": 356,
+      "sha256": "f2fb08fbe00ff68cd96f613b1bf10bae84fcd274707ceb0d506cfd86847bb617",
+      "content_base64": "J3VzZSBzdHJpY3QnOwovLyBRdWVtIHBlcmd1bnRhIMOgcyBmb250ZXMgcMO6YmxpY2FzIGRvIEJpdGNvaW4uIFNlbSBpc3RvIG8gTm9kZSBhcHJlc2VudGEtc2Ugc8OzIGNvbW8gIm5vZGUiLCBlIG8gbWVtcG9vbC5lbXp5LmRlIHJlY3VzYS1vIGNvbSA0MjkKLy8gKGxpZG8gYSAyOS8xMi8yMDI2OiAibm9kZSIgNDI5LCBjb20gbm9tZSAyMDApOiBhIHRlcmNlaXJhIGZvbnRlIGV4aXN0aWEgbm8gY8OzZGlnbyBlIG51bmNhIHJlc3BvbmRpYS4KY29uc3QgQUdFTlRFID0gJ09SVU0tbGVpdG9yLWJ0Yy8xICgraHR0cHM6Ly9vcmEteDQwMi1nYXRld2F5LnZlcmNlbC5hcHApJzsKbW9kdWxlLmV4cG9ydHMgPSB7IEFHRU5URSB9Owo="
+    },
+    {
       "path": "api/_auditoria.js",
       "bytes": 5692,
       "sha256": "0c3510cc6406a3b1dce8a36c905bc3a121eb93ac15a38463740f318587abad49",
