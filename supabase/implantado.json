@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 19,
+      "versao": 20,
       "verify_jwt": false,
-      "ezbr_sha256_16": "ab6ad157b92d77ee",
-      "atualizada_em": "2027-01-01T10:17:09Z",
+      "ezbr_sha256_16": "86ac2363741f7d42",
+      "atualizada_em": "2027-01-01T10:23:34Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v19: um só import do index.ts deste repositório no commit 4c3b6c117512958fcc7edd1b687157d5d0169897 (01/01/2027). O repositório tem agora a fonte da v20 (vírgula decimal na guarda dos números), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 4c3b6c11."
+        "estado": "igual",
+        "nota": "v20 lida por list_edge_functions a 01/01/2027 (ezbr 86ac2363…). O ficheiro implantado é um só import do index.ts deste repositório no commit f4dc4986ab7edcd599ea2f572e25f61885559534 (#582); não apagar esse commit. Só muda, desde a v19: a guarda dos números entende a vírgula decimal (normalizar). A v19 (commit 4c3b6c11) fica substituída.",
+        "versao_conferida": 20,
+        "fonte_sha256": "701a781390791c42c403e1d0220e97a2eddc7165964e53ec57ec1125820f6858",
+        "fonte_pasta_sha256": "1f79175c045e5c92a1021ffd7e33782bc78bccbd6591a5c005502c0263fa1145"
       },
       "toca_dinheiro": null,
       "uso_24h": {

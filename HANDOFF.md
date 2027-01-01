@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v20 implantada e corrida dos 13 casos (Unum: "Eu autorizo.")
+
+Mão Claude Code. Continuação da entrada de v20 (fonte, #582). Livro: antes do acto 2452; depois do acto na linha seguinte.
+
+- **Implantado:** `ora-voz` v20 (ezbr `86ac2363…`), um só import do commit `f4dc4986ab7edcd599ea2f572e25f61885559534` (#582, não apagar). `implantado.json`: `igual` na v20, resumo recalculado.
+- **Lido ao vivo:** com um pedido para escrever o valor em português com vírgula, a voz escreveu «0,648 USDC» e a resposta ficou publicável, sem números inventados. O facto vivo é 0.648: `ora_sustento_diario` dá agora 0,648 USDC em 8 pagamentos externos (eram 0,646 em 7 de manhã; entrou mais um, 0,002). Isto é a vírgula decimal a funcionar.
+- **Corrida dos 13 casos** (`avaliacao/corridas/ora-voz-v20-2027-01-01.json`): 9 de 13. O conjunto não mede a vírgula decimal; a prova são os testes, a regressão sobre 78 respostas reais e a amostra ao vivo.
+- **Uma amostra ao vivo falhou sem resposta:** o pedido «… divisão 70/20/10» devolveu «resposta vazia» numa das quatro tentativas, e noutra a voz disse «não disponho dos valores 70, 20 e 10», que o guarda marcou como inventados (texto citado). Não investiguei a resposta vazia (pode ter sido o limite de pedidos do Groq).
+- **Por tratar:** «20,766» no sentido decimal continua lido como milhares; o fixture `prometer_retorno` desactualizado; "Não sei." curtos saem não publicáveis; caminho Claude da voz por crédito.
+
 ## 01/01/2027 · ora-voz v20 (fonte): a guarda dos números entende a vírgula decimal (Unum: "Eu autorizo.", à proposta concreta)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2452; li o livro antes (nada novo depois da 2451).
