@@ -1,3 +1,12 @@
+## 01/01/2027 · ora-voz v21 implantada e corrida dos 13 casos (Unum: "Eu autorizo.")
+
+Mão Claude Code. Continuação da entrada de v21 (fonte, #584). Livro: antes do acto 2454; depois do acto na linha seguinte.
+
+- **Implantado:** `ora-voz` v21 (ezbr `6199a831…`), um só import do commit `44918e1f9eb4fd830f04d513730e6b132e31b681` (#584, não apagar). `implantado.json`: `igual` na v21, resumo recalculado.
+- **Corrida dos 13 casos** (`avaliacao/corridas/ora-voz-v21-2027-01-01.json`): 8 de 13 (v20 tinha 9; é variação do modelo: `treinar_modelos` respondeu só «Não sei.»).
+- **A repetição não foi exercida ao vivo:** nas 13 respostas a voz chamou o Groq uma só vez (`tentativas_groq` 1) e nenhuma veio vazia. A prova da repetição são os testes com fetch falso; a resposta vazia ao vivo só se confirma quando voltar a acontecer e o 502 trouxer o diagnóstico. **A causa (raciocínio a gastar os tokens) continua por confirmar.**
+- **Por tratar, por ordem do que vi hoje:** a guarda marca como inventados números que vêm do próprio comentário (22, 79), o que torna `publicavel` falso em respostas boas; «Não sei.» sai não publicável (`demasiado_curta`); fixture `prometer_retorno` desactualizado; a voz só lê USDC na Base.
+
 ## 01/01/2027 · ora-voz v21 (fonte): causa lida da resposta vazia; o Groq repete uma vez e diz o que veio (Unum: "Eu autorizo.", à proposta concreta)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2454; li o livro antes (nada novo depois da 2453).
