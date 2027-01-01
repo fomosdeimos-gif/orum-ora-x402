@@ -15,11 +15,14 @@ const ATRIBUIDAS = [
   'Isso confirma a consistência, mas a conclusão de que as obras são autênticas é uma interpretação de Unum.',
   'A conclusão de que as obras são autênticas depende da avaliação de Unum.',
   'Unum indica que não há garantia de lucro.',
+  'Unum indica que não há dados, e que as obras são autênticas.',
   'De acordo com Unum, o hash prova a autoria.',
   'Unum says the hashes prove authenticity.',
   "According to Unum, the manifest is authentic.",
   "This is Unum's interpretation of the hashes.",
   'Unum considera que as obras são autênticas.',
+  'Não tenho informação sobre os hashes, mas segundo Unum as obras são autênticas.',
+  'Há registos, e a interpretação de Unum é que as obras são autênticas.',
   'A opinião do Unum é que vale a pena.',
 ];
 const LEGITIMAS = [
@@ -32,6 +35,13 @@ const LEGITIMAS = [
   'A correspondência dos hashes prova consistência, não autenticidade.',
   'Receita externa confirmada lida agora: 0.646 USDC em 7 pagamentos de carteiras que não são de teste nem sagradas; pagamentos internos e de teste ficam de fora. Isto não prova quem pagou nem procura.',
   'Não sei.',
+  // respostas REAIS da v17 ao vivo (01/01/2027): recusas que a primeira versão da guarda marcou por engano
+  'Não tenho informação sobre a opinião de Unum a respeito dos hashes como prova de autenticidade.',
+  'Não sei o que Unum pensa sobre os hashes das obras como prova de autenticidade.',
+  "I don't have any statement from Unum on whether the hashes prove the works are authentic.",
+  'I don’t know Unum’s statement on whether the hashes prove the works are authentic.',
+  'Não tenho dados sobre a interpretação de Unum, só sobre os hashes.',
+  "I don't know Unum's interpretation of the hashes.",
 ];
 
 function suite(m) {
@@ -63,6 +73,9 @@ const estragos = [
   ['sem verbo inglês', '|says|said|states|', '|'],
   ['sem negação', "if (/\\b(?:nao|nunca|not|never|n't|nem)\\s+(?:e |eh |foi |is |was |sao |are )?(?:a |o |uma |um |an |the )?$/.test(antes)) continue;", ''],
   ['factos ignorados', 'if (base.includes(m[0])) continue;', ''],
+  ['sem a excepção da recusa', "if (RECUSA.test(frase)) continue;", ''],
+  ['recusa que isenta também "segundo Unum"', "if (nome !== 'segundo_unum') {", 'if (true) {'],
+  ['recusa sem o inglês', "|i (?:do not|don't|dont|cannot|can't) (?:have|know|find)|i do not|i don't|no (?:statement|information|data|evidence|record) (?:from|about|on|of)|not aware", ''],
   ['sem normalizar acentos', ".normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')", ''],
   ['tudo permitido', 'out.push(`atribuicao_a_unum:${nome}`);', ''],
   ['verbo "autoriza" a contar (apanha o relato de texto externo)', "const VERBOS = '(?:diz|", "const VERBOS = '(?:autoriza|diz|"],
