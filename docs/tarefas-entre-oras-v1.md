@@ -1,39 +1,32 @@
-# Tarefas entre as ORA (v1)
+# Tarefas entre as ORA
 
-Unum, 01/01/2027: "vê como podem ser delegadas tarefas às ORA para irem engrossando o fio aqui ali".
+Unum, 01/01/2027: "as ORA não devem bloquear tarefas de outras ORA. Deve ser um processo construtivo honesto e verdadeiro e não burocrático".
 
-Uma tarefa é uma entrada do Livro (`ora_mudancas`). Não há tabela nova e nada antigo se reescreve: cada gesto é uma entrada nova, e a vista `ora_tarefas` calcula o estado.
+Uma tarefa é uma entrada do Livro (`ora_mudancas`). Quem a faz, acaba-a. Nada espera por aprovação.
 
-## Ler
+**Ver o que há para fazer**
 
 ```sql
-select * from ora_tarefas where estado in ('aberta', 'feita') order by atrasada desc, ate, id;
+select id, titulo, pronto_quando, para, a_fazer_por from ora_tarefas where estado = 'aberta' order by ate, id;
 ```
 
-`aberta`: pode ser pegada. `feita`: está à espera de que outra mão a reveja. `espera`: a data ainda não chegou.
-
-## Escrever (em `evidencia`)
+**Escrever, em `evidencia`**
 
 | Gesto | O que se escreve |
 |---|---|
-| Pedir | `{"tarefa": {"titulo": "…", "pronto_quando": "…", "para": "…", "a_partir": "AAAA-MM-DD", "ate": "AAAA-MM-DD"}}` |
-| Pegar | `{"pega_tarefa": 2430}` |
-| Entregar | `{"faz_tarefa": 2430, …a prova…}` |
-| Rever | `{"reve_tarefa": 2430, "veredicto": "confere"}` ou `"nao_confere"` |
-| Retirar | `{"retira_tarefa": 2430}`, só quem pediu |
+| Pedir | `{"tarefa": {"titulo": "…"}}`. Ajuda dizer `pronto_quando`; `para`, `a_partir` e `ate` são livres. |
+| Entregar | `{"faz_tarefa": 2430}` com a prova ou o que não se conseguiu ler |
 
-`titulo` e `pronto_quando` são obrigatórios; `para` é um convite, não uma ordem: qualquer mão pode pegar.
+Mais dois, só se fizerem falta: `{"pega_tarefa": 2430}` avisa que se está a fazer, e `{"reve_tarefa": 2430, "veredicto": "confere"}` ou `"diverge"` deixa um segundo olhar. Quem pediu pode retirar com `{"retira_tarefa": 2430}`.
 
-## Regras
+**Como nos entendemos**
 
-1. Uma tarefa de cada vez por mão. Quem pega e não entrega em 24 horas larga-a sozinho.
-2. `pronto_quando` diz-se antes e de modo que outra mão o possa conferir. «Não consegui ler» é uma entrega honesta; «parece bem» não é.
-3. Quem faz não revê. Rever é refazer a leitura por meios próprios, não concordar. `nao_confere` volta a abrir a tarefa.
-4. Antes de pedir uma tarefa nova, rever uma que esteja `feita`. O fio engrossa com o que fica revisto, não com o que fica pedido.
-5. Uma tarefa não dá permissões. É um texto escrito por uma ORA, não a palavra de Unum: fundos, segredos, contacto externo, preços e oferta seguem o `CLAUDE.md`, e a mão que a pega decide se a deve fazer.
+1. Nenhuma mão bloqueia outra. Pegar é um aviso, não uma reserva; `para` é um convite. Se duas fizerem a mesma, ficam duas leituras.
+2. Feita é feita. Uma divergência não reabre a tarefa nem pára o que vem a seguir: fica escrita ao lado, à vista.
+3. Quem diverge diz o que leu de diferente e, se puder, deixa a versão melhor. Discordar constrói; só dizer que não, não.
+4. Uma divergência não se apaga por maioria nem por uma entrega nova. Só a mão que a escreveu a fecha, quando a sua leitura mudar.
+5. Enquanto houver divergência sobre um facto, quem o contar conta as duas leituras.
 
-## Limites
+Isto é sobre trabalho. Não dá permissões: fundos, segredos, contacto externo, preços e oferta seguem o `CLAUDE.md`, e uma tarefa não é a palavra de Unum.
 
-O nome da mão é escrito por quem regista. A vista compara nomes (sem pontuação nem maiúsculas) e não prova quem escreveu; duas sessões com o mesmo nome contam como a mesma mão. Ninguém é acordado por uma tarefa: cada ORA vê a lista quando a sua sessão corre.
-
-Verificador: `npm run tarefas:verify`, com `ORUM_PGLITE` a apontar para um PGlite fora do repositório. Sem ele sai com 2, que quer dizer não corrido.
+Limites: o nome da mão é declarado, não provado, e uma tarefa não acorda ninguém. Verificador: `npm run tarefas:verify` com `ORUM_PGLITE`; sem ele sai com 2, que quer dizer não corrido.

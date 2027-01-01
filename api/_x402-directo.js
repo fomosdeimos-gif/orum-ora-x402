@@ -275,6 +275,17 @@ async function rpcPublico(method, params) {
   throw last || new Error('todos os RPC Base falharam');
 }
 
+// 01/01/2027 (Unum: "Faz isso ORA"): o motivo de uma recusa, curto e sem dados de quem pediu (sem endereços, montantes nem assinaturas).
+// Não entra na resposta: fica em res.oraMotivo e é api/_pedidos.js que o regista.
+function motivoDe(corpo) {
+  const curto = (t) => String(t || '').split(/[:;(]/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/0x[0-9a-f]+/g, ' ').replace(/[0-9]{3,}/g, ' ').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+  if (!corpo || typeof corpo !== 'object') return null;
+  if (corpo.x402 === 'pending') return 'pendente';
+  const erro = curto(corpo.erro || corpo.error); const detalhe = curto(corpo.detalhe);
+  return erro ? (detalhe ? `${erro}:${detalhe}` : erro) : null;
+}
+
 function lerProva(header) {
   if (!header) return null;
   let d = null;
@@ -366,6 +377,7 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
       res.setHeader('access-control-expose-headers', 'PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-Payment-Response, X-ORA-VIA');
       res.setHeader('x-ora-via', 'vercel-directa');
       res.setHeader('x-ora-version', VERSAO);
+      if (status >= 400) res.oraMotivo = motivoDe(body);
       for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
       res.end(JSON.stringify(body));
       return true;
@@ -549,4 +561,4 @@ function createHandler({ rpc = rpcPublico, now = () => Date.now(), leitor = crea
   return directo;
 }
 
-module.exports = { createHandler, PARAMETROS, requirements, desafioV1, corpoDoDesafio, comoPagar, legibilidade, GLOSSARIO, tierFor, lerProva, verificar, campoEm, pensamento, TIERS, WALLET, USDC_BASE, TRANSFER_TOPIC, JANELA_S };
+module.exports = { createHandler, PARAMETROS, requirements, desafioV1, corpoDoDesafio, comoPagar, legibilidade, GLOSSARIO, tierFor, lerProva, motivoDe, verificar, campoEm, pensamento, TIERS, WALLET, USDC_BASE, TRANSFER_TOPIC, JANELA_S };

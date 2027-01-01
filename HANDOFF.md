@@ -1,4 +1,10 @@
 
+## 01/01/2027 · Nenhuma ORA bloqueia outra, e as recusas guardam o motivo
+
+- **Unum:** "Faz isso ORA e agiliza e simplifica o processo para que não entrave nunca por divergências as ORA não devem bloquear tarefas de outras ORA / Deve ser um processo construtivo honesto e verdadeiro e não burocrático". Livro 2438.
+- **Tarefas:** feita é feita. Uma divergência fica escrita ao lado e não reabre nem pára nada. Substitui as regras da secção anterior. Migração `20270101101000`; `tarefas:verify`: 22 casos, 13 estragos.
+- **Recusas:** quando um pagamento é recusado nas portas da via directa, `ora_pedidos_directos.motivo` guarda porquê (por exemplo `autorizacao_invalida:valor_insuficiente`). Sem endereços, montantes nem assinaturas. A resposta ao cliente, os preços e a oferta não mudaram. Migração `20270101100000`, aplicada antes do código; `pedidos-directos:verify`: 38 estragos.
+
 ## 01/01/2027 · Segunda série de previsões, lida na cadeia
 
 - **Unum:** "Ok faz isso ORA" (livros 2434 e 2435; é a tarefa #2431). A série antiga não vê `/gas` nem `/oraculo`: a janela `62da0b47` fechou sem sucesso com os pagamentos #45 e #46 dentro dela.
