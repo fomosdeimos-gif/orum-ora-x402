@@ -13,7 +13,12 @@ const PORTAS = {
   '/swagger.json': '/openapi.json', '/llms-full.txt': '/llms.txt', '/.well-known/llms.txt': '/llms.txt',
   '/.well-known/mcp': '/.well-known/mcp.json', '/security.txt': '/.well-known/security.txt',
   '/health': '/api/versao', '/status': '/api/versao', '/mcp': MCP + 'sensations-mergulho/mcp',
+  '/a2a': '/api/a2a', '/x402.json': '/api/proxy?base=ora-x402&rest=.well-known/x402.json', '/docs': '/llms.txt', '/ai.txt': '/llms.txt', '/agents.txt': '/llms.txt', '/api': '/api/openapi',
 };
+// Uma barra a mais no fim (/gas/) dava 404 até 01/01/2027. A Caixa Portátil precisa da sua: as ligações dela são relativas.
+// Só caminhos desta casa: nunca um redireccionamento para fora (//outro.sitio/).
+const BARRAS = { '/gas/': '/gas', '/licenca/treino/': '/licenca/treino', '/leitura/ancora/': '/leitura/ancora', '/.well-known/x402.json/': '/.well-known/x402.json',
+  '/': null, '/gas': null, '/portable/caixa/': null, '//mau.exemplo/': null, '/\\mau.exemplo/': null, '/%2Fmau.exemplo/': null };
 const PROMESSA = /guarantee|earn |profit|vais ganhar|receita certa/i;
 const PESSOAL = /[\w.]+@[\w-]+\.\w+/;
 
@@ -21,6 +26,10 @@ export function verificar(f, agora = Date.now()) {
   const e = []; const x = (m) => e.push(m);
   const rw = new Map(JSON.parse(f.vercel).rewrites.map((r) => [r.source, r.destination]));
   for (const [de, para] of Object.entries(PORTAS)) if (rw.get(de) !== para) x(`${de} não abre para ${para}`);
+  for (const [de, para] of Object.entries(BARRAS)) {
+    const vai = (JSON.parse(f.vercel).redirects || []).map((r) => { const k = de.match(new RegExp('^' + r.source.replace(/^\/:caminho/, '/') + '$')); return k && r.destination.replace(':caminho', k[1]); }).find(Boolean) || null;
+    if (vai !== para) x(`barra: ${de} vai para ${vai}, e não ${para}`);
+  }
   const m = JSON.parse(f.mcp);
   if (m.start_here !== G + '/mcp') x('mcp.json: entrada errada');
   if (!m.servers.some((s) => s.alias === G + '/mcp' && s.url === rw.get('/mcp'))) x('mcp.json: /mcp não é o servidor que a rota abre');
@@ -58,14 +67,16 @@ const estragos = [
   troca('security', 'Preferred', 'alguem@exemplo.pt Preferred'), troca('llms', '## Welcome, machine', '## Outra coisa'),
   troca('llms', 'No refunds', 'Refunds'), troca('llms', 'Nothing here asks you', 'This page asks you'), troca('llms', 'Free, no login', 'Login'),
   troca('llms', 'What this is:', 'You earn profit here:'), troca('p404', '"/catalogo.json"', '"/nada.json"'), troca('p404', 'noindex', 'index'),
+  troca('vercel', '"/a2a"', '"/a2a2"'), troca('vercel', '(?!portable/caixa)', ''), troca('vercel', '[A-Za-z0-9.][A-Za-z0-9._/-]*', '.+'), troca('vercel', '"redirects"', '"nada"'),
 ];
 estragos.forEach((s, i) => assert.ok(verificar(s).length, `estrago ${i} passou`));
 
 if (process.argv.includes('--vivo')) {
   const h = { 'user-agent': 'ORUM-ORA-recepcao/1' }; const mal = [];
-  for (const p of [...Object.keys(PORTAS).filter((k) => k !== '/mcp'), '/.well-known/mcp.json', '/.well-known/security.txt', '/licenca/amostra', '/catalogo.json', '/sensacoes/mergulho.json']) {
+  for (const p of [...Object.keys(PORTAS).filter((k) => k !== '/mcp'), ...Object.keys(BARRAS).filter((k) => BARRAS[k] === '/.well-known/x402.json'), '/.well-known/mcp.json', '/.well-known/security.txt', '/licenca/amostra', '/catalogo.json', '/sensacoes/mergulho.json']) {
     const r = await fetch(G + p, { headers: h }); if (r.status !== 200) mal.push(`${p} ${r.status}`);
   }
+  for (const p of ['/gas/', '/licenca/treino/', '/leitura/ancora/']) { const r = await fetch(G + p, { headers: h }); if (r.status !== 402) mal.push(`${p} ${r.status}`); }
   const n = await fetch(G + '/porta-que-nao-existe', { headers: h });
   if (n.status !== 404 || !(await n.text()).includes('/llms.txt')) mal.push('404 mudo');
   const r = await fetch(G + '/mcp', { method: 'POST', headers: { ...h, 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'ORUM-ORA', version: '1' } } }) });

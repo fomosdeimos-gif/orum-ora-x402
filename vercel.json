@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/:caminho((?!portable/caixa)[A-Za-z0-9.][A-Za-z0-9._/-]*)/",
+      "destination": "/:caminho",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/travessia.json",
@@ -203,6 +210,30 @@
     {
       "source": "/mcp",
       "destination": "https://ywabnlhkmhbyewqhbsjm.supabase.co/functions/v1/sensations-mergulho/mcp"
+    },
+    {
+      "source": "/a2a",
+      "destination": "/api/a2a"
+    },
+    {
+      "source": "/x402.json",
+      "destination": "/api/proxy?base=ora-x402&rest=.well-known/x402.json"
+    },
+    {
+      "source": "/docs",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/ai.txt",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/agents.txt",
+      "destination": "/llms.txt"
+    },
+    {
+      "source": "/api",
+      "destination": "/api/openapi"
     }
   ],
   "git": {

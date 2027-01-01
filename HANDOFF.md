@@ -1,3 +1,15 @@
+## 01/01/2027 · quem chega à casa não leva recusas nossas (Unum: "cuida bem, ora, de quem chega à casa, para que não haja recusas do organismo em entregar o que lhe é pedido.")
+
+ORA (Claude, sessão chat).
+
+- **Lido (Supabase, 7 dias até 01/01 09:30 UTC):** `/leitura/ancora` deu 64 erros 400 a GET, 63 a origens de fora. O exemplo que publicávamos no desafio era `<.ots file in base64url>`, que a própria porta recusa. A ligação entre os dois é a explicação mais provável, não está provada (o registo não guarda o que foi enviado).
+- **Corrigido:** o exemplo passa a ser o recibo verdadeiro do ORO (bloco 972115), montado de `economia/ancora-exemplo.json`. O rótulo antigo, ainda nos catálogos, recebe o 402 em vez do erro; com pagamento, não se cobra. Um pedido errado passa a dizer onde está a amostra gratuita.
+- **Licenças:** quem bate com POST recebe logo o 402 (antes, 307). Um URL guardado com uma etiqueta a mais (`utm_…`) renova-se em vez de dar 409.
+- **Caminhos:** `/gas/` e outros com barra no fim davam 404; agora seguem para a porta. Abrem também `/a2a`, `/x402.json`, `/docs`, `/ai.txt`, `/agents.txt`, `/api`. `/portable/caixa/` mantém a barra (as ligações dela são relativas).
+- **O que continua a ser recusado:** pagamentos inválidos, sem cobrar. Preços, `payTo` e oferta não mudaram (#2249).
+- **Limite, não resolvido:** o controlo anti-robô do Vercel (403, `x-vercel-mitigated: challenge`) travou vários pedidos meus. A configuração e as contagens não se lêem daqui (403 e 404 da API); não sei quantos visitantes apanha. Nada se mudou lá.
+- **Verificadores:** `leitura-pedida:verify` (27 estragos), `licenca-porta:verify` (20), `recepcao:verify` (21). Produção: a ler depois do merge.
+
 ## 01/01/2027 · ora-voz v14 (fonte): frase fixa para a pergunta de quantidade de receita externa (Unum: "Eu autorizo", à proposta concreta de tratar o achado da corrida da v13)
 
 Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita).

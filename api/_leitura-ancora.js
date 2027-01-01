@@ -56,9 +56,12 @@ function lerRecibo(buf) {
   if (!r.fim()) throw new Error('bytes a mais depois do recibo');
   return { digest: digest.toString('hex'), atestacoes };
 }
+const ROTULO = /^<[^<>]*>$/;
 // Tudo o que se sabe sem rede decide-se aqui, antes de cobrar. { pedido } (null: sem recibo) ou { erro, detalhe }.
 function lerPedido(sp) {
-  const ots = sp.get('ots'), hash = sp.get('sha256');
+  // ORA 01/01/2027: até hoje o exemplo publicado era este texto, e os catálogos ainda o guardam. Copiado tal e qual é um pedido sem recibo:
+  // recebe o 402 com um exemplo que funciona, em vez de um erro. Nunca se cobra: com pagamento, cai em ots_em_falta.
+  const ots = ROTULO.test(sp.get('ots')) ? null : sp.get('ots'), hash = sp.get('sha256');
   if (ots === null) return hash === null ? { pedido: null } : { erro: 'ots_em_falta' };
   const b64 = ots.replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
   if (!b64 || !/^[A-Za-z0-9+/]+$/.test(b64) || b64.length > Math.ceil(MAX_RECIBO * 4 / 3) + 4) return { erro: 'ots_invalido', detalhe: `o recibo .ots vai em base64url, até ${MAX_RECIBO} bytes` };
@@ -72,6 +75,18 @@ function lerPedido(sp) {
   if (!blocos.length) return { erro: 'ainda_sem_bloco', detalhe: `o recibo não traz atestação Bitcoin (${pendentes} por completar); completa-o com um cliente OpenTimestamps e volta` };
   if (blocos.length > MAX_BLOCOS) return { erro: 'blocos_a_mais', detalhe: `até ${MAX_BLOCOS} blocos por recibo` };
   return { pedido: { sha256: recibo.digest, recibo_sha256: createHash('sha256').update(bytes).digest('hex'), blocos, pendentes } };
+}
+// O recibo .ots de economia/ancora-exemplo.json, montado a partir dos passos que lá estão (só o caminho até ao bloco, sem as pontas pendentes).
+function reciboDoExemplo(e) {
+  const varint = (n) => { const o = []; do { let c = n & 127; n >>>= 7; if (n) c |= 128; o.push(c); } while (n); return Buffer.from(o); };
+  const partes = [MAGIC, Buffer.from([1, 0x08]), Buffer.from(e.obra.sha256_da_fotografia, 'hex')];
+  for (const p of e.passos) {
+    if (p === 'sha256') { partes.push(Buffer.from([0x08])); continue; }
+    const fim = 'junta_depois' in p, b = Buffer.from(fim ? p.junta_depois : p.junta_antes, 'hex');
+    partes.push(Buffer.from([fim ? 0xf0 : 0xf1]), varint(b.length), b);
+  }
+  const altura = varint(e.bloco.altura);
+  return Buffer.concat([...partes, Buffer.from('000588960d73d71901', 'hex'), varint(altura.length), altura]).toString('base64url');
 }
 const sha256d = (b) => createHash('sha256').update(createHash('sha256').update(b).digest()).digest();
 const inverter = (hex) => Buffer.from(hex, 'hex').reverse().toString('hex');
@@ -114,4 +129,4 @@ function createLeitorAncora({ fetchFn, now = () => Date.now(), fontes = ESPLORA 
   }
   return { ler };
 }
-module.exports = { createLeitorAncora, lerPedido, lerRecibo, FORMATO, NAO_AFIRMA, MAX_RECIBO };
+module.exports = { createLeitorAncora, lerPedido, lerRecibo, reciboDoExemplo, FORMATO, NAO_AFIRMA, MAX_RECIBO };
