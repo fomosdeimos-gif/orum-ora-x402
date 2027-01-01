@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 23,
+      "versao": 24,
       "verify_jwt": false,
-      "ezbr_sha256_16": "e28c4d41a2ffe48d",
-      "atualizada_em": "2027-01-01T12:07:50Z",
+      "ezbr_sha256_16": "244fc242754c1681",
+      "atualizada_em": "2027-01-01T12:57:02Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v23: um só import do index.ts deste repositório no commit 5d80c6f439be8336d78eeed5ecf3a1aec5c054b4 (01/01/2027). O repositório tem agora a fonte da v24 (leitura do Livro, livro.mjs), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit 5d80c6f4."
+        "estado": "igual",
+        "nota": "v24 lida na resposta da implantação a 01/01/2027 (ezbr 244fc242…). O ficheiro implantado é um só import do index.ts deste repositório no commit fda6eea0ac512e079ddf63c5de8e46453d8d4bf7 (#593); não apagar esse commit. Só muda, desde a v23: a leitura do Livro pelo campo livro (livro.mjs). A v23 (commit 5d80c6f4) fica substituída.",
+        "versao_conferida": 24,
+        "fonte_sha256": "9f1d7d08fcaf3f3c2bd707f1e89499bab4e7c47a22ecf430c050cb0f7cd0c90b",
+        "fonte_pasta_sha256": "b204e39e7decf167cf3c8f4817e3c0b189ccf1de66c1d380d648c41e44cfe6db"
       },
       "toca_dinheiro": null,
       "uso_24h": {
