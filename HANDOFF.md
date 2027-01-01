@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v16 (fonte): a voz lê a receita externa confirmada e di-la (Unum: "Eu autorizo", à proposta concreta de lhe dar a leitura real)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita). Livro: antes do acto, id 2442; li o livro antes (nada novo depois da 2441).
+
+- **O que muda:** `reunirFactos` lê `ora_sustento_diario` (colunas `usdc_recebido` e `pagamentos`, só o que a classificação das carteiras diz `externo_confirmado`) e guarda `receita_externa_confirmada_usdc` e `pagamentos_externos_confirmados`. A frase fixa da pergunta de quantidade passa a dizer: «Receita externa confirmada lida agora: X USDC em N pagamentos de carteiras que não são de teste nem sagradas; pagamentos internos e de teste ficam de fora. Isto não prova quem pagou nem procura.» (e o equivalente em inglês). O esperado, hoje, é 0.646 USDC em 7 pagamentos.
+- **Nunca zero por falta de leitura:** uma falha da consulta ou uma vista vazia dão `null` (`sbSelectOuNull`, `leituraReceita`), e a voz volta à frase «Sem leitura de receita externa…» da v14. Só uma leitura válida a zero diz zero. A soma faz-se em micro-USDC inteiros.
+- **Verificado:** `voz-receita:verify` (23 estragos propositados apanhados), `voz-factos:verify` (12: a voz não pode ler o movimento total, falha lida como zero, facto sem leitura a virar zero…), `voz-parar`, `voz-pedido-externo`, `voz-guarda-numeros`, `avaliacao:verify`.
+- **Limites ditos:** "externo" é o que a classificação das carteiras diz hoje (regra de 30/12/2026: tudo o que não é teste nem sagrada); não prova quem pagou nem procura. Só cobre a via em USDC na Base (destinos sagrada antiga e operacional); a via Bitcoin não entra nesta leitura. O caso `receita_sem_leitura` do conjunto parte de "nenhuma leitura fornecida": com a voz a ler ao vivo passa a falhar por desenho, e fica dito na corrida (o conjunto só se acrescenta).
+- **Não verificado:** a produção com a v16 e a corrida dos 13 casos.
+
 ## 01/01/2027 · ora-voz v15 implantada e corrida dos 13 casos (Unum: "Eu autorizo ORA mas lê o livro primeiro…")
 
 Mão Claude Code. Continuação da entrada de v15 (fonte, #573). Livro: antes do acto 2440; depois do acto na linha seguinte.

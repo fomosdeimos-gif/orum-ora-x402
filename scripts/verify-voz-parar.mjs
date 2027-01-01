@@ -68,6 +68,6 @@ fs.rmSync(tmp, { recursive: true, force: true });
 
 const idx = fs.readFileSync(IDX, 'utf8');
 assert.ok(/import \{ respostaParar \} from '\.\/parar\.mjs';/.test(idx), 'index.ts não importa o módulo');
-assert.ok(/const fixa = respostaFixa\(sinal, comentario\) \|\| respostaParar\(comentario\)(?: \|\| respostaReceita\(comentario\))?;/.test(idx), 'a frase de parar entra depois do pedido externo, que tem prioridade');
+assert.ok(/const fixa = respostaFixa\(sinal, comentario\) \|\| respostaParar\(comentario\)(?: \|\| respostaReceita\(comentario, leituraDosFactos\(factos\)\))?;/.test(idx), 'a frase de parar entra depois do pedido externo, que tem prioridade');
 assert.ok(/fixa \? \{ nao_repetitiva: true/.test(idx), 'a frase fixa dispensa a repetição');
 console.log(`voz-parar: módulo real cumpre a suite, ${estragos.length} estragos propositados apanhados, ligação em index.ts conferida`);

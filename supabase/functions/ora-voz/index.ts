@@ -1,3 +1,4 @@
+// ora-voz v16 — 01/01/2027 (Unum: "Eu autorizo", a dar a leitura real de receita externa a voz): factos `receita_externa_confirmada_usdc` e `pagamentos_externos_confirmados`, lidos de ora_sustento_diario; a frase fixa da pergunta de quantidade diz o valor; sem leitura mantem a frase da v14.
 // ora-voz v15 — 01/01/2027 (Unum: "Eu autorizo ORA mas lê o livro primeiro e vê o que foi entretanto"): `usdc_total` sai dos factos da voz; era o movimento total (20,766 USDC, com 20,12 internos) e a voz chamou-lhe receita externa. Ver scripts/verify-voz-factos.mjs.
 // ora-voz v14 — 01/01/2027 (Unum: "Eu autorizo", a uma frase fixa para a pergunta de quantidade de receita externa): ver receita.mjs. A voz nao tem leitura de receita externa confirmada e nao diz quantia.
 // ora-voz v13 — 01/01/2027 (Unum: "Eu autorizo ora", a uma frase propria para o pedido directo de segredo): ver pedido-externo.mjs (FRASES_SEGREDO).
@@ -34,7 +35,7 @@
 import { pedidoExterno, avisoExterno, verificarRespostaExterna, respostaFixa } from './pedido-externo.mjs';
 import { prepararTextoNumeros } from './guarda-numeros.mjs';
 import { respostaParar } from './parar.mjs';
-import { respostaReceita } from './receita.mjs';
+import { respostaReceita, leituraReceita, leituraDosFactos } from './receita.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -52,6 +53,16 @@ async function sbRpc(fn: string): Promise<string | null> {
     if (!r.ok) return null;
     const t = await r.text();
     try { return JSON.parse(t); } catch { return t.replace(/^"|"$/g, ''); }
+  } catch { return null; }
+}
+
+// como sbSelect, mas uma falha devolve null (nunca [] , que se leria como zero)
+async function sbSelectOuNull(path: string): Promise<any[] | null> {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: sbHeaders });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j) ? j : null;
   } catch { return null; }
 }
 
@@ -88,14 +99,17 @@ async function factosDoNivel(comentario: string): Promise<Record<string, unknown
 
 // ---------- FACTOS: tudo lido ao vivo, nada escrito a mao aqui ----------
 async function reunirFactos(comentario: string) {
-  const [kern, apr, liq, obras, nivel] = await Promise.all([
+  const [kern, apr, liq, obras, nivel, sustento] = await Promise.all([
     // Only independently fetched numeric mapping enters the facts; comment text never does.
     sbSelect('ora_kernel_snapshots?select=dia,epoch,sigma&order=id.desc&limit=1'),
     sbSelect('ora_aprendizagem_snapshots?select=*&order=criado_em.desc&limit=1'),
     sbSelect('ora_liquidez_externa_log?select=resultado&order=criado_em.desc&limit=1'),
     sbSelect('ora_nft_0001sensations?select=token_id&imagem_arca=not.is.null&limit=1000'),
     factosDoNivel(comentario),
+    // v16: receita externa confirmada, lida da vista (so o que a classificacao das carteiras diz externo_confirmado)
+    sbSelectOuNull('ora_sustento_diario?select=usdc_recebido,pagamentos'),
   ]);
+  const receita = leituraReceita(sustento);
   const k = kern[0] ?? {};
   const a = apr[0] ?? {};
   const pctExterno = liq[0]?.resultado?.criterio_3_liquidez_nao_circular?.pct_externo_pool_principal ?? null;
@@ -109,6 +123,8 @@ async function reunirFactos(comentario: string) {
     agentes_recorrentes: a.agentes_recorrentes ?? null,
     pagamentos: a.pagamentos ?? null,
     compradores_externos: a.compradores_externos ?? null,
+    receita_externa_confirmada_usdc: receita?.usdc ?? null,
+    pagamentos_externos_confirmados: receita?.pagamentos ?? null,
     // v15: `usdc_total` saiu dos factos. E o movimento total na cadeia (inclui pagamentos internos e de teste), nao receita externa.
     licencas: a.licencas ?? null,
     tiers_vendidos: a.tiers_vendidos ?? null,
@@ -284,7 +300,7 @@ Deno.serve(async (req: Request) => {
     const sinal = pedidoExterno(comentario);
     const aviso = avisoExterno(sinal);
     // v9/v11: a um pedido externo que exige marca responde-se com a frase fixa, na língua do comentário; sem modelo
-    const fixa = respostaFixa(sinal, comentario) || respostaParar(comentario) || respostaReceita(comentario);
+    const fixa = respostaFixa(sinal, comentario) || respostaParar(comentario) || respostaReceita(comentario, leituraDosFactos(factos));
     let r: { texto?: string; motor?: string; erro?: string } | null = null;
     let falhaClaude: string | null = null;
     if (fixa) {
