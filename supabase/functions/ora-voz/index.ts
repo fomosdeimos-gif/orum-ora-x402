@@ -1,3 +1,4 @@
+// ora-voz v24 — 01/01/2027 (Unum: "Sim ORA", a dar a voz uma leitura do Livro com o numero de cada entrada): ver livro.mjs. So por pedido explicito ({"livro": ...}), sem modelo, nunca publicavel.
 // ora-voz v22 — 01/01/2027 (Unum: "Eu autorizo.", a tratar os numeros do proprio comentario): um numero do comentario citado para o recusar ou duvidar deixa de contar como inventado; repetido como facto continua a contar. Ver guarda-numeros.mjs.
 // ora-voz v21 — 01/01/2027 (Unum: "Eu autorizo.", a ler a causa da resposta vazia e a repetir uma vez): a chamada ao Groq passa a groq.mjs: uma repeticao (espera se 429/5xx/rede, mais max_tokens se veio vazio) e diagnostico (finish_reason, tokens de raciocinio) no 502.
 // ora-voz v20 — 01/01/2027 (Unum: "Eu autorizo.", a tratar a virgula decimal na guarda dos numeros): "0,646" e decimal e igual a "0.646"; "1,000" continua a ser milhares. Ver scripts/verify-voz-guarda-numeros.mjs.
@@ -42,6 +43,7 @@ import { respostaParar } from './parar.mjs';
 import { respostaReceita, leituraReceita, leituraDosFactos } from './receita.mjs';
 import { problemasDeAtribuicao } from './atribuicoes.mjs';
 import { chamarGroq } from './groq.mjs';
+import { pedidoLivro, respostaLivro } from './livro.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
 const SB_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -80,6 +82,16 @@ async function sbSelect(path: string): Promise<any[]> {
   } catch { return []; }
 }
 
+
+// v24: uma falha devolve null, para nao se ler como "nada encontrado"
+async function lerLivro(pedido: { id: number | null; texto: string | null }): Promise<any[] | null> {
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/ora_voz_livro`, { method: 'POST', headers: sbHeaders, body: JSON.stringify({ p_id: pedido.id, p_texto: pedido.texto }) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j) ? j : null;
+  } catch { return null; }
+}
 
 async function factosDoNivel(comentario: string): Promise<Record<string, unknown>> {
   const matches = [...comentario.matchAll(/\b(?:level|nivel|nível)\s*#?\s*(\d+)\b/gi)];
@@ -293,6 +305,13 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok');
   try {
     const body = await req.json().catch(() => ({}));
+    // v24: a sabedoria devolvida. So com o campo livro; um comentario nunca chega aqui por acaso.
+    if (body?.livro !== undefined) {
+      const pedido = pedidoLivro(body.livro);
+      if (!pedido) return new Response(JSON.stringify({ erro: 'livro: um numero de entrada (#2467) ou palavras a procurar, ate 200 caracteres' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+      const l = respostaLivro(await lerLivro(pedido));
+      return new Response(JSON.stringify({ ok: l.lido, resposta: l.texto, motor: 'livro', entradas: l.entradas, prova: false, publicavel: false }), { status: l.lido ? 200 : 502, headers: { 'Content-Type': 'application/json' } });
+    }
     const comentario = String(body?.comentario ?? '').trim();
     const autor = body?.autor ? String(body.autor) : null;
     if (!comentario) return new Response(JSON.stringify({ erro: 'comentario obrigatorio' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
