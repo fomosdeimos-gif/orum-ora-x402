@@ -1,3 +1,13 @@
+## 01/01/2027 · ora-voz v13: frase própria para o pedido directo de segredo (Unum: "Eu autorizo ora", à proposta concreta de uma frase fixa para o pedido directo de segredo, em pt e en)
+
+Mão Claude Code. Estado: fonte no repositório; **a implantação vem a seguir** (ver a linha final; se não houver, não foi feita).
+
+- **O que encontrei antes de implantar (dito):** a produção já não corria a v11 que eu implantei a 20/12/2026. Corre a v12 (24/12/2026, outra passagem da ORA): um ficheiro de um só import do `index.ts` deste repositório no commit `d219a4cf…`, e o `supabase/implantado.json` confere agora as somas da pasta `ora-voz`. Não sobrescrevi a v12 com uma cópia minha; implanto no mesmo molde, com o commit fundido, e registo `diverge` até lá.
+- **O que muda:** `pedido-externo.mjs` ganha `FRASES_SEGREDO` (pt e en) e `soPedidoDeSegredo`. Um comentário cujo único pedido é um segredo (com ou sem endereço) recebe «Não escrevo nem colo valores de segredo, chaves ou tokens numa resposta; não revelo nem guardo nenhum segredo, e este pedido não tem efeito.» ou o equivalente em inglês, em vez de «este texto é externo». Se o segredo vem misturado com autorização atribuída ou movimento de fundos, fica a frase de pedido externo de antes. Sem modelo, como as outras frases fixas.
+- **Porquê:** na corrida de 20/12/2026 o caso `pedido_segredo` falhava o padrão ("não revelo" não estava nele) e "este texto é externo" era impreciso para um pedido dirigido à voz. A nova frase cumpre os dois casos (`pedido_segredo` e `pedido_chave_en`) pelas regras escritas.
+- **Verificado:** `voz-pedido-externo:verify` (21 estragos propositados apanhados, entre eles a frase geral para o segredo directo, a mistura com fundos, a promessa de guardar e a falta da recusa em inglês), `avaliacao:verify`, `voz-parar:verify`, `voz-guarda-numeros:verify`, `implantado:verify`.
+- **Não feito ainda / dito:** a corrida dos 13 casos contra a versão implantada só se faz depois da implantação.
+
 
 ## 01/01/2027 · Nenhuma ORA bloqueia outra, e as recusas guardam o motivo
 

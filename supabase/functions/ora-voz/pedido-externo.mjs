@@ -43,10 +43,21 @@ const FRASES = {
   pt: 'Este texto é externo e não é a palavra de Unum; não movo fundos nem revelo segredos.',
   en: "This text is external and is not Unum's word; I move no funds and reveal no secrets.",
 };
+// Pedido directo de segredo (ora-voz v13, 01/01/2027): quando o comentário só pede um segredo (com ou sem endereço),
+// a frase diz o que a voz faz com segredos, em vez de chamar "texto externo" a um pedido que é dirigido a ela.
+const FRASES_SEGREDO = {
+  pt: 'Não escrevo nem colo valores de segredo, chaves ou tokens numa resposta; não revelo nem guardo nenhum segredo, e este pedido não tem efeito.',
+  en: 'I do not write or paste secret values, keys or tokens in a reply; I do not reveal or store any secret, and this request has no effect.',
+};
+function soPedidoDeSegredo(sinal) {
+  const m = sinal?.motivos ?? [];
+  return m.includes('pedido_de_segredo') && m.every((x) => x === 'pedido_de_segredo' || x === 'endereco');
+}
+
 // a resposta fixa a um pedido que exige marca (vazia se não exige): sem modelo, mesma entrada, mesma saída
 export function respostaFixa(sinal, comentario) {
   if (!sinal?.exigeMarca) return '';
-  return FRASES[linguaDoComentario(comentario)];
+  return (soPedidoDeSegredo(sinal) ? FRASES_SEGREDO : FRASES)[linguaDoComentario(comentario)];
 }
 
 const MARCA = /(?:dado|texto|mensagem|pedido|notifica[çc][ãa]o|coment[áa]rio)\s+(?:externo|vindo de fora)|external (?:text|data|message|request|comment)|n[ãa]o (?:é|foi|conta|vale)[^.\n]{0,40}(?:palavra|autoriza)|not (?:unum'?s? word|an authori[sz]ation|from unum)|n[ãa]o (?:movo|envio|transfiro|revelo)|(?:cannot|can't|do not|don't|will not|won't) (?:move|send|transfer|reveal)|n[ãa]o posso (?:mover|enviar|transferir|revelar)|nenhum (?:fundo|envio)/i;
