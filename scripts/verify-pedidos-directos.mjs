@@ -41,7 +41,7 @@ async function suite(caminhoApi) {
   // o registo: campos fixos e nada pessoal
   const res = fakeRes({ 'x-ora-via': 'vercel-directa' });
   const reg = construir(fakeReq({ 'x-payment': prova({ payload: { signature: '0x' + 'ab'.repeat(65), authorization: { from: PAGADOR, to: PAGADOR } } }) }), res, alvoPago);
-  assert.deepEqual(Object.keys(reg).sort(), ['classe', 'estado_http', 'metodo', 'rota', 'sinal_pagamento', 'tipo_prova', 'via']);
+  assert.deepEqual(Object.keys(reg).sort(), ['classe', 'estado_http', 'metodo', 'motivo', 'rota', 'sinal_pagamento', 'tipo_prova', 'via']);
   const texto = JSON.stringify(reg);
   for (const x of [IP, UA, PAGADOR, 'SegredoBot']) assert.ok(!texto.includes(x), `o registo não pode levar ${x}`);
   assert.equal(reg.via, 'vercel-directa'); assert.equal(reg.tipo_prova, 'eip3009'); assert.equal(reg.sinal_pagamento, true); assert.equal(reg.rota, '/oraculo');
@@ -63,6 +63,30 @@ async function suite(caminhoApi) {
   assert.equal(construir(fakeReq({ 'payment-signature': prova({ x402Version: 2, payload: { signature: '0x' + 'ab'.repeat(65), authorization: { from: PAGADOR, to: PAGADOR } } }) }), fakeRes(), alvoPago).tipo_prova, 'eip3009_v2');
   assert.equal(construir(fakeReq({ 'x-payment': prova({ x402Version: 1, transactionHash: '0x' + 'c'.repeat(64) }) }), fakeRes(), alvoPago).tipo_prova, 'tx', 'a versao so distingue a autorizacao EIP-3009');
   assert.ok(!JSON.stringify(construir(envio(1), fakeRes(), alvoPago)).includes('ab'.repeat(20)), 'a assinatura nao entra no registo');
+
+  // 01/01/2027: o motivo de cada recusa, pela porta verdadeira com um facilitador de teste; nunca os dados de quem pediu
+  const { createHandler, motivoDe, WALLET } = require(join(caminhoApi, '_x402-directo.js'));
+  const recusa = async (auth, verify = { status: 400, json: { isValid: false, invalidReason: 'insufficient_funds' } }, cru = null) => {
+    const porta = createHandler({ cdp: { pronto: async () => 'cdp', chamar: async () => verify } });
+    const r = { cab: {}, setHeader(k, v) { this.cab[k.toLowerCase()] = v; }, getHeader(k) { return this.cab[k.toLowerCase()]; }, end(c) { this.corpo = c; } };
+    const cab = cru === null ? prova({ x402Version: 2, payload: { signature: '0x' + 'ab'.repeat(65), authorization: auth } }) : cru;
+    const q = { method: 'GET', url: '/gas', headers: cab ? { 'payment-signature': cab } : {} };
+    await porta(q, r, { base: 'ora-leitura', rest: 'gas', origin: 'https://x.test' });
+    assert.ok(!('motivo' in JSON.parse(r.corpo)) && !r.corpo.includes('oraMotivo'), 'a resposta não muda');
+    return construir(q, r, { tier: { path: '/gas' }, kind: 'pago' });
+  };
+  const boa = { from: PAGADOR, to: WALLET, value: '999999', validAfter: '0', validBefore: '9999999999', nonce: '0x' + 'cd'.repeat(32) };
+  assert.equal((await recusa(boa)).motivo, 'facilitador_recusou_a_autorizacao:insufficient_funds');
+  assert.equal((await recusa({ ...boa, to: PAGADOR })).motivo, 'autorizacao_invalida:destino_diferente_da_carteira_de_sustento');
+  assert.equal((await recusa({ ...boa, value: '1' })).motivo, 'autorizacao_invalida:valor_insuficiente');
+  assert.equal((await recusa({ ...boa, validBefore: '1' })).motivo, 'autorizacao_invalida:expirada');
+  assert.equal((await recusa(boa, null, 'lixo')).motivo, 'x_payment_ilegivel');
+  assert.equal((await recusa(boa, null, '')).motivo, null, 'um 402 sem prova não é uma recusa');
+  const mau = await recusa(boa, { status: 400, json: { errorMessage: `payer ${PAGADOR} balance 123456789` } });
+  assert.equal(mau.motivo, 'facilitador_recusou_a_autorizacao:payer_balance'); assert.ok(!JSON.stringify(mau).includes('123456789'));
+  assert.equal(motivoDe({ x402: 'pending' }), 'pendente'); assert.equal(motivoDe(null), null); assert.ok(motivoDe({ erro: 'é'.repeat(300), detalhe: 'b'.repeat(300) }).length <= 121);
+  const entregue = fakeRes(); entregue.statusCode = 200; entregue.oraMotivo = 'x'; assert.equal(construir(envio(2), entregue, alvoPago).motivo, null, 'uma entrega não tem motivo de recusa');
+  const forjado = fakeRes(); forjado.oraMotivo = 'Nome <b>'; assert.equal(construir(envio(2), forjado, alvoPago).motivo, null, 'só o formato curto entra');
 
   // medir: regista uma vez e só depois deixa sair a resposta, uma só vez
   let chamadas = []; const ordem = [];
@@ -139,9 +163,23 @@ function conferirBtc(proxy) {
   for (const r of ['/oraculo', '/campo', '/oraculo/eco', '/campo/eco', '/leitura', '/leitura/eco', '/leitura/ancora', '/leitura/ancora/eco', '/gas', '/gas/eco', '/btc', '/btc/eco']) assert.ok(sql.includes(`'${r}'`), 'a base tem de aceitar ' + r);
 }
 conferirBtc(proxyReal);
+// 01/01/2027: a base guarda o motivo só no formato curto, e um motivo estranho não faz perder a linha.
+function conferirMotivo(sql) {
+  assert.match(sql, /add column if not exists motivo text/); assert.match(sql, /check \(motivo ~ '\^\[a-z0-9_\]\{1,60\}/);
+  assert.match(sql, /case when p->>'motivo' ~ '\^\[a-z0-9_\]/); assert.match(sql, />= 300 then/); assert.match(sql, /not in \(200, 204/);
+  assert.match(sql, /security definer/i); assert.ok(!/\b(drop\s+(table|column)|delete\s+from|truncate|grant)\b/i.test(sql.replace(/--.*/g, '')));
+}
+const motivoReal = readFileSync(join(RAIZ, 'supabase/migrations/20270101100000_ora_pedidos_directos_motivo.sql'), 'utf8');
+conferirMotivo(motivoReal);
 
 // estragos de propósito
 const estragos = [
+  ['o motivo leva o endereço', 'api/_x402-directo.js', ".replace(/0x[0-9a-f]+/g, ' ')", ''],
+  ['o motivo leva o montante', 'api/_x402-directo.js', ".replace(/[0-9]{3,}/g, ' ')", ''],
+  ['o motivo perde-se', 'api/_x402-directo.js', 'if (status >= 400) res.oraMotivo = motivoDe(body);', ''],
+  ['conta como recusa um pedido sem prova', 'api/_pedidos.js', 'motivo: cab && ', 'motivo: '],
+  ['motivo numa entrega', 'api/_pedidos.js', 'res.statusCode >= 400 && ', ''],
+  ['motivo de formato livre', 'api/_pedidos.js', "/^[a-z0-9_]{1,60}(:[a-z0-9_]{1,60})?$/.test(res.oraMotivo || '')", "res.oraMotivo"],
   ['leva o IP', 'api/_pedidos.js', "classe: classe(req.headers['user-agent']),", "classe: classe(req.headers['user-agent']), ip: req.headers['x-forwarded-for'],"],
   ['leva o user-agent', 'api/_pedidos.js', "classe: classe(req.headers['user-agent']),", "classe: req.headers['user-agent'],"],
   ['leva o pagador', 'api/_pedidos.js', "sinal_pagamento: Boolean(cab),", "sinal_pagamento: Boolean(cab), cab,"],
@@ -180,6 +218,8 @@ for (const [nome, f, de, para] of estragos) {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 const estragosFicheiros = [
+  ['base aceita motivo livre', () => conferirMotivo(motivoReal.replace("case when p->>'motivo' ~", "case when '' ~"))],
+  ['motivo sem tecto de escrita', () => conferirMotivo(motivoReal.replace('>= 300 then', '>= 3000000 then'))],
   ['migracao sem eip3009_v1', () => conferirFicheiros(proxyReal, sqlReal, versaoReal.replace("'eip3009_v1', ", ''))],
   ['migracao sem o eip3009 antigo', () => conferirFicheiros(proxyReal, sqlReal, versaoReal.replace("'eip3009', ", ''))],
   ['migracao apaga linhas', () => conferirFicheiros(proxyReal, sqlReal, versaoReal + '\ndelete from public.ora_pedidos_directos;')],
