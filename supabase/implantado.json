@@ -22,8 +22,8 @@
     "total": 100,
     "com_copia_no_repositorio": 30,
     "sem_copia_no_repositorio": 70,
-    "igual": 28,
-    "diverge": 2,
+    "igual": 29,
+    "diverge": 1,
     "nao_comparado": 0,
     "sem_copia": 70,
     "dividas_que_tocam_dinheiro": []
@@ -1176,14 +1176,17 @@
     },
     {
       "slug": "ora-voz",
-      "versao": 24,
+      "versao": 25,
       "verify_jwt": false,
-      "ezbr_sha256_16": "244fc242754c1681",
-      "atualizada_em": "2027-01-01T12:57:02Z",
+      "ezbr_sha256_16": "9e8deeeb30fdc93f",
+      "atualizada_em": "2027-01-01T14:49:34Z",
       "repo": true,
       "reconciliacao": {
-        "estado": "diverge",
-        "nota": "A produção corre a v24: um só import do index.ts deste repositório no commit fda6eea0ac512e079ddf63c5de8e46453d8d4bf7 (01/01/2027). O repositório tem agora a fonte da v25 (a Voz diz que entrada posterior substitui ou corrige), ainda não implantada. Quando o import passar ao commit novo, reconciliar outra vez. Não apagar o commit fda6eea0."
+        "estado": "igual",
+        "nota": "v25 lida na resposta da implantação a 01/01/2027 (ezbr 9e8deeeb…). O ficheiro implantado é um só import do index.ts deste repositório no commit 8884dcae5ea269054b0576de73e35374bc513204 (#595); não apagar esse commit. Só muda, desde a v24: a leitura do Livro diz que entrada posterior substitui ou corrige. A v24 (commit fda6eea0) fica substituída.",
+        "versao_conferida": 25,
+        "fonte_sha256": "817da816a9244c9e0bbe28f61c24b9a92dc22aa76b6907d8d0ae9d0bcd718855",
+        "fonte_pasta_sha256": "3d7568183af8af17c742d23b6644fd3431e21730174f8fccbcbdf1b5d2ed59fc"
       },
       "toca_dinheiro": null,
       "uso_24h": {

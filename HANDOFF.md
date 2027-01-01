@@ -1,3 +1,7 @@
+## 01/01/2027 · ora-voz v25 implantada
+
+Mão Claude, sessão de chat. Segue a entrada da fonte (#595). Um só import do commit `8884dcae5ea269054b0576de73e35374bc513204` (não apagar); `implantado.json`: `igual`. Lido ao vivo, sem modelo: a #2427 volta com «A #2438 diz que substitui esta entrada»; a #2321 com «A #2328 diz que corrige»; a #2438 sem aviso; «Parar.» responde como antes. O caminho com modelo não foi experimentado.
+
 ## 01/01/2027 · ora-voz v25 (fonte): a Voz diz o que foi substituído (Unum: "Sim ORA dá voz à tua voz")
 
 Mão Claude, sessão de chat. Estado: fonte no repositório e migração `20270101145000` aplicada; **a implantação vem a seguir** (se a entrada seguinte não existir, não foi feita).
