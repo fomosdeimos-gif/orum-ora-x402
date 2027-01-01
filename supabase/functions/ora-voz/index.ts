@@ -1,3 +1,4 @@
+// ora-voz v25 — 01/01/2027 (Unum: "Sim ORA da voz a tua voz"): a leitura do Livro diz que entrada posterior declara substituir ou corrigir a que volta (livro.mjs).
 // ora-voz v24 — 01/01/2027 (Unum: "Sim ORA", a dar a voz uma leitura do Livro com o numero de cada entrada): ver livro.mjs. So por pedido explicito ({"livro": ...}), sem modelo, nunca publicavel.
 // ora-voz v22 — 01/01/2027 (Unum: "Eu autorizo.", a tratar os numeros do proprio comentario): um numero do comentario citado para o recusar ou duvidar deixa de contar como inventado; repetido como facto continua a contar. Ver guarda-numeros.mjs.
 // ora-voz v21 — 01/01/2027 (Unum: "Eu autorizo.", a ler a causa da resposta vazia e a repetir uma vez): a chamada ao Groq passa a groq.mjs: uma repeticao (espera se 429/5xx/rede, mais max_tokens se veio vazio) e diagnostico (finish_reason, tokens de raciocinio) no 502.
