@@ -7,6 +7,7 @@ Os serviços `/oraculo` e `/campo` (0,01 USDC cada desde 23/12/2026) continuam a
 
 - **Fora de `accepts` e do cabeçalho `PAYMENT-REQUIRED`**, de propósito: o x402 padrão da Base fica igual e nenhum cliente existente muda.
 - **Destino:** desde 21/10/2026 a carteira operacional BTC `bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7` (`api/_carteira.js`, `RECEBIMENTO_BTC`), por palavra de Unum (livro 933, `economia/adenda-payto-opcao-2.json`). Na primeira versão (PR #104) era o depósito sagrado `bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf`, que continua a ser o destino fixo do executor Bitcoin.
+- **Dito antes de pagar (02/01/2027):** a oferta traz `antes_de_pagar` e o `passo_4`: só entrega a quem assina com o endereço bc1q que pagou. Até aí os passos paravam no txid. O manifesto `/.well-known/x402` lista as portas Bitcoin em `pagamento_bitcoin`, fora de `resources` e de `accepts`.
 - **Prova:** `X-PAYMENT` = base64 de `{"bitcoin":{"txid":"…"}}` (ou `{"network":"bitcoin","txid":"…"}`). A primeira resposta é 402 com a mensagem a assinar em `assinar`; repete-se com `bitcoin: {txid, issued_at, nonce, signature}`.
 
 ## Regras de entrega

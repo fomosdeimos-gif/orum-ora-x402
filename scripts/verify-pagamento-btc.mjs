@@ -74,6 +74,10 @@ async function suite(dir) {
   assert.equal(of.sats_anunciados, 1000, 'oraculo: preco fixo em sats'); assert.equal(of.confirmacoes_para_entrega, 1);
   assert.equal(of.preco.tipo, 'fixo_em_sats'); assert.equal(of.preco.fixado_em, '2026-11-02'); assert.ok(of.preco.usd_por_btc_de_referencia > 0);
   assert.ok(!('cotacao' in of) && !JSON.stringify(of).includes('margem') && !JSON.stringify(of).includes('tolerancia'), 'sem cotacao, margem nem tolerancia na oferta');
+  // 02/01/2027: a assinatura que a entrega exige diz-se antes de pagar.
+  assert.match(of.antes_de_pagar, /bc1q.*assinar.*corretora/); assert.match(of.passos.passo_3, /"assinar"/); assert.match(of.passos.passo_4, /BIP-322.*bc1q.*sozinho n.o entrega/);
+  assert.deepEqual(Object.keys(JSON.parse(Buffer.from(of.passos.exemplo_final.slice('X-PAYMENT: '.length), 'base64').toString()).bitcoin), ['txid', 'issued_at', 'nonce', 'signature']);
+  assert.match(of.preco.comparacao, /nao uma paridade.*USDC na Base/);
   assert.ok(of.uri.startsWith('bitcoin:' + ENDERECO + '?amount=0.00001'));
   assert.equal((await chama(h, 'ora-x402')).body.pagamento_alternativo_bitcoin.sats_anunciados, 1000, 'campo: preco fixo em sats');
   assert.equal(w.pedidos.length, 0, 'anunciar a oferta nao faz pedidos de rede');
@@ -214,6 +218,8 @@ for (const frase of ['entrega imediata do serviço', 'pagamento instantaneo', 'g
 
 // 2) estragos propositados: cada um tem de fazer a suite falhar
 const ESTRAGOS = [
+  ['_pagamento-btc.js', "passo_4: 'Assina", "passo_9: 'Assina", 'calar a assinatura nos passos'],
+  ['_pagamento-btc.js', "antes_de_pagar: '", "nota_solta: '", 'so dizer depois de pagar que a carteira tem de assinar'],
   ['_pagamento-btc.js', 'const CONF_ENTREGA = 1;', 'const CONF_ENTREGA = 0;', 'entregar sem confirmacoes'],
   ['_pagamento-btc.js', 'if (!a.confirmada || confirmacoes < CONF_ENTREGA)', 'if (false)', 'ignorar a confirmacao'],
   ['_pagamento-btc.js', 'y.chave === x.chave', 'true', 'ignorar a discrepancia entre fontes'],

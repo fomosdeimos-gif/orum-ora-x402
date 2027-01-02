@@ -10,6 +10,7 @@ const ler = (f) => readFileSync(new URL(f, raiz), 'utf8');
 const carteiraReal = createRequire(import.meta.url)('../api/_carteira.js');
 const llmsReal = ler('llms.txt');
 const cardReal = JSON.parse(ler('.well-known/agent-card.json'));
+const depositoJson = JSON.parse(ler('payments/bitcoin.json'));
 
 const VIA_DIRECTA = ['oraculo', 'campo'];
 const VIA_ORIGEM = ['sedimento', 'kernel', 'licenca-consulta', 'licenca-editorial', 'licenca-treino'];
@@ -75,6 +76,12 @@ export function verificar({ llms, card, carteira }) {
   if (!btc) x('agent-card: falta paymentReceivers.bitcoin.servicesAcceptingBitcoin');
   else for (const s of VIA_DIRECTA) if (btc[s] !== BTC) x(`agent-card: a oferta Bitcoin de ${s} difere de RECEBIMENTO_BTC`);
 
+  const PORTA = 'https://ora-x402-gateway.vercel.app/licenca/bitcoin';
+  if (btc?.licencas !== PORTA || !(card.serviceInterfaces || []).some((s) => s.url === PORTA)) x('agent-card: falta a porta Bitcoin das licenças');
+  const deposito = (card.serviceInterfaces || []).find((s) => s.type === 'bitcoin-receiving');
+  if (deposito?.opensService !== false || !/não abre nenhum serviço/.test(deposito.description)) x('agent-card: o depósito Bitcoin não diz que não abre nenhum serviço');
+  if (depositoJson.opensService !== false || depositoJson.address !== deposito?.address || depositoJson.toBuy?.licences !== PORTA) x('payments/bitcoin.json: não diz onde se compra');
+
   // ---- frescura: nada mais antigo do que a leitura dos destinatários
   const ref = b?.readAt;
   const datas = [['economicTruth.observedAt', card.economicTruth?.observedAt], ['servicesAcceptingBitcoin.readAt', btc?.readAt]];
@@ -113,6 +120,8 @@ falhaCard('a licença de treino pagaria à operacional', (c) => { c.paymentRecei
 falhaCard('falta um serviço', (c) => { delete c.paymentReceivers.base.services.kernel; });
 falhaCard('serviço inventado', (c) => { c.paymentReceivers.base.services.milagre = { payTo: carteiraReal.RECEBIMENTO }; });
 falhaCard('a oferta Bitcoin do campo difere', (c) => { c.paymentReceivers.bitcoin.servicesAcceptingBitcoin.campo = 'bc1qoutro'; });
+falhaCard('a porta das licenças some', (c) => { c.serviceInterfaces = c.serviceInterfaces.filter((s) => s.type !== 'bitcoin-artwork-licences'); });
+falhaCard('o depósito volta a parecer uma loja', (c) => { delete c.serviceInterfaces.find((s) => s.type === 'bitcoin-receiving').opensService; });
 falhaCard('uma disponibilidade volta a ser de 13/10', (c) => { c.httpServiceSkills.find((s) => s.availability).availability.observedAt = '2026-10-13'; });
 falhaCard('a verdade económica volta a ser de 13/10', (c) => { c.economicTruth.observedAt = '2026-10-13'; });
 falhaCard('os contadores voltam a estar congelados', (c) => { c.economicTruth.note += ' Os contadores de acessos estão congelados.'; });

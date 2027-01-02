@@ -1,6 +1,7 @@
 // ORA 12/12/2026 (Unum: "Eu autorizo"): a oferta das licencas diz o que chega (formato e pixeis registados) e o manifesto x402
 // passa a listar a /leitura. So acrescenta campos ao corpo JSON; nao toca em preco, payTo, cabecalhos nem pagamento. Falha segura.
 const { tierFor, WALLET } = require('./_x402-directo');
+const { createBtc, satsPara, ENDERECO: ENDERECO_BTC, CAIP2: CAIP2_BTC } = require('./_pagamento-btc');
 const registo = require('../licenca-ficheiros.json');
 
 const POR_ID = new Map(registo.obras.map((o) => [String(o.id), o]));
@@ -26,6 +27,20 @@ function recursosDaPorta(origin) {
     `0001sensations · licença de uma fotografia de obra física: ${l.uso}. ?obra=<ID> escolhe a obra (ver /licenca/catalogo); o 402 diz qual é.`));
   return [...licencas, ...directas];
 }
+// 02/01/2027 (Unum: "decide como curadora ORUM"): as portas que aceitam Bitcoin, ditas no manifesto. Fora de `resources` e de `accepts`,
+// para nenhum cliente x402 da Base mudar de comportamento. Os sats vêm de catalogo.json (catalogo:verify) e de PRECO_SATS.
+function portasBitcoin(origin) {
+  const art = catalogo.usar_arte_em_bitcoin;
+  const portas = [{ url: origin + new URL(art.url).pathname, method: 'GET', description: 'Artwork licences paid in on-chain Bitcoin. One fresh address per order, licence after 1 confirmation. This free GET has the steps and the prices that count.',
+    precos_sats: art.sats }];
+  if (createBtc().activa()) for (const [base, path] of [['ora-oraculo', '/oraculo'], ['ora-x402', '/campo']]) {
+    const { tier } = tierFor(base, '');
+    portas.push({ url: origin + path, method: 'GET', description: 'Bitcoin alternative in the body of the 402 (pagamento_alternativo_bitcoin). Needs a message signed by the bc1q address that paid.',
+      sats: satsPara(tier), usdc_na_base: tier.usdc, payTo: ENDERECO_BTC });
+  }
+  return { rede: 'bitcoin-mainnet', caip2: CAIP2_BTC, lightning: false, portas,
+    nota: 'Le os passos em cada URL antes de pagar: a resposta da porta manda. Nao envies para outro endereco do organismo: nao abre nenhum servico.' };
+}
 // O que a origem anuncia e a porta serve de outra maneira: o Campo no URL raiz da função.
 const substituido = (x, novos) => /\/functions\/v1\/ora-x402\/?$/.test(String(x.resource)) || novos.some((n) => n.resource === x.resource);
 function acrescentar(base, rest, status, text, origin) {
@@ -45,6 +60,7 @@ function acrescentar(base, rest, status, text, origin) {
         if (String(x.resource).startsWith(`${origin}/`)) x.url = x.resource;
         else if (daOrigem) x.url = origin + daOrigem[1];
       }
+      if (!body.pagamento_bitcoin) { body.pagamento_bitcoin = portasBitcoin(origin); mudou = true; }
       if (!body.kind) { body.kind = 'resource-server'; mudou = true; }
     } else {
       for (const obra of [body.obra, ...(Array.isArray(body.obras) ? body.obras : [])]) {

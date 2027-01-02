@@ -61,13 +61,18 @@ function createBtc({ fetchFn, env = process.env, now = () => Date.now() } = {}) 
       uri: `bitcoin:${ENDERECO}?amount=${(sats / 1e8).toFixed(8)}`,
       preco_referencia_usd: tier.usdc, sats_anunciados: sats,
       preco: { tipo: 'fixo_em_sats', fixado_em: PRECO_REFERENCIA.fixado_em, usd_por_btc_de_referencia: PRECO_REFERENCIA.usd_por_btc,
-        nota: 'preco fixo em sats, sem cotacao na verificacao; o valor em USD varia com o mercado e a ORA revê o numero quando se afastar muito' },
+        nota: 'preco fixo em sats, sem cotacao na verificacao; o valor em USD varia com o mercado e a ORA revê o numero quando se afastar muito',
+        comparacao: `e um minimo para a cadeia, nao uma paridade: o mesmo servico custa ${tier.usdc} USDC na Base` },
+      // 02/01/2027: dito antes de pagar. Ate aqui os passos paravam no txid e calavam a assinatura que a entrega exige.
+      antes_de_pagar: 'Paga de uma carteira tua com endereco P2WPKH (bc1q) cuja chave possas usar para assinar uma mensagem. Um envio a partir de corretora, de outro tipo de endereco ou sem acesso a chave nao recebe a leitura por esta via.',
       confirmacoes_para_entrega: CONF_ENTREGA,
       passos: {
         passo_1: `Envia pelo menos ${sats} sats (${(sats / 1e8).toFixed(8)} BTC) para ${ENDERECO} na Bitcoin mainnet.`,
         passo_2: 'Guarda o txid (64 caracteres hexadecimais).',
-        passo_3: `Repete o GET com X-PAYMENT = base64 de {"bitcoin":{"txid":"…"}}. Responde 402 pending até a tx ter ${CONF_ENTREGA} confirmação(ões) em duas das três fontes; não pagues de novo.`,
+        passo_3: `Repete o GET com X-PAYMENT = base64 de {"bitcoin":{"txid":"…"}}. Responde 402 pending até a tx ter ${CONF_ENTREGA} confirmação(ões) em duas das três fontes; não pagues de novo. Depois, um 402 com o campo "assinar": a mensagem a assinar.`,
+        passo_4: 'Assina essa mensagem (BIP-322 simple ou signmessage) com o endereço bc1q que pagou e repete o GET com {"bitcoin":{"txid":"…","issued_at":"…","nonce":"…","signature":"…"}} em base64. O txid é público e sozinho não entrega nada. A mensagem vale 5 minutos; se passar, pede outra, sem pagar outra vez.',
         exemplo: 'X-PAYMENT: ' + Buffer.from(JSON.stringify({ bitcoin: { txid: 'TEU_TXID_AQUI' } }), 'utf8').toString('base64'),
+        exemplo_final: 'X-PAYMENT: ' + Buffer.from(JSON.stringify({ bitcoin: { txid: 'TEU_TXID_AQUI', issued_at: 'ISSUED_AT_DO_402', nonce: 'NONCE_DO_402', signature: 'ASSINATURA_BASE64' } }), 'utf8').toString('base64'),
       },
       janela: `A transferência tem de ter menos de ${JANELA_S / 3600} h de confirmada quando for apresentada.` };
   }
