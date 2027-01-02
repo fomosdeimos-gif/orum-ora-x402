@@ -33,6 +33,21 @@ assert.equal(comOrigem.kind, 'resource-server');
 assert.ok(comOrigem.resources.every((r) => r.url.startsWith(orig + '/')), 'todos os recursos têm url deste domínio');
 assert.equal(comOrigem.resources.find((r) => r.resource === S + '/kernel').url, orig + '/kernel');
 assert.ok(JSON.parse((await import('node:fs')).readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites.some((r) => r.source === '/.well-known/x402' && r.destination === '/api/proxy?base=ora-x402&rest=.well-known/x402.json'));
+// 02/01/2027: as portas Bitcoin estão no manifesto, fora dos recursos x402, e os valores são os que se cobram.
+const { PRECO_SATS } = (await import('../api/_pagamento-btc.js')).default, carteira = (await import('../api/_carteira.js')).default;
+const catBtc = JSON.parse(readFileSync(new URL('../catalogo.json', import.meta.url))).usar_arte_em_bitcoin;
+const conferirBtc = (m) => { const p = m.pagamento_bitcoin, [lic, ...dir] = p.portas;
+  assert.equal(p.rede, 'bitcoin-mainnet'); assert.equal(p.lightning, false); assert.match(p.nota, /nao abre nenhum servico/);
+  assert.equal(lic.url, orig + '/licenca/bitcoin'); assert.deepEqual(lic.precos_sats, catBtc.sats); assert.ok(!lic.payTo, 'a licença tem uma morada por pedido');
+  assert.deepEqual(dir.map((d) => [d.url, d.sats, d.payTo]), [['/oraculo', PRECO_SATS.oraculo], ['/campo', PRECO_SATS.campo]].map(([u, s]) => [orig + u, s, carteira.RECEBIMENTO_BTC]));
+  assert.ok(dir.every((d) => /signed by the bc1q/.test(d.description)));
+  assert.ok(!JSON.stringify(m.resources).includes('bc1q'), 'os recursos x402 da Base não mudam'); };
+conferirBtc(man); conferirBtc(comOrigem);
+for (const mexe of [(m) => { delete m.pagamento_bitcoin; }, (m) => { m.pagamento_bitcoin.portas[1].payTo = carteira.SAGRADA_BTC; }, (m) => { m.pagamento_bitcoin.portas[0].precos_sats.consulta = 1; },
+  (m) => { m.pagamento_bitcoin.portas[2].sats = 1; }, (m) => { m.pagamento_bitcoin.portas.shift(); }, (m) => { m.pagamento_bitcoin.nota = ''; }]) { const m = structuredClone(man); mexe(m); assert.throws(() => conferirBtc(m)); }
+process.env.ORUM_BTC_RAIL = 'off';
+assert.deepEqual(JSON.parse(acrescentar('ora-x402', '.well-known/x402.json', 200, JSON.stringify({ resources: [] }), orig)).pagamento_bitcoin.portas.map((p) => p.url), [orig + '/licenca/bitcoin'], 'via directa desligada: não se anuncia');
+delete process.env.ORUM_BTC_RAIL;
 assert.equal(man.catalogo_unico, orig + '/catalogo.json');
 assert.ok(JSON.parse((await import('node:fs')).readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).rewrites.some(r => r.source === '/campo/eco' && r.destination === '/api/proxy?base=ora-x402&rest=eco'), 'a amostra /campo/eco anunciada precisa de rota');
 assert.ok(TIERS.leitura.descricao.length <= 200, 'a descricao da /leitura cabe inteira no 402 v1');

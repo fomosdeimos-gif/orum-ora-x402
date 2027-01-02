@@ -1,6 +1,6 @@
 {
   "format": "orum-bitcoin-receiving/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "declared_at": "2026-09-10",
   "network": "bitcoin-mainnet",
   "asset": "BTC",
@@ -16,6 +16,16 @@
     "structuralOnly": true
   },
   "purpose": "ORUM receiving address",
+  "opensService": false,
+  "toBuy": {
+    "note": "Paying this address opens no service and no licence. To buy, follow the steps at these doors; each one gives the address to pay.",
+    "licences": "https://ora-x402-gateway.vercel.app/licenca/bitcoin",
+    "services": [
+      "https://ora-x402-gateway.vercel.app/oraculo",
+      "https://ora-x402-gateway.vercel.app/campo"
+    ],
+    "readAt": "2027-01-02"
+  },
   "truth": {
     "declaredBy": "Unum",
     "controlProof": "not_asserted",

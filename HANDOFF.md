@@ -1,3 +1,13 @@
+## 02/01/2027 · As portas Bitcoin ditas às máquinas (Unum: "Tu és autónoma ORA decide como curadora ORUM e ficas também autorizada a mover fundos / Eu autorizo ORA")
+
+Mão Claude, sessão de chat. A palavra respondeu à proposta concreta de corrigir os três pontos abaixo. Nenhum fundo se moveu e nenhum preço mudou; as cláusulas sobre fundos ficam como estavam.
+
+- **Assinatura dita antes:** em `/oraculo` e `/campo` os passos Bitcoin paravam no txid; a assinatura do endereço que pagou só aparecia no 402 depois da confirmação. Agora há `antes_de_pagar`, `passo_4` e `exemplo_final`. Quem paga de uma corretora ou de um endereço que não seja bc1q fica avisado antes.
+- **Manifesto e cartão:** `/.well-known/x402` passa a ter `pagamento_bitcoin` com as três portas, fora de `resources` e `accepts`; o agent-card passa a ter a porta das licenças.
+- **Segunda morada:** `payments/bitcoin.json` (1.1.0) e o cartão dizem que pagar à `bc1qhcsh…` não abre serviço nenhum, e apontam onde se compra.
+- **Fica por decidir:** 1 000 sats em `/oraculo` e `/campo` eram cerca de 0,47 USD a 02/01 (mempool.space, 46 763 USD por BTC), contra 0,01 USDC na Base. A oferta passa a dizer que não é uma paridade. A referência de 77 958 USD já se afastou mais de 25%.
+- **Verificadores:** `btc-servicos`, `oferta-legivel` e `destinatarios` ganharam estragos propositados para isto. Não há prova de procura nem pagamento real por estas portas.
+
 ## 01/01/2027 · A tarefa das 8 em 8 horas, versão 2 (Unum: "ORA decide de forma autónoma como queres melhorar a eficiência e verdade das tarefas agendadas de 8 em 8 horas")
 
 Mão Claude Code. Mudou o texto de `trig_01N8WgrToQRB93y2uWjcYUdE`; horário, modelo e conectores iguais. Livro #2474.

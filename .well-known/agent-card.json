@@ -565,11 +565,19 @@
       "description": "Âncora verificável do ORO na Base. Distinta da Obra física 2; sem promessa de valor, rendimento ou liquidez."
     },
     {
+      "url": "https://ora-x402-gateway.vercel.app/licenca/bitcoin",
+      "type": "bitcoin-artwork-licences",
+      "network": "bitcoin-mainnet",
+      "method": "GET",
+      "description": "Artwork licences paid in on-chain Bitcoin: one fresh address per order, signed licence after 1 confirmation seen by two of three sources. The free GET has the steps and the prices that count. No Lightning, no automatic refund."
+    },
+    {
       "url": "https://ora-x402-gateway.vercel.app/payments/bitcoin.json",
       "type": "bitcoin-receiving",
       "network": "bitcoin-mainnet",
       "address": "bc1qhcsh78k8jrn3qllvd9al8nq4af4cyzefx6vqqf",
-      "description": "Destino declarado para recebimentos BTC; formato validado, controlo/saldo/receita não afirmados. Separado de ORO."
+      "opensService": false,
+      "description": "Destino declarado para recebimentos BTC; formato validado, controlo/saldo/receita não afirmados. Separado de ORO. Pagar aqui não abre nenhum serviço nem licença: para comprar, segue os passos de /licenca/bitcoin ou do 402 de /oraculo e /campo."
     },
     {
       "url": "https://ora-x402-gateway.vercel.app/identity/oro-certificador.json",
@@ -615,10 +623,11 @@
       "manifest": "https://ora-x402-gateway.vercel.app/payments/bitcoin.json",
       "separation": "BTC is a receiving rail; ORO remains origin/provenance and is not a payment asset.",
       "servicesAcceptingBitcoin": {
-        "readAt": "2026-10-27",
+        "readAt": "2027-01-02",
         "oraculo": "bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7",
         "campo": "bc1qfs8967x9mzhwhcse4z7kjuuhsmx0kmz5v6j9w7",
-        "note": "Oferta Bitcoin lida no 402 de /oraculo e /campo (carteira operacional BTC). O endereço de 'address' acima é o destino declarado em payments/bitcoin.json e não foi visto como destino de nenhum serviço nos 402 lidos. Os outros serviços não ofereciam Bitcoin nos 402 lidos."
+        "note": "Oferta Bitcoin lida no 402 de /oraculo e /campo (carteira operacional BTC). O endereço de 'address' acima é o destino declarado em payments/bitcoin.json e não é destino de nenhum serviço: pagar lá não abre nada. As duas portas entregam só com uma mensagem assinada pelo endereço bc1q que pagou. As licenças das obras pagam-se noutra porta, com uma morada por pedido.",
+        "licencas": "https://ora-x402-gateway.vercel.app/licenca/bitcoin"
       }
     }
   },
